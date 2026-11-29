@@ -213,6 +213,7 @@
         h += `<p class="small">${e.analysed} of ${e.recordings} recordings analysed - the cuts are not approved yet.</p>`;
       }
       if ((e.not_recorded || []).length) h += `<p class="small">Not recorded: ${e.not_recorded.map(n => esc(n.talk) + (n.why ? ` (${esc(n.why)})` : '')).join(', ')}</p>`;
+      if ((e.waiting || []).length) h += `<p class="small">Waiting on: ${e.waiting.map(w => esc(w.talk) + ' - ' + esc(w.what)).join('; ')}</p>`;
       h += '</div>';
     }
     // the other LIVE brands' factory pages, always (Marek 2026-10-17: LLMday's page didn't list SREday while SREday had
