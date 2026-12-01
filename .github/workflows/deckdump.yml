@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 120   # a backfill (event: all) converts and shrinks dozens of decks
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Deps
         run: pip install -q pyyaml pillow pypdf   # pypdf: page size for the flatten step
@@ -55,7 +55,7 @@ jobs:
 
       - name: Shrunk decks
         if: ${{ always() && inputs.selftest }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deckdump-selftest
           path: deckdump-selftest/
