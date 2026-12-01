@@ -345,6 +345,17 @@
     }
     return c;
   }
+  // the circle shows under the person, at the circle's bottom around its centre, where a headshot's torso always is:
+  // that headshot needs a redo (Snort's torsoShort, Marek 2026-12-01)
+  var MAX_STRETCH = 12, lastShort = false;
+  function torsoShort(pg, k) {
+    var bottom = Math.floor(C.y + C.r), x0 = Math.floor((C.x - 0.35 * C.r) * k), x1 = Math.floor((C.x + 0.35 * C.r) * k);
+    var y0 = Math.floor((bottom - 30) * k), y1 = Math.floor((bottom - 4) * k);
+    if (y1 <= y0 || x1 <= x0) return false;
+    var d = pg.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1).data, miss = 0, all = d.length / 4;
+    for (var i = 3; i < d.length; i += 4) if (d[i] < 128) miss++;
+    return miss * 50 > all;
+  }
   function compose(g, size, imgs, list) {                                 // imgs[i] = the picture to draw for list[i] (default: the layers)
     list = list || layers;
     var k = size / SIZE, hasCircle = circle.complete && circle.naturalWidth;
@@ -356,8 +367,10 @@
       var im = imgs[i], p = placement(L, im), sm = shrink(im, p.w * k, p.h * k);
       pg.drawImage(sm, p.x * k, p.y * k, p.w * k, p.h * k);
       // the AI cut the torso at the photo's bottom edge and it ends above the card's: repeat the last row down (as Snort)
-      if (L.bottom && p.y + p.h < SIZE) pg.drawImage(sm, 0, sm.height - 1, sm.width, 1, p.x * k, (p.y + p.h) * k - 1, p.w * k, (SIZE - p.y - p.h) * k + 1);
+      // only a few pixels (MAX_STRETCH): longer stretches show as streaks and that photo needs a redo instead (Marek 2026-12-01)
+      if (L.bottom && p.y + p.h < SIZE && p.y + p.h >= C.y + C.r - MAX_STRETCH) pg.drawImage(sm, 0, sm.height - 1, sm.width, 1, p.x * k, (p.y + p.h) * k - 1, p.w * k, (SIZE - p.y - p.h) * k + 1);
     });
+    lastShort = torsoShort(pg, k);
     var Cc = layer(size), cg = Cc.getContext('2d');                     // the circle with the people cut out of it
     if (hasCircle) cg.drawImage(circle, 0, 0, size, size);
     cg.globalCompositeOperation = 'destination-out'; cg.drawImage(P, 0, 0);
@@ -571,6 +584,7 @@
     var missed = autoAll(layers);
     select(active);
     commit();
+    if (lastShort) { $('auto-msg').textContent = 'The circle shows under the person: the torso is too short, this photo needs a redo.'; return; }
     $('auto-msg').textContent = missed.length ? 'No face found in ' + missed.join(', ') + ': framed by the outline, check it.' : (layers.length > 1 ? 'All layers framed and toned, as Snort does it. Fine-tune any layer if needed.' : 'Framed and toned, as Snort does it. Fine-tune if needed.') + ' Size keeps the eyes on the eye line until you move the photo.';
   });
 
@@ -687,12 +701,13 @@
         var base = b.file.name.replace(/\.[^.]+$/, ''), name = base + '.png', n = 2;
         while (used[name.toLowerCase()]) name = base + ' (' + (n++) + ').png';
         used[name.toLowerCase()] = true;
-        var full = render(SIZE, [L]); out.push({ name: name, data: await blobOf(full) });
+        var full = render(SIZE, [L]), short = lastShort; out.push({ name: name, data: await blobOf(full) });
         var th = document.createElement('figure'), ti = document.createElement('img'), cap = document.createElement('figcaption');
         ti.src = render(200, [L]).toDataURL('image/png'); cap.textContent = base; th.appendChild(ti); th.appendChild(cap);
-        if (!f) th.className = 'warn';
+        if (!f || short) th.className = 'warn';
         $('bx-thumbs').appendChild(th);
-        b.state = f ? 'done' : 'no face: framed by the outline'; b.cls = f ? 'ok' : 'warn';
+        b.state = short ? 'torso too short: redo the photo' : f ? 'done' : 'no face: framed by the outline'; b.cls = f && !short ? 'ok' : 'warn';
+        if (short) report.push('SHORT    ' + name + '  - the circle shows under the person, redo the photo');
         report.push((f ? 'OK       ' : 'NO FACE  ') + name + (f ? '  (size ' + L.zoom.toFixed(2) + 'x)' : '  - no face: framed by the outline, check it'));
         URL.revokeObjectURL(img.src);
       } catch (e) {
@@ -1005,7 +1020,7 @@
   });
 
   select(-1); commit(); ghRefresh();
-  window.__headshot = { sendFiles: sendFiles, ghSet: ghSet, autoAll: autoAll, placeAll: placeAll, faceSize: faceSize, defringe: defringe, undo: undo, redo: redo, commit: commit, batchAdd: batchAdd, batchRun: batchRun, makeZip: makeZip, load: load, addFiles: addFiles, select: select, move: move, remove: remove, setPan: setPan, render: render, layers: layers };   // for automated checks
+  window.__headshot = { sendFiles: sendFiles, ghSet: ghSet, autoAll: autoAll, placeAll: placeAll, short: function () { return lastShort; }, faceSize: faceSize, defringe: defringe, undo: undo, redo: redo, commit: commit, batchAdd: batchAdd, batchRun: batchRun, makeZip: makeZip, load: load, addFiles: addFiles, select: select, move: move, remove: remove, setPan: setPan, render: render, layers: layers };   // for automated checks
 })();
 </script>
 </body>
