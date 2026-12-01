@@ -72,6 +72,24 @@ jobs:
       - name: Remember the cache as restored
         run: mkdir -p .cache && touch .cache/.restored && find .cache -type f | sort > /tmp/cache-before.txt
 
+      # Finished events move to past/ on their own (Marek 2026-12-01): 24 h after an event's last day its
+      # metadata.yml gets event_state: after and the folder moves (_build/archive_events.py; URLs don't change).
+      # Committed back to main with the workflow token (no new build); this build already sees the moved folders.
+      - name: Archive finished events
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          python3 _build/archive_events.py --mark-after
+          moved=$(git diff --cached --name-only | sed -n 's#^past/\(20[^/]*\)/.*#\1#p' | sort -u | xargs)
+          [ -z "$moved" ] && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Archive finished events: $moved -> past/ (event_state: after)"
+          for i in 1 2 3; do
+            git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && { echo "Archived: $moved"; exit 0; }
+            sleep 5
+          done
+          exit 1
+
       - name: Build 🔧
         env:
           LUMA_API_KEYS: ${{ secrets.LUMA_API_KEYS }}   # one or more Luma calendar keys, comma-separated; /status/ registrations

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """ Move finished events into past/ (Marek 2026-10-17): the repo's front page lists only upcoming and running events.
 
-`make archive` moves every top-level event that is over, `make archive DRY=1` only lists them. Over = the same rule
+`make archive` moves every top-level event that is over, `make archive DRY=1` only lists them. The daily build
+does the same on its own (Marek 2026-12-01: events move to past/ as they finish), with --mark-after: the
+event's metadata.yml says event_state: after before it moves, so the file matches what the site shows. Over = the same rule
 as _event_over() in _event_template/_build/generate.py: event_state "after", or 24 h past the event's last day in
 its own timezone. A past event keeps every feature - it is still built on every deploy and can be edited in place
 (talks.csv, videos, metadata toggles) - and its URL does not change: the root Makefile builds all events side by side
@@ -9,6 +11,7 @@ in .build/, so nothing inside an event folder depends on where it lives. """
 import datetime
 import glob
 import os
+import re
 import subprocess
 import sys
 
@@ -32,8 +35,24 @@ def event_over(folder, meta):
     return datetime.datetime.now(tz) >= ends + datetime.timedelta(hours=24)
 
 
+def mark_after(meta_path):
+    """event_state: after in metadata.yml, every other byte kept."""
+    raw = open(meta_path, 'rb').read().decode('utf-8')
+    nl = '\r\n' if '\r\n' in raw else '\n'
+    out, hit = [], False
+    for line in raw.splitlines(keepends=True):
+        if re.match(r'event_state\s*:', line):
+            line, hit = 'event_state: after' + nl, True
+        out.append(line)
+    if not hit:
+        out.append(('' if raw.endswith(('\n', '\r')) or not raw else nl) + 'event_state: after' + nl)
+    with open(meta_path, 'wb') as f:
+        f.write(''.join(out).encode('utf-8'))
+
+
 def main():
     dry = '--dry-run' in sys.argv
+    mark = '--mark-after' in sys.argv
     over = []
     for meta_path in sorted(glob.glob(os.path.join(ROOT, '20*', 'metadata.yml'))):
         with open(meta_path, encoding='utf-8') as f:
@@ -50,8 +69,11 @@ def main():
     for folder in over:
         print(('would move' if dry else 'moving') + ' %s -> past/%s' % (folder, folder))
         if not dry:
+            if mark:
+                mark_after(os.path.join(ROOT, folder, 'metadata.yml'))
             os.makedirs(os.path.join(ROOT, 'past'), exist_ok=True)
             subprocess.run(['git', 'mv', folder, 'past/' + folder], cwd=ROOT, check=True)
+            subprocess.run(['git', 'add', '-A', '--', 'past/' + folder], cwd=ROOT, check=True)
     if not dry:
         print('Moved %d event(s). Commit and push; the URLs stay the same.' % len(over))
 
