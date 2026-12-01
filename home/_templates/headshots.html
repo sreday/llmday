@@ -470,23 +470,49 @@
     while (end + 1 <= hi && widths[end + 1] <= best + Math.floor(best / 50) + 1) end++;
     return { top: top, neck: Math.floor((neck + end) / 2), cx: headCx };
   }
+  // Snort's findFace (2026-12-01, curly hair): where the face starts is found with skin at least FACE_LUM_SHARE as bright
+  // as the picture's brighter skin, in solid runs (skin-coloured curls are darker and scattered); its width with all
+  // skin on those rows, as calibrated. A darker forehead just above (within 0.2 face widths) still counts as face.
+  var FACE_LUM_SHARE = 0.40;
   function findSkinFace(id) {                                           // hairline, skin width (85th percentile row), centre
     var d = id.data, W = id.width, H = id.height, sil = readSilhouette(id);
     if (!sil) return null;
-    var need = Math.floor(Math.max(3, W * 0.02)), counts = new Int32Array(H), top = -1, q = Math.floor(H / 4);
-    for (var y = sil.top; y < H; y++) {
-      var n = 0;
-      for (var x = 0; x < W; x++) { var i = (y * W + x) * 4; if (d[i + 3] / 255 > 0.9 && isSkin(d, i)) n++; }
-      counts[y] = n;
-      if (top < 0 && n >= need) top = y;
+    var need = Math.floor(Math.max(3, W * 0.02)), x, y, i;
+    var lums = [];
+    for (y = sil.top; y < H; y += 4) for (x = 0; x < W; x += 4) { i = (y * W + x) * 4; if (d[i + 3] / 255 > 0.9 && isSkin(d, i)) lums.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]); }
+    var minLum = 0;
+    if (lums.length > 50) { lums.sort(function (a, b) { return a - b; }); minLum = FACE_LUM_SHARE * lums[Math.floor(lums.length * 9 / 10)]; }
+    var plain = function (i) { return d[i + 3] / 255 > 0.9 && isSkin(d, i); };
+    var bright = function (i) { return plain(i) && 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] >= minLum; };
+    var skinCount = function (y) { var n = 0; for (var x = 0; x < W; x++) if (plain((y * W + x) * 4)) n++; return n; };
+    var longestRun = function (y, skin) {
+      var n = 0, run = 0, gap = 0;
+      for (var x = 0; x < W; x++) {
+        if (skin((y * W + x) * 4)) { run += 1 + gap; gap = 0; if (run > n) n = run; }
+        else if (run > 0 && gap < 3) gap++;
+        else { run = 0; gap = 0; }
+      }
+      return n;
+    };
+    var counts = new Int32Array(H), top = -1, q = Math.floor(H / 4);
+    for (y = sil.top; y < H; y++) {
+      if (top < 0) { if (longestRun(y, bright) < need) continue; top = y; }
+      counts[y] = skinCount(y);
       if (top >= 0 && y > top + q) break;
     }
     if (top < 0) return null;
+    var plainTop = -1, hairAbove = true;
+    for (y = sil.top; y < top; y++) if (skinCount(y) >= need) { plainTop = y; break; }
+    if (plainTop >= 0) {
+      var est = 0;
+      for (y = top; y < H && y <= top + Math.floor(H / 8); y++) est = Math.max(est, counts[y]);
+      if (top - plainTop <= 0.2 * est) { for (y = plainTop; y < top; y++) counts[y] = skinCount(y); top = plainTop; hairAbove = false; }
+    } else hairAbove = false;
     var band = [];
     for (y = top; y < H && y <= top + q; y++) band.push(counts[y]);
     band.sort(function (a, b) { return a - b; });
     var width = band[Math.floor(band.length * 85 / 100)], sx = 0, cnt = 0;
-    for (y = top; y < H && y <= top + width; y++) for (x = 0; x < W; x++) { i = (y * W + x) * 4; if (d[i + 3] / 255 > 0.9 && isSkin(d, i)) { sx += x; cnt++; } }
+    for (y = top; y < H && y <= top + width; y++) for (x = 0; x < W; x++) { i = (y * W + x) * 4; if (plain(i) && (!hairAbove || bright(i))) { sx += x; cnt++; } }
     if (!cnt || width < W * 0.05 || width > W * 0.7) return null;
     return { top: top, width: width, cx: sx / cnt };
   }
@@ -532,11 +558,57 @@
     return { k: k, dx: ex - F.fc.cx * k, dy: ey - (F.fc.top + 0.45 * F.l) * k, face: true };
   }
   // the people in name order (front first) = the layers back to front, reversed
+  // Snort's fitHair (solo only): big hair would be chopped straight along the cut line; everything above the chin must
+  // fit inside the circle just under that line (HAIR_SLACK px of stray hair aside). If not, the person moves down (the
+  // circle is widest at its middle; up to HAIR_DROP px), then gets smaller around the eyes (to HAIR_FIT_MIN), and once
+  // it fits also moves down to close a gap under the torso, within the same allowance.
+  var HAIR_FIT_MIN = 0.7, HAIR_SLACK = 8, HAIR_BAND = 0.45, HAIR_DROP = 140;
+  function scaleAround(id, pl, f) {
+    var fc = findSkinFace(id), ax = id.width / 2, ay = id.height * 0.3;
+    if (fc) { ax = fc.cx; ay = fc.top + 0.45 * fc.width; }
+    var cx = pl.dx + ax * pl.k, cy = pl.dy + ay * pl.k, k = pl.k * f;
+    return { k: k, dx: cx - ax * k, dy: cy - ay * k, face: pl.face };
+  }
+  function fitHair(id, pl) {
+    var sil = readSilhouette(id); if (!sil) return pl;
+    var fc = findSkinFace(id), d = id.data, W = id.width, H = id.height;
+    var chin = fc ? Math.min(H - 1, Math.floor(fc.top + 1.3 * fc.width)) : Math.min(H - 1, sil.neck);
+    var L = new Int32Array(chin + 1), R = new Int32Array(chin + 1);
+    for (var y = 0; y <= chin; y++) { var l = -1, r = -1; for (var x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] / 255 > 0.5) { if (l < 0) l = x; r = x; } L[y] = l; R[y] = r; }
+    var cutLine = C.y - CUT * 2 * C.r;
+    var over = function (q) {
+      for (var y = 0; y <= chin; y++) {
+        if (L[y] < 0) continue;
+        var cy = q.dy + y * q.k;
+        if (cy < cutLine || cy > cutLine + HAIR_BAND * C.r) continue;
+        var half = Math.sqrt(Math.max(0, C.r * C.r - (cy - C.y) * (cy - C.y)));
+        if (q.dx + L[y] * q.k < C.x - half - HAIR_SLACK || q.dx + R[y] * q.k > C.x + half + HAIR_SLACK) return true;
+      }
+      return false;
+    };
+    if (!over(pl)) return pl;
+    var best = pl;
+    for (var f = 1.0; f >= HAIR_FIT_MIN - 1e-9; f -= 0.01) {
+      var q = scaleAround(id, pl, f);
+      for (var dd = 0; dd <= HAIR_DROP; dd += 2) {
+        best = { k: q.k, dx: q.dx, dy: q.dy + dd, face: pl.face };
+        if (!over(best)) {
+          for (var e = dd + 2; e <= HAIR_DROP && best.dy + H * best.k < C.y + C.r; e += 2) {
+            var next = { k: q.k, dx: q.dx, dy: q.dy + e, face: pl.face };
+            if (over(next)) break;
+            best = next;
+          }
+          return best;
+        }
+      }
+    }
+    return best;
+  }
   function placeAll(list) {
     var people = list.slice().reverse(), n = people.length, out;
     if (n === 2) out = duoPlacement(people[0].colour, people[1].colour);
     if (!out) out = people.map(function (L, i) {
-      if (n === 1) return slotPlacement(L.colour, SOLO[0]);
+      if (n === 1) { var pl = slotPlacement(L.colour, SOLO[0]); return pl ? fitHair(L.colour, pl) : pl; }
       if (n === 2) return slotPlacement(L.colour, DUO[i]);
       if (n === 3) return slotPlacement(L.colour, TRIO[i]);
       return groupPlacement(L.colour, GROUP[Math.min(n, 5)][Math.min(i, 4)]);
@@ -715,8 +787,51 @@
       else if (has) { f[i * 4] = a0 / ws; f[i * 4 + 1] = a1 / ws; f[i * 4 + 2] = a2 / ws; f[i * 4 + 3] = a * 0.4; }
       else if (lp > 0.7) f[i * 4 + 3] = a * 0.4;
     }
+    unwall(f, W, H, u8);
     for (i = 0; i < N * 4; i++) u8[i] = Math.round(Math.max(0, Math.min(1, f[i])) * 255);
     return id;
+  }
+  // Snort's unwall: in big curly hair the AI keeps the light wall behind the outer curls as solid pixels. In the hair's
+  // outer band (WALL_BAND px at 2048), above the chin and away from the face and ears, a pixel that is not skin, sits in
+  // dark hair (most neighbours darker than WALL_DARK) and is clearly brighter than that hair fades out.
+  var WALL_BAND = 60, WALL_GAP = 0.25, WALL_FADE = 0.2, WALL_DARK = 0.3;
+  function unwall(f, W, H, u8) {
+    var scale = Math.max(W, H) / 2048, band = Math.floor(WALL_BAND * scale), i, x, y;
+    var tmp = new ImageData(W, H), td = tmp.data;                        // the face is found on the current picture
+    for (i = 0; i < W * H * 4; i++) td[i] = Math.round(Math.max(0, Math.min(1, f[i])) * 255);
+    var fc = findSkinFace(tmp), chin = Math.floor(H * 45 / 100);
+    if (fc) chin = Math.min(H, Math.floor(fc.top + 1.3 * fc.width));
+    var nearFace = function (x, y) { return fc && y >= fc.top - 0.1 * fc.width && Math.abs(x - fc.cx) < 0.75 * fc.width; };
+    var FAR = 1 << 20, dist = new Int32Array(W * H), queue = new Int32Array(W * H), qn = 0;
+    for (i = 0; i < W * H; i++) { if (f[i * 4 + 3] < 0.5) queue[qn++] = i; else dist[i] = FAR; }
+    for (var qi = 0; qi < qn; qi++) {
+      var j = queue[qi], jx = j % W, jy = (j - jx) / W, dd = dist[j];
+      if (dd >= band) continue;
+      for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) {
+        var nx = jx + ox, ny = jy + oy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        var m = ny * W + nx; if (dist[m] > dd + 1) { dist[m] = dd + 1; queue[qn++] = m; }
+      }
+    }
+    var lumAt = function (k) { return 0.2126 * f[k * 4] + 0.7152 * f[k * 4 + 1] + 0.0722 * f[k * 4 + 2]; };
+    var r = Math.max(4, Math.floor(12 * scale)), step = Math.max(1, Math.floor(r / 4)), neigh = [];
+    for (y = 0; y < chin; y++) for (x = 0; x < W; x++) {
+      i = y * W + x;
+      if (f[i * 4 + 3] < 0.5 || dist[i] === 0 || dist[i] > band || nearFace(x, y)) continue;
+      var pr = Math.round(f[i * 4] * 255), pg = Math.round(f[i * 4 + 1] * 255), pb = Math.round(f[i * 4 + 2] * 255);
+      var cb = 128 - 0.168736 * pr - 0.331264 * pg + 0.5 * pb, cr = 128 + 0.5 * pr - 0.418688 * pg - 0.081312 * pb;
+      if (cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173) continue;    // skin
+      var l = lumAt(i); if (l < 0.4) continue;
+      neigh.length = 0;
+      for (var dy = -r; dy <= r; dy += step) for (var dx = -r; dx <= r; dx += step) {
+        var nx2 = x + dx, ny2 = y + dy; if (nx2 < 0 || ny2 < 0 || nx2 >= W || ny2 >= H) continue;
+        var k2 = ny2 * W + nx2; if (f[k2 * 4 + 3] >= 0.5) neigh.push(lumAt(k2));
+      }
+      if (neigh.length < 6) continue;
+      neigh.sort(function (a, b) { return a - b; });
+      if (neigh[Math.floor(neigh.length / 2)] > WALL_DARK) continue;
+      var hair = neigh[Math.floor(neigh.length / 4)], over = l - hair - WALL_GAP;
+      if (over > 0) f[i * 4 + 3] *= Math.max(0, 1 - over / WALL_FADE);
+    }
   }
   // does the person run off the photo's bottom edge (a cut torso)? then the card continues it down (Snort's extendBottom)
   function bottomSolid(id) {
