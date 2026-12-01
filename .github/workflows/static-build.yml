@@ -86,6 +86,7 @@ jobs:
             commit -q -m "Archive finished events: $moved -> past/ (event_state: after)"
           for i in 1 2 3; do
             git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && { echo "Archived: $moved"; exit 0; }
+            git rebase --abort 2>/dev/null || true   # a conflicting push meanwhile: never leave the build mid-rebase
             sleep 5
           done
           exit 1

@@ -10,7 +10,7 @@ address or phone number typed into another cell (same pattern as generate.py's u
 import csv, io, re, sys
 
 DOX = re.compile(r"(?:mailto:)?[\w.+'-]+@[\w-]+(?:\.[\w-]+)+|(?<![\w/=.#-])\+\d[\d ()./-]{7,}\d")
-PRIVATE = re.compile(r'e-?mail|phone|mobile|tel\b', re.I)
+PRIVATE = re.compile(r'^\s*(e-?mail\d*|.*\be-?mail\b.*|phone\d*|mobile|tel|telephone|whatsapp)\s*$', re.I)
 
 
 def scrub(text):
@@ -18,7 +18,13 @@ def scrub(text):
     if not rows:
         return text
     head = rows[0]
-    keep = [i for i, h in enumerate(head) if h.strip() and not PRIVATE.search(h)]
+
+    def mostly_addresses(i):   # an unnamed column is dropped only when it holds contact details
+        vals = [r[i] for r in rows[1:] if i < len(r) and r[i].strip()]
+        return bool(vals) and sum(bool(DOX.search(v)) for v in vals) * 2 >= len(vals)
+    keep = [i for i, h in enumerate(head) if not PRIVATE.search(h) and (h.strip() or not mostly_addresses(i))]
+    if len(keep) == len(head) and not DOX.search(text):
+        return text   # nothing private: the file goes out byte for byte
     out = io.StringIO(newline='')
     w = csv.writer(out, lineterminator='\r\n' if '\r\n' in text else '\n')
     for r in rows:
@@ -28,6 +34,7 @@ def scrub(text):
 
 if __name__ == '__main__':
     src, dst = sys.argv[1], sys.argv[2]
-    text = open(src, encoding='utf-8-sig').read()
+    with open(src, encoding='utf-8-sig', newline='') as f:   # newline='': keep CRLF files CRLF
+        text = f.read()
     with open(dst, 'w', encoding='utf-8', newline='') as f:
         f.write(scrub(text))
