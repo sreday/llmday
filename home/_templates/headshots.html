@@ -559,10 +559,9 @@
   }
   // the people in name order (front first) = the layers back to front, reversed
   // Snort's fitHair (solo only): big hair would be chopped straight along the cut line; everything above the chin must
-  // fit inside the circle just under that line (HAIR_SLACK px of stray hair aside). If not, the person moves down (the
-  // circle is widest at its middle; up to HAIR_DROP px), then gets smaller around the eyes (to HAIR_FIT_MIN), and once
-  // it fits also moves down to close a gap under the torso, within the same allowance.
-  var HAIR_FIT_MIN = 0.7, HAIR_SLACK = 8, HAIR_BAND = 0.45, HAIR_DROP = 140;
+  // fit inside the circle just under that line (HAIR_SLACK px of stray hair aside). If not, the person gets smaller
+  // around the eyes (to HAIR_FIT_MIN), so the eyes stay on the eye line (Marek 2026-12-01).
+  var HAIR_FIT_MIN = 0.7, HAIR_SLACK = 8, HAIR_BAND = 0.45;
   function scaleAround(id, pl, f) {
     var fc = findSkinFace(id), ax = id.width / 2, ay = id.height * 0.3;
     if (fc) { ax = fc.cx; ay = fc.top + 0.45 * fc.width; }
@@ -587,20 +586,10 @@
       return false;
     };
     if (!over(pl)) return pl;
-    var best = pl;
-    for (var f = 1.0; f >= HAIR_FIT_MIN - 1e-9; f -= 0.01) {
-      var q = scaleAround(id, pl, f);
-      for (var dd = 0; dd <= HAIR_DROP; dd += 2) {
-        best = { k: q.k, dx: q.dx, dy: q.dy + dd, face: pl.face };
-        if (!over(best)) {
-          for (var e = dd + 2; e <= HAIR_DROP && best.dy + H * best.k < C.y + C.r; e += 2) {
-            var next = { k: q.k, dx: q.dx, dy: q.dy + e, face: pl.face };
-            if (over(next)) break;
-            best = next;
-          }
-          return best;
-        }
-      }
+    var best = pl;                                                      // smaller around the eyes: they stay on the eye line
+    for (var f = 0.99; f >= HAIR_FIT_MIN - 1e-9; f -= 0.01) {
+      best = scaleAround(id, pl, f);
+      if (!over(best)) return best;
     }
     return best;
   }
