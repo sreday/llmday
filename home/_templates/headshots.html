@@ -148,7 +148,7 @@
     <div class="card">
       <div class="editing" id="editing" style="margin-top:0;padding-top:0;border-top:0">Add a photo to start.</div>
       <button type="button" class="btn btn-auto" id="auto" disabled>&#10024; Auto</button>
-      <div class="hint auto-msg" id="auto-msg">Framing and tones like the site.</div>
+      <div class="hint auto-msg" id="auto-msg">Framing and tones as Snort makes them.</div>
       <div class="ctl size-row">
         <div class="size-col"><label for="zoom">Size <output id="zoom-v">1.25x</output></label><input type="range" id="zoom" min="0.5" max="3" step="0.01" value="1.25" data-default="1.25"></div>
         <div class="joy" id="joy" role="slider" aria-label="Photo position" title="Drag to move the photo (or drag the photo itself), double-click to centre"><i id="knob"></i></div>
@@ -206,7 +206,7 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var SIZE = 1000, WORK_MAX = 2000, MAX_LAYERS = 5;
+  var SIZE = 1000, WORK_MAX = 2048, MAX_LAYERS = 5;            // 2048: Seedream's size, measured 1:1 as Snort does
   var cv = $('cv'), ctx = cv.getContext('2d');
   var circle = new Image(), C = { x: 499.5, y: 598.5, r: 370.5 };      // replaced by the measured circle once it loads
   var JOY_R = 23, PAN_RANGE = 370;
@@ -254,12 +254,15 @@
     img.src = url;
   }
   function makeLayer(img, name) {                                        // a photo with default settings (not yet in the list)
+    var clean = document.createElement('canvas'); clean.width = img.width; clean.height = img.height;   // Snort's edge clean-up, full size
+    var cg = clean.getContext('2d'); cg.drawImage(img, 0, 0);
+    cg.putImageData(defringe(cg.getImageData(0, 0, clean.width, clean.height)), 0, 0); img = clean;
     var s = Math.min(1, WORK_MAX / Math.max(img.width, img.height));
     var work = document.createElement('canvas'); work.width = Math.round(img.width * s); work.height = Math.round(img.height * s);
     var w = work.getContext('2d'); w.drawImage(img, 0, 0, work.width, work.height);
     var colour = w.getImageData(0, 0, work.width, work.height), gray = toGray(colour, 0);
     var tone = document.createElement('canvas'); tone.width = work.width; tone.height = work.height;
-    var L = { name: name, src: img, colour: colour, gray: gray, grayFlt: 0, tone: tone, headTop: findHeadTop(gray), zoom: 1.25, pan: { x: 0, y: 0 } };
+    var L = { name: name, src: img, colour: colour, gray: gray, grayFlt: 0, tone: tone, headTop: findHeadTop(gray), bottom: bottomSolid(colour), zoom: 1.25, pan: { x: 0, y: 0 } };
     TONE_KEYS.forEach(function (k) { L[k] = 0; });
     tone.getContext('2d').putImageData(applyTone(gray, lut(L)), 0, 0);
     return L;
@@ -349,7 +352,12 @@
     if (!list.length) { if (hasCircle) g.drawImage(circle, 0, 0, size, size); return; }
     var P = layer(size), pg = P.getContext('2d');                       // all people, placed, back to front
     pg.imageSmoothingQuality = 'high';
-    list.forEach(function (L, i) { var im = imgs[i], p = placement(L, im); pg.drawImage(shrink(im, p.w * k, p.h * k), p.x * k, p.y * k, p.w * k, p.h * k); });
+    list.forEach(function (L, i) {
+      var im = imgs[i], p = placement(L, im), sm = shrink(im, p.w * k, p.h * k);
+      pg.drawImage(sm, p.x * k, p.y * k, p.w * k, p.h * k);
+      // the AI cut the torso at the photo's bottom edge and it ends above the card's: repeat the last row down (as Snort)
+      if (L.bottom && p.y + p.h < SIZE) pg.drawImage(sm, 0, sm.height - 1, sm.width, 1, p.x * k, (p.y + p.h) * k - 1, p.w * k, (SIZE - p.y - p.h) * k + 1);
+    });
     var Cc = layer(size), cg = Cc.getContext('2d');                     // the circle with the people cut out of it
     if (hasCircle) cg.drawImage(circle, 0, 0, size, size);
     cg.globalCompositeOperation = 'destination-out'; cg.drawImage(P, 0, 0);
@@ -399,94 +407,133 @@
   $('name').addEventListener('input', function () { nameTouched = this.value.trim() !== ''; if (!nameTouched) autoName(); });
   $('name').addEventListener('change', function () { commit(); });
 
-  // ── Auto (Marek 2026-10-06): frame the face and set the tones like the headshots already on the site ──
-  // Calibrated on the 14 PLATFORMday speakers that have both the raw photo (Dropbox) and the finished After Effects
-  // headshot (speakers/*.png, 1000 px canvas, circle centre 499.5/598.5, r 370.5), comparing them with the same face model:
-  // - size: the whole head, top of the hair to the chin, is 430 px in the finished files; it predicts the real scale within
-  //   7% for all 14 (face width / eye distance were off by up to 29%, e.g. Daniel Hudsky)
-  // - position: eye line at y 347 (13 of 14 within 345-353), face centred at x 507
-  // - tones: one gentle house look (exposure +0.05, shadows +20, highlights +5) came closest to the finished files (typical
-  //   error 9.7 grey levels against 17.8 untouched); matching every face to one brightness pushed the sliders to their ends.
-  // Stored relative to the circle so another brand's circle keeps the same proportions.
-  // house look in Lumetri units: exposure +0.2, shadows +20, highlights +5 (= the calibrated +0.05 stop / 0.20 / 0.05 curve)
-  var AUTO = { headChin: 1.160, faceH: 0.850, eyeY: 0.678, faceDX: 0.0213, look: { exp: 0.2, con: 0, hil: 5, sha: 20, wht: 0, blk: 0, flt: 0 } };
-  var MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1';
-  var MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-  var landmarker = null;
-  function getLandmarker() {                                              // loaded on the first Auto only (~4 MB, then cached)
-    if (!landmarker) landmarker = import(MP + '/vision_bundle.mjs').then(function (m) {
-      return m.FilesetResolver.forVisionTasks(MP + '/wasm').then(function (fs) {
-        return m.FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL }, runningMode: 'IMAGE', numFaces: 3 });
-      });
-    });
-    landmarker.catch(function () { landmarker = null; });
-    return landmarker;
-  }
-  function findFace(fl, L) {                                              // the biggest face in the photo, in 0..1 of the photo
-    var c = document.createElement('canvas'), s = Math.min(1, 1024 / Math.max(L.src.width, L.src.height));
-    c.width = Math.round(L.src.width * s); c.height = Math.round(L.src.height * s);
-    var g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height); g.drawImage(L.src, 0, 0, c.width, c.height);
-    var res = fl.detect(c), best = null;
-    (res.faceLandmarks || []).forEach(function (lm) {
-      var w = Math.abs(lm[454].x - lm[234].x);
-      if (!best || w > best.w) best = { lm: lm, w: w };
-    });
-    if (!best) return null;
-    var lm = best.lm;
-    return { ey: (lm[468].y + lm[473].y) / 2, fx: (lm[234].x + lm[454].x) / 2, chin: lm[152].y, brow: lm[10].y, l: lm[234], r: lm[454], mouth: lm[13] };
-  }
-  // darker skin needs more light (Marek 2026-10-06): the median grey of the cheeks and nose (between the eyes and the
-  // mouth, middle half of the face) on the untoned photo; below 145 every grey level adds 0.016 Lumetri exposure, capped at
-  // +1.3 in total. In the calibration set Kishore Pulagam (skin 88) was brightened by about +1.0, Manu Gurudatha and Thomas
-  // Cameron (around 120) by about +0.4, light skin by the house +0.2.
-  // measured on the photo's colour (brightest of R/G/B), not the grey value: warm light skin turns darker in black and white
-  // and was mistaken for dark skin (Wojciech Strzalkowski got +0.95). Kishore Pulagam (128) gets about +1.1, Manu
-  // Gurudatha (157) +0.55, from Sergey Sergeev (175) up only the house +0.2.
-  var SKIN_REF = 175, SKIN_GAIN = 0.019, EXP_MAX = 1.3;
-  function skinMedian(L, f) {
-    var g = L.gray, W = g.width, H = g.height, d = g.data, vals = [];
-    var x0 = Math.min(f.l.x, f.r.x) + Math.abs(f.r.x - f.l.x) * .25, x1 = Math.max(f.l.x, f.r.x) - Math.abs(f.r.x - f.l.x) * .25;
-    var y0 = f.ey + (f.mouth.y - f.ey) * .25, y1 = f.mouth.y - (f.mouth.y - f.ey) * .1;
-    for (var y = Math.round(y0 * H); y < y1 * H; y++) for (var x = Math.round(x0 * W); x < x1 * W; x++) {
-      var i = (y * W + x) * 4; if (d[i + 3] >= 250) vals.push(d[i]);
-    }
-    if (vals.length < 50) return null;
-    vals.sort(function (a, b) { return a - b; });
-    return vals[Math.floor(vals.length / 2)];
-  }
-  // Size from head AND body (Marek 2026-10-06, "take body proportions into account"): 60% the head (top of the hair to the
-  // chin) and 40% the shoulders (width of the body around the face's centre line, 1.2 face heights below the chin). On the
-  // 14 calibration speakers this blend matched the real scale better than the head alone (typical error 2.6% vs 3.1%).
-  // Both targets are set a little smaller than the old After Effects files (head x0.96, shoulders x0.86: the chest now
-  // just spans the circle instead of overflowing it): on average 0.1 smaller on the Size slider, broad shoulders up to
-  // 0.2 smaller (Thomas Cameron), narrow ones barely (Jay Paulson -0.02).
-  // Marek 2026-10-06: Auto headshots came out smaller than the current trend on the site, so the final Auto size is
-  // scaled up by 8% (head + shoulders blend, head-only fallback and group slots alike); the eye line stays put.
-  // 20% (2026-10-06) was too big (Marek 2026-10-07).
-  var BODY = { head: 1.160 * 0.96, shoulders: 2.270 * 0.86, w: 0.4, below: 1.2, headOnly: 0.925, size: 1.08 };
-  // Several people (measured on Marek's group headshots: 100 duos, 7 trios, 3 quads, 2 pentas): staggered depth rows,
-  // never one flat row. Per slot, back (= first layer) to front (= last layer): face centre x and eye line height in r from
-  // the circle centre, head size relative to a single headshot.
+  // ── Auto = Snort (Marek 2026-12-01: "the manual tool must work in the exact same fashion as Snort") ──
+  // A line-by-line port of sreday/badger snort/compose.go + defringe.go, so Auto here and Snort's Add give the same
+  // headshot. Change both together. No face model: the face is found by skin colour in the colour cut-out, the outline
+  // (hair top, neck) is the fallback (black and white photos). Tones: the house look plus auto levels.
+  // Solo: hairline at y 176, face (skin) width 294 on the 1000 px card, face centre x 503.
+  // Duo: the first-named (front, the LAST layer here) on the left at x 342, the other behind at x 673; the one in front
+  // at 0.93 of a solo face, the one behind at most 88% of the one in front in face width (ear to ear) AND face length
+  // (hairline to neck), eye lines level (Marek 2026-12-01: "slightly too small still works, too big is super uncanny").
+  var AUTO = { look: { exp: 0.2, con: 0, hil: 5, sha: 20, wht: 0, blk: 0, flt: 0 } };
+  var FACE_TOP = 176, FACE_W = 294, BACK_SHARE = 0.88;
+  var SOLO = [{ X: 503, Top: 126, Head: 402, FaceTop: FACE_TOP, FaceW: FACE_W }];
+  var DUO = [{ X: 342, Top: 150, Head: 374, FaceTop: FACE_TOP + 24, FaceW: FACE_W * 0.93 }, { X: 673, Top: 150, Head: 374, FaceTop: FACE_TOP + 24, FaceW: FACE_W * 0.93 }];
+  var TRIO = [{ X: 270, Top: 170, Head: 300, FaceTop: FACE_TOP + 44, FaceW: FACE_W * 0.75 }, { X: 730, Top: 170, Head: 300, FaceTop: FACE_TOP + 44, FaceW: FACE_W * 0.75 }, { X: 500, Top: 330, Head: 340, FaceTop: FACE_TOP + 204, FaceW: FACE_W * 0.85 }];
+  // four or five people (rare, Snort only proposes them): the old measured rows, face centre x and eye line in r
+  // from the circle centre, size against a solo face
   var GROUP = {
-    2: [{ x: -0.45, up: 0.68, h: 0.94 }, { x: 0.44, up: 0.66, h: 0.93 }],                                   // side by side, overlapping, front a touch lower
-    3: [{ x: -0.62, up: 0.65, h: 0.79 }, { x: 0.61, up: 0.65, h: 0.79 }, { x: 0.01, up: 0.07, h: 0.91 }],  // two back, one front-centre (5 of 7 files)
-    4: [{ x: -0.32, up: 1.08, h: 0.62 }, { x: 0.37, up: 1.03, h: 0.64 },                                    // two high at the back,
-        { x: -0.60, up: 0.27, h: 0.72 }, { x: 0.60, up: 0.25, h: 0.74 }],                                   // two lower at the sides
-    5: [{ x: -0.30, up: 1.10, h: 0.54 }, { x: 0.38, up: 1.03, h: 0.55 },                                    // two at the back,
-        { x: -0.62, up: 0.42, h: 0.64 }, { x: 0.58, up: 0.30, h: 0.69 }, { x: -0.05, up: 0.05, h: 0.75 }]   // two at the sides, one in front
+    4: [{ x: -0.32, up: 1.08, h: 0.62 }, { x: 0.37, up: 1.03, h: 0.64 }, { x: -0.60, up: 0.27, h: 0.72 }, { x: 0.60, up: 0.25, h: 0.74 }],
+    5: [{ x: -0.30, up: 1.10, h: 0.54 }, { x: 0.38, up: 1.03, h: 0.55 }, { x: -0.62, up: 0.42, h: 0.64 }, { x: 0.58, up: 0.30, h: 0.69 }, { x: -0.05, up: 0.05, h: 0.75 }]
   };
-  function shoulderWidth(L, f) {                                          // 0..1 of the photo width, or null
-    var g = L.gray, W = g.width, H = g.height, d = g.data;
-    var y = Math.round((f.chin + BODY.below * (f.chin - f.brow)) * H), x = Math.round(f.fx * W);
-    if (y >= H || x < 0 || x >= W || d[(y * W + x) * 4 + 3] < 128) return null;
-    var l = x, r = x;
-    while (l > 0 && d[(y * W + l - 1) * 4 + 3] >= 128) l--;
-    while (r < W - 1 && d[(y * W + r + 1) * 4 + 3] >= 128) r++;
-    return (r - l) / W;
+  function isSkin(d, i) {
+    var r = d[i], g = d[i + 1], b = d[i + 2];
+    var cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b, cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+    return cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173;
   }
-  // Auto levels (Marek 2026-10-06, Wojciech Strzalkowski came out milky): after exposure, Blacks and Whites bring the
-  // person's darkest 1% to near-black and brightest 1% near white, only as far as needed - a dim, flat photo gets real
-  // blacks back; a well spread one (Zoe Yan) is left as it is.
+  function readSilhouette(id) {                                         // hair top, neck (narrowest row under the head), head centre
+    var d = id.data, W = id.width, H = id.height, need = Math.floor(Math.max(2, W * 0.005));
+    var widths = new Int32Array(H), lefts = new Int32Array(H), rights = new Int32Array(H), top = -1;
+    for (var y = 0; y < H; y++) {
+      var l = -1, r = -1, n = 0;
+      for (var x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] / 255 > 0.5) { n++; if (l < 0) l = x; r = x; }
+      widths[y] = n; lefts[y] = l; rights[y] = r;
+      if (top < 0 && n >= need) top = y;
+    }
+    if (top < 0) return null;
+    var headW = 0, headCx = 0;
+    for (y = top; y < H && y < top + Math.floor(0.25 * H); y++) if (widths[y] > headW) { headW = widths[y]; headCx = (lefts[y] + rights[y]) / 2; }
+    if (!headW) return null;
+    var lo = top + Math.floor(0.55 * headW), hi = Math.min(H - 1, top + Math.floor(1.6 * headW)), neck = -1, best = W + 1;
+    for (y = lo; y <= hi; y++) if (widths[y] > 0 && widths[y] < best) { best = widths[y]; neck = y; }
+    if (neck < 0 || neck <= top) return null;
+    var end = neck;
+    while (end + 1 <= hi && widths[end + 1] <= best + Math.floor(best / 50) + 1) end++;
+    return { top: top, neck: Math.floor((neck + end) / 2), cx: headCx };
+  }
+  function findSkinFace(id) {                                           // hairline, skin width (85th percentile row), centre
+    var d = id.data, W = id.width, H = id.height, sil = readSilhouette(id);
+    if (!sil) return null;
+    var need = Math.floor(Math.max(3, W * 0.02)), counts = new Int32Array(H), top = -1, q = Math.floor(H / 4);
+    for (var y = sil.top; y < H; y++) {
+      var n = 0;
+      for (var x = 0; x < W; x++) { var i = (y * W + x) * 4; if (d[i + 3] / 255 > 0.9 && isSkin(d, i)) n++; }
+      counts[y] = n;
+      if (top < 0 && n >= need) top = y;
+      if (top >= 0 && y > top + q) break;
+    }
+    if (top < 0) return null;
+    var band = [];
+    for (y = top; y < H && y <= top + q; y++) band.push(counts[y]);
+    band.sort(function (a, b) { return a - b; });
+    var width = band[Math.floor(band.length * 85 / 100)], sx = 0, cnt = 0;
+    for (y = top; y < H && y <= top + width; y++) for (x = 0; x < W; x++) { i = (y * W + x) * 4; if (d[i + 3] / 255 > 0.9 && isSkin(d, i)) { sx += x; cnt++; } }
+    if (!cnt || width < W * 0.05 || width > W * 0.7) return null;
+    return { top: top, width: width, cx: sx / cnt };
+  }
+  function earWidth(id, fc) {                                           // ear to ear through the face centre, narrowest row
+    var d = id.data, W = id.width, H = id.height, cx = Math.floor(fc.cx), best = 0;
+    var al = function (x, y) { return d[(y * W + x) * 4 + 3] / 255; };
+    for (var y = Math.floor(fc.top + 0.35 * fc.width); y <= Math.floor(fc.top + 0.75 * fc.width) && y < H; y++) {
+      if (cx < 0 || cx >= W || al(cx, y) < 0.5) continue;
+      var l = cx, r = cx;
+      while (l > 0 && al(l - 1, y) >= 0.5) l--;
+      while (r < W - 1 && al(r + 1, y) >= 0.5) r++;
+      var w = r - l + 1; if (!best || w < best) best = w;
+    }
+    return best;
+  }
+  function faceSize(id) {                                               // { fc, w (ear to ear), l (hairline to neck) } or null
+    var fc = findSkinFace(id), sil = readSilhouette(id);
+    if (!fc || !sil) return null;
+    var w = earWidth(id, fc) || fc.width, l = sil.neck - fc.top;
+    if (l < 0.8 * w || l > 2 * w) l = 1.3 * w;
+    return { fc: fc, w: w, l: l };
+  }
+  // where one person goes: scale k (card px per photo px) and the photo's top-left corner on the 1000 px card
+  function slotPlacement(id, s) {
+    var fc = findSkinFace(id);
+    if (fc) { var k = s.FaceW / fc.width; return { k: k, dx: s.X - fc.cx * k, dy: s.FaceTop - fc.top * k, face: true }; }
+    var sil = readSilhouette(id);
+    if (!sil) return null;
+    k = s.Head / (sil.neck - sil.top);
+    return { k: k, dx: s.X - sil.cx * k, dy: s.Top - sil.top * k, face: false };
+  }
+  function duoPlacement(front, back) {
+    var F = faceSize(front), B = faceSize(back);
+    if (!F || !B) return null;
+    var kf = DUO[0].FaceW / F.w, FW = F.w * kf, FL = F.l * kf;
+    var kb = Math.min(BACK_SHARE * FW / B.w, BACK_SHARE * FL / B.l), eye = DUO[0].FaceTop + 0.45 * FL;
+    return [{ k: kf, dx: DUO[0].X - F.fc.cx * kf, dy: DUO[0].FaceTop - F.fc.top * kf, face: true },
+            { k: kb, dx: DUO[1].X - B.fc.cx * kb, dy: eye - 0.45 * B.l * kb - B.fc.top * kb, face: true }];
+  }
+  function groupPlacement(id, g) {                                      // 4-5 people
+    var F = faceSize(id); if (!F) return null;
+    var k = FACE_W * g.h / F.w, ex = C.x + g.x * C.r, ey = C.y - g.up * C.r;
+    return { k: k, dx: ex - F.fc.cx * k, dy: ey - (F.fc.top + 0.45 * F.l) * k, face: true };
+  }
+  // the people in name order (front first) = the layers back to front, reversed
+  function placeAll(list) {
+    var people = list.slice().reverse(), n = people.length, out;
+    if (n === 2) out = duoPlacement(people[0].colour, people[1].colour);
+    if (!out) out = people.map(function (L, i) {
+      if (n === 1) return slotPlacement(L.colour, SOLO[0]);
+      if (n === 2) return slotPlacement(L.colour, DUO[i]);
+      if (n === 3) return slotPlacement(L.colour, TRIO[i]);
+      return groupPlacement(L.colour, GROUP[Math.min(n, 5)][Math.min(i, 4)]);
+    });
+    return out.slice().reverse();                                       // back to layer order
+  }
+  // a Snort placement in the tool's own terms (size and pan), with the eyes anchored for the Size slider
+  function applyPlacement(L, pl) {
+    var W = L.colour.width, w = W * pl.k, h = L.colour.height * pl.k, top = C.y - C.r * 1.2;
+    L.zoom = w / (2 * C.r);
+    L.pan = { x: (pl.dx - C.x + w / 2) / PAN_RANGE, y: (pl.dy - top + L.headTop * h) / PAN_RANGE };
+    var F = faceSize(L.colour);
+    L.anchor = F ? { u: F.fc.cx / W, v: (F.fc.top + 0.45 * F.l) / L.colour.height, x: pl.dx + F.fc.cx * pl.k, y: pl.dy + (F.fc.top + 0.45 * F.l) * pl.k } : null;
+  }
+  // Auto levels: after the house look, Blacks and Whites bring the person's darkest 1% to near-black and brightest 1%
+  // near white, only as far as needed (Snort's grayTone does the same)
   var LEVELS = { lo: 12, hi: 238 };
   function personLevels(L) {                                             // p1 / p99 of the person's grey values (sampled)
     var d = L.gray.data, v = [];
@@ -498,61 +545,94 @@
   function autoLevels(L) {
     var lv = personLevels(L); if (!lv) return;
     var best = null, T = {}; TONE_KEYS.forEach(function (k) { T[k] = L[k]; });
-    for (var blk = -30; blk <= 0; blk += 5) for (var wht = -20; wht <= 40; wht += 5) {   // blacks capped at -30: harder crushes noisy hair
+    for (var blk = -30; blk <= 0; blk += 5) for (var wht = -20; wht <= 40; wht += 5) {
       T.blk = blk; T.wht = wht;
       var lo = toneValue(lv.p1, T), hi = toneValue(lv.p99, T);
       var cost = Math.pow(Math.max(0, lo - LEVELS.lo), 2) + Math.pow(Math.max(0, LEVELS.lo - 4 - lo), 2) * 0.5
                + Math.pow(Math.max(0, LEVELS.hi - hi), 2) + Math.pow(Math.max(0, hi - 250), 2) * 2
-               + 0.4 * (blk * blk + wht * wht) / 25;                         // only as far as needed
+               + 0.4 * (blk * blk + wht * wht) / 25;
       if (!best || cost < best.c) best = { c: cost, blk: blk, wht: wht };
     }
     L.blk = best.blk; L.wht = best.wht;
   }
-  function skinBright(L, f) {                                             // median of the brightest channel (R/G/B) on the cheeks and nose
-    var c = L.colour, W = c.width, H = c.height, d = c.data, vals = [];
-    var x0 = Math.min(f.l.x, f.r.x) + Math.abs(f.r.x - f.l.x) * .25, x1 = Math.max(f.l.x, f.r.x) - Math.abs(f.r.x - f.l.x) * .25;
-    var y0 = f.ey + (f.mouth.y - f.ey) * .25, y1 = f.mouth.y - (f.mouth.y - f.ey) * .1;
-    for (var y = Math.round(y0 * H); y < y1 * H; y++) for (var x = Math.round(x0 * W); x < x1 * W; x++) {
-      var i = (y * W + x) * 4; if (d[i + 3] >= 250) vals.push(Math.max(d[i], d[i + 1], d[i + 2]));
-    }
-    if (vals.length < 50) return null;
-    vals.sort(function (a, b) { return a - b; });
-    return vals[Math.floor(vals.length / 2)];
-  }
-  function autoLayer(L, f, i, n) {
-    var slot = n > 1 && GROUP[Math.min(n, 5)] ? GROUP[Math.min(n, 5)][Math.min(i, Math.min(n, 5) - 1)] : null, k = slot ? slot.h : 1;
-    var top = C.y - C.r * 1.2, aspect = L.tone.height / L.tone.width, h;
-    var headN = f.chin - L.headTop, sw = shoulderWidth(L, f);
-    var hHead = headN > 0.05 ? BODY.head * C.r * k / headN                 // photo height that gives the target head size
-                             : AUTO.faceH * C.r * k * 0.96 / Math.max(0.02, f.chin - f.brow);   // no clear hair line: face height
-    if (sw && sw > 0.05) h = Math.exp((1 - BODY.w) * Math.log(hHead) + BODY.w * Math.log(BODY.shoulders * C.r * k / sw * aspect));
-    else h = hHead * BODY.headOnly / 0.96;                                // no measurable shoulders: head only, a bit smaller
-    h *= BODY.size;
-    var w = h / aspect;
-    L.zoom = Math.max(0.5, Math.min(3, w / (2 * C.r))); w = 2 * C.r * L.zoom; h = L.tone.height * (w / L.tone.width);
-    var tx = slot ? C.x + slot.x * C.r : C.x + AUTO.faceDX * C.r, ty = C.y - (slot ? slot.up : AUTO.eyeY) * C.r;
-    L.pan = { x: (tx - C.x + w / 2 - f.fx * w) / PAN_RANGE, y: (ty - top + L.headTop * h - f.ey * h) / PAN_RANGE };
-    L.anchor = { u: f.fx, v: f.ey, x: tx, y: ty };                       // eyes glued to the eye line until the photo is moved
-    TONE_KEYS.forEach(function (k2) { L[k2] = AUTO.look[k2]; }); regray(L);
-    var skin = skinBright(L, f);
-    if (skin !== null && skin < SKIN_REF) L.exp = Math.min(EXP_MAX, Math.round((AUTO.look.exp + (SKIN_REF - skin) * SKIN_GAIN) * 20) / 20);
+  function autoTones(L) {
+    TONE_KEYS.forEach(function (k) { L[k] = AUTO.look[k]; }); regray(L);
     autoLevels(L);
     L.tone.getContext('2d').putImageData(applyTone(L.gray, lut(L)), 0, 0); thumb(L);
   }
+  // returns the names of the layers framed by the outline only (no face found)
+  function autoAll(list) {
+    var pls = placeAll(list), missed = [];
+    list.forEach(function (L, i) { if (pls[i]) { applyPlacement(L, pls[i]); if (!pls[i].face) missed.push(L.name); } else missed.push(L.name); autoTones(L); });
+    return missed;
+  }
   $('auto').addEventListener('click', function () {
     if (!layers.length) return;
-    var btn = $('auto'), msg = $('auto-msg'); btn.disabled = true;
-    msg.textContent = landmarker ? 'Finding faces...' : 'Loading the face finder (first time only)...';
-    getLandmarker().then(function (fl) {
-      var missed = [];
-      layers.forEach(function (L, i) { var f = findFace(fl, L); if (f) autoLayer(L, f, i, layers.length); else missed.push(L.name); });
-      select(active);
-      commit();
-      msg.textContent = missed.length ? 'No face found in ' + missed.join(', ') + '; adjust that one by hand.' : (layers.length > 1 ? 'All layers framed and toned. Fine-tune any layer if needed.' : 'Framed and toned. Fine-tune if needed.') + ' Size keeps the eyes on the eye line until you move the photo.';
-    }).catch(function (e) {
-      msg.textContent = 'The face finder could not load (' + (e && e.message ? e.message : e) + '). Check the connection and try again.';
-    }).then(function () { btn.disabled = !layers.length; });
+    var missed = autoAll(layers);
+    select(active);
+    commit();
+    $('auto-msg').textContent = missed.length ? 'No face found in ' + missed.join(', ') + ': framed by the outline, check it.' : (layers.length > 1 ? 'All layers framed and toned, as Snort does it. Fine-tune any layer if needed.' : 'Framed and toned, as Snort does it. Fine-tune if needed.') + ' Size keeps the eyes on the eye line until you move the photo.';
   });
+
+  // ── edge clean-up, Snort's defringe.go: AI cut-outs often carry a thin bright line along the edge, and long hair
+  // against a light wall a pale haze. Done once per photo, on the full-size picture, before anything else. ──
+  var EDGE_BAND = 3, SOLID = 0.98, BRIGHT_GAP = 0.12, PULL = 6, CHOKE = 0.55;
+  function lum3(r, g, b) { return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+  function defringe(id) {
+    var W = id.width, H = id.height, N = W * H, u8 = id.data, f = new Float32Array(N * 4);
+    for (var i = 0; i < N * 4; i++) f[i] = u8[i] / 255;
+    var FAR = 1 << 20, dist = new Int32Array(N), queue = new Int32Array(N), qn = 0;
+    for (i = 0; i < N; i++) { if (f[i * 4 + 3] < SOLID) { dist[i] = 0; queue[qn++] = i; } else dist[i] = FAR; }
+    for (var qi = 0; qi < qn; qi++) {
+      var j = queue[qi], x = j % W, y = (j - x) / W, dd = dist[j];
+      if (dd >= PULL + EDGE_BAND) continue;
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        var nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        var m = ny * W + nx; if (dist[m] > dd + 1) { dist[m] = dd + 1; queue[qn++] = m; }
+      }
+    }
+    var orig = new Float32Array(f), R = PULL + EDGE_BAND;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      i = y * W + x;
+      if (!(f[i * 4 + 3] > 0.004 && dist[i] <= EDGE_BAND)) continue;
+      var a0 = 0, a1 = 0, a2 = 0, ws = 0;
+      for (dy = -R; dy <= R; dy++) { ny = y + dy; if (ny < 0 || ny >= H) continue;
+        for (dx = -R; dx <= R; dx++) { nx = x + dx; if (nx < 0 || nx >= W) continue;
+          m = ny * W + nx; if (!(dist[m] > EDGE_BAND && dist[m] <= EDGE_BAND + PULL)) continue;
+          var w = 1 / (1 + dx * dx + dy * dy); a0 += orig[m * 4] * w; a1 += orig[m * 4 + 1] * w; a2 += orig[m * 4 + 2] * w; ws += w; } }
+      if (!ws) continue;
+      var in0 = a0 / ws, in1 = a1 / ws, in2 = a2 / ws, a = f[i * 4 + 3], mix = a >= SOLID ? 0.6 : 1;
+      f[i * 4] = f[i * 4] * (1 - mix) + in0 * mix; f[i * 4 + 1] = f[i * 4 + 1] * (1 - mix) + in1 * mix; f[i * 4 + 2] = f[i * 4 + 2] * (1 - mix) + in2 * mix;
+      if (lum3(orig[i * 4], orig[i * 4 + 1], orig[i * 4 + 2]) > lum3(in0, in1, in2) + BRIGHT_GAP) {
+        f[i * 4] = in0; f[i * 4 + 1] = in1; f[i * 4 + 2] = in2;
+        if (dist[i] <= 1) f[i * 4 + 3] = a * CHOKE;
+      }
+    }
+    // fade the haze: see-through wisps further out than the edge band
+    var RH = 14;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      i = y * W + x; a = f[i * 4 + 3];
+      if (a <= 0.004 || a >= 0.9) continue;
+      a0 = a1 = a2 = ws = 0;
+      for (dy = -RH; dy <= RH; dy += 2) { ny = y + dy; if (ny < 0 || ny >= H) continue;
+        for (dx = -RH; dx <= RH; dx += 2) { nx = x + dx; if (nx < 0 || nx >= W) continue;
+          m = ny * W + nx; if (orig[m * 4 + 3] < SOLID) continue;
+          w = 1 / (1 + dx * dx + dy * dy); a0 += orig[m * 4] * w; a1 += orig[m * 4 + 1] * w; a2 += orig[m * 4 + 2] * w; ws += w; } }
+      var lp = lum3(f[i * 4], f[i * 4 + 1], f[i * 4 + 2]), has = ws > 0, li = has ? lum3(a0 / ws, a1 / ws, a2 / ws) : 0;
+      if (has && lp <= li + BRIGHT_GAP) continue;                         // as light as the hair next to it: keep
+      if (a < 0.25 && lp > 0.45) f[i * 4 + 3] = 0;                        // a faint, light wisp: the wall, not hair
+      else if (has) { f[i * 4] = a0 / ws; f[i * 4 + 1] = a1 / ws; f[i * 4 + 2] = a2 / ws; f[i * 4 + 3] = a * 0.4; }
+      else if (lp > 0.7) f[i * 4 + 3] = a * 0.4;
+    }
+    for (i = 0; i < N * 4; i++) u8[i] = Math.round(Math.max(0, Math.min(1, f[i])) * 255);
+    return id;
+  }
+  // does the person run off the photo's bottom edge (a cut torso)? then the card continues it down (Snort's extendBottom)
+  function bottomSolid(id) {
+    var d = id.data, W = id.width, y = id.height - 1, n = 0;
+    for (var x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] / 255 > 0.5) n++;
+    return n >= W / 10;
+  }
 
   // ── batch export (Marek 2026-10-06): up to 10 photos, Auto on each, one zip, no preview ──
   var BATCH_MAX = 10, batch = [];
@@ -600,15 +680,10 @@
   async function batchRun(mode) {                                       // mode 'zip' (download) or 'send' (to the site via the inbox)
     var go = $('bx-go'), msg = $('bx-msg'), out = [], report = [], used = {};
     go.disabled = true; $('bx-send').disabled = true; $('bx-new').hidden = true; $('bx-thumbs').innerHTML = '';
-    var fl = null;
-    try { msg.textContent = landmarker ? 'Starting...' : 'Loading the face finder (first time only)...'; fl = await getLandmarker(); }
-    catch (e) { msg.textContent = 'The face finder could not load, so every photo gets the default framing. '; }
     for (var i = 0; i < batch.length; i++) {
       var b = batch[i]; b.state = 'working...'; b.cls = ''; batchList(); msg.textContent = 'Photo ' + (i + 1) + ' of ' + batch.length + '...';
       try {
-        var img = await loadImg(b.file), L = makeLayer(img, b.file.name), f = fl ? findFace(fl, L) : null;
-        if (f) autoLayer(L, f, 0, 1);
-        else { TONE_KEYS.forEach(function (k) { L[k] = AUTO.look[k]; }); }               // no face: default framing, house tones
+        var img = await loadImg(b.file), L = makeLayer(img, b.file.name), f = autoAll([L]).length === 0;   // Snort's Auto
         var base = b.file.name.replace(/\.[^.]+$/, ''), name = base + '.png', n = 2;
         while (used[name.toLowerCase()]) name = base + ' (' + (n++) + ').png';
         used[name.toLowerCase()] = true;
@@ -617,8 +692,8 @@
         ti.src = render(200, [L]).toDataURL('image/png'); cap.textContent = base; th.appendChild(ti); th.appendChild(cap);
         if (!f) th.className = 'warn';
         $('bx-thumbs').appendChild(th);
-        b.state = f ? 'done' : 'no face: default framing'; b.cls = f ? 'ok' : 'warn';
-        report.push((f ? 'OK       ' : 'NO FACE  ') + name + (f ? '  (size ' + L.zoom.toFixed(2) + 'x, exposure ' + (L.exp > 0 ? '+' : '') + L.exp.toFixed(2) + ')' : '  - default framing, adjust by hand'));
+        b.state = f ? 'done' : 'no face: framed by the outline'; b.cls = f ? 'ok' : 'warn';
+        report.push((f ? 'OK       ' : 'NO FACE  ') + name + (f ? '  (size ' + L.zoom.toFixed(2) + 'x)' : '  - no face: framed by the outline, check it'));
         URL.revokeObjectURL(img.src);
       } catch (e) {
         b.state = 'could not be read'; b.cls = 'warn'; report.push('ERROR    ' + b.file.name + '  - could not be read');
@@ -930,7 +1005,7 @@
   });
 
   select(-1); commit(); ghRefresh();
-  window.__headshot = { sendFiles: sendFiles, ghSet: ghSet, findFace: findFace, skinMedian: skinMedian, skinBright: skinBright, undo: undo, redo: redo, commit: commit, batchAdd: batchAdd, batchRun: batchRun, makeZip: makeZip, getLandmarker: getLandmarker, load: load, addFiles: addFiles, select: select, move: move, remove: remove, setPan: setPan, render: render, layers: layers };   // for automated checks
+  window.__headshot = { sendFiles: sendFiles, ghSet: ghSet, autoAll: autoAll, placeAll: placeAll, faceSize: faceSize, defringe: defringe, undo: undo, redo: redo, commit: commit, batchAdd: batchAdd, batchRun: batchRun, makeZip: makeZip, load: load, addFiles: addFiles, select: select, move: move, remove: remove, setPan: setPan, render: render, layers: layers };   // for automated checks
 })();
 </script>
 </body>
