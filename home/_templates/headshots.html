@@ -301,8 +301,8 @@
     return Math.max(0, Math.min(1, l)) * 255;
   }
   function lut(L) {
-    var t = new Uint8ClampedArray(256);
-    for (var v = 0; v < 256; v++) t[v] = Math.round(toneValue(v, L));
+    var t = new Uint8ClampedArray(256), knee = L.knee == null ? 1 : L.knee;
+    for (var v = 0; v < 256; v++) t[v] = Math.round(curveValue(v, L, knee));
     return t;
   }
   function applyTone(id, t) {
@@ -371,14 +371,20 @@
       if (L.bottom && p.y + p.h < SIZE && p.y + p.h >= C.y + C.r - MAX_STRETCH) pg.drawImage(sm, 0, sm.height - 1, sm.width, 1, p.x * k, (p.y + p.h) * k - 1, p.w * k, (SIZE - p.y - p.h) * k + 1);
     });
     lastShort = torsoShort(pg, k);
-    var Cc = layer(size), cg = Cc.getContext('2d');                     // the circle with the people cut out of it
-    if (hasCircle) cg.drawImage(circle, 0, 0, size, size);
-    cg.globalCompositeOperation = 'destination-out'; cg.drawImage(P, 0, 0);
-    var M = layer(size), mg = M.getContext('2d');                       // mask: circle alpha + above the cutoff line
-    if (hasCircle) mg.drawImage(circle, 0, 0, size, size); else { mg.beginPath(); mg.arc(C.x * k, C.y * k, C.r * k, 0, Math.PI * 2); mg.fill(); }
-    mg.fillStyle = '#000'; mg.fillRect(0, 0, size, Math.round((C.y - CUT * 2 * C.r) * k));
-    pg.globalCompositeOperation = 'destination-in'; pg.drawImage(M, 0, 0);
-    g.drawImage(Cc, 0, 0); g.drawImage(P, 0, 0);
+    // Snort's blend, per pixel: the people masked by the circle's alpha (free above the cutoff line); the circle fills
+    // only what they leave uncovered. Inside the circle a soft edge sits on the full circle (no see-through line around a
+    // person, Marek 2026-12-01); on the circle's own rim the colour comes from the people only (no orange line).
+    var Cc = layer(size), cg = Cc.getContext('2d');
+    if (hasCircle) cg.drawImage(circle, 0, 0, size, size); else { cg.fillStyle = '#888'; cg.beginPath(); cg.arc(C.x * k, C.y * k, C.r * k, 0, Math.PI * 2); cg.fill(); }
+    var pd = pg.getImageData(0, 0, size, size), cd = cg.getImageData(0, 0, size, size).data, od = g.createImageData(size, size), o = od.data, q = pd.data;
+    var cutY = (C.y - CUT * 2 * C.r) * k;
+    for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+      var j = (y * size + x) * 4, ca = cd[j + 3] / 255, m = y < cutY ? 1 : ca, pa = q[j + 3] / 255 * m, cb = Math.max(0, ca - pa), oa = pa + cb;
+      if (oa <= 0) continue;
+      for (var ch = 0; ch < 3; ch++) o[j + ch] = (q[j + ch] * pa + cd[j + ch] * cb) / oa;
+      o[j + 3] = oa * 255;
+    }
+    g.putImageData(od, 0, 0);
   }
   // eye-level guide, preview only (never in the download): a blue line across the whole image 0.668 r above the circle's
   // centre (the After Effects guide's y 350-352 on the PLATFORMday circle), labelled EYE LEVEL on the right (Marek 2026-10-06)
@@ -568,9 +574,56 @@
     }
     L.blk = best.blk; L.wht = best.wht;
   }
+  // Tone proposal E (Marek 2026-12-01), Snort's toneE: darker skin gets its shadows lifted, some more exposure and a
+  // little contrast, with deeper blacks; light skin stays at the house look. Guardrails only pull back: the person's
+  // brightest 1% at most 245 and at most 1% pure white (first a soft roll-off above 220, L.knee, so white shirts keep
+  // their folds and faces are untouched), at most 3% pure black, the face's median grey at most 195.
+  var KNEE_AT = 220;
+  function curveValue(v, T, knee) { var o = toneValue(v, T); return o > KNEE_AT && knee < 1 ? KNEE_AT + (o - KNEE_AT) * knee : o; }
+  function faceGreys(id) {                                              // face skin greys + median of the brightest channel
+    var fc = findSkinFace(id); if (!fc) return { grey: [], skin: 0 };
+    var d = id.data, W = id.width, H = id.height, grey = [], bright = [];
+    var x0 = Math.floor(fc.cx - 0.3 * fc.width), x1 = Math.floor(fc.cx + 0.3 * fc.width), y0 = Math.floor(fc.top + 0.35 * fc.width), y1 = Math.floor(fc.top + 0.9 * fc.width);
+    for (var y = Math.max(0, y0); y < y1 && y < H; y += 2) for (var x = Math.max(0, x0); x < x1 && x < W; x += 2) {
+      var i = (y * W + x) * 4;
+      if (d[i + 3] / 255 > 0.98 && isSkin(d, i)) { grey.push(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]); bright.push(Math.max(d[i], d[i + 1], d[i + 2])); }
+    }
+    if (!bright.length) return { grey: [], skin: 0 };
+    bright.sort(function (a, b) { return a - b; });
+    return { grey: grey, skin: bright[Math.floor(bright.length / 2)] };
+  }
+  function levelsE(person, T) {
+    if (person.length < 200) return;
+    var s = person.slice().sort(function (a, b) { return a - b; }), p1 = s[Math.floor(0.01 * (s.length - 1))], p99 = s[Math.floor(0.99 * (s.length - 1))];
+    var best = Infinity, bb = T.blk, bw = T.wht, sq = function (v) { return v * v; };
+    for (var blk = -50; blk <= 0; blk += 5) for (var wht = -20; wht <= 40; wht += 5) {
+      T.blk = blk; T.wht = wht;
+      var a = toneValue(p1, T), b = toneValue(p99, T);
+      var c = sq(Math.max(0, a - 4)) + sq(Math.max(0, 1 - a)) * 0.5 + sq(Math.max(0, 238 - b)) + sq(Math.max(0, b - 250)) * 2 + 0.25 * (blk * blk + wht * wht) / 25;
+      if (c < best) { best = c; bb = blk; bw = wht; }
+    }
+    T.blk = bb; T.wht = bw;
+  }
   function autoTones(L) {
-    TONE_KEYS.forEach(function (k) { L[k] = AUTO.look[k]; }); regray(L);
-    autoLevels(L);
+    TONE_KEYS.forEach(function (k) { L[k] = AUTO.look[k]; }); L.flt = 0; regray(L);
+    var c = L.colour.data, person = [];
+    for (var i = 0; i < c.length; i += 4 * 5) if (c[i + 3] / 255 >= 0.98) person.push(0.2126 * c[i] + 0.7152 * c[i + 1] + 0.0722 * c[i + 2]);
+    var fg = faceGreys(L.colour), lift = fg.skin > 0 && fg.skin < 175 ? 175 - fg.skin : 0;
+    L.exp = Math.min(0.7, 0.3 + lift * 0.006); L.sha = Math.min(60, 20 + lift * 0.6); L.con = 10;
+    levelsE(person, L);
+    var knee = 1;
+    var outOf = function (v) { return curveValue(v, L, knee); };
+    for (var it = 0; it < 120; it++) {
+      var o = person.map(outOf).sort(function (a, b) { return a - b; }), n = o.length || 1, hi = 0, lo = 0;
+      o.forEach(function (v) { if (v >= 252) hi++; if (v <= 3) lo++; });
+      var p99 = o.length ? o[Math.floor(0.99 * (o.length - 1))] : 0, hot = hi / n > 0.01 || p99 > 245;
+      var fo = fg.grey.map(outOf).sort(function (a, b) { return a - b; }), faceHot = fo.length > 0 && fo[Math.floor(fo.length / 2)] > 195;
+      if (hot && knee > 0.3) knee -= 0.05;
+      else if ((hot || faceHot) && L.exp > 0) L.exp -= 0.05;
+      else if (lo / n > 0.03) L.blk += 5;
+      else break;
+    }
+    L.knee = knee;
     L.tone.getContext('2d').putImageData(applyTone(L.gray, lut(L)), 0, 0); thumb(L);
   }
   // returns the names of the layers framed by the outline only (no face found)
@@ -592,9 +645,33 @@
   // against a light wall a pale haze. Done once per photo, on the full-size picture, before anything else. ──
   var EDGE_BAND = 3, SOLID = 0.98, BRIGHT_GAP = 0.12, PULL = 6, CHOKE = 0.55;
   function lum3(r, g, b) { return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+  // Snort's smoothOutline: the AI's mask is a polygon of straight runs with corners; blur the alpha (3 px at 2048) and
+  // pull it back to a thin edge, so corners turn into curves. Thin detail away from the body mass (hair) keeps its alpha.
+  var OUTLINE_SIGMA = 3.0, OUTLINE_GAIN = 2.2, STRAND_MASS = 0.25;
+  function gaussBlur(src, W, H, sigma) {
+    var r = Math.ceil(3 * sigma), k = new Float32Array(2 * r + 1), sum = 0, i, x, y, v, j;
+    for (i = -r; i <= r; i++) { k[i + r] = Math.exp(-(i * i) / (2 * sigma * sigma)); sum += k[i + r]; }
+    for (i = 0; i < k.length; i++) k[i] /= sum;
+    var tmp = new Float32Array(W * H), out = new Float32Array(W * H);
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) { v = 0; for (i = -r; i <= r; i++) { j = Math.min(W - 1, Math.max(0, x + i)); v += src[y * W + j] * k[i + r]; } tmp[y * W + x] = v; }
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) { v = 0; for (i = -r; i <= r; i++) { j = Math.min(H - 1, Math.max(0, y + i)); v += tmp[j * W + x] * k[i + r]; } out[y * W + x] = v; }
+    return out;
+  }
+  function smoothOutline(f, W, H) {
+    var sigma = OUTLINE_SIGMA * Math.max(W, H) / 2048; if (sigma < 0.8) return;
+    var a = new Float32Array(W * H), i;
+    for (i = 0; i < a.length; i++) a[i] = f[i * 4 + 3];
+    var b = gaussBlur(a, W, H, sigma);
+    for (i = 0; i < a.length; i++) {
+      var sm = Math.max(0, Math.min(1, (b[i] - 0.5) * OUTLINE_GAIN + 0.5));
+      if (a[i] > sm + 0.3 && b[i] < STRAND_MASS) continue;
+      f[i * 4 + 3] = sm;
+    }
+  }
   function defringe(id) {
     var W = id.width, H = id.height, N = W * H, u8 = id.data, f = new Float32Array(N * 4);
     for (var i = 0; i < N * 4; i++) f[i] = u8[i] / 255;
+    smoothOutline(f, W, H);
     var FAR = 1 << 20, dist = new Int32Array(N), queue = new Int32Array(N), qn = 0;
     for (i = 0; i < N; i++) { if (f[i * 4 + 3] < SOLID) { dist[i] = 0; queue[qn++] = i; } else dist[i] = FAR; }
     for (var qi = 0; qi < qn; qi++) {
@@ -943,7 +1020,7 @@
   });
   $('reset').addEventListener('click', function () {
     var L = cur(); if (!L) return;
-    L.anchor = null; sliders.forEach(function (r) { r.value = r.dataset.default; }); fromSliders(); L.pan = { x: 0, y: 0 }; knobAt(L.pan); readouts(); retone(); commit();
+    L.anchor = null; L.knee = 1; sliders.forEach(function (r) { r.value = r.dataset.default; }); fromSliders(); L.pan = { x: 0, y: 0 }; knobAt(L.pan); readouts(); retone(); commit();
   });
 
   // joystick (as on the community hero page): the knob's place is the selected layer's offset, -1..1 = ±370 px
@@ -981,7 +1058,7 @@
   // released or reset, a joystick or photo drag, Auto, Reset layer, photos added, a layer removed or moved, the file name.
   // A step remembers which layers are in which order and every layer's settings (not the pictures themselves).
   var hist = [], hpos = -1, HMAX = 100, restoring = false;
-  function settingsOf(L) { var o = { zoom: L.zoom, pan: { x: L.pan.x, y: L.pan.y }, anchor: L.anchor || null }; TONE_KEYS.forEach(function (k) { o[k] = L[k]; }); return o; }
+  function settingsOf(L) { var o = { zoom: L.zoom, pan: { x: L.pan.x, y: L.pan.y }, anchor: L.anchor || null, knee: L.knee == null ? 1 : L.knee }; TONE_KEYS.forEach(function (k) { o[k] = L[k]; }); return o; }
   function snap() { return { list: layers.map(function (L) { return { L: L, s: settingsOf(L) }; }), active: active, name: $('name').value, nameTouched: nameTouched }; }
   function sameSnap(a, b) {
     if (!a || !b || a.list.length !== b.list.length || a.name !== b.name) return false;
@@ -998,7 +1075,7 @@
     layers.length = 0;
     st.list.forEach(function (e) {
       var L = e.L, before = JSON.stringify(TONE_KEYS.map(function (k) { return L[k]; }));
-      L.zoom = e.s.zoom; L.pan = { x: e.s.pan.x, y: e.s.pan.y }; L.anchor = e.s.anchor; TONE_KEYS.forEach(function (k) { L[k] = e.s[k]; });
+      L.zoom = e.s.zoom; L.pan = { x: e.s.pan.x, y: e.s.pan.y }; L.anchor = e.s.anchor; L.knee = e.s.knee == null ? 1 : e.s.knee; TONE_KEYS.forEach(function (k) { L[k] = e.s[k]; });
       if (JSON.stringify(TONE_KEYS.map(function (k) { return L[k]; })) !== before) { regray(L); L.tone.getContext('2d').putImageData(applyTone(L.gray, lut(L)), 0, 0); }
       layers.push(L);
     });
