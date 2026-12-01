@@ -30,7 +30,10 @@ def event_over(folder, meta):
     except ValueError:
         return False
     tz = start.tzinfo or datetime.timezone.utc
-    days = max(1, int(meta.get('days') or 1))
+    try:
+        days = max(1, int(meta.get('days') or 1))
+    except (TypeError, ValueError):
+        days = 1
     ends = datetime.datetime.combine(start.date() + datetime.timedelta(days=days), datetime.time(0, 0), tz)
     return datetime.datetime.now(tz) >= ends + datetime.timedelta(hours=24)
 
@@ -50,14 +53,56 @@ def mark_after(meta_path):
         f.write(''.join(out).encode('utf-8'))
 
 
+def twin_folders():
+    """PEC's twins (twins.yml): llmday archives them and twin sync moves PEC's copy after it, so they are left alone here."""
+    p = os.path.join(ROOT, 'twins.yml')
+    if not os.path.exists(p):
+        return set()
+    with open(p, encoding='utf-8') as f:
+        rows = yaml.safe_load(f) or []
+    return {str(r.get('folder') or r.get('source') or '') for r in rows if isinstance(r, dict)}
+
+
+def fold_strays(dry):
+    """A late upload into an archived event's old path (web upload, a tool's cached path) recreates a top-level
+    folder with no metadata.yml next to its past/ twin, and the Makefile then stops every build. Its files are the
+    newer ones: move them into past/<folder>, overwriting."""
+    moved = []
+    for d in sorted(glob.glob(os.path.join(ROOT, '20*'))):
+        folder = os.path.basename(d)
+        if not os.path.isdir(d) or os.path.exists(os.path.join(d, 'metadata.yml')):
+            continue
+        if not os.path.exists(os.path.join(ROOT, 'past', folder, 'metadata.yml')):
+            continue
+        files = subprocess.run(['git', 'ls-files', '-z', folder], cwd=ROOT, capture_output=True, check=True).stdout.split(b'\0')
+        files = [f.decode() for f in files if f]
+        print(('would fold' if dry else 'folding') + ' %d late file(s) from %s into past/%s' % (len(files), folder, folder))
+        if dry:
+            continue
+        for f in files:
+            dst = 'past/' + f
+            os.makedirs(os.path.dirname(os.path.join(ROOT, dst)), exist_ok=True)
+            subprocess.run(['git', 'mv', '-f', f, dst], cwd=ROOT, check=True)
+        subprocess.run(['git', 'add', '-A', '--', 'past/' + folder], cwd=ROOT, check=True)
+        for root, dirs, names in os.walk(d, topdown=False):   # the Makefile stops on any folder left at the top
+            if not names and not os.listdir(root):
+                os.rmdir(root)
+        moved.append(folder)
+    return moved
+
+
 def main():
     dry = '--dry-run' in sys.argv
     mark = '--mark-after' in sys.argv
+    fold_strays(dry)
+    twins = twin_folders()
     over = []
     for meta_path in sorted(glob.glob(os.path.join(ROOT, '20*', 'metadata.yml'))):
         with open(meta_path, encoding='utf-8') as f:
             meta = yaml.safe_load(f) or {}
         folder = os.path.basename(os.path.dirname(meta_path))
+        if folder in twins:
+            continue
         if event_over(folder, meta):
             over.append(folder)
     if not over:
