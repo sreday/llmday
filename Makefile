@@ -3,7 +3,9 @@
 # so all events and home are built side by side in .build/ - hard links of their folders (no extra disk) plus links to
 # the shared root items. Nothing inside an event folder depends on where it lives, a past event keeps every feature
 # (edit it in past/, it is rebuilt on every deploy) and the URLs never change: the output still goes to static/<event>/
-events := $(wildcard 20*) $(notdir $(wildcard past/20*))
+# REUSE (2026-12-03): finished events whose inputs did not change are not built - the deploy keeps their live folder
+# (_build/fingerprint.py; empty unless the workflow sets it). They are still staged: other events read their data.
+events := $(filter-out $(REUSE),$(wildcard 20*) $(notdir $(wildcard past/20*)))
 
 generate:
 	@$(MAKE) --no-print-directory stage
