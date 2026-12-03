@@ -6,6 +6,9 @@ sites, not even by themselves). Drops columns with an empty header or one naming
 address or phone number typed into another cell (same pattern as generate.py's undox).
 
   python3 _build/scrub_csv.py <in.csv> <out.csv>
+  python3 _build/scrub_csv.py --in-place <a.csv> <b.csv> ...   the repo's own sheets (2026-12-03): a web upload that
+      brought the sheet's contact column along is cleaned in the repo too, by the deploy, and committed back.
+      Prints one line per cleaned file (names and counts only, never the details themselves).
 """
 import csv, io, re, sys
 
@@ -33,6 +36,17 @@ def scrub(text):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == '--in-place':
+        for path in sys.argv[2:]:
+            with open(path, encoding='utf-8-sig', newline='') as f:
+                text = f.read()
+            clean = scrub(text)
+            if clean != text:
+                with open(path, 'w', encoding='utf-8', newline='') as f:
+                    f.write(clean)
+                print("scrub_csv: private details removed from %s (%d column(s), %d cell value(s))" % (
+                    path, len(text.split('\n', 1)[0].split(',')) - len(clean.split('\n', 1)[0].split(',')), len(DOX.findall(text))))
+        sys.exit(0)
     src, dst = sys.argv[1], sys.argv[2]
     with open(src, encoding='utf-8-sig', newline='') as f:   # newline='': keep CRLF files CRLF
         text = f.read()

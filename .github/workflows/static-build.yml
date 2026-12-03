@@ -95,6 +95,28 @@ jobs:
           done
           exit 1
 
+      # Nobody gets doxxed, not even by an upload (rule 2026-11-18; 2026-12-03): a sheet uploaded on github.com with its
+      # contact column is cleaned here before anything is built, and the clean file is committed back to main (workflow
+      # token: no new build). The upload's own commit still holds the column until the history is cleaned: the warning says so.
+      - name: Private details out of uploaded sheets
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          git ls-files -z '*_db/talks.csv' | xargs -0 python3 _build/scrub_csv.py --in-place
+          changed=$(git diff --name-only -- '*_db/talks.csv')
+          [ -z "$changed" ] && exit 0
+          n=$(echo "$changed" | wc -l | tr -d ' ')
+          echo "::warning::Contact details arrived in $n uploaded sheet(s) and were removed from the files; the upload commit still holds them until the history is cleaned"
+          echo "### Contact details removed from $n uploaded sheet(s) - history clean-up needed" >> $GITHUB_STEP_SUMMARY
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Remove contact details from $n uploaded sheet(s)" -- $changed
+          for i in 1 2 3; do
+            git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1
+
       - name: Build 🔧
         env:
           LUMA_API_KEYS: ${{ secrets.LUMA_API_KEYS }}   # one or more Luma calendar keys, comma-separated; /status/ registrations
