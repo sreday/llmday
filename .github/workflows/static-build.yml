@@ -9,6 +9,13 @@ name: Build and Deploy
 # That's all. The site redeploys with the old action a few minutes later. Change it back to 'true' to undo.
 env:
   FAST_DEPLOY: 'true'
+  # ── FINISHED EVENTS ARE NOT REBUILT WHEN NOTHING THEY ARE MADE OF CHANGED (_build/fingerprint.py) ────────
+  #   'shadow'  every event is still built; the run summary says which finished events it WOULD have kept, and
+  #             checks that each of those came out identical to the live site (the trial week, from 2026-12-03)
+  #   'true'    unchanged finished events are kept from the live site as they are (the nightly build still
+  #             rebuilds everything and checks them)
+  #   'false'   off: everything is built, nothing is checked. Safe to set at any time.
+  REUSE_EVENTS: 'shadow'
 
 on:
   push:
@@ -117,11 +124,27 @@ jobs:
           done
           exit 1
 
+      - name: Which finished events changed
+        id: plan
+        if: env.FAST_DEPLOY == 'true'
+        continue-on-error: true   # on any trouble nothing is reused: everything is built, as before
+        env:
+          PAGES_GIT_DIR: ${{ runner.temp }}/pages/.git
+          CLEAR_CACHE: ${{ inputs.clear_cache }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          GH_PAGES_TOKEN: ${{ github.token }}
+        run: |
+          git init -q "$RUNNER_TEMP/pages"
+          git --git-dir="$PAGES_GIT_DIR" remote add origin "https://x-access-token:${GH_PAGES_TOKEN}@github.com/${{ github.repository }}.git"
+          git --git-dir="$PAGES_GIT_DIR" fetch -q --filter=blob:none --depth=1 origin gh-pages || true   # folder ids only, no files
+          python3 _build/fingerprint.py plan
+
       - name: Build 🔧
         env:
           LUMA_API_KEYS: ${{ secrets.LUMA_API_KEYS }}   # one or more Luma calendar keys, comma-separated; /status/ registrations
           WAITLIST_FEED: ${{ secrets.WAITLIST_FEED }}   # "Speaker waitlist" script exec URL + ?list=1&token=...; /status/ Waitlist tab
           COMMUNITYHERO_FEED: ${{ secrets.COMMUNITYHERO_FEED }}   # "Community hero" script exec URL + ?list=1&token=...; /status/ Heroes tab
+          REUSE: ${{ steps.plan.outputs.reuse }}   # finished events kept from the live site (empty in 'shadow')
         run: |
           make clean
           make -j4 generate   # 4 events at a time (the runner has 4 cores); each builds in its own folder
@@ -165,6 +188,13 @@ jobs:
         continue-on-error: true   # report only: lists first-view/full-scroll bytes and any missing files
         run: python _build/page_weight.py static/index.html static/20*/index.html
 
+      - name: Fingerprints for the live site
+        if: env.FAST_DEPLOY == 'true'
+        continue-on-error: true
+        env:
+          PAGES_GIT_DIR: ${{ runner.temp }}/pages/.git
+        run: python3 _build/fingerprint.py finish
+
       - name: Did the cache change
         id: cache
         if: always()
@@ -202,7 +232,7 @@ jobs:
           export GIT_DIR=$RUNNER_TEMP/pages/.git GIT_WORK_TREE=$PWD/static GIT_INDEX_FILE=$RUNNER_TEMP/pages.index
           git init -q "$RUNNER_TEMP/pages"
           printf '.github/\n.ssh/\n' > "$GIT_DIR/info/exclude"   # left out, as the old deploy action did
-          git remote add origin "https://x-access-token:${GH_PAGES_TOKEN}@github.com/${{ github.repository }}.git"
+          git remote add origin "https://x-access-token:${GH_PAGES_TOKEN}@github.com/${{ github.repository }}.git" 2>/dev/null || true   # the plan step may have made it
           old=""
           if git fetch -q --filter=blob:none --depth=1 origin gh-pages; then old=$(git rev-parse FETCH_HEAD); fi
           git -c core.looseCompression=0 add -A   # stored uncompressed on this throwaway machine (the push still compresses):
@@ -210,7 +240,9 @@ jobs:
           if [ ! -e static/CNAME ] && [ -n "$old" ] && cname=$(git rev-parse -q --verify "$old:CNAME"); then
             git update-index --add --cacheinfo "100644,$cname,CNAME"
           fi
-          tree=$(git write-tree)
+          PAGES_GIT_DIR=$GIT_DIR python3 _build/fingerprint.py graft   # finished events kept from the live site (none in 'shadow')
+          tree=$(git write-tree --missing-ok)   # kept folders are listed by id only: their files were never downloaded
+          PAGES_GIT_DIR=$GIT_DIR python3 _build/fingerprint.py referee "$old" "$tree" || true
           echo "site=$(git show :CNAME 2>/dev/null | head -1 | tr -d '[:space:]')" >> $GITHUB_OUTPUT
           echo "built=$(python3 -c "import json; print(json.load(open('static/build.json'))['time'])")" >> $GITHUB_OUTPUT
           if [ -n "$old" ] && [ "$tree" = "$(git rev-parse "$old^{tree}")" ]; then echo "Nothing changed: the live site is already this build"; exit 0; fi
@@ -240,12 +272,12 @@ jobs:
   # nothing (the usual case, and always after that extra deploy) it stops there
   # Landed check (2026-12-03): "it built" is not "it is live". After the deploy this asks the real site for its
   # build.json until it shows this build (or a newer one: a later deploy overtook it), and says so in the run summary.
-  # Red when the site still shows an older build after 5 minutes. Its own small job: it never holds the deploy queue.
+  # Red when the site still shows an older build after 14 minutes. Its own small job: it never holds the deploy queue.
   landed:
     needs: build-and-deploy
     if: needs.build-and-deploy.outputs.site != '' && needs.build-and-deploy.outputs.built != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 16
     steps:
       - name: Is this build live
         env:
@@ -256,7 +288,7 @@ jobs:
           import json, os, sys, time, urllib.request
           site, built, sha = os.environ["SITE"], int(os.environ["BUILT"]), os.environ["GITHUB_SHA"][:10]
           t0, live, seen = time.time(), None, "nothing"
-          while time.time() - t0 < 300:
+          while time.time() - t0 < 840:   # GitHub's own publishing takes ~4 min on SREday (2.4 GB), up to 10
               try:
                   req = urllib.request.Request("https://%s/build.json?t=%d" % (site, time.time() * 1000), headers={"Cache-Control": "no-cache", "User-Agent": "Mozilla/5.0 (deploy landed check)"})   # the default Python signature gets a 403
                   live = json.load(urllib.request.urlopen(req, timeout=10))

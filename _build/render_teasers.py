@@ -306,6 +306,7 @@ def main():
     cached_only = "--cached-only" in sys.argv
     jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 1
     missing_total = 0
+    missing_by_event = {}   # --cached-only: fingerprint.py records a finished event's folder only when it lacks no picture
     cached_new = 0     # pictures drawn AND saved to the cache: only these may queue another deploy (no loop on an uncachable card)
     chrome = find_chrome()
     if not chrome:
@@ -357,6 +358,7 @@ def main():
                     missing.append(i)
             if cached_only:          # the deploy: what is not cached yet stays absent, the render job draws it
                 missing_total += len(missing)
+                missing_by_event[event] = missing_by_event.get(event, 0) + len(missing)
                 total += done
                 reused_total += reused
                 print("render_teasers %s: %d/%d %s pictures from cache, %d left for the render job" % (event, done, len(files), kind["name"], len(missing)))
@@ -408,6 +410,10 @@ def main():
     if os.environ.get("GITHUB_OUTPUT"):   # the render job queues one more deploy only when it drew something
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write("rendered=%d\nmissing=%d\n" % (cached_new, missing_total))
+    if cached_only and os.path.isdir(os.path.join(".build", ".fp")):
+        import json
+        with open(os.path.join(".build", ".fp", "teasers-missing.json"), "w", encoding="utf-8") as f:
+            json.dump(missing_by_event, f, sort_keys=True)
     if "--prune" in sys.argv and os.path.isdir(CACHE_DIR):
         # Drop entries unused for PRUNE_DAYS, not merely unused by this run: while GitHub rolls out a new
         # runner image, runs alternate between Chrome versions and both sets of entries must survive.

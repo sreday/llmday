@@ -334,6 +334,12 @@ for _upcoming, _key in ((True, "events"), (False, "events_past")):
                             "upcoming": 1 if _upcoming else 0, "order": len(_idx_events)})
         _idx_pages[_f] = sorted(os.path.basename(_p) for _p in glob.glob("../" + _f + "/static/*.html")
                                 if os.path.basename(_p).lower() != "index.html")
+        if not _idx_pages[_f]:   # a finished event kept from the live site was not built: its page list comes from there
+            try:
+                with open("../.fp/pages.json", encoding="utf-8") as _rp:
+                    _idx_pages[_f] = _json404.load(_rp).get(_f, [])
+            except (OSError, ValueError):
+                pass
 with open(BASE_FOLDER + "/404-index.json", "w", encoding="utf-8") as f:
     _json404.dump({"events": _idx_events, "pages": _idx_pages, "site": ["/", "/host/", "/ambassadorship/"]}, f,
                   ensure_ascii=False, separators=(",", ":"))
