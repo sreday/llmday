@@ -40,6 +40,8 @@ jobs:
     timeout-minutes: 15   # deploys queue now: a hung one must not hold the site for GitHub's default 6 hours
     outputs:
       missing: ${{ steps.teasers.outputs.missing }}   # pictures not in the cache yet: the render job runs only when there are some
+      site: ${{ steps.deploy.outputs.site }}     # the site's domain and this build's time, for the "landed" check below
+      built: ${{ steps.deploy.outputs.built }}
     steps:
       - name: Start the clock
         run: echo "T0=$(date +%s)" >> $GITHUB_ENV
@@ -171,6 +173,7 @@ jobs:
       # FAST_DEPLOY at the top of this file switches between this step and the old one below.
       - name: Deploy 🚀
         if: env.FAST_DEPLOY == 'true'
+        id: deploy
         env:
           GH_PAGES_TOKEN: ${{ github.token }}
         run: |
@@ -186,6 +189,8 @@ jobs:
             git update-index --add --cacheinfo "100644,$cname,CNAME"
           fi
           tree=$(git write-tree)
+          echo "site=$(git show :CNAME 2>/dev/null | head -1 | tr -d '[:space:]')" >> $GITHUB_OUTPUT
+          echo "built=$(python3 -c "import json; print(json.load(open('static/build.json'))['time'])")" >> $GITHUB_OUTPUT
           if [ -n "$old" ] && [ "$tree" = "$(git rev-parse "$old^{tree}")" ]; then echo "Nothing changed: the live site is already this build"; exit 0; fi
           commit=$(git -c user.name="${{ github.actor }}" -c user.email="${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com" \
             commit-tree "$tree" -m "Deploying to gh-pages from @ ${{ github.repository }}@${{ github.sha }} 🚀")
@@ -211,6 +216,47 @@ jobs:
   # the pictures, after the deploy (Marek 2026-10-09): real Chrome draws what the deploy did not have - new or changed cards
   # only, 4 at a time, slime-checked - saves them to the cache and queues one more deploy to publish them; when it drew
   # nothing (the usual case, and always after that extra deploy) it stops there
+  # Landed check (2026-12-03): "it built" is not "it is live". After the deploy this asks the real site for its
+  # build.json until it shows this build (or a newer one: a later deploy overtook it), and says so in the run summary.
+  # Red when the site still shows an older build after 5 minutes. Its own small job: it never holds the deploy queue.
+  landed:
+    needs: build-and-deploy
+    if: needs.build-and-deploy.outputs.site != '' && needs.build-and-deploy.outputs.built != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Is this build live
+        env:
+          SITE: ${{ needs.build-and-deploy.outputs.site }}
+          BUILT: ${{ needs.build-and-deploy.outputs.built }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, time, urllib.request
+          site, built, sha = os.environ["SITE"], int(os.environ["BUILT"]), os.environ["GITHUB_SHA"][:10]
+          t0, live, seen = time.time(), None, "nothing"
+          while time.time() - t0 < 300:
+              try:
+                  req = urllib.request.Request("https://%s/build.json?t=%d" % (site, time.time() * 1000), headers={"Cache-Control": "no-cache"})
+                  live = json.load(urllib.request.urlopen(req, timeout=10))
+                  seen = live.get("build", "?")
+                  if live.get("time", 0) >= built:
+                      break
+              except Exception as e:
+                  seen = "%s: %s" % (type(e).__name__, e)
+              time.sleep(5)
+          waited = int(time.time() - t0)
+          out = open(os.environ["GITHUB_STEP_SUMMARY"], "a")
+          if live and live.get("time", 0) == built:
+              msg = "### Live: commit %s is on %s (%d s after the deploy)" % (sha, site, waited)
+          elif live and live.get("time", 0) > built:
+              msg = "### Live: %s already shows a newer build (%s), which includes commit %s" % (site, seen, sha)
+          else:
+              msg = "### Not live: %s still shows %s after %d s, not commit %s" % (site, seen, waited, sha)
+              print("::error::" + msg[4:])
+              out.write(msg + "\n"); sys.exit(1)
+          print(msg[4:]); out.write(msg + "\n")
+          PY
+
   # One build per run (2026-12-03): this job used to repeat the whole build after every deploy just to find that nothing
   # was missing (~2.5 min on SREday). The deploy already counts the pictures its cache lacks (render_teasers.py
   # --cached-only -> missing), so the job now starts only when that count is not 0. An empty count (the step did not
