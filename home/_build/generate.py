@@ -153,7 +153,11 @@ for _csv_path in glob.glob("../20*/_db/*.csv"):
             _reader = csv.DictReader(_cf)
             for _row in _reader:
                 _name = (_row.get("name") or _row.get("Name") or _row.get("speaker") or "").strip()
-                if _name and not _name.startswith("_"):
+                # only who was actually on the site (Marek 2026-12-03): the lineups minus drafts, no-shows, declined -
+                # the same live rule as the event pages (talk / keynote / workshop, legacy "confirmed"; _talk_kind below)
+                _st = str(_row.get("status") or "").strip().lower()
+                _on_site = not re.search(r"\bdraft\b", _st) and ("keynote" in _st or "confirmed" in _st or re.search(r"\b(workshop|talk)\b", _st))
+                if _name and not _name.startswith("_") and _on_site:
                     _speakers.add(_name)
     except Exception:
         pass
