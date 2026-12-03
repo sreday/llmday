@@ -2519,7 +2519,8 @@ context['th'] = _TH_BRANDS.get(_tz_key) or {'layout': 'split', 'bg': '#111', 'wo
 # with. Then one card per sponsor, then per partner - sponsor or partner exactly as the home carousels split them
 # (../partners.yaml: non_sponsor_orgs, community_partners, sister_conferences_job_boards, minor_companies = partner;
 # hidden_duplicates get no card; Reliaburger is not listed there, so it is a sponsor, as on the carousel).
-_SP_PLACEHOLDER_MD5 = {'f9506377aab307012c4c3be41b572b1c', '4bd670b2998b63c3865770dfa8e948cd', 'ddb05183a86250b940d6e9b285fd4859'}  # ING Cedar
+_SP_PLACEHOLDER_MD5 = {'f9506377aab307012c4c3be41b572b1c', '4bd670b2998b63c3865770dfa8e948cd', 'ddb05183a86250b940d6e9b285fd4859',   # ING Cedar (2026-amsterdam-q4)
+                       '707a55be1a750e0cc3ee59f8b385f2fe', 'd8aa81e8207d86385b6ea397b1dca694', '0e06bc4a4f01c9346b878d3d86e52952'}   # the same photos as _event_template ships them (1320x740)
 try:
     with open('../partners.yaml', encoding='utf-8') as _f:
         _pcfg = yaml.load(_f, Loader=yaml.FullLoader) or {}
