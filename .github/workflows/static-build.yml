@@ -38,6 +38,8 @@ jobs:
       group: deploy   # its own name: the old workflow-wide queue was also "static-build"
       cancel-in-progress: false   # queue, never cancel: a running deploy always lands; a newer push replaces the waiting one (Marek 2026-10-09)
     timeout-minutes: 15   # deploys queue now: a hung one must not hold the site for GitHub's default 6 hours
+    outputs:
+      missing: ${{ steps.teasers.outputs.missing }}   # pictures not in the cache yet: the render job runs only when there are some
     steps:
       - name: Start the clock
         run: echo "T0=$(date +%s)" >> $GITHUB_ENV
@@ -122,6 +124,7 @@ jobs:
         run: python _build/optimize_images.py --prune
 
       - name: Teaser PNGs from the cache
+        id: teasers
         run: python _build/render_teasers.py --cached-only   # renders nothing: a picture not drawn yet stays absent (the page draws it, slime-checked)
 
       # every page's link preview: a <250 KB 1200 px JPEG per picture (static/og/<hash>.jpg), full og/twitter tag set,
@@ -208,8 +211,13 @@ jobs:
   # the pictures, after the deploy (Marek 2026-10-09): real Chrome draws what the deploy did not have - new or changed cards
   # only, 4 at a time, slime-checked - saves them to the cache and queues one more deploy to publish them; when it drew
   # nothing (the usual case, and always after that extra deploy) it stops there
+  # One build per run (2026-12-03): this job used to repeat the whole build after every deploy just to find that nothing
+  # was missing (~2.5 min on SREday). The deploy already counts the pictures its cache lacks (render_teasers.py
+  # --cached-only -> missing), so the job now starts only when that count is not 0. An empty count (the step did not
+  # report) still runs it: when in doubt, draw.
   render-teasers:
     needs: build-and-deploy
+    if: needs.build-and-deploy.outputs.missing != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 40   # a first full redraw of every picture fits; whatever it drew is saved even when it stops
     concurrency:
