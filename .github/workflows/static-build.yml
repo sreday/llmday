@@ -236,7 +236,7 @@ jobs:
           t0, live, seen = time.time(), None, "nothing"
           while time.time() - t0 < 300:
               try:
-                  req = urllib.request.Request("https://%s/build.json?t=%d" % (site, time.time() * 1000), headers={"Cache-Control": "no-cache"})
+                  req = urllib.request.Request("https://%s/build.json?t=%d" % (site, time.time() * 1000), headers={"Cache-Control": "no-cache", "User-Agent": "Mozilla/5.0 (deploy landed check)"})   # the default Python signature gets a 403
                   live = json.load(urllib.request.urlopen(req, timeout=10))
                   seen = live.get("build", "?")
                   if live.get("time", 0) >= built:
