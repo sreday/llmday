@@ -44,6 +44,9 @@
  *   run testSniffLink() once from the editor before redeploying.
  *   v16 (2026-11-23, Marek: "emphasize the deck dump more"): the Deck dump is its own bullet with a bold name and
  *   says the slides go on the talk page right after the conference; the laptop line stands alone.
+ *   v17 (2026-12-03): the timer's run retries itself. On 2026-12-03 the one-off timer fired on time and died on
+ *   Google's lock service ("We're sorry, a server error occurred" at lock.waitLock), so the draft waited for good.
+ *   processQueue now runs with or without the lock and, if anything still fails, sets a new timer 3 minutes on.
  */
 
 var BRANDS = {
@@ -60,13 +63,14 @@ var DAILY_MAX_SENDS = 50;
 var DAILY_MAX_RECIPIENTS = 500;
 var LOCK_STEPS = { 3: 15 * 60, 10: 24 * 60 * 60 };   // failed attempts -> lock seconds
 var MAX_DELAY_MINUTES = 24 * 60;   // 'schedule' can defer a send by at most a day
+var RETRY_MS = 3 * 60 * 1000;      // a timer run that failed tries again this much later
 var SNIFF_API = 'https://scan.sreday.com/api/sniff/link';
 
 function doGet() {
   // Health check. Never reveals the passphrase, only whether one is configured and whether the endpoint is locked.
   var lock = readJson('ONBOARDING_LOCK');
   return respond({ ok: true, service: 'speaker-onboarding', passphrase_set: !!expectedPassphrase(),
-                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('ONBOARDING_QUEUE').items || []).length, sniff_key_set: !!sniffKey(), version: 16 });   // v16: the Deck dump is its own bullet
+                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('ONBOARDING_QUEUE').items || []).length, sniff_key_set: !!sniffKey(), version: 17 });   // v17: the timer's run retries itself
 }
 
 function doPost(e) {
@@ -169,20 +173,27 @@ function clearQueueTriggers() {
 }
 
 function processQueue() {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  // The lock only keeps two timers from sending at once; a draft can be sent only once anyway (the second
+  // send finds it gone), so a lock service that is down must not stop the send.
+  var lock = null;
+  try { lock = LockService.getScriptLock(); lock.waitLock(20000); } catch (err) { Logger.log('No lock, going on without it: ' + err); lock = null; }
   try {
     var items = readJson('ONBOARDING_QUEUE').items || [], now = Date.now(), keep = [];
     items.forEach(function (it) {
       if (it.due > now + 30000) { keep.push(it); return; }       // not due yet (triggers fire with ~1 min granularity)
-      var draft = null;
-      try { draft = GmailApp.getDraft(it.id); } catch (err) { draft = null; }
-      if (!draft) { Logger.log('Scheduled draft gone, treating as cancelled: ' + it.subject); return; }
+      var draft = null, gone = false;
+      try { draft = GmailApp.getDraft(it.id); } catch (err) { gone = /not found|invalid/i.test(String(err)); draft = null; }
+      if (!draft) {
+        if (gone || (it.tries || 0) >= 5) { Logger.log('Scheduled draft gone, treating as cancelled: ' + it.subject); return; }
+        it.tries = (it.tries || 0) + 1; it.due = now + RETRY_MS; keep.push(it);   // Gmail did not answer: try again
+        return;
+      }
       try {
         fileThread(draft.send());
         Logger.log('Scheduled onboarding sent: %s (%s recipients)', it.subject, it.recipients);
       } catch (err) {
         Logger.log('Scheduled send FAILED for %s: %s', it.subject, err);
+        if ((it.tries || 0) < 5) { it.tries = (it.tries || 0) + 1; it.due = now + RETRY_MS; keep.push(it); }
       }
     });
     props().setProperty('ONBOARDING_QUEUE', JSON.stringify({ items: keep }));
@@ -191,8 +202,11 @@ function processQueue() {
       var next = Math.min.apply(null, keep.map(function (i) { return i.due; }));
       scheduleTrigger(next - Date.now() + 15000);
     }
+  } catch (err) {
+    Logger.log('processQueue failed, trying again in 3 minutes: ' + err);
+    try { scheduleTrigger(RETRY_MS); } catch (e2) { Logger.log('Could not set the retry timer: ' + e2); }
   } finally {
-    lock.releaseLock();
+    if (lock) { try { lock.releaseLock(); } catch (e3) {} }
   }
 }
 
