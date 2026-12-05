@@ -504,9 +504,13 @@ img.amb-pop { transform: scale(0); transform-origin: 50% 50%; }
 img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 @keyframes amb-pop { 0% { transform: scale(0); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { img.amb-pop, img.amb-pop.popped { transform: none; animation: none; } }
-.amb-li { position: absolute; right: 8px; bottom: 8px; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  color: rgba(10,102,194,.75); background: #dbe8f5; border: 3px solid rgba(255,255,255,.9); transition: background .2s, color .2s; text-decoration: none; }
-.amb-li:hover, .amb-li:focus { background: #c6dbf0; color: #0a66c2; }
+/* LinkedIn button = the speaker tiles' .spk-li: frosted white disk on the rim at about half past four (same angle as
+   on speaker disks; the ball is ~46% of the picture from its centre), the "in" in the brand colour. */
+.amb-li { position: absolute; left: 80%; top: 84%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: var(--glow-accent, #26986A); font-size: 1.05rem; text-decoration: none;
+  background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+.amb-li:hover, .amb-li:focus { background: rgba(255,255,255,.9); color: var(--glow-accent, #26986A); }
 .amb-name { font-weight: 700; font-size: 1.15rem; margin: .9rem 0 .2rem; line-height: 1.25; color: #141c25; }
 .amb-job { font-weight: 600; font-size: .86rem; color: #2a3644; line-height: 1.35; }
 .amb-co { font-size: .86rem; color: #4b5a6b; line-height: 1.35; margin-top: .1rem; }
