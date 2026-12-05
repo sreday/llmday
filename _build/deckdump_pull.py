@@ -131,6 +131,31 @@ def http_json(url, data=None, timeout=60):
         return json.loads(r.read().decode("utf-8"))
 
 
+# ---- Snap's mail log (Marek 2026-12-05) -------------------------------------------------------
+# "tie all automated emails to the Snap tool, so it appears in its logs and is debuggable": every reminder run reports
+# what happened to scan.sreday.com/snap (Log menu, "Automated mail"): sent, dry, test, failed, or "checked" (nothing to
+# send, only the "last heard from" time moves, so a stopped cron shows as silent there). Needs the SNAP_MAIL_KEY secret
+# (Snap's DATA_DIR/snap/mailkey); without it nothing is reported. A report that fails never fails the job.
+SNAP_MAIL_API = "https://scan.sreday.com/snap/api/mail"
+
+
+def snap_report(flow, outcome, source, **fields):
+    key = os.environ.get("SNAP_MAIL_KEY", "").strip()
+    if not key:
+        return
+    run = ""
+    if os.environ.get("GITHUB_RUN_ID"):
+        run = "%s/%s/actions/runs/%s" % (os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+                                         os.environ.get("GITHUB_REPOSITORY", ""), os.environ["GITHUB_RUN_ID"])
+    body = dict(fields, flow=flow, outcome=outcome, source=source, run=run, every=3600)
+    req = urllib.request.Request(SNAP_MAIL_API, data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
+    try:
+        urllib.request.urlopen(req, timeout=20).read()
+    except Exception as e:   # the log is a help, never a reason for the reminder to fail
+        print("Snap mail log: report not taken (%s)" % (getattr(e, "code", "") or type(e).__name__))
+
+
 def download(file_id, token, dest):
     req = urllib.request.Request("https://www.googleapis.com/drive/v3/files/%s?alt=media&supportsAllDrives=true" % urllib.parse.quote(file_id),
                                  headers={"Authorization": "Bearer " + token})
@@ -494,8 +519,17 @@ def upload_brands(brand, meta):
 
 
 def remind(feed, home, brand, site, args):
+    try:
+        return remind_run(feed, home, brand, site, args)
+    except Exception as e:
+        snap_report("deckdump-remind", "failed", brand, brand=brand, reason="the job stopped: %s" % type(e).__name__)
+        raise
+
+
+def remind_run(feed, home, brand, site, args):
     if brand == "pec":   # PEC lineups are LLMday's (transposed), so LLMday's reminder already reaches these speakers
         print("Deck dump reminder: PEC speakers are reminded through the LLMday event with the same lineup")
+        snap_report("deckdump-remind", "checked", brand)
         return 0
     now = datetime.datetime.fromisoformat(args.now) if args.now else datetime.datetime.now(datetime.timezone.utc)
     if now.tzinfo is None:
@@ -514,11 +548,13 @@ def remind(feed, home, brand, site, args):
             due.append((path, upload_brands(brand, meta)))
     if not due:
         print("Deck dump reminder: no %s event due now (day 1 at 12:00-15:59 local, or the catch-up a week after)" % (brand or "?"))
+        snap_report("deckdump-remind", "checked", brand)
         return 0
 
     res = http_json(feed, timeout=120)
     if not res.get("ok"):
         print("Deck dump feed refused: %s" % res.get("error"))
+        snap_report("deckdump-remind", "failed", brand, brand=brand, reason="the Deck dump feed refused: %s" % res.get("error"))
         return 1
     exec_url = feed.split("?", 1)[0]
     token = (urllib.parse.parse_qs(urllib.parse.urlsplit(feed).query).get("token") or [""])[0]
@@ -543,10 +579,16 @@ def remind(feed, home, brand, site, args):
             if args.test_to:
                 body["test_to"] = args.test_to
             r = http_json(exec_url, data=body, timeout=120)
+            log = {"brand": brand, "event": event_name,
+                   "note": "%d of %d talks have a deck; sheet tab \"%s\"" % (len(talks) - len(missing), len(talks), r.get("tab", "?"))}
+            if r.get("unmatched"):
+                log["note"] += "; no email in the sheet for: " + ", ".join(r["unmatched"])
             if not r.get("ok"):
                 lines.append("Reminder NOT sent: %s" % r.get("error"))
+                snap_report("deckdump-remind", "failed", brand, reason=str(r.get("error") or "no answer"), **log)
             elif r.get("already_sent"):
                 lines.append("Reminder already sent (%s)" % r["already_sent"])
+                snap_report("deckdump-remind", "checked", brand)   # hourly until the window closes: no new line
             else:
                 lines.append("%s %d speaker(s) from sheet tab \"%s\"" % ("Would email" if r.get("dry") else "Emailed",
                                                                          r.get("recipients", 0), r.get("tab", "?")))
@@ -554,6 +596,12 @@ def remind(feed, home, brand, site, args):
                     lines.append("No email found in the sheet for: %s" % ", ".join(r["unmatched"]))
                 if r.get("dry") and r.get("subject"):
                     lines += ["", "Subject: " + r["subject"], r.get("text", "")]
+                outcome = "dry" if r.get("dry") else "test" if args.test_to else "sent"
+                snap_report("deckdump-remind", outcome, brand, recipients=r.get("recipients", 0), subject=r.get("subject", ""),
+                            gmail_search='label:"Deck dump" in:sent newer_than:2d', **log)
+        else:
+            snap_report("deckdump-remind", "skipped", brand, brand=brand, event=event_name,
+                        reason="every talk has a deck (%d talks)" % len(talks))
         text = "\n".join(lines).rstrip() + "\n"
         print(text)
         summary.append("### %s\n\n```\n%s```\n" % (event_name, text))
