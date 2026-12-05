@@ -10,6 +10,7 @@ name: Deck dump reminder
 # Then the inbox (Marek 2026-11-27): decks speakers EMAILED us (attached, or a Drive / Slides / Dropbox link) go into
 # the Deck Dump folder like a page upload (--inbox, script action "inbox"); the next "Deck dump" run ships them.
 # What it cannot take by itself gets the Gmail label "Deck dump/needs a hand".
+# Every Remind run reports to Snap's mail log (scan.sreday.com/snap, Log menu; Marek 2026-12-05), secret SNAP_MAIL_KEY.
 on:
   schedule:
     - cron: '5 * * * *'
@@ -50,6 +51,7 @@ jobs:
       - name: Remind
         env:
           DECKDUMP_FEED: ${{ secrets.DECKDUMP_FEED }}
+          SNAP_MAIL_KEY: ${{ secrets.SNAP_MAIL_KEY }}
           IN_EVENT: ${{ inputs.event }}
           IN_NOW: ${{ inputs.now }}
           IN_TEST_TO: ${{ inputs.test_to }}
