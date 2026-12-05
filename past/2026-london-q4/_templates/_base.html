@@ -250,17 +250,6 @@
 	</div><!--//hero-block-->
 	{% endblock %}
 
-	{% if videos_waiting and not talk %}
-	{# PREMIERE COUNTDOWN (Marek 2026-11-28): the videos are uploaded and go public 5 weeks after the event #}
-	<div class="vr-strip vr-before">
-		<div class="container">
-			<span class="vr-badge">&#10003; Talk videos ready</span>
-			<span class="vr-line">Premiering <b data-vr-when>{{ video_release_text }}</b> &middot; <b data-vr-countdown></b></span>
-			<span class="vr-why">We publish every talk five weeks after the event.{% if next_live %} Can't wait? Be in the room: <a href="{{ next_live.url }}">{{ next_live.name }}</a>{% endif %}</span>
-		</div>
-	</div>
-	{% endif %}
-
 	<div class="stats-block theme-bg-primary text-white py-4 text-center">
 		<div class="container">
 			<div class="row">
@@ -363,48 +352,24 @@
 </script>
 {% if videos_waiting %}
 <style>
-  /* PREMIERE COUNTDOWN: before the release the .vr-before parts show; at the release moment the script swaps them
-     for the .vr-after ones (player, Watch buttons, playlist) in the visitor's browser */
+  /* VIDEO RELEASE: until the release moment each talk has a grey Watch button (.vr-before) with the date on hover
+     (Marek 2026-12-04: no countdown band); then the script swaps in the .vr-after parts (player, Watch buttons, playlist) */
   body:not(.vr-released) .vr-after { display:none !important; }
   body.vr-released .vr-before { display:none !important; }
-  .vr-strip { background:#101318; color:#e9edf2; padding:14px 0; text-align:center; font-size:16px; }
-  .vr-strip .container { display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center; align-items:center; }
-  .vr-strip .vr-why { color:#aab3bf; font-size:14px; flex-basis:100%; }
-  .vr-strip a, .vr-card a { color:#fff; text-decoration:underline; }
-  .vr-badge { display:inline-block; background:#1f9d55; color:#fff; font-weight:700; font-size:13px; padding:3px 10px;
-              border-radius:999px; letter-spacing:.02em; }
-  .vr-card { position:relative; aspect-ratio:16/9; border-radius:12px; overflow:hidden; color:#fff; display:flex;
-             align-items:center; justify-content:center; text-align:center;
-             background:radial-gradient(120% 90% at 50% 0%, #2a3140 0%, #0c0f14 70%); }
-  .vr-card-in { padding:18px 22px; max-width:560px; }
-  .vr-card .vr-title { font-size:20px; font-weight:700; margin:12px 0 4px; }
-  .vr-card .vr-count { font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
-  .vr-card .vr-why { color:#c3cad4; font-size:14px; margin-top:10px; }
-  @media (max-width:560px) { .vr-card { aspect-ratio:auto; min-height:240px; } .vr-card .vr-count { font-size:26px; } }
+  .vr-soon, .vr-soon:hover, .vr-soon:focus { background:#8b929c; color:#fff; cursor:default; }
 </style>
 <script>
   (function () {
     var body = document.body, at = new Date(body.getAttribute('data-vr-release')).getTime();
     if (!at) return;
-    function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
-    function when() {   // "Thursday 31 December, 09:00 your time", in the visitor's language and zone
-      try {
-        return new Intl.DateTimeFormat(undefined, {weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric',
-                                                    minute: '2-digit'}).format(new Date(at)) + ' your time';
-      } catch (e) { return new Date(at).toString(); }
-    }
-    function left(ms) {
-      var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600),
-          m = Math.floor(s % 3600 / 60), x = s % 60, p = function (n) { return (n < 10 ? '0' : '') + n; };
-      return d ? d + 'd ' + h + 'h ' + p(m) + 'm' : h ? h + 'h ' + p(m) + 'm ' + p(x) + 's' : m + 'm ' + p(x) + 's';
-    }
-    each('[data-vr-when]', function (el) { el.textContent = when(); });
-    function paint() {
-      var ms = at - Date.now();
-      each('[data-vr-countdown]', function (el) { el.textContent = left(ms); });
-      if (ms <= 0) { body.classList.add('vr-released'); return true; }
-    }
-    if (!paint()) { var t = setInterval(function () { if (paint()) clearInterval(t); }, 1000); }
+    var tip = 'Available ' + new Date(at).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
+    var soon = document.querySelectorAll('.vr-soon');
+    Array.prototype.forEach.call(soon, function (el) { el.title = tip; el.setAttribute('aria-label', 'Video: ' + tip); });
+    window.addEventListener('load', function () {   // the site's own tooltip: at once, and on tap; else the browser's title
+      if (window.bootstrap && bootstrap.Tooltip) Array.prototype.forEach.call(soon, function (el) { new bootstrap.Tooltip(el, {container: 'body'}); });
+    });
+    function out() { if (Date.now() >= at) { body.classList.add('vr-released'); return true; } }
+    if (!out()) { var t = setInterval(function () { if (out()) clearInterval(t); }, 1000); }
   })();
 </script>
 {% endif %}

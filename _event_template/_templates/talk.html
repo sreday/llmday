@@ -73,15 +73,7 @@
               <div class="desc p-2 p-lg-3">
                 <h5 style="color:var(--brand);font-weight:700;">Video</h5>
                 {% if talk.video_waiting %}
-                {# PREMIERE COUNTDOWN (see _base.html): the video is uploaded and goes public 5 weeks after the event #}
-                <div class="vr-card vr-before">
-                  <div class="vr-card-in">
-                    <div class="vr-badge">&#10003; Video ready</div>
-                    <div class="vr-title">Premieres <span data-vr-when>{{ video_release_text }}</span></div>
-                    <div class="vr-count" data-vr-countdown></div>
-                    <div class="vr-why">We publish every talk five weeks after the event.{% if next_live %} Can't wait? Catch the next one live: <a href="{{ next_live.url }}">{{ next_live.name }}</a>{% else %} Can't wait? Catch the next one live.{% endif %}</div>
-                  </div>
-                </div>
+                <span class="btn vr-soon vr-before" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="white" style="vertical-align:middle;margin-right:4px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Watch</span>
                 {% endif %}
                 <div class="{% if talk.video_waiting %}vr-after{% endif %}" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
                   {# Thumbnail first, player on click: the YouTube iframe is ~600 KB+ before anyone presses play (venue wifi) #}
