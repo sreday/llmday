@@ -3,7 +3,12 @@
      shadows and highlights, and comes out as the 1000x1000 PNG the speakers/ folder uses. Everything runs in the browser,
      nothing is uploaded. The circle is home/assets/images/headshot-circle.png; its centre and radius are read from that
      file's transparency, so another brand only needs its own circle PNG. Rendered by home/_build/generate.py (clean-url
-     pages), never listed in the sitemap. ── #}
+     pages), never listed in the sitemap.
+     Ambassador tab (Marek 2026-12-05): the same tool, but the person stays in full colour and sits on a painted flag
+     ball (home/assets/images/ambassador-balls/<country>.webp, from Marek's Desktop "<country> ball.png" files, 1000 px),
+     clipped everywhere by the ball's own transparency, as in the ambassadors/ pictures. Framing measured on the 53
+     published ambassador pictures (ball aligned on each, person diffed out): hair top 0.843 r above the ball's centre,
+     face (skin) 0.925 r wide, centred. URL /headshots/#ambassador opens the tab. ── #}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +22,7 @@
     :root { --accent: {{ brand_color | default('#26986A') }}; }
     html, body { margin: 0; background: #f4f4f6; color: #111; font-family: 'Roboto', sans-serif; }
     /* one screen, no scrolling on a 16:9 display (Marek 2026-10-06): preview | layers + file | controls, all as tall as the preview */
-    :root { --pv: min(600px, calc(100vh - 142px)); }
+    :root { --pv: min(600px, calc(100vh - 192px)); }   /* 192: the Speaker | Ambassador tabs sit above the grid */
     .wrap { max-width: 1400px; margin: 0 auto; padding: 18px 20px 20px; }
     .brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--accent); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
     h1 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.5rem; margin: 0 0 14px; }
@@ -119,17 +124,37 @@
     .btn-auto { width: 100%; margin: 0 0 6px; background: color-mix(in srgb, var(--accent) 12%, #fff); color: color-mix(in srgb, var(--accent) 75%, #000); border: 2px solid var(--accent); }
     .btn-auto:disabled { opacity: .45; cursor: not-allowed; }
     .auto-msg { min-height: 1.2em; margin-bottom: 8px; }
+    /* Speaker | Ambassador tabs (Marek 2026-12-05): the app's pill buttons, hover = background only */
+    .tabs { display: inline-flex; gap: 4px; padding: 4px; background: #f0f0f3; border-radius: 999px; margin: 0 0 14px; }
+    .tab { border: 0; background: transparent; color: #555; border-radius: 999px; padding: 8px 20px; font: 700 .9rem 'Montserrat', sans-serif; cursor: pointer; }
+    .tab:hover { background: color-mix(in srgb, var(--accent) 12%, #f0f0f3); }
+    .tab.on { background: var(--accent); color: #fff; }
+    .ctl select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px; font: inherit; background: #fff; cursor: pointer; }
+    .ctl[hidden] { display: none; }
+    .ctl[hidden] + .ctl { margin-top: 0; }
   </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hs-top"><div><div class="brand">{{ brand_name }} · tools</div><h1>Headshot maker</h1></div>
+  <div class="hs-top"><div><div class="brand">{{ brand_name }} · tools</div><h1>Headshot maker</h1>
+    <div class="tabs" role="tablist"><button type="button" class="tab on" id="tab-speaker" role="tab">Speaker</button><button type="button" class="tab" id="tab-ambassador" role="tab">Ambassador</button></div></div>
     <div class="gh-state" id="gh-state"><a href="#" id="gh-link">Connect GitHub</a><span class="gh-sub">optional, to send headshots to the site</span></div></div>
   <div class="grid">
     <div class="card pv">
       <div class="stage" id="stage"><canvas id="cv" width="1000" height="1000"></canvas><div class="empty" id="empty"><div><b>Drop transparent PNGs here</b><br>or add them on the right (up to 5)</div></div></div>
     </div>
     <div class="card">
+      <div class="ctl" id="flag-ctl" hidden>
+        <label for="flag">Flag</label>
+        <select id="flag">
+          <option value="brazil">Brazil</option><option value="canada">Canada</option><option value="france">France</option>
+          <option value="germany">Germany</option><option value="india">India</option><option value="israel">Israel</option>
+          <option value="netherlands">Netherlands</option><option value="norway">Norway</option><option value="poland">Poland</option>
+          <option value="portugal">Portugal</option><option value="spain">Spain</option><option value="united-kingdom">United Kingdom</option>
+          <option value="united-states">United States</option><option value="uruguay">Uruguay</option>
+        </select>
+        <div class="hint">The ambassador's country. The photo stays in colour.</div>
+      </div>
       <div class="ctl">
         <span class="lbl">Layers <output id="count" style="font-weight:500;color:#777">0 / 5</output></span>
         <ul class="layers" id="layers"></ul>
@@ -162,7 +187,7 @@
         <div class="ctl"><label for="blk">Blacks <output id="blk-v">0</output></label><input type="range" id="blk" min="-100" max="100" step="1" value="0" data-default="0"></div>
         <div class="ctl wide"><label for="flt">Colour filter <output id="flt-v">none</output></label><input type="range" id="flt" min="-100" max="100" step="1" value="0" data-default="0"><div class="flt-ends"><span>cool</span><span>warm</span></div></div>
       </div>
-      <div class="hint">Lumetri Color units. Double-click to reset. Blue line = eye level (preview only).</div>
+      <div class="hint" id="tone-hint">Lumetri Color units. Double-click to reset. Blue line = eye level (preview only).</div>
       <div class="row"><button type="button" class="btn btn-ghost" id="reset">Reset layer</button></div>
     </div>
   </div>
@@ -171,7 +196,7 @@
   <div class="bx-box" role="dialog" aria-label="Batch export">
     <button type="button" class="bx-x" id="bx-x" aria-label="Close">&times;</button>
     <h2>Batch export</h2>
-    <p class="hint">Up to 10 keyed PNGs, one speaker each. Every photo gets Auto (framing and tones) and is exported under its own name into one zip. No preview; check the results below after the export.</p>
+    <p class="hint"><b id="bx-mode">Speaker headshots.</b> Up to 10 keyed PNGs, one speaker each. Every photo gets Auto (framing and tones) and is exported under its own name into one zip. No preview; check the results below after the export.</p>
     <label class="drop" id="bx-drop"><input type="file" id="bx-file" accept="image/png,image/webp,image/*" multiple><span id="bx-text"><b>Choose photos</b> or drop them here (up to 10)</span></label>
     <ul class="bx-list" id="bx-list"></ul>
     <div class="row"><button type="button" class="btn btn-main" id="bx-go" disabled>Export zip</button><button type="button" class="btn btn-push" id="bx-send" disabled hidden>Send all to site</button><button type="button" class="btn btn-ghost bx-new" id="bx-new" title="Start a new batch" aria-label="Start a new batch" hidden>&#8635;</button></div>
@@ -217,6 +242,33 @@
   //   { name, src (full size), gray (grey working copy pixels), tone (toned working copy), headTop, zoom, pan, exp, sha, hil }
   var layers = [], active = -1, nameTouched = false;
   function cur() { return layers[active] || null; }
+  // Speaker or Ambassador tab: AMB is true on the ambassador tab. bg is the picture behind the people (the brand circle,
+  // or the chosen flag ball) and C its centre and radius, read from its own transparency.
+  var AMB = false, SPK_C = C;
+  var AMB_FRAME = { hair: -0.843, faceW: 0.925, x: 0, head: 1.26, faceTopMax: -0.45 };   // in ball radii from its centre
+  var balls = {}, flagKey = 'united-states', bg = circle;
+  try { flagKey = localStorage.getItem('hs-flag') || flagKey; } catch (e) {}
+  function measure(img) {
+    var c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    var g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    var d = g.getImageData(0, 0, c.width, c.height).data, x0 = c.width, x1 = -1, y0 = c.height, y1 = -1;
+    for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) {
+      if (d[(y * c.width + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 <= x0) return null;
+    var k = SIZE / c.width; return { x: (x0 + x1) / 2 * k, y: (y0 + y1) / 2 * k, r: (x1 - x0) / 2 * k };
+  }
+  function ballReady() { var b = balls[flagKey]; return !!(b && b.C); }
+  function loadBall(key, done) {
+    if (balls[key]) { if (balls[key].C) done(); else balls[key].wait.push(done); return; }
+    var b = balls[key] = { img: new Image(), C: null, wait: [done] };
+    b.img.onload = function () { b.C = measure(b.img) || { x: 500, y: 500, r: 470 }; b.wait.forEach(function (f) { f(); }); b.wait = []; };
+    b.img.src = '/assets/images/ambassador-balls/' + key + '.webp';
+  }
+  function useBackground() {                                             // point bg and C at the current tab's picture
+    if (AMB) { var b = balls[flagKey]; bg = b ? b.img : null; C = b && b.C ? b.C : { x: 500, y: 500, r: 470 }; }
+    else { bg = circle; C = SPK_C; }
+  }
 
   // ── the circle: centre and radius from its own transparency (any brand's circle PNG works) ──
   circle.onload = function () {
@@ -226,8 +278,8 @@
     for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) {
       if (d[(y * c.width + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     }
-    if (x1 > x0) { var k = SIZE / c.width; C = { x: (x0 + x1) / 2 * k, y: (y0 + y1) / 2 * k, r: (x1 - x0) / 2 * k }; }
-    draw();
+    if (x1 > x0) { var k = SIZE / c.width; SPK_C = { x: (x0 + x1) / 2 * k, y: (y0 + y1) / 2 * k, r: (x1 - x0) / 2 * k }; }
+    useBackground(); draw();
   };
   circle.src = '/assets/images/headshot-circle.png';
 
@@ -264,7 +316,7 @@
     var tone = document.createElement('canvas'); tone.width = work.width; tone.height = work.height;
     var L = { name: name, src: img, colour: colour, gray: gray, grayFlt: 0, tone: tone, headTop: findHeadTop(gray), bottom: bottomSolid(colour), zoom: 1.25, pan: { x: 0, y: 0 } };
     TONE_KEYS.forEach(function (k) { L[k] = 0; });
-    tone.getContext('2d').putImageData(applyTone(gray, lut(L)), 0, 0);
+    L.grayFlt = 0; paint(L);
     return L;
   }
   function findHeadTop(id) {                                            // the first row where the person starts (0.5% of the row opaque)
@@ -311,12 +363,33 @@
     return o;
   }
   function regray(L) { if (L.grayFlt !== L.flt) { L.gray = toGray(L.colour, L.flt); L.grayFlt = L.flt; } }
+  // ambassador tab: the same curve, in colour. The colour filter becomes a white balance (warm = more red, less blue);
+  // the curve moves the luminance and every channel follows it in proportion, so hues stay; a channel that would clip
+  // is pulled toward the new grey instead (no orange skin in the highlights).
+  function applyToneColour(id, t, flt) {
+    var o = new ImageData(new Uint8ClampedArray(id.data), id.width, id.height), d = o.data, f = (flt || 0) / 100;
+    var gr = 1 + 0.12 * f, gb = 1 - 0.12 * f;
+    for (var i = 0; i < d.length; i += 4) {
+      var r = d[i] * gr, g = d[i + 1], b = d[i + 2] * gb, l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      var nl = t[Math.max(0, Math.min(255, Math.round(l)))], k = l > 0.5 ? nl / l : 0;
+      r *= k; g *= k; b *= k;
+      if (l <= 0.5) { r = g = b = nl; }
+      var mx = Math.max(r, g, b);
+      if (mx > 255) { var s = (255 - nl) / Math.max(1e-6, mx - nl); r = nl + (r - nl) * s; g = nl + (g - nl) * s; b = nl + (b - nl) * s; }
+      d[i] = r; d[i + 1] = g; d[i + 2] = b;
+    }
+    return o;
+  }
+  function paint(L) {                                                     // the layer's toned working copy, for the current tab
+    regray(L);
+    L.tone.getContext('2d').putImageData(AMB ? applyToneColour(L.colour, lut(L), L.flt) : applyTone(L.gray, lut(L)), 0, 0);
+  }
   var pending = false;
   function retone() {                                                     // only the selected layer is re-toned
     if (pending) return; pending = true;
     requestAnimationFrame(function () {
       pending = false; var L = cur();
-      if (L) { regray(L); L.tone.getContext('2d').putImageData(applyTone(L.gray, lut(L)), 0, 0); thumb(L); }
+      if (L) { paint(L); thumb(L); }
       draw();
     });
   }
@@ -324,8 +397,9 @@
   // ── compose: circle in colour, every layer (back to front) clipped to the circle plus everything above the cutoff ──
   // default framing as in the After Effects files (e.g. Wassim Melakhessou): at zoom 1.25 the photo is 1.25x the circle's
   // width, centred, with the top of the head 0.2 r above the circle (y 154 on the 1000 px canvas)
+  function topLine() { return AMB ? C.y + AMB_FRAME.hair * C.r : C.y - C.r * 1.2; }   // where a head top sits by default
   function placement(L, img) {
-    var w = 2 * C.r * L.zoom, h = img.height * (w / img.width), top = C.y - C.r * 1.2;
+    var w = 2 * C.r * L.zoom, h = img.height * (w / img.width), top = topLine();
     return { x: C.x - w / 2 + L.pan.x * PAN_RANGE, y: top - L.headTop * h + L.pan.y * PAN_RANGE, w: w, h: h };
   }
   // Pixel-exact edges (Marek 2026-10-06): the people are masked with the circle PNG's OWN alpha (plus everything above the
@@ -358,9 +432,9 @@
   }
   function compose(g, size, imgs, list) {                                 // imgs[i] = the picture to draw for list[i] (default: the layers)
     list = list || layers;
-    var k = size / SIZE, hasCircle = circle.complete && circle.naturalWidth;
+    var k = size / SIZE, hasCircle = !!(bg && bg.complete && bg.naturalWidth);
     g.clearRect(0, 0, size, size);
-    if (!list.length) { if (hasCircle) g.drawImage(circle, 0, 0, size, size); return; }
+    if (!list.length) { if (hasCircle) g.drawImage(bg, 0, 0, size, size); return; }
     var P = layer(size), pg = P.getContext('2d');                       // all people, placed, back to front
     pg.imageSmoothingQuality = 'high';
     list.forEach(function (L, i) {
@@ -375,9 +449,9 @@
     // only what they leave uncovered. Inside the circle a soft edge sits on the full circle (no see-through line around a
     // person, Marek 2026-12-01); on the circle's own rim the colour comes from the people only (no orange line).
     var Cc = layer(size), cg = Cc.getContext('2d');
-    if (hasCircle) cg.drawImage(circle, 0, 0, size, size); else { cg.fillStyle = '#888'; cg.beginPath(); cg.arc(C.x * k, C.y * k, C.r * k, 0, Math.PI * 2); cg.fill(); }
+    if (hasCircle) cg.drawImage(bg, 0, 0, size, size); else { cg.fillStyle = '#888'; cg.beginPath(); cg.arc(C.x * k, C.y * k, C.r * k, 0, Math.PI * 2); cg.fill(); }
     var pd = pg.getImageData(0, 0, size, size), cd = cg.getImageData(0, 0, size, size).data, od = g.createImageData(size, size), o = od.data, q = pd.data;
-    var cutY = (C.y - CUT * 2 * C.r) * k;
+    var cutY = AMB ? -1 : (C.y - CUT * 2 * C.r) * k;                    // ambassador: nobody leaves the ball
     for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
       var j = (y * size + x) * 4, ca = cd[j + 3] / 255, m = y < cutY ? 1 : ca, pa = q[j + 3] / 255 * m, cb = Math.max(0, ca - pa), oa = pa + cb;
       if (oa <= 0) continue;
@@ -390,12 +464,12 @@
   // centre (the After Effects guide's y 350-352 on the PLATFORMday circle), labelled EYE LEVEL on the right (Marek 2026-10-06)
   var EYE = 0.668;
   function guide(g) {
-    var y = Math.round(C.y - EYE * C.r);
+    var y = Math.round(AMB ? topLine() : C.y - EYE * C.r), label = AMB ? 'TOP OF HEAD' : 'EYE LEVEL';
     g.save();
     g.globalAlpha = 0.75; g.fillStyle = '#1e7bff'; g.fillRect(0, y - 1, SIZE, 2);
     g.globalAlpha = 0.9; g.font = '700 22px Montserrat, Arial, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'bottom';
-    g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.85)'; g.strokeText('EYE LEVEL', SIZE - 16, y - 6);
-    g.fillText('EYE LEVEL', SIZE - 16, y - 6);
+    g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.85)'; g.strokeText(label, SIZE - 16, y - 6);
+    g.fillText(label, SIZE - 16, y - 6);
     g.restore();
   }
   function draw() { compose(ctx, SIZE, layers.map(function (L) { return L.tone; })); guide(ctx); }
@@ -404,7 +478,8 @@
   function fullTone(L) {
     var full = document.createElement('canvas'); full.width = L.src.width; full.height = L.src.height;
     var f = full.getContext('2d'); f.drawImage(L.src, 0, 0);
-    f.putImageData(applyTone(toGray(f.getImageData(0, 0, full.width, full.height), L.flt), lut(L)), 0, 0);
+    var px = f.getImageData(0, 0, full.width, full.height);
+    f.putImageData(AMB ? applyToneColour(px, lut(L), L.flt) : applyTone(toGray(px, L.flt), lut(L)), 0, 0);
     return full;
   }
   function render(size, list) { list = list || layers; var out = layer(size); compose(out.getContext('2d'), size, list.map(fullTone), list); return out; }
@@ -593,7 +668,35 @@
     }
     return best;
   }
+  // ambassador solo: face width from the skin, hair top on the measured line, face centred; a hairline that would sit
+  // lower than faceTopMax (big hair, a hat) moves up to it. No face: the outline (hair top to neck).
+  function ambPlacement(id) {
+    var F = AMB_FRAME, sil = readSilhouette(id); if (!sil) return null;
+    var fc = findSkinFace(id), k, dx, dy;
+    if (fc) {
+      k = F.faceW * C.r / fc.width; dx = C.x + F.x * C.r - fc.cx * k; dy = C.y + F.hair * C.r - sil.top * k;
+      var lowest = C.y + F.faceTopMax * C.r;
+      if (dy + fc.top * k > lowest) dy = lowest - fc.top * k;
+      return { k: k, dx: dx, dy: dy, face: true };
+    }
+    k = F.head * C.r / (sil.neck - sil.top);
+    return { k: k, dx: C.x + F.x * C.r - sil.cx * k, dy: C.y + F.hair * C.r - sil.top * k, face: false };
+  }
+  // two or more on the ambassador tab: the speaker layouts, carried from the brand circle onto the ball
+  function onBall(pl) {
+    if (!pl) return pl;
+    var s = C.r / SPK_C.r;
+    return { k: pl.k * s, dx: C.x + (pl.dx - SPK_C.x) * s, dy: C.y + (pl.dy - SPK_C.y) * s, face: pl.face };
+  }
   function placeAll(list) {
+    if (AMB) {
+      if (list.length === 1) return [ambPlacement(list[0].colour)];
+      var keep = C; C = SPK_C; var sp = placeSpeakers(list); C = keep;
+      return sp.map(onBall);
+    }
+    return placeSpeakers(list);
+  }
+  function placeSpeakers(list) {
     var people = list.slice().reverse(), n = people.length, out;
     if (n === 2) out = duoPlacement(people[0].colour, people[1].colour);
     if (!out) out = people.map(function (L, i) {
@@ -606,7 +709,7 @@
   }
   // a Snort placement in the tool's own terms (size and pan), with the eyes anchored for the Size slider
   function applyPlacement(L, pl) {
-    var W = L.colour.width, w = W * pl.k, h = L.colour.height * pl.k, top = C.y - C.r * 1.2;
+    var W = L.colour.width, w = W * pl.k, h = L.colour.height * pl.k, top = topLine();
     L.zoom = w / (2 * C.r);
     L.pan = { x: (pl.dx - C.x + w / 2) / PAN_RANGE, y: (pl.dy - top + L.headTop * h) / PAN_RANGE };
     var F = faceSize(L.colour);
@@ -685,9 +788,10 @@
       else break;
     }
     L.knee = knee;
-    L.tone.getContext('2d').putImageData(applyTone(L.gray, lut(L)), 0, 0); thumb(L);
+    paint(L); thumb(L);
   }
   // returns the names of the layers framed by the outline only (no face found)
+  function placeOnly(list) { var pls = placeAll(list); list.forEach(function (L, i) { if (pls[i]) applyPlacement(L, pls[i]); }); }
   function autoAll(list) {
     var pls = placeAll(list), missed = [];
     list.forEach(function (L, i) { if (pls[i]) { applyPlacement(L, pls[i]); if (!pls[i].face) missed.push(L.name); } else missed.push(L.name); autoTones(L); });
@@ -698,8 +802,9 @@
     var missed = autoAll(layers);
     select(active);
     commit();
-    if (lastShort) { $('auto-msg').textContent = 'The circle shows under the person: the torso is too short, this photo needs a redo.'; return; }
-    $('auto-msg').textContent = missed.length ? 'No face found in ' + missed.join(', ') + ': framed by the outline, check it.' : (layers.length > 1 ? 'All layers framed and toned, as Snort does it. Fine-tune any layer if needed.' : 'Framed and toned, as Snort does it. Fine-tune if needed.') + ' Size keeps the eyes on the eye line until you move the photo.';
+    if (lastShort) { $('auto-msg').textContent = 'The ' + (AMB ? 'ball' : 'circle') + ' shows under the person: the torso is too short, this photo needs a redo.'; return; }
+    var how = AMB ? 'as the ambassador pictures' : 'as Snort does it';
+    $('auto-msg').textContent = missed.length ? 'No face found in ' + missed.join(', ') + ': framed by the outline, check it.' : (layers.length > 1 ? 'All layers framed and toned, ' + how + '. Fine-tune any layer if needed.' : 'Framed and toned, ' + how + '. Fine-tune if needed.') + ' Size keeps the eyes in place until you move the photo.';
   });
 
   // ── edge clean-up, Snort's defringe.go: AI cut-outs often carry a thin bright line along the edge, and long hair
@@ -874,6 +979,7 @@
   }
   async function batchRun(mode) {                                       // mode 'zip' (download) or 'send' (to the site via the inbox)
     var go = $('bx-go'), msg = $('bx-msg'), out = [], report = [], used = {};
+    if (AMB && !ballReady()) { msg.textContent = 'The flag is still loading, try again in a second.'; return; }
     go.disabled = true; $('bx-send').disabled = true; $('bx-new').hidden = true; $('bx-thumbs').innerHTML = '';
     for (var i = 0; i < batch.length; i++) {
       var b = batch[i]; b.state = 'working...'; b.cls = ''; batchList(); msg.textContent = 'Photo ' + (i + 1) + ' of ' + batch.length + '...';
@@ -888,7 +994,7 @@
         if (!f || short) th.className = 'warn';
         $('bx-thumbs').appendChild(th);
         b.state = short ? 'torso too short: redo the photo' : f ? 'done' : 'no face: framed by the outline'; b.cls = f && !short ? 'ok' : 'warn';
-        if (short) report.push('SHORT    ' + name + '  - the circle shows under the person, redo the photo');
+        if (short) report.push('SHORT    ' + name + '  - the ' + (AMB ? 'ball' : 'circle') + ' shows under the person, redo the photo');
         report.push((f ? 'OK       ' : 'NO FACE  ') + name + (f ? '  (size ' + L.zoom.toFixed(2) + 'x)' : '  - no face: framed by the outline, check it'));
         URL.revokeObjectURL(img.src);
       } catch (e) {
@@ -899,7 +1005,7 @@
     }
     var nd = new Date(), pad = function (v) { return (v < 10 ? '0' : '') + v; };
     var stamp = nd.getFullYear() + '-' + pad(nd.getMonth() + 1) + '-' + pad(nd.getDate());
-    var head = '{{ brand_name }} headshots, batch export ' + stamp + ' ' + pad(nd.getHours()) + ':' + pad(nd.getMinutes()) + '\n\n';
+    var head = '{{ brand_name }} ' + (AMB ? 'ambassador pictures (' + $('flag').selectedOptions[0].textContent + ')' : 'headshots') + ', batch export ' + stamp + ' ' + pad(nd.getHours()) + ':' + pad(nd.getMinutes()) + '\n\n';
     if (mode === 'send') {
       var sent = await sendFiles(out, msg);
       go.disabled = false; $('bx-send').disabled = !ghToken(); $('bx-new').hidden = false;
@@ -907,7 +1013,7 @@
     }
     out.push({ name: '_report.txt', data: new TextEncoder().encode(head + report.join('\n') + '\n') });
     var zip = makeZip(out), a = document.createElement('a');
-    a.href = URL.createObjectURL(zip); a.download = 'headshots-{{ brand_name | lower | replace(" ", "-") }}-' + stamp + '.zip';
+    a.href = URL.createObjectURL(zip); a.download = (AMB ? 'ambassadors-' + flagKey + '-' : 'headshots-') + '{{ brand_name | lower | replace(" ", "-") }}-' + stamp + '.zip';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
     var bad = report.filter(function (r) { return r.indexOf('OK') !== 0; }).length;
     msg.textContent = (out.length - 1) + ' headshot' + (out.length === 2 ? '' : 's') + ' in the zip' + (bad ? '; ' + bad + ' need a look (red below, listed in _report.txt).' : '. All framed by Auto.');
@@ -1004,7 +1110,7 @@
   function ghRefresh(login) {
     if (!GH_ENABLED) { $('gh-state').hidden = true; $('push').hidden = true; $('bx-send').hidden = true; return; }
     var on = !!ghToken();
-    $('push').hidden = !on; $('bx-send').hidden = !on; $('push').disabled = !on || !layers.length; $('bx-send').disabled = !on || !batch.length;
+    $('push').hidden = !on || AMB; $('bx-send').hidden = !on || AMB; $('push').disabled = !on || !layers.length; $('bx-send').disabled = !on || !batch.length;
     $('gh-out').hidden = !on;
     $('gh-state').innerHTML = on ? 'GitHub: <b></b> &middot; <a href="#" id="gh-link">settings</a>' : '<a href="#" id="gh-link">Connect GitHub</a><span class="gh-sub">optional, to send headshots to the site</span>';
     if (on) $('gh-state').querySelector('b').textContent = login ? '@' + login : 'connected';
@@ -1114,7 +1220,7 @@
   // moving the photo (joystick, drag, Reset) unglues it until the next Auto
   function glue(L) {
     var A = L.anchor; if (!A) return;
-    var w = 2 * C.r * L.zoom, h = L.tone.height * (w / L.tone.width), top = C.y - C.r * 1.2;
+    var w = 2 * C.r * L.zoom, h = L.tone.height * (w / L.tone.width), top = topLine();
     L.pan = { x: (A.x - C.x + w / 2 - A.u * w) / PAN_RANGE, y: (A.y - top + L.headTop * h - A.v * h) / PAN_RANGE }; knobAt(L.pan);
   }
   sliders.forEach(function (r) {
@@ -1180,7 +1286,7 @@
     st.list.forEach(function (e) {
       var L = e.L, before = JSON.stringify(TONE_KEYS.map(function (k) { return L[k]; }));
       L.zoom = e.s.zoom; L.pan = { x: e.s.pan.x, y: e.s.pan.y }; L.anchor = e.s.anchor; L.knee = e.s.knee == null ? 1 : e.s.knee; TONE_KEYS.forEach(function (k) { L[k] = e.s[k]; });
-      if (JSON.stringify(TONE_KEYS.map(function (k) { return L[k]; })) !== before) { regray(L); L.tone.getContext('2d').putImageData(applyTone(L.gray, lut(L)), 0, 0); }
+      if (JSON.stringify(TONE_KEYS.map(function (k) { return L[k]; })) !== before) paint(L);
       layers.push(L);
     });
     nameTouched = st.nameTouched; $('name').value = st.name;
@@ -1200,8 +1306,33 @@
     if (k === 'y' || e.shiftKey) redo(); else undo();
   });
 
+  // ── Speaker | Ambassador tabs (Marek 2026-12-05). Layers stay; their tones repaint (b&w or colour), and layers that
+  // Auto framed are framed again for the new background. #ambassador in the URL opens the ambassador tab. ──
+  function setMode(amb) {
+    AMB = amb;
+    $('tab-speaker').classList.toggle('on', !amb); $('tab-ambassador').classList.toggle('on', amb);
+    $('tab-speaker').setAttribute('aria-selected', String(!amb)); $('tab-ambassador').setAttribute('aria-selected', String(amb));
+    $('flag-ctl').hidden = !amb; $('name').placeholder = amb ? 'Ambassador Name.png' : 'Speaker Name.png';
+    $('bx-mode').textContent = amb ? 'Ambassador pictures, on the flag chosen on the page.' : 'Speaker headshots.';
+    $('tone-hint').textContent = 'Lumetri Color units. Double-click to reset. Blue line = ' + (amb ? 'top of the head' : 'eye level') + ' (preview only).';
+    $('auto-msg').textContent = amb ? 'Framing as the ambassador pictures; the photo stays in colour.' : 'Framing and tones as Snort makes them.';
+    document.title = '{{ brand_name }} ' + (amb ? 'ambassador pictures' : 'headshots');
+    if (history.replaceState) history.replaceState(null, '', amb ? '#ambassador' : location.pathname + location.search);
+    var after = function () { useBackground(); layers.forEach(paint); placeOnly(layers.filter(function (L) { return L.anchor; })); select(active); ghRefresh(); };
+    if (amb) { useBackground(); draw(); loadBall(flagKey, function () { if (AMB) after(); }); } else after();
+  }
+  $('flag').value = flagKey; if ($('flag').value !== flagKey) { flagKey = 'united-states'; $('flag').value = flagKey; }
+  $('flag').addEventListener('change', function () {
+    flagKey = this.value; try { localStorage.setItem('hs-flag', flagKey); } catch (e) {}
+    useBackground(); draw();
+    var key = flagKey;
+    loadBall(key, function () { if (AMB && flagKey === key) { useBackground(); placeOnly(layers.filter(function (L) { return L.anchor; })); select(active); } });
+  });
+  $('tab-speaker').addEventListener('click', function () { if (AMB) setMode(false); });
+  $('tab-ambassador').addEventListener('click', function () { if (!AMB) setMode(true); });
   select(-1); commit(); ghRefresh();
-  window.__headshot = { sendFiles: sendFiles, ghSet: ghSet, autoAll: autoAll, placeAll: placeAll, short: function () { return lastShort; }, faceSize: faceSize, defringe: defringe, undo: undo, redo: redo, commit: commit, batchAdd: batchAdd, batchRun: batchRun, makeZip: makeZip, load: load, addFiles: addFiles, select: select, move: move, remove: remove, setPan: setPan, render: render, layers: layers };   // for automated checks
+  if (/^#amb/i.test(location.hash)) setMode(true);
+  window.__headshot = { setMode: setMode, ballReady: ballReady, C: function () { return C; }, sendFiles: sendFiles, ghSet: ghSet, autoAll: autoAll, placeAll: placeAll, short: function () { return lastShort; }, faceSize: faceSize, defringe: defringe, undo: undo, redo: redo, commit: commit, batchAdd: batchAdd, batchRun: batchRun, makeZip: makeZip, load: load, addFiles: addFiles, select: select, move: move, remove: remove, setPan: setPan, render: render, layers: layers };   // for automated checks
 })();
 </script>
 </body>
