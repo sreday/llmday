@@ -94,6 +94,9 @@ function doPost(e) {
   if (from === brand.from) options.from = brand.from;
   var message = GmailApp.createDraft(from, mail.subject, mail.text, options).send();
   fileThread(message);
+  snapLog('fasttrack', 'sent', { source: 'fasttrack-form', brand: String(data.brand || '').toLowerCase(), event: ev.event_name,
+                                 recipients: 1 + cc.length, subject: mail.subject, thread: threadOf(message),
+                                 note: match.person ? 'outreach: ' + match.person.name : 'outreach not matched' });
   Logger.log('Fast track: %s (%s) for %s via %s -> cc %s', s.name, s.company, ev.event_name, match.person ? match.person.name : '(unmatched: ' + s.outreach + ')', cc.join(', '));
   return respond({ ok: true, match: match.person ? match.person.name : null });
 }
@@ -348,4 +351,32 @@ function testFasttrack() {
     event: { brand: 'sreday', brand_name: 'SREday', slug: '2026-london-q3', event_name: 'SREday London 2026 Q3', city: 'London', date: 'September 24, 2026', event_url: 'https://www.sreday.com/2026-london-q3/' }
   }) } };
   Logger.log(doPost(e).getContent());
+}
+
+// ---- Snap's mail log (Marek 2026-12-05) -----------------------------------------------------------
+// "tie all automated emails to the Snap tool, so it appears in its logs and is debuggable": every send (and every
+// failed one) is reported to scan.sreday.com/snap (Log menu, "Automated mail"). Script Property SNAP_MAIL_KEY =
+// Snap's DATA_DIR/snap/mailkey (never in this file: the repo is public); without it nothing is reported. The report
+// never stops or slows a send by more than a moment, and never throws. Same helper in every form script.
+function snapLog(flow, outcome, f) {
+  try {
+    var key = PropertiesService.getScriptProperties().getProperty('SNAP_MAIL_KEY');
+    if (!key) return;
+    f = f || {};
+    var body = { flow: flow, outcome: outcome, source: f.source || 'apps-script', brand: f.brand || '', event: f.event || '',
+                 recipients: f.recipients || 0, subject: f.subject || '', reason: f.reason ? String(f.reason) : '',
+                 note: f.note || '', thread: f.thread || '', every: f.every || 0 };
+    UrlFetchApp.fetch('https://scan.sreday.com/snap/api/mail', { method: 'post', contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + key }, payload: JSON.stringify(body), muteHttpExceptions: true });
+  } catch (err) {
+    Logger.log('Snap mail log: report not taken: ' + err);
+  }
+}
+function threadOf(message) {
+  try { return message.getThread().getId(); } catch (err) { return ''; }
+}
+// Editor test: run once after pasting SNAP_MAIL_KEY (it also grants "connect to an external service"). Sends no
+// email; Snap's Log menu then lists this flow as "last heard from" just now.
+function testSnapLog() {
+  snapLog('fasttrack', 'checked', { source: 'fasttrack-form' });
 }
