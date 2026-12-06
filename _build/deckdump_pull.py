@@ -134,7 +134,9 @@ def http_json(url, data=None, timeout=60):
 # ---- Snap's mail log (Marek 2026-12-05) -------------------------------------------------------
 # "tie all automated emails to the Snap tool, so it appears in its logs and is debuggable": every reminder run reports
 # what happened to scan.sreday.com/snap (Log menu, "Automated mail"): sent, dry, test, failed, or "checked" (nothing to
-# send, only the "last heard from" time moves, so a stopped cron shows as silent there). Needs the SNAP_MAIL_KEY secret
+# send, only the "last heard from" time moves, so a stopped cron shows as silent there). "key" is the event folder: Snap
+# knows each event's day-1 reminder is due and checks it off by that key (badger snap/maildue.go, Marek 2026-12-06);
+# Snap also starts this job itself when GitHub's hourly cron skips runs. Needs the SNAP_MAIL_KEY secret
 # (Snap's DATA_DIR/snap/mailkey); without it nothing is reported. A report that fails never fails the job.
 SNAP_MAIL_API = "https://scan.sreday.com/snap/api/mail"
 
@@ -579,7 +581,7 @@ def remind_run(feed, home, brand, site, args):
             if args.test_to:
                 body["test_to"] = args.test_to
             r = http_json(exec_url, data=body, timeout=120)
-            log = {"brand": brand, "event": event_name,
+            log = {"brand": brand, "event": event_name, "key": folder,
                    "note": "%d of %d talks have a deck; sheet tab \"%s\"" % (len(talks) - len(missing), len(talks), r.get("tab", "?"))}
             if r.get("unmatched"):
                 log["note"] += "; no email in the sheet for: " + ", ".join(r["unmatched"])
@@ -588,7 +590,7 @@ def remind_run(feed, home, brand, site, args):
                 snap_report("deckdump-remind", "failed", brand, reason=str(r.get("error") or "no answer"), **log)
             elif r.get("already_sent"):
                 lines.append("Reminder already sent (%s)" % r["already_sent"])
-                snap_report("deckdump-remind", "checked", brand)   # hourly until the window closes: no new line
+                snap_report("deckdump-remind", "checked", brand, key=folder)   # hourly until the window closes: no new line
             else:
                 lines.append("%s %d speaker(s) from sheet tab \"%s\"" % ("Would email" if r.get("dry") else "Emailed",
                                                                          r.get("recipients", 0), r.get("tab", "?")))
@@ -600,7 +602,7 @@ def remind_run(feed, home, brand, site, args):
                 snap_report("deckdump-remind", outcome, brand, recipients=r.get("recipients", 0), subject=r.get("subject", ""),
                             gmail_search='label:"Deck dump" in:sent newer_than:2d', **log)
         else:
-            snap_report("deckdump-remind", "skipped", brand, brand=brand, event=event_name,
+            snap_report("deckdump-remind", "skipped", brand, brand=brand, event=event_name, key=folder,
                         reason="every talk has a deck (%d talks)" % len(talks))
         text = "\n".join(lines).rstrip() + "\n"
         print(text)
