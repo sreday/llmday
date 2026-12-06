@@ -123,6 +123,8 @@ function doPost(e) {
 
   var message = draft.send();
   fileThread(message);
+  snapLog('sponsor-onboarding', 'sent', { source: 'sponsor-onboarding-form', brand: String(data.brand || '').toLowerCase(), event: ev.event_name,
+                                          recipients: emails.ok.length, subject: mail.subject, thread: threadOf(message), note: 'items: ' + items.join(', ') });
   Logger.log('Sponsor onboarding sent: %s -> %s [%s] items: %s from %s', ev.event_name, company, emails.ok.join(', '), items.join(','), from);
   return respond({ ok: true, sent: emails.ok.length, items: items });
 }
@@ -174,10 +176,15 @@ function processQueue() {
       try { draft = GmailApp.getDraft(it.id); } catch (err) { draft = null; }
       if (!draft) { Logger.log('Scheduled draft gone, treating as cancelled: ' + it.subject); return; }
       try {
-        fileThread(draft.send());
+        var sentMsg = draft.send();
+        fileThread(sentMsg);
+        snapLog('sponsor-onboarding', 'sent', { source: 'sponsor-onboarding-form', recipients: it.recipients, subject: it.subject,
+                                                thread: threadOf(sentMsg), note: 'scheduled send' });
         Logger.log('Scheduled sponsor onboarding sent: %s (%s recipients)', it.subject, it.recipients);
       } catch (err) {
         Logger.log('Scheduled send FAILED for %s: %s', it.subject, err);
+        snapLog('sponsor-onboarding', 'failed', { source: 'sponsor-onboarding-form', recipients: it.recipients, subject: it.subject,
+                                                  reason: err, note: 'scheduled send, not retried' });
       }
     });
     props().setProperty('SPONSOR_ONBOARDING_QUEUE', JSON.stringify({ items: keep }));
@@ -526,4 +533,32 @@ function testSponsorOnboarding() {
     }
   }) } };
   Logger.log(doPost(e).getContent());
+}
+
+// ---- Snap's mail log (Marek 2026-12-05) -----------------------------------------------------------
+// "tie all automated emails to the Snap tool, so it appears in its logs and is debuggable": every send (and every
+// failed one) is reported to scan.sreday.com/snap (Log menu, "Automated mail"). Script Property SNAP_MAIL_KEY =
+// Snap's DATA_DIR/snap/mailkey (never in this file: the repo is public); without it nothing is reported. The report
+// never stops or slows a send by more than a moment, and never throws. Same helper in every form script.
+function snapLog(flow, outcome, f) {
+  try {
+    var key = PropertiesService.getScriptProperties().getProperty('SNAP_MAIL_KEY');
+    if (!key) return;
+    f = f || {};
+    var body = { flow: flow, outcome: outcome, source: f.source || 'apps-script', brand: f.brand || '', event: f.event || '',
+                 recipients: f.recipients || 0, subject: f.subject || '', reason: f.reason ? String(f.reason) : '',
+                 note: f.note || '', thread: f.thread || '', every: f.every || 0 };
+    UrlFetchApp.fetch('https://scan.sreday.com/snap/api/mail', { method: 'post', contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + key }, payload: JSON.stringify(body), muteHttpExceptions: true });
+  } catch (err) {
+    Logger.log('Snap mail log: report not taken: ' + err);
+  }
+}
+function threadOf(message) {
+  try { return message.getThread().getId(); } catch (err) { return ''; }
+}
+// Editor test: run once after pasting SNAP_MAIL_KEY (it also grants "connect to an external service"). Sends no
+// email; Snap's Log menu then lists this flow as "last heard from" just now.
+function testSnapLog() {
+  snapLog('sponsor-onboarding', 'checked', { source: 'sponsor-onboarding-form' });
 }

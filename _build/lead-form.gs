@@ -117,6 +117,8 @@ function doPost(e) {
   // Send via a draft so we get the message back: a mail sent from this very account would otherwise
   // sit read-only in "Sent". Pull its thread into the Inbox, unread + important, under a label.
   var message = GmailApp.createDraft(email, subject, body, options).send();
+  snapLog('lead-form', 'sent', { source: 'lead-form', brand: brandKey, event: brands.join(', '), recipients: 2, subject: subject,
+                                 thread: threadOf(message), note: 'from ' + source });
   try {
     var thread = message.getThread();
     thread.moveToInbox();
@@ -182,4 +184,32 @@ function testLead() {
     brand: 'llmday', page: 'https://www.llmday.com/2026-san-francisco-q4/?v=2#sponsors'
   }) } };
   Logger.log(doPost(e).getContent());
+}
+
+// ---- Snap's mail log (Marek 2026-12-05) -----------------------------------------------------------
+// "tie all automated emails to the Snap tool, so it appears in its logs and is debuggable": every send (and every
+// failed one) is reported to scan.sreday.com/snap (Log menu, "Automated mail"). Script Property SNAP_MAIL_KEY =
+// Snap's DATA_DIR/snap/mailkey (never in this file: the repo is public); without it nothing is reported. The report
+// never stops or slows a send by more than a moment, and never throws. Same helper in every form script.
+function snapLog(flow, outcome, f) {
+  try {
+    var key = PropertiesService.getScriptProperties().getProperty('SNAP_MAIL_KEY');
+    if (!key) return;
+    f = f || {};
+    var body = { flow: flow, outcome: outcome, source: f.source || 'apps-script', brand: f.brand || '', event: f.event || '',
+                 recipients: f.recipients || 0, subject: f.subject || '', reason: f.reason ? String(f.reason) : '',
+                 note: f.note || '', thread: f.thread || '', every: f.every || 0 };
+    UrlFetchApp.fetch('https://scan.sreday.com/snap/api/mail', { method: 'post', contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + key }, payload: JSON.stringify(body), muteHttpExceptions: true });
+  } catch (err) {
+    Logger.log('Snap mail log: report not taken: ' + err);
+  }
+}
+function threadOf(message) {
+  try { return message.getThread().getId(); } catch (err) { return ''; }
+}
+// Editor test: run once after pasting SNAP_MAIL_KEY (it also grants "connect to an external service"). Sends no
+// email; Snap's Log menu then lists this flow as "last heard from" just now.
+function testSnapLog() {
+  snapLog('lead-form', 'checked', { source: 'lead-form' });
 }

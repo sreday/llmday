@@ -47,6 +47,8 @@ function check() {
       if (seen[key] || sent >= MAX_PER_RUN) return;
       var mail = composeAlert(f);
       var thread = GmailApp.createDraft(me, mail.subject, mail.text, { name: 'Red flag' }).send().getThread();
+      snapLog('redflag', 'sent', { source: 'redflag-alert', brand: f.brand, event: f.folder, recipients: 1, subject: mail.subject,
+                                   thread: thread.getId(), note: f.kind });
       try {                                                    // a mail to yourself sits read in "Sent" otherwise
         thread.moveToInbox(); thread.markUnread(); thread.markImportant();
         thread.addLabel(GmailApp.getUserLabelByName(LABEL) || GmailApp.createLabel(LABEL));
@@ -62,6 +64,8 @@ function check() {
   var kept = {};
   keys.forEach(function (k) { kept[k] = seen[k]; });
   props.setProperty('SEEN', JSON.stringify(kept));
+  // Every 10 minutes: Snap's "last heard from" (a dead timer shows as silent there; nothing to send makes no line).
+  if (!sent) snapLog('redflag', 'checked', { source: 'redflag-alert', every: 600 });
 }
 
 function forget() {
@@ -111,4 +115,32 @@ function composeAlert(f) {
                String(f.sha || '').slice(0, 7) + ' to redflag_ack in home/metadata.yml.');
   }
   return { subject: 'Did you just nuke ' + f.event_name + '?', text: lines.join('\n') };
+}
+
+// ---- Snap's mail log (Marek 2026-12-05) -----------------------------------------------------------
+// "tie all automated emails to the Snap tool, so it appears in its logs and is debuggable": every send (and every
+// failed one) is reported to scan.sreday.com/snap (Log menu, "Automated mail"). Script Property SNAP_MAIL_KEY =
+// Snap's DATA_DIR/snap/mailkey (never in this file: the repo is public); without it nothing is reported. The report
+// never stops or slows a send by more than a moment, and never throws. Same helper in every form script.
+function snapLog(flow, outcome, f) {
+  try {
+    var key = PropertiesService.getScriptProperties().getProperty('SNAP_MAIL_KEY');
+    if (!key) return;
+    f = f || {};
+    var body = { flow: flow, outcome: outcome, source: f.source || 'apps-script', brand: f.brand || '', event: f.event || '',
+                 recipients: f.recipients || 0, subject: f.subject || '', reason: f.reason ? String(f.reason) : '',
+                 note: f.note || '', thread: f.thread || '', every: f.every || 0 };
+    UrlFetchApp.fetch('https://scan.sreday.com/snap/api/mail', { method: 'post', contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + key }, payload: JSON.stringify(body), muteHttpExceptions: true });
+  } catch (err) {
+    Logger.log('Snap mail log: report not taken: ' + err);
+  }
+}
+function threadOf(message) {
+  try { return message.getThread().getId(); } catch (err) { return ''; }
+}
+// Editor test: run once after pasting SNAP_MAIL_KEY (it also grants "connect to an external service"). Sends no
+// email; Snap's Log menu then lists this flow as "last heard from" just now.
+function testSnapLog() {
+  snapLog('redflag', 'checked', { source: 'redflag-alert' });
 }
