@@ -127,7 +127,8 @@
         </div>
         {% if ambassadors|length > 1 %}
         <div class="text-center mt-4 mb-4">
-          <a href="javascript:void(0);" id="show-more-amb" class="btn btn-outline-secondary deck-more" data-deck="deck-amb" onclick="openDeck(this)">Show more</a>
+          <a href="javascript:void(0);" id="show-more-amb" class="btn btn-outline-secondary deck-more mx-1 mb-2" data-deck="deck-amb" data-step="row" onclick="stepDeck(this)">Show more</a>
+          <a href="javascript:void(0);" id="show-all-amb" class="btn btn-outline-secondary deck-all mx-1 mb-2" data-deck="deck-amb" onclick="openDeck(this)">Show all {{ ambassadors|length }}</a>
         </div>
         {% endif %}
     </div>
@@ -246,15 +247,41 @@ function updateDeckButtons() {
     var deck = document.getElementById(b.dataset.deck);
     if (!deck || b.dataset.done) return;
     var n = deckHidden(deck).length;
-    b.textContent = 'Show ' + n + ' more';
+    if (b.dataset.step) {   /* two buttons: one more row (exact count), or everything */
+      var step = deckStep(deck), all = b.parentNode.querySelector('.deck-all');
+      b.textContent = 'Show ' + Math.min(step, n) + ' more';
+      b.style.display = n > step ? '' : 'none';
+      if (all) all.textContent = 'Show all ' + deck.children.length;
+    } else b.textContent = 'Show ' + n + ' more';
     b.parentNode.style.display = n ? '' : 'none';
   });
+}
+/* cards needed to add one full row at the current width (first tops up a ragged last row) */
+function deckStep(deck) {
+  var v = [].filter.call(deck.children, function (c) { return c.offsetParent; });
+  if (!v.length) return 1;
+  var top = v[0].offsetTop, cols = v.filter(function (c) { return c.offsetTop === top; }).length || 1;
+  return v.length % cols ? cols - v.length % cols : cols;
+}
+function stepDeck(b) {
+  var deck = document.getElementById(b.dataset.deck), hidden = deckHidden(deck), step = deckStep(deck);
+  if (step >= hidden.length) return openDeck(b);
+  hidden.forEach(function (c) { c.classList.add('deck-hid'); });   /* from here the script holds the rest back, not the breakpoint rules */
+  deck.classList.remove('deck-closed');
+  var dealt = hidden.slice(0, step);
+  dealt.forEach(function (c) { c.classList.remove('deck-hid'); });
+  dealDeck(dealt);
+  updateDeckButtons();
 }
 function openDeck(b) {
   var deck = document.getElementById(b.dataset.deck), dealt = deckHidden(deck);
   deck.classList.remove('deck-closed');
-  b.dataset.done = '1';
+  dealt.forEach(function (c) { c.classList.remove('deck-hid'); });
+  b.parentNode.querySelectorAll('.deck-more').forEach(function (m) { m.dataset.done = '1'; });
   b.parentNode.style.display = 'none';
+  dealDeck(dealt);
+}
+function dealDeck(dealt) {
   dealt.forEach(function (c, i) {
     c.style.animationDelay = Math.min(i, 14) * 55 + 'ms';
     c.classList.add('deck-deal');
@@ -442,8 +469,8 @@ var splashQueue = (function () {
 @media (max-width: 767.98px) { .yt-playlist-btn { margin-left: 0; margin-top: .5rem; } }
 .btn-past-more { text-decoration: none; }
 .btn-past-more:hover, .btn-past-more:focus { text-decoration: none; }
-#show-more-amb, #show-more-testimonials { background: #26986A; color: #fff; border-color: #26986A; text-decoration: none; }
-#show-more-amb:hover, #show-more-amb:focus, #show-more-testimonials:hover, #show-more-testimonials:focus { background: #3db07f; color: #fff; border-color: #3db07f; text-decoration: none; }
+#show-more-amb, #show-all-amb, #show-more-testimonials { background: #26986A; color: #fff; border-color: #26986A; text-decoration: none; }
+#show-more-amb:hover, #show-more-amb:focus, #show-all-amb:hover, #show-all-amb:focus, #show-more-testimonials:hover, #show-more-testimonials:focus { background: #3db07f; color: #fff; border-color: #3db07f; text-decoration: none; }
 .btn-past-more { color: #000; background: #fff; border: 2px solid #fff; }
 .btn-past-more:hover, .btn-past-more:focus { background: #f0f0f0; color: #000; border-color: #f0f0f0; }
 .yt-playlist-btn { display: inline-block; margin-left: 12px; padding: 10px 18px; min-height: 44px; line-height: 24px; background: #EC645E; color: #fff; border-radius: 6px; text-decoration: none; font-family: 'Montserrat', sans-serif; font-weight: 700; transition: background 0.2s ease; }
@@ -558,6 +585,7 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 #past-events .card-body > a:not([class]) { color: #26986A; font-weight: 700; text-decoration: none; }
 #past-events .btn-past-more, #past-events .btn-past-more:hover, #past-events .btn-past-more:focus { color: #26986A; font-weight: 700; }
 /* ---- Decks: grids open with "Show more"; while closed they show a fixed number of rows per breakpoint ---- */
+.deck > .deck-hid { display: none !important; }
 #deck-amb.deck-closed > :nth-child(n+9) { display: none; }   /* ambassadors: 2 rows while closed (Marek 2026-12-05) */
 #deck-testimonials.deck-closed > :nth-child(n+9) { display: none; }
 #deck-past-conf.deck-closed > :nth-child(n+7), #deck-past-meetup.deck-closed > :nth-child(n+7) { display: none; }
