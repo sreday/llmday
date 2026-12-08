@@ -353,8 +353,8 @@
     return Math.max(0, Math.min(1, l)) * 255;
   }
   function lut(L) {
-    var t = new Uint8ClampedArray(256), knee = L.knee == null ? 1 : L.knee;
-    for (var v = 0; v < 256; v++) t[v] = Math.round(curveValue(v, L, knee));
+    var t = new Uint8ClampedArray(256), knee = L.knee == null ? 1 : L.knee, mid = L.mid == null ? 1 : L.mid;
+    for (var v = 0; v < 256; v++) t[v] = Math.round(curveValue(v, L, knee, mid));
     return t;
   }
   function applyTone(id, t) {
@@ -739,11 +739,27 @@
     L.blk = best.blk; L.wht = best.wht;
   }
   // Tone proposal E (Marek 2026-12-01), Snort's toneE: darker skin gets its shadows lifted, some more exposure and a
-  // little contrast, with deeper blacks; light skin stays at the house look. Guardrails only pull back: the person's
-  // brightest 1% at most 245 and at most 1% pure white (first a soft roll-off above 220, L.knee, so white shirts keep
-  // their folds and faces are untouched), at most 3% pure black, the face's median grey at most 195.
-  var KNEE_AT = 220;
-  function curveValue(v, T, knee) { var o = toneValue(v, T); return o > KNEE_AT && knee < 1 ? KNEE_AT + (o - KNEE_AT) * knee : o; }
+  // little contrast, with deeper blacks. Then the face is brought up to faceTarget with a midtone lift (L.mid, a gamma:
+  // black and white stay) and contrast in step so it pops (Marek 2026-12-08: "better a tiny bit too bright than grey
+  // and somber"). Guardrails only pull back: a soft roll-off above 220 first (L.knee, so white shirts keep their folds),
+  // exposure back only past 3% pure white, at most 3% pure black, the face at most 12 above its target.
+  var KNEE_AT = 220, MIN_MID = 0.6, POP_CON = 40;
+  function curveValue(v, T, knee, mid) {
+    var o = toneValue(v, T);
+    if (mid > 0 && mid !== 1) o = 255 * Math.pow(o / 255, mid);
+    return o > KNEE_AT && knee < 1 ? KNEE_AT + (o - KNEE_AT) * knee : o;
+  }
+  function faceTarget(skin) { return skin <= 0 || skin >= 175 ? 188 : Math.max(140, 188 - (175 - skin) * 0.6); }
+  function headGreys(id) {                                              // Snort's headGreys: no skin colour (black and white)
+    var sil = readSilhouette(id); if (!sil || sil.neck <= sil.top) return [];
+    var d = id.data, W = id.width, H = id.height, h = sil.neck - sil.top, grey = [];
+    var x0 = Math.trunc(sil.cx - 0.22 * h), x1 = Math.trunc(sil.cx + 0.22 * h), y0 = sil.top + Math.trunc(0.4 * h), y1 = sil.top + Math.trunc(0.85 * h);
+    for (var y = Math.max(0, y0); y < y1 && y < H; y += 2) for (var x = Math.max(0, x0); x < x1 && x < W; x += 2) {
+      var i = (y * W + x) * 4;
+      if (d[i + 3] / 255 > 0.98) grey.push(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]);
+    }
+    return grey.length < 200 ? [] : grey;
+  }
   function faceGreys(id) {                                              // face skin greys + median of the brightest channel
     var fc = findSkinFace(id); if (!fc) return { grey: [], skin: 0 };
     var d = id.data, W = id.width, H = id.height, grey = [], bright = [];
@@ -772,22 +788,27 @@
     TONE_KEYS.forEach(function (k) { L[k] = AUTO.look[k]; }); L.flt = 0; regray(L);
     var c = L.colour.data, person = [];
     for (var i = 0; i < c.length; i += 4 * 5) if (c[i + 3] / 255 >= 0.98) person.push(0.2126 * c[i] + 0.7152 * c[i + 1] + 0.0722 * c[i + 2]);
-    var fg = faceGreys(L.colour), lift = fg.skin > 0 && fg.skin < 175 ? 175 - fg.skin : 0;
+    var fg = faceGreys(L.colour);
+    if (!fg.grey.length) fg = { grey: headGreys(L.colour), skin: 0 };
+    var lift = fg.skin > 0 && fg.skin < 175 ? 175 - fg.skin : 0;
     L.exp = Math.min(0.7, 0.3 + lift * 0.006); L.sha = Math.min(60, 20 + lift * 0.6); L.con = 10;
     levelsE(person, L);
-    var knee = 1;
-    var outOf = function (v) { return curveValue(v, L, knee); };
-    for (var it = 0; it < 120; it++) {
+    var knee = 1, mid = 1, con0 = L.con, target = faceTarget(fg.skin);
+    var outOf = function (v) { return curveValue(v, L, knee, mid); };
+    var faceMid = function () { var fo = fg.grey.map(outOf).sort(function (a, b) { return a - b; }); return fo[Math.floor(fo.length / 2)]; };
+    while (fg.grey.length && mid > MIN_MID && faceMid() < target) { mid -= 0.02; L.con = con0 + (1 - mid) * POP_CON; }
+    for (var it = 0; it < 200; it++) {
       var o = person.map(outOf).sort(function (a, b) { return a - b; }), n = o.length || 1, hi = 0, lo = 0;
       o.forEach(function (v) { if (v >= 252) hi++; if (v <= 3) lo++; });
-      var p99 = o.length ? o[Math.floor(0.99 * (o.length - 1))] : 0, hot = hi / n > 0.01 || p99 > 245;
-      var fo = fg.grey.map(outOf).sort(function (a, b) { return a - b; }), faceHot = fo.length > 0 && fo[Math.floor(fo.length / 2)] > 195;
+      var p99 = o.length ? o[Math.floor(0.99 * (o.length - 1))] : 0, hot = hi / n > 0.01 || p99 > 246;
+      var faceHot = fg.grey.length > 0 && faceMid() > target + 12;
       if (hot && knee > 0.3) knee -= 0.05;
-      else if ((hot || faceHot) && L.exp > 0) L.exp -= 0.05;
+      else if (faceHot && mid < 1) mid += 0.02;
+      else if ((hi / n > 0.03 || faceHot) && L.exp > 0) L.exp -= 0.05;
       else if (lo / n > 0.03) L.blk += 5;
       else break;
     }
-    L.knee = knee;
+    L.knee = knee; L.mid = mid;
     paint(L); thumb(L);
   }
   // returns the names of the layers framed by the outline only (no face found)
@@ -1230,7 +1251,7 @@
   });
   $('reset').addEventListener('click', function () {
     var L = cur(); if (!L) return;
-    L.anchor = null; L.knee = 1; sliders.forEach(function (r) { r.value = r.dataset.default; }); fromSliders(); L.pan = { x: 0, y: 0 }; knobAt(L.pan); readouts(); retone(); commit();
+    L.anchor = null; L.knee = 1; L.mid = 1; sliders.forEach(function (r) { r.value = r.dataset.default; }); fromSliders(); L.pan = { x: 0, y: 0 }; knobAt(L.pan); readouts(); retone(); commit();
   });
 
   // joystick (as on the community hero page): the knob's place is the selected layer's offset, -1..1 = ±370 px
@@ -1268,7 +1289,7 @@
   // released or reset, a joystick or photo drag, Auto, Reset layer, photos added, a layer removed or moved, the file name.
   // A step remembers which layers are in which order and every layer's settings (not the pictures themselves).
   var hist = [], hpos = -1, HMAX = 100, restoring = false;
-  function settingsOf(L) { var o = { zoom: L.zoom, pan: { x: L.pan.x, y: L.pan.y }, anchor: L.anchor || null, knee: L.knee == null ? 1 : L.knee }; TONE_KEYS.forEach(function (k) { o[k] = L[k]; }); return o; }
+  function settingsOf(L) { var o = { zoom: L.zoom, pan: { x: L.pan.x, y: L.pan.y }, anchor: L.anchor || null, knee: L.knee == null ? 1 : L.knee, mid: L.mid == null ? 1 : L.mid }; TONE_KEYS.forEach(function (k) { o[k] = L[k]; }); return o; }
   function snap() { return { list: layers.map(function (L) { return { L: L, s: settingsOf(L) }; }), active: active, name: $('name').value, nameTouched: nameTouched }; }
   function sameSnap(a, b) {
     if (!a || !b || a.list.length !== b.list.length || a.name !== b.name) return false;
@@ -1285,7 +1306,7 @@
     layers.length = 0;
     st.list.forEach(function (e) {
       var L = e.L, before = JSON.stringify(TONE_KEYS.map(function (k) { return L[k]; }));
-      L.zoom = e.s.zoom; L.pan = { x: e.s.pan.x, y: e.s.pan.y }; L.anchor = e.s.anchor; L.knee = e.s.knee == null ? 1 : e.s.knee; TONE_KEYS.forEach(function (k) { L[k] = e.s[k]; });
+      L.zoom = e.s.zoom; L.pan = { x: e.s.pan.x, y: e.s.pan.y }; L.anchor = e.s.anchor; L.knee = e.s.knee == null ? 1 : e.s.knee; L.mid = e.s.mid == null ? 1 : e.s.mid; TONE_KEYS.forEach(function (k) { L[k] = e.s[k]; });
       if (JSON.stringify(TONE_KEYS.map(function (k) { return L[k]; })) !== before) paint(L);
       layers.push(L);
     });
