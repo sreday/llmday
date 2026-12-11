@@ -306,6 +306,30 @@ def write_build_json():
         sort_keys=True, ensure_ascii=False), encoding="utf-8")
 
 
+def drop_replaced_gifs():
+    """Per-event copies of a GIF that pages now load as the shared animated WebP are not published (2026-12-11:
+    LLMday's 18 copies of the footer llama were 178 MB and put the Pages upload over its 1 GB limit, so GitHub
+    stopped publishing). Only inside event folders, only when the animated WebP is in use and nothing in that
+    event still names the GIF; the copies at the site root stay, so the GIF keeps one working URL."""
+    count = size = 0
+    for event in sorted(d for d in STATIC.iterdir() if d.is_dir() and EVENT_DIR.match(d.name)):
+        if event.name.startswith(FROZEN_EVENTS):
+            continue
+        gifs = [g for g in event.rglob("*.gif")
+                if hashlib.sha1(g.read_bytes()).hexdigest()[:12] + ".webp" in _anim_used]
+        if not gifs:
+            continue
+        text = "".join(f.read_text(encoding="utf-8", errors="replace")
+                       for f in event.rglob("*") if f.suffix.lower() in (".html", ".css", ".js", ".json", ".xml"))
+        for g in gifs:
+            if g.name in text or quote(g.name) in text:
+                continue
+            size += g.stat().st_size
+            count += 1
+            g.unlink()
+    return count, size
+
+
 def main():
     if not STATIC.is_dir():
         print("No static/ directory found, skipping")
@@ -325,6 +349,9 @@ def main():
                 f.unlink()
         if not any(anim.iterdir()):
             anim.rmdir()
+    dropped = drop_replaced_gifs()
+    if dropped[0]:
+        print(f"Dropped {dropped[0]} per-event GIF copies no page uses any more ({dropped[1] // 1048576} MB)")
     print(f"Rewrote {_stats['files']} files: {_stats['webp']} references to WebP, "
           f"{_stats['versioned']} URLs versioned with ?v=, {_stats['videos']} loops made lazy")
     return 0
