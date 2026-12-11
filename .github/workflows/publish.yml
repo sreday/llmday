@@ -1,0 +1,214 @@
+# Publishes the live branch (gh-pages) to GitHub Pages and makes sure the site shows it (2026-12-11).
+#
+# Why this exists: GitHub's own "pages build and deployment" gives a publish 10 minutes and then gives up, with a
+# failed run and an email, and on a big site it gives up often (LLMday, SREday, Conf42 all night on 2026-12-11).
+# Asking it again for the same commit hung every time. Here the publish is ours:
+#   - the site's files go to GitHub Pages as one upload, and each try is a new deployment with its own name;
+#   - a try that fails or is still not done after TRY_MIN minutes is stopped and tried again, TRIES times in one run;
+#   - every 20 minutes the schedule looks whether the site shows the live branch, and publishes it if it does not.
+# So a slow GitHub is retried here and nobody is mailed. A run goes red only when the site has been behind its
+# live branch for more than STALE_HOURS: that needs a person.
+# Called by the deploy (static-build.yml) after it pushed; "Run workflow" publishes by hand ("force" = even when
+# the site already shows the live branch). Pages must be set to "GitHub Actions" as its source (Settings > Pages).
+name: Publish
+on:
+  workflow_call:
+    inputs:
+      force:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even when the site already shows the live branch
+        type: boolean
+        default: false
+  schedule:
+    - cron: '7,27,47 * * * *'
+permissions:
+  contents: read
+  actions: read     # find this run's upload
+  pages: write      # create the deployment
+  id-token: write   # GitHub Pages asks for proof that the deployment comes from this repo's workflow
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    # one publish at a time: the running one finishes, a newer one waits and publishes the branch as it is by then
+    concurrency:
+      group: pages-publish
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FORCE: ${{ inputs.force || 'false' }}
+      TRIES: '3'
+      TRY_MIN: '20'
+      STALE_HOURS: '3'
+    steps:
+      - name: Is the site behind its live branch
+        id: behind
+        run: |
+          python3 - <<'PY'
+          import calendar, json, os, time, urllib.request
+          repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
+
+          def api(path, raw=False):
+              req = urllib.request.Request("https://api.github.com/repos/%s/%s" % (repo, path), headers={
+                  "Authorization": "Bearer " + token, "User-Agent": "publish",
+                  "Accept": "application/vnd.github.raw+json" if raw else "application/vnd.github+json"})
+              data = urllib.request.urlopen(req, timeout=30).read()
+              return data.decode() if raw else json.loads(data)
+
+          def stamp(text):
+              try:
+                  return json.loads(text).get("build", "")
+              except Exception:
+                  return ""
+
+          head = api("commits/gh-pages")
+          sha = head["sha"]
+          age = time.time() - calendar.timegm(time.strptime(head["commit"]["committer"]["date"], "%Y-%m-%dT%H:%M:%SZ"))
+          host = api("contents/CNAME?ref=gh-pages", raw=True).split()[0]
+          want = stamp(api("contents/build.json?ref=gh-pages", raw=True))
+          have = ""
+          for _ in range(3):   # the site, asked like a browser (the default Python signature gets a 403)
+              try:
+                  req = urllib.request.Request("https://%s/build.json?t=%d" % (host, time.time() * 1000),
+                                               headers={"Cache-Control": "no-cache", "User-Agent": "Mozilla/5.0 (publish check)"})
+                  have = stamp(urllib.request.urlopen(req, timeout=15).read().decode())
+                  break
+              except Exception as e:
+                  print("site not readable (%s: %s)" % (type(e).__name__, e))
+                  time.sleep(10)
+          behind = bool(want) and want != have
+          go = behind or os.environ["FORCE"] == "true"
+          print("live branch %s shows build %s; %s shows %s -> %s" % (sha[:7], want or "?", host, have or "?", "publish" if go else "nothing to do"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("go=%s\nsha=%s\nhost=%s\nwant=%s\nage=%d\n" % ("true" if go else "false", sha, host, want, age))
+          PY
+
+      - name: The live branch's files
+        if: steps.behind.outputs.go == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.behind.outputs.sha }}
+          fetch-depth: 1
+          path: site
+
+      - name: Upload them for GitHub Pages
+        if: steps.behind.outputs.go == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          retention-days: 1
+
+      - name: Publish, and try again when GitHub is slow
+        if: steps.behind.outputs.go == 'true'
+        env:
+          SHA: ${{ steps.behind.outputs.sha }}
+          HOST: ${{ steps.behind.outputs.host }}
+          WANT: ${{ steps.behind.outputs.want }}
+          AGE: ${{ steps.behind.outputs.age }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, time, urllib.error, urllib.request
+          repo, token, run = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"], os.environ["GITHUB_RUN_ID"]
+          sha, host, want = os.environ["SHA"], os.environ["HOST"], os.environ["WANT"]
+          tries, try_s = int(os.environ["TRIES"]), int(os.environ["TRY_MIN"]) * 60
+          FAILED = ("deployment_failed", "deployment_content_failed", "deployment_cancelled", "deployment_lost")
+          summary = open(os.environ["GITHUB_STEP_SUMMARY"], "a")
+
+          def api(path, method="GET", body=None):
+              req = urllib.request.Request("https://api.github.com/repos/%s/%s" % (repo, path), method=method,
+                                           data=json.dumps(body).encode() if body is not None else None,
+                                           headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                                                    "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "publish"})
+              try:
+                  data = urllib.request.urlopen(req, timeout=60).read()
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError("%s %s: %s %s" % (method, path, e.code, e.read().decode(errors="replace")[:300]))
+              return json.loads(data) if data.strip() else {}
+
+          def proof():
+              req = urllib.request.Request(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"],
+                                           headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"], "User-Agent": "publish"})
+              return json.load(urllib.request.urlopen(req, timeout=30))["value"]
+
+          def site_shows():
+              try:
+                  req = urllib.request.Request("https://%s/build.json?t=%d" % (host, time.time() * 1000),
+                                               headers={"Cache-Control": "no-cache", "User-Agent": "Mozilla/5.0 (publish check)"})
+                  return json.load(urllib.request.urlopen(req, timeout=15)).get("build", "")
+              except Exception:
+                  return ""
+
+          found = api("actions/runs/%s/artifacts?name=github-pages" % run)["artifacts"]
+          if not found:
+              print("::error::The upload for GitHub Pages is missing from this run"); sys.exit(1)
+          artifact = max(found, key=lambda a: a["id"])
+          print("upload %s: %d MB" % (artifact["id"], artifact["size_in_bytes"] // 1048576))
+          t0, notes, live = time.time(), [], False
+          for n in range(1, tries + 1):
+              name = "%s-%s-%s-%d" % (sha[:12], run, os.environ.get("GITHUB_RUN_ATTEMPT", "1"), n)
+              with open(os.path.join(os.environ["RUNNER_TEMP"], "deployment"), "w") as f:
+                  f.write(name)   # the last step stops it if this job is stopped half-way
+              try:
+                  made = api("pages/deployments", "POST", {"artifact_id": artifact["id"], "pages_build_version": name, "oidc_token": proof()})
+              except Exception as e:
+                  notes.append("try %d could not start (%s)" % (n, e)); print("::warning::" + notes[-1]); time.sleep(30); continue
+              dep, t1, last, state, quiet = made.get("id") or name, time.time(), None, "", 0
+              print("try %d: deployment %s" % (n, dep), flush=True)
+              while time.time() - t1 < try_s:
+                  time.sleep(10)
+                  try:
+                      state = api("pages/deployments/%s" % dep).get("status") or ""
+                      quiet = 0
+                  except Exception as e:
+                      state, quiet = "unreadable (%s)" % e, quiet + 1
+                  if state != last:
+                      print("%5d s: %s" % (time.time() - t1, state or "(no status)"), flush=True); last = state
+                  if state == "succeed" or state in FAILED or quiet >= 12:
+                      break
+              took = int(time.time() - t1)
+              if state == "succeed":
+                  notes.append("try %d published in %d s" % (n, took))
+                  for _ in range(30):   # up to 5 minutes for the site to show it
+                      if site_shows() == want or not want:
+                          live = True; break
+                      time.sleep(10)
+                  if live:
+                      break
+                  notes.append("but %s did not show it within 5 minutes" % host)
+              else:
+                  notes.append("try %d stopped after %d s at '%s'" % (n, took, state or "no status"))
+                  try:
+                      api("pages/deployments/%s/cancel" % dep, "POST")
+                  except Exception as e:
+                      print("could not stop deployment %s (%s)" % (dep, e))
+                  time.sleep(20)
+              print("::notice::" + notes[-1], flush=True)
+          try:
+              os.remove(os.path.join(os.environ["RUNNER_TEMP"], "deployment"))
+          except OSError:
+              pass
+          total, story = int(time.time() - t0), "; ".join(notes)
+          if live:
+              msg = "### Live: %s shows build %s (live branch %s), %d s after this job began - %s" % (host, want, sha[:7], total, story)
+              print(msg[4:]); summary.write(msg + "\n"); sys.exit(0)
+          stale_h = (int(os.environ["AGE"]) + total) / 3600.0
+          msg = "### Not live yet: %s does not show build %s (live branch %s) - %s." % (host, want, sha[:7], story)
+          if stale_h > float(os.environ["STALE_HOURS"]):
+              msg += " The site has been behind for %.1f hours: this needs a person." % stale_h
+              print("::error::" + msg[4:]); summary.write(msg + "\n"); sys.exit(1)
+          msg += " The scheduled check publishes it again within 20 minutes."
+          print("::warning::" + msg[4:]); summary.write(msg + "\n")
+          PY
+
+      - name: Stop a publish left half-way
+        if: always() && steps.behind.outputs.go == 'true'
+        run: |
+          f="$RUNNER_TEMP/deployment"
+          if [ -s "$f" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/deployments/$(cat "$f")/cancel" >/dev/null 2>&1 || true
+            echo "stopped deployment $(cat "$f")"
+          fi
