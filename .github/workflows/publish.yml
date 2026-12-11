@@ -3,7 +3,8 @@
 # Why this exists: GitHub's own "pages build and deployment" gives a publish 10 minutes and then gives up, with a
 # failed run and an email, and on a big site it gives up often (LLMday, SREday, Conf42 all night on 2026-12-11).
 # Asking it again for the same commit hung every time. Here the publish is ours:
-#   - the site's files go to GitHub Pages as one upload, and each try is a new deployment with its own name;
+#   - the site's files go to GitHub Pages as one upload, and each try is a new deployment: GitHub names a deployment
+#     after a commit, so a second try first adds a commit with the same files to the live branch;
 #   - a try that fails or is still not done after TRY_MIN minutes is stopped and tried again, TRIES times in one run;
 #   - every 20 minutes the schedule looks whether the site shows the live branch, and publishes it if it does not.
 # So a slow GitHub is retried here and nobody is mailed. A run goes red only when the site has been behind its
@@ -26,7 +27,7 @@ on:
   schedule:
     - cron: '7,27,47 * * * *'
 permissions:
-  contents: read
+  contents: write   # a second try adds a commit with the same files to the live branch
   actions: read     # find this run's upload
   pages: write      # create the deployment
   id-token: write   # GitHub Pages asks for proof that the deployment comes from this repo's workflow
@@ -154,17 +155,32 @@ jobs:
           artifact = max(found, key=lambda a: a["id"])
           print("upload %s: %d MB" % (artifact["id"], artifact["size_in_bytes"] // 1048576))
           t0, notes, live, started = time.time(), [], False, 0
+          handed = False
+          tree, name, names = api("git/commits/" + sha)["tree"]["sha"], sha, "live branch"
           for n in range(1, tries + 1):
-              name = "%s-%s-%s-%d" % (sha[:12], run, os.environ.get("GITHUB_RUN_ATTEMPT", "1"), n)
-              with open(os.path.join(os.environ["RUNNER_TEMP"], "deployment"), "w") as f:
-                  f.write(name)   # the last step stops it if this job is stopped half-way
               try:
-                  made = api("pages/deployments", "POST", {"artifact_id": artifact["id"], "pages_build_version": name, "oidc_token": proof()})
+                  if n > 1 and names == "live branch":   # a new name for the new try: the same files as one more commit
+                      head = api("git/ref/heads/gh-pages")["object"]["sha"]
+                      if api("git/commits/" + head)["tree"]["sha"] != tree:
+                          notes.append("a newer deploy moved the live branch: its own publish takes over"); handed = True; break
+                      name = api("git/commits", "POST", {"message": "Publish again: try %d for %s" % (n, sha[:7]), "tree": tree, "parents": [head]})["sha"]
+                      api("git/refs/heads/gh-pages", "PATCH", {"sha": name, "force": False})
+                  with open(os.path.join(os.environ["RUNNER_TEMP"], "deployment"), "w") as f:
+                      f.write(name)   # the last step stops it if this job is stopped half-way
+                  try:
+                      made = api("pages/deployments", "POST", {"artifact_id": artifact["id"], "pages_build_version": name, "oidc_token": proof()})
+                  except RuntimeError as e:
+                      if names != "live branch" or " 404 " not in str(e):
+                          raise
+                      # GitHub did not take the live branch's commit as a name: use this run's own commit from now on
+                      names, name = "this run", os.environ["GITHUB_SHA"]
+                      print("the live branch's commit was not accepted as a name (%s): using this run's commit" % e)
+                      made = api("pages/deployments", "POST", {"artifact_id": artifact["id"], "pages_build_version": name, "oidc_token": proof()})
               except Exception as e:
                   notes.append("try %d could not start (%s)" % (n, e)); print("::warning::" + notes[-1]); time.sleep(30); continue
               started += 1
               dep, t1, last, state, quiet = made.get("id") or name, time.time(), None, "", 0
-              print("try %d: deployment %s" % (n, dep), flush=True)
+              print("try %d: deployment %s (named after %s)" % (n, dep, names), flush=True)
               while time.time() - t1 < try_s:
                   time.sleep(10)
                   try:
@@ -199,6 +215,9 @@ jobs:
           except OSError:
               pass
           total, story = int(time.time() - t0), "; ".join(notes)
+          if handed:
+              msg = "### Left to the newer deploy - %s" % story
+              print(msg[4:]); summary.write(msg + "\n"); sys.exit(0)
           if not started:   # not GitHub being slow: the set-up is wrong, and trying again will not help
               msg = "### Could not publish: GitHub Pages refused every deployment - %s" % story
               print("::error::" + msg[4:]); summary.write(msg + "\n"); sys.exit(1)
