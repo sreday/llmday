@@ -24,6 +24,10 @@ on:
         description: Publish even when the site already shows the live branch
         type: boolean
         default: false
+      trial:
+        description: A trial run - a problem ends it with a note, not a failed run
+        type: boolean
+        default: false
   schedule:
     - cron: '7,27,47 * * * *'
 permissions:
@@ -43,6 +47,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       FORCE: ${{ inputs.force || 'false' }}
+      TRIAL: ${{ inputs.trial || 'false' }}
       TRIES: '3'
       TRY_MIN: '20'
       STALE_HOURS: '3'
@@ -119,6 +124,7 @@ jobs:
           tries, try_s = int(os.environ["TRIES"]), int(os.environ["TRY_MIN"]) * 60
           FAILED = ("deployment_failed", "deployment_content_failed", "deployment_cancelled", "deployment_lost")
           summary = open(os.environ["GITHUB_STEP_SUMMARY"], "a")
+          RED = 0 if os.environ.get("TRIAL") == "true" else 1   # a trial run reports a problem without failing
 
           def api(path, method="GET", body=None):
               req = urllib.request.Request("https://api.github.com/repos/%s/%s" % (repo, path), method=method,
@@ -151,7 +157,7 @@ jobs:
                   break
               time.sleep(10)
           if not found:
-              print("::error::The upload for GitHub Pages is missing from this run"); sys.exit(1)
+              print("::error::The upload for GitHub Pages is missing from this run"); sys.exit(RED)
           artifact = max(found, key=lambda a: a["id"])
           print("upload %s: %d MB" % (artifact["id"], artifact["size_in_bytes"] // 1048576))
           t0, notes, live, started = time.time(), [], False, 0
@@ -220,7 +226,7 @@ jobs:
               print(msg[4:]); summary.write(msg + "\n"); sys.exit(0)
           if not started:   # not GitHub being slow: the set-up is wrong, and trying again will not help
               msg = "### Could not publish: GitHub Pages refused every deployment - %s" % story
-              print("::error::" + msg[4:]); summary.write(msg + "\n"); sys.exit(1)
+              print("::error::" + msg[4:]); summary.write(msg + "\n"); sys.exit(RED)
           if live:
               msg = "### Live: %s shows build %s (live branch %s), %d s after this job began - %s" % (host, want, sha[:7], total, story)
               print(msg[4:]); summary.write(msg + "\n"); sys.exit(0)
@@ -228,7 +234,7 @@ jobs:
           msg = "### Not live yet: %s does not show build %s (live branch %s) - %s." % (host, want, sha[:7], story)
           if stale_h > float(os.environ["STALE_HOURS"]):
               msg += " The site has been behind for %.1f hours: this needs a person." % stale_h
-              print("::error::" + msg[4:]); summary.write(msg + "\n"); sys.exit(1)
+              print("::error::" + msg[4:]); summary.write(msg + "\n"); sys.exit(RED)
           msg += " The scheduled check publishes it again within 20 minutes."
           print("::warning::" + msg[4:]); summary.write(msg + "\n")
           PY
