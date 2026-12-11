@@ -8,6 +8,19 @@ source bytes>, so
 a replaced image (even under the same name) always misses, and the 35 copies
 of each sponsor logo cost one encode. CI keeps .cache/ between runs with
 actions/cache; --prune drops entries unused for 14 days.
+
+--squeeze (2026-12-11, GitHub Pages publishes reliably only under 1 GB): a second pass, run after the teaser PNGs
+and the link previews are in place (so neither's cache keys move). It makes PNGs smaller at the same URL:
+  - generated artwork - talk teaser cards, City view cards, YouTube thumbnails (the data-file names of a teasers page's
+    tz-card / cv-card / th-card): palette reduction (libimagequant, the pngquant engine, quality floor 85), then a
+    lossless pass; a result larger than the input is never kept (Marek approved this quality on two samples)
+  - headshots, ambassadors, painted backgrounds, event cards, ambassadorship art, profile and venue pictures, and the
+    sponsor / host cards: lossless only (oxipng; pixels unchanged, text metadata stripped, colour profiles kept)
+  - never touched: logos of any kind (sponsors/, hosts, brand logos, stickers, icons, media / brand kit), anything not
+    listed above, and the frozen SREday 2022-2024 archives
+Cached like the rest (its own SQUEEZE_VERSION in the key). --budget SECONDS: the deploy stops starting new work after
+that long and leaves the rest as it is (still valid PNGs); it reports pending=N and the render job after the deploy
+squeezes everything, saves the cache and queues one more deploy.
 """
 
 import hashlib
@@ -256,6 +269,125 @@ def make_anim_webp(gif):
         out.write_bytes(webp)
 
 
+SQUEEZE_VERSION = "squeeze-v1"   # bump to redo every squeezed PNG once
+SQUEEZE_QUALITY = (85, 100)      # libimagequant min / max quality (pngquant --quality=85-100)
+SQUEEZE_LOSSY_KINDS = (r'class="tz-card" id="tz-card-\d+" data-file="([^"]+)"',          # talk teaser cards
+                       r'class="th-card[^"]*" id="th-card-\d+" data-file="([^"]+)"',     # YouTube thumbnails
+                       r'class="tz-card cv-card" id="cv-card-\d+" data-file="([^"]+)"')  # City view cards
+SQUEEZE_LOSSLESS_KINDS = (r'class="tz-card sp-card[^"]*" id="sp-card-[a-z]+-\d+" data-file="([^"]+)"',)  # sponsor / host cards
+SQUEEZE_LOSSLESS = ("speakers/*.png", "ambassadors/*.png", "photos/*.png", "assets/images/events/*.png",
+                    "assets/images/ambassadorship/*.png", "assets/images/profiles/*.png", "20*/assets/images/venue/*.png")
+
+
+def squeeze_bytes(job):
+    """(png bytes, lossy) -> the smallest of: the input, its lossless re-encode, and (lossy) its palette version."""
+    data, lossy = job
+    import io
+    import oxipng
+    best = data
+    if lossy:
+        try:
+            import imagequant
+            img = Image.open(io.BytesIO(data))
+            img.load()
+            q = imagequant.quantize_pil_image(img, dithering_level=1.0, max_colors=256,
+                                              min_quality=SQUEEZE_QUALITY[0], max_quality=SQUEEZE_QUALITY[1])
+            buf = io.BytesIO()
+            q.save(buf, "PNG")
+            out = oxipng.optimize_from_memory(buf.getvalue(), level=2, strip=oxipng.StripChunks.safe())
+            if len(out) < len(best):
+                best = out
+        except RuntimeError:   # libimagequant: the quality floor cannot be met - lossless only
+            pass
+        except Exception as e:
+            print(f"  WARNING squeeze (palette): {e}")
+        if best is not data:   # the palette version is always far below a lossless one: skip the slow full-colour pass
+            return best
+    try:
+        out = oxipng.optimize_from_memory(data, level=2, strip=oxipng.StripChunks.safe())
+        if len(out) < len(best):
+            best = out
+    except Exception as e:
+        print(f"  WARNING squeeze (lossless): {e}")
+    return best
+
+
+def squeeze_targets():
+    """[(path, lossy)] for the --squeeze pass."""
+    import re
+    out = {}
+    for pattern in SQUEEZE_LOSSLESS:
+        for f in STATIC_DIR.glob(pattern):
+            if not frozen(f):
+                out[f] = False
+    for page in STATIC_DIR.glob("20*/teasers/index.html"):
+        if frozen(page):
+            continue
+        html = page.read_text(encoding="utf-8", errors="replace")
+        for kinds, lossy in ((SQUEEZE_LOSSLESS_KINDS, False), (SQUEEZE_LOSSY_KINDS, True)):
+            for card_re in kinds:
+                for name in re.findall(card_re, html):
+                    f = page.parent / name
+                    if f.is_file() and f.suffix.lower() == ".png":
+                        out[f] = lossy
+    return sorted(out.items())
+
+
+def squeeze(budget=None, jobs=4):
+    import time
+    from concurrent.futures import ProcessPoolExecutor
+    try:
+        import imagequant, oxipng   # noqa: F401
+        versions = "%s|%s" % (getattr(imagequant, "__version__", "?"), getattr(oxipng, "__version__", "?"))
+    except ImportError as e:
+        print(f"WARN squeeze: {e} - nothing squeezed")
+        return 0, 0
+    t0 = time.time()
+    targets = squeeze_targets()
+    before = after = 0
+    todo = {}   # cache key -> (data, lossy, [paths])
+    hit = 0
+    for f, lossy in targets:
+        data = f.read_bytes()
+        before += len(data)
+        key = hashlib.sha256(("%s|%s|%s|%s|%s|" % (SQUEEZE_VERSION, lossy, SQUEEZE_QUALITY, versions, PIL.__version__)).encode() + data).hexdigest()
+        entry = CACHE_DIR / key
+        _used.add(key)
+        if entry.exists():
+            os.utime(entry)
+            out = entry.read_bytes() or data   # an empty entry: no smaller version
+            if out != data:
+                f.write_bytes(out)
+            after += len(out)
+            hit += 1
+        else:
+            todo.setdefault(key, (data, lossy, []))[2].append(f)
+    done = pending = 0
+    keys = list(todo)
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor(max_workers=max(1, jobs)) as pool:
+        for i in range(0, len(keys), jobs * 2):
+            if budget is not None and time.time() - t0 > budget:
+                rest = keys[i:]
+                pending = sum(len(todo[k][2]) for k in rest)
+                after += sum(len(todo[k][0]) * len(todo[k][2]) for k in rest)
+                break
+            batch = keys[i:i + jobs * 2]
+            for key, out in zip(batch, pool.map(squeeze_bytes, [(todo[k][0], todo[k][1]) for k in batch])):
+                data, _, paths = todo[key]
+                tmp = (CACHE_DIR / key).with_suffix(".tmp")
+                tmp.write_bytes(b"" if out == data else out)
+                tmp.replace(CACHE_DIR / key)
+                for f in paths:
+                    if out != data:
+                        f.write_bytes(out)
+                    after += len(out)
+                done += 1
+    print(f"Squeeze: {len(targets)} PNGs, {hit} from cache, {done} squeezed now, {pending} left for the render job; "
+          f"{before // 1024 // 1024} MB -> {after // 1024 // 1024} MB in {time.time() - t0:.0f} s")
+    return done, pending
+
+
 def process_files(pattern, handler, label, skip_frozen=False):
     """Find files matching glob pattern under STATIC_DIR and process them."""
     files = sorted(f for f in STATIC_DIR.glob(pattern) if not (skip_frozen and frozen(f)))
@@ -335,4 +467,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--squeeze" in sys.argv:
+        budget = float(sys.argv[sys.argv.index("--budget") + 1]) if "--budget" in sys.argv else None
+        try:
+            done, pending = squeeze(budget)
+        except Exception as e:   # never break the deploy over a smaller file
+            print(f"WARN squeeze: {type(e).__name__}: {e}")
+            done, pending = 0, 0
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                f.write(f"squeezed={done}\npending={pending}\n")
+    else:
+        main()
