@@ -539,7 +539,7 @@
   // at 0.93 of a solo face, the one behind at most 88% of the one in front in face width (ear to ear) AND face length
   // (hairline to neck), eye lines level (Marek 2026-12-01: "slightly too small still works, too big is super uncanny").
   var AUTO = { look: { exp: 0.2, con: 0, hil: 5, sha: 20, wht: 0, blk: 0, flt: 0 } };
-  var FACE_TOP = 176, FACE_W = 294, BACK_SHARE = 0.88;
+  var FACE_TOP = 176, FACE_W = 294, BACK_SHARE = 0.88, SHAPE_SLACK = 0.1;   // SHAPE_SLACK: face length counts unless the two length/width differ more (Snort)
   var SOLO = [{ X: 503, Top: 126, Head: 402, FaceTop: FACE_TOP, FaceW: FACE_W }];
   var DUO = [{ X: 342, Top: 150, Head: 374, FaceTop: FACE_TOP + 24, FaceW: FACE_W * 0.93 }, { X: 673, Top: 150, Head: 374, FaceTop: FACE_TOP + 24, FaceW: FACE_W * 0.93 }];
   var TRIO = [{ X: 270, Top: 170, Head: 300, FaceTop: FACE_TOP + 44, FaceW: FACE_W * 0.75 }, { X: 730, Top: 170, Head: 300, FaceTop: FACE_TOP + 44, FaceW: FACE_W * 0.75 }, { X: 500, Top: 330, Head: 340, FaceTop: FACE_TOP + 204, FaceW: FACE_W * 0.85 }];
@@ -652,7 +652,7 @@
     var F = faceSize(front), B = faceSize(back);
     if (!F || !B) return null;
     var kf = DUO[0].FaceW / F.w, FW = F.w * kf, FL = F.l * kf;
-    var kb = Math.min(BACK_SHARE * FW / B.w, BACK_SHARE * FL / B.l), eye = DUO[0].FaceTop + 0.45 * FL;
+    var kb = Math.abs(FL / FW - B.l / B.w) <= SHAPE_SLACK ? Math.min(BACK_SHARE * FW / B.w, BACK_SHARE * FL / B.l) : BACK_SHARE * FW / B.w, eye = DUO[0].FaceTop + 0.45 * FL;
     return [{ k: kf, dx: DUO[0].X - F.fc.cx * kf, dy: DUO[0].FaceTop - F.fc.top * kf, face: true },
             { k: kb, dx: DUO[1].X - B.fc.cx * kb, dy: eye - 0.45 * B.l * kb - B.fc.top * kb, face: true }];
   }
