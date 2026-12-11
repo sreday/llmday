@@ -281,9 +281,9 @@ jobs:
           # 2026-12-11) or "republish" was ticked, the build is pushed anyway, which makes GitHub publish again.
           stamp() { python3 -c "import json,sys; print(json.load(sys.stdin).get('build',''))" 2>/dev/null || true; }
           if PAGES_GIT_DIR=$GIT_DIR python3 _build/fingerprint.py unchanged "$old" "$tree"; then
-            host=$(git show :CNAME 2>/dev/null | head -1 | tr -d '[:space:]')
-            want=$(git cat-file -p "$old:build.json" 2>/dev/null | stamp)
-            have=$(curl -fsS --max-time 20 "https://$host/build.json?t=$(date +%s)" 2>/dev/null | stamp)
+            host=$(git show :CNAME 2>/dev/null | head -1 | tr -d '[:space:]' || true)
+            want=$(git cat-file -p "$old:build.json" 2>/dev/null | stamp || true)
+            have=$(curl -fsS --max-time 20 "https://$host/build.json?t=$(date +%s)" 2>/dev/null | stamp || true)
             echo "live branch: ${want:-?}; site shows: ${have:-?}; republish: ${{ inputs.republish || 'false' }}"
           else
             want=changed; have=""
