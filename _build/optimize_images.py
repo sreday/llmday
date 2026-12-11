@@ -11,11 +11,10 @@ actions/cache; --prune drops entries unused for 14 days.
 
 --squeeze (2026-12-11, GitHub Pages publishes reliably only under 1 GB): a second pass, run after the teaser PNGs
 and the link previews are in place (so neither's cache keys move). It makes PNGs smaller at the same URL:
-  - generated artwork - talk teaser cards, City view cards, YouTube thumbnails (the data-file names of a teasers page's
-    tz-card / cv-card / th-card): palette reduction (libimagequant, the pngquant engine, quality floor 85), then a
+  - generated artwork - talk teaser cards, City view cards, sponsor / host cards, YouTube thumbnails (the data-file names
+    of a teasers page's tz-card / cv-card / sp-card / th-card): palette reduction (libimagequant, the pngquant engine, quality floor 85), then a
     lossless pass; a result larger than the input is never kept (Marek approved this quality on two samples)
-  - headshots, ambassadors, painted backgrounds, event cards, ambassadorship art, profile and venue pictures, and the
-    sponsor / host cards: lossless only (oxipng; pixels unchanged, text metadata stripped, colour profiles kept)
+  - headshots, ambassadors, painted backgrounds, event cards, ambassadorship art, profile and venue pictures: lossless only (oxipng; pixels unchanged, text metadata stripped, colour profiles kept)
   - never touched: logos of any kind (sponsors/, hosts, brand logos, stickers, icons, media / brand kit), anything not
     listed above, and the frozen SREday 2022-2024 archives
 Cached like the rest (its own SQUEEZE_VERSION in the key). --budget SECONDS: the deploy stops starting new work after
@@ -273,8 +272,9 @@ SQUEEZE_VERSION = "squeeze-v1"   # bump to redo every squeezed PNG once
 SQUEEZE_QUALITY = (85, 100)      # libimagequant min / max quality (pngquant --quality=85-100)
 SQUEEZE_LOSSY_KINDS = (r'class="tz-card" id="tz-card-\d+" data-file="([^"]+)"',          # talk teaser cards
                        r'class="th-card[^"]*" id="th-card-\d+" data-file="([^"]+)"',     # YouTube thumbnails
-                       r'class="tz-card cv-card" id="cv-card-\d+" data-file="([^"]+)"')  # City view cards
-SQUEEZE_LOSSLESS_KINDS = (r'class="tz-card sp-card[^"]*" id="sp-card-[a-z]+-\d+" data-file="([^"]+)"',)  # sponsor / host cards
+                       r'class="tz-card cv-card" id="cv-card-\d+" data-file="([^"]+)"',  # City view cards
+                       r'class="tz-card sp-card[^"]*" id="sp-card-[a-z]+-\d+" data-file="([^"]+)"')  # sponsor / host cards
+SQUEEZE_LOSSLESS_KINDS = ()
 SQUEEZE_LOSSLESS = ("speakers/*.png", "ambassadors/*.png", "photos/*.png", "assets/images/events/*.png",
                     "assets/images/ambassadorship/*.png", "assets/images/profiles/*.png", "20*/assets/images/venue/*.png")
 
