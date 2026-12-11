@@ -430,6 +430,27 @@
     for (var i = 3; i < d.length; i += 4) if (d[i] < 128) miss++;
     return miss * 50 > all;
   }
+  // a person's cut-out border (a torso cut flat, a shoulder or an arm cut straight) shows on the card: solid on the
+  // border, where the card shows (in the circle or above the cut line), not covered by a person in front (Snort's
+  // edgeShows, Marek 2026-12-11: the duo's front suit ended above the circle, the back one's jacket showing under it)
+  var EDGE_SLACK = 40, EDGE_IN = 2;
+  function edgeShows(drawn, cd, cutY, size, k) {
+    var n = 0;
+    function look(li, x, y) {
+      if (x < 0 || y < 0 || x >= size || y >= size) return;
+      var j = (y * size + x) * 4;
+      if (drawn[li].a[j + 3] < 128) return;
+      if (y >= cutY && cd[j + 3] < 128) return;
+      for (var q = li + 1; q < drawn.length; q++) if (drawn[q].a[j + 3] >= 128) return;
+      n++;
+    }
+    drawn.forEach(function (D, li) {
+      var e = EDGE_IN;                                                   // 2 px inside: a scaled picture's outer row is half see-through
+      for (var x = D.x0 + e; x <= D.x1 - e; x++) { look(li, x, D.y0 + e); look(li, x, D.y1 - e); }
+      for (var y = D.y0 + e + 1; y < D.y1 - e; y++) { look(li, D.x0 + e, y); look(li, D.x1 - e, y); }
+    });
+    return n > EDGE_SLACK * k;
+  }
   function compose(g, size, imgs, list) {                                 // imgs[i] = the picture to draw for list[i] (default: the layers)
     list = list || layers;
     var k = size / SIZE, hasCircle = !!(bg && bg.complete && bg.naturalWidth);
@@ -437,12 +458,19 @@
     if (!list.length) { if (hasCircle) g.drawImage(bg, 0, 0, size, size); return; }
     var P = layer(size), pg = P.getContext('2d');                       // all people, placed, back to front
     pg.imageSmoothingQuality = 'high';
+    var drawn = [];                                                      // each person alone, for the cut-edge check (edgeShows)
     list.forEach(function (L, i) {
       var im = imgs[i], p = placement(L, im), sm = shrink(im, p.w * k, p.h * k);
       pg.drawImage(sm, p.x * k, p.y * k, p.w * k, p.h * k);
+      var lc = layer(size), lg = lc.getContext('2d'), ext = false;
+      lg.imageSmoothingQuality = 'high'; lg.drawImage(sm, p.x * k, p.y * k, p.w * k, p.h * k);
       // the AI cut the torso at the photo's bottom edge and it ends above the card's: repeat the last row down (as Snort)
       // only a few pixels (MAX_STRETCH): longer stretches show as streaks and that photo needs a redo instead (Marek 2026-12-01)
-      if (L.bottom && p.y + p.h < SIZE && p.y + p.h >= C.y + C.r - MAX_STRETCH) pg.drawImage(sm, 0, sm.height - 1, sm.width, 1, p.x * k, (p.y + p.h) * k - 1, p.w * k, (SIZE - p.y - p.h) * k + 1);
+      if (L.bottom && p.y + p.h < SIZE && p.y + p.h >= C.y + C.r - MAX_STRETCH) {
+        pg.drawImage(sm, 0, sm.height - 1, sm.width, 1, p.x * k, (p.y + p.h) * k - 1, p.w * k, (SIZE - p.y - p.h) * k + 1);
+        lg.drawImage(sm, 0, sm.height - 1, sm.width, 1, p.x * k, (p.y + p.h) * k - 1, p.w * k, (SIZE - p.y - p.h) * k + 1); ext = true;
+      }
+      drawn.push({ a: lg.getImageData(0, 0, size, size).data, x0: Math.round(p.x * k), y0: Math.round(p.y * k), x1: Math.round((p.x + p.w) * k) - 1, y1: ext ? size - 1 : Math.round((p.y + p.h) * k) - 1 });
     });
     lastShort = torsoShort(pg, k);
     // Snort's blend, per pixel: the people masked by the circle's alpha (free above the cutoff line); the circle fills
@@ -452,6 +480,7 @@
     if (hasCircle) cg.drawImage(bg, 0, 0, size, size); else { cg.fillStyle = '#888'; cg.beginPath(); cg.arc(C.x * k, C.y * k, C.r * k, 0, Math.PI * 2); cg.fill(); }
     var pd = pg.getImageData(0, 0, size, size), cd = cg.getImageData(0, 0, size, size).data, od = g.createImageData(size, size), o = od.data, q = pd.data;
     var cutY = AMB ? -1 : (C.y - CUT * 2 * C.r) * k;                    // ambassador: nobody leaves the ball
+    lastShort = lastShort || edgeShows(drawn, cd, cutY, size, k);
     for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
       var j = (y * size + x) * 4, ca = cd[j + 3] / 255, m = y < cutY ? 1 : ca, pa = q[j + 3] / 255 * m, cb = Math.max(0, ca - pa), oa = pa + cb;
       if (oa <= 0) continue;
