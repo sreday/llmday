@@ -32,6 +32,10 @@ on:
         description: Rebuild every optimised image and teaser PNG from scratch
         type: boolean
         default: false
+      republish:
+        description: Also ask GitHub Pages to publish the live site once more (what the landed check does by itself when publishing fails)
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: write   # the render job queues one more deploy when it drew new pictures
@@ -270,42 +274,126 @@ jobs:
   # the pictures, after the deploy (Marek 2026-10-09): real Chrome draws what the deploy did not have - new or changed cards
   # only, 4 at a time, slime-checked - saves them to the cache and queues one more deploy to publish them; when it drew
   # nothing (the usual case, and always after that extra deploy) it stops there
-  # Landed check (2026-12-03): "it built" is not "it is live". After the deploy this asks the real site for its
-  # build.json until it shows this build (or a newer one: a later deploy overtook it), and says so in the run summary.
-  # Red when the site still shows an older build after 14 minutes. Its own small job: it never holds the deploy queue.
+  # Landed check (2026-12-03, reworked 2026-12-11): "it built" is not "it is live". After the deploy this asks the real
+  # site for its build.json until it shows this build (or a newer one: a later deploy overtook it), and says so in the
+  # run summary. It also watches GitHub's own publishing ("pages-build-deployment") of the live branch:
+  #   - while GitHub is still publishing (a burst of pushes restarts it each time; a slow one took 19 min), it keeps
+  #     waiting, up to 30 min, instead of going red at 14 min for content that lands a few minutes later;
+  #   - when that publishing fails (it times out now and then: the site is over GitHub's 1 GB limit for a Pages site) and no newer
+  #     deploy has replaced it, it asks GitHub once to publish the live branch again - before, the site stayed on the
+  #     old build until the next push;
+  #   - red only when the retry failed too, GitHub says "published" but the site does not show it, or nothing moved.
+  # Its own small job: it never holds the deploy queue. "republish" (Run workflow) asks for one more publish by hand.
   landed:
     needs: build-and-deploy
     if: needs.build-and-deploy.outputs.site != '' && needs.build-and-deploy.outputs.built != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 33
+    permissions:
+      contents: read
+      actions: read   # GitHub's publishing runs for the live branch
+      pages: write    # "publish the live branch again", once, when GitHub's publishing failed
     steps:
       - name: Is this build live
         env:
           SITE: ${{ needs.build-and-deploy.outputs.site }}
           BUILT: ${{ needs.build-and-deploy.outputs.built }}
+          GH_TOKEN: ${{ github.token }}
+          REPUBLISH: ${{ inputs.republish }}
         run: |
           python3 - <<'PY'
-          import json, os, sys, time, urllib.request
+          import calendar, json, os, random, sys, time, urllib.request
           site, built, sha = os.environ["SITE"], int(os.environ["BUILT"]), os.environ["GITHUB_SHA"][:10]
-          t0, live, seen = time.time(), None, "nothing"
-          while time.time() - t0 < 840:   # GitHub's own publishing takes ~4 min on SREday (2.4 GB), up to 10
+          repo, token = os.environ["GITHUB_REPOSITORY"], os.environ.get("GH_TOKEN", "")
+          QUIET, SETTLE, CAP = 840, 300, 1800   # seconds: no view of GitHub / published but not showing / the longest wait
+
+          def api(path, method="GET"):
+              req = urllib.request.Request("https://api.github.com/repos/%s/%s" % (repo, path), method=method,
+                                           headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "deploy landed check"})
+              return json.load(urllib.request.urlopen(req, timeout=20))
+
+          def on_site():
+              req = urllib.request.Request("https://%s/build.json?t=%d" % (site, time.time() * 1000), headers={"Cache-Control": "no-cache", "User-Agent": "Mozilla/5.0 (deploy landed check)"})   # the default Python signature gets a 403
+              return json.load(urllib.request.urlopen(req, timeout=10))
+
+          def publishing():
+              """The commit the live branch is on, and GitHub's own publishing runs for it (newest first)."""
+              head = api("git/ref/heads/gh-pages")["object"]["sha"]
+              runs = [r for r in api("actions/runs?head_sha=%s&per_page=30" % head)["workflow_runs"] if r.get("event") == "dynamic"]
+              return head, sorted(runs, key=lambda r: r["created_at"], reverse=True)
+
+          def publish_again(why):
+              """Ask GitHub Pages to publish the live branch once more. Always the branch as it is now, never an older build."""
               try:
-                  req = urllib.request.Request("https://%s/build.json?t=%d" % (site, time.time() * 1000), headers={"Cache-Control": "no-cache", "User-Agent": "Mozilla/5.0 (deploy landed check)"})   # the default Python signature gets a 403
-                  live = json.load(urllib.request.urlopen(req, timeout=10))
+                  api("pages/builds", "POST")
+                  print("::warning::%s - asked GitHub Pages to publish the live branch again" % why)
+                  return True
+              except Exception as e:
+                  print("::warning::%s - asking GitHub Pages to publish again did not work (%s: %s)" % (why, type(e).__name__, e))
+                  return False
+
+          asked = set()   # commits this check already asked GitHub to publish again
+          notes = []
+          if os.environ.get("REPUBLISH") == "true" and publish_again("Asked for by hand (republish)"):
+              notes.append("published once more by hand")
+          t0, live, seen, why, look, state = time.time(), None, "nothing", "", 0, "unreadable"
+          while True:
+              try:
+                  live = on_site()
                   seen = live.get("build", "?")
                   if live.get("time", 0) >= built:
                       break
               except Exception as e:
                   seen = "%s: %s" % (type(e).__name__, e)
+              now = time.time() - t0
+              if now >= CAP:
+                  why = "GitHub was still publishing after %d min" % (CAP // 60)
+                  break
+              if now >= look:   # every 30 s: what is GitHub doing with the live branch
+                  look = now + 30
+                  try:
+                      head, runs = publishing()
+                      if not runs:
+                          state = "not started"
+                      elif runs[0]["status"] != "completed":
+                          state = "publishing"
+                      elif runs[0]["conclusion"] == "success":
+                          state = "published"
+                          done = calendar.timegm(time.strptime(runs[0]["updated_at"], "%Y-%m-%dT%H:%M:%SZ"))
+                          if time.time() - done > SETTLE:
+                              why = "GitHub Pages says it published (run %s) but the site does not show it" % runs[0]["id"]
+                              break
+                      else:   # failed, timed out or stopped, and no newer deploy has replaced it: nothing else will publish this
+                          state = "failed"
+                          if len(runs) >= 2:
+                              why = "GitHub Pages failed to publish twice (runs %s)" % ", ".join(str(r["id"]) for r in runs[:2])
+                              break
+                          if head not in asked:
+                              time.sleep(random.uniform(0, 20))   # several checks may be watching the same deploy: only one should ask
+                              head2, runs2 = publishing()
+                              if head2 == head and len(runs2) == 1:
+                                  asked.add(head)
+                                  if not publish_again("GitHub Pages failed to publish (run %s, %s)" % (runs[0]["id"], runs[0]["conclusion"])):
+                                      why = "GitHub Pages failed to publish (run %s) and could not be asked again" % runs[0]["id"]
+                                      break
+                                  notes.append("GitHub Pages failed once (run %s) and was asked again" % runs[0]["id"])
+                      print("%4d s: site shows %s; GitHub Pages: %s" % (now, seen, state), flush=True)
+                  except Exception as e:
+                      state = "unreadable"
+                      print("%4d s: site shows %s; GitHub not readable (%s: %s)" % (now, seen, type(e).__name__, e), flush=True)
+              if now >= QUIET and state in ("unreadable", "not started") and not asked:   # past the old limit: go on only while GitHub is really at it
+                  why = "GitHub Pages never started publishing" if state == "not started" else "GitHub's publishing could not be read"
+                  break
               time.sleep(5)
           waited = int(time.time() - t0)
+          extra = (" - " + "; ".join(notes)) if notes else ""
           out = open(os.environ["GITHUB_STEP_SUMMARY"], "a")
           if live and live.get("time", 0) == built:
-              msg = "### Live: commit %s is on %s (%d s after the deploy)" % (sha, site, waited)
+              msg = "### Live: commit %s is on %s (%d s after the deploy)%s" % (sha, site, waited, extra)
           elif live and live.get("time", 0) > built:
-              msg = "### Live: %s already shows a newer build (%s), which includes commit %s" % (site, seen, sha)
+              msg = "### Live: %s already shows a newer build (%s), which includes commit %s%s" % (site, seen, sha, extra)
           else:
-              msg = "### Not live: %s still shows %s after %d s, not commit %s" % (site, seen, waited, sha)
+              msg = "### Not live: %s still shows %s after %d s, not commit %s: %s%s" % (site, seen, waited, sha, why or "no reason found", extra)
               print("::error::" + msg[4:])
               out.write(msg + "\n"); sys.exit(1)
           print(msg[4:]); out.write(msg + "\n")
