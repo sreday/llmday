@@ -277,7 +277,18 @@ jobs:
           # page, so the old "same tree" test never matched and every run made GitHub Pages publish the whole site again.
           # Now a build that differs from the live site only in those stamps is not pushed (fingerprint.py unchanged;
           # any other difference, or any doubt, deploys); the landed check is then skipped (no new build.json).
+          # Only when the site really shows the live branch: if GitHub failed to publish it (SREday and LLMday,
+          # 2026-12-11) or "republish" was ticked, the build is pushed anyway, which makes GitHub publish again.
+          stamp() { python3 -c "import json,sys; print(json.load(sys.stdin).get('build',''))" 2>/dev/null || true; }
           if PAGES_GIT_DIR=$GIT_DIR python3 _build/fingerprint.py unchanged "$old" "$tree"; then
+            host=$(git show :CNAME 2>/dev/null | head -1 | tr -d '[:space:]')
+            want=$(git cat-file -p "$old:build.json" 2>/dev/null | stamp)
+            have=$(curl -fsS --max-time 20 "https://$host/build.json?t=$(date +%s)" 2>/dev/null | stamp)
+            echo "live branch: ${want:-?}; site shows: ${have:-?}; republish: ${{ inputs.republish || 'false' }}"
+          else
+            want=changed; have=""
+          fi
+          if [ -n "$want" ] && [ "$want" = "$have" ] && [ "${{ inputs.republish || 'false' }}" != "true" ]; then
             echo "Nothing changed: the live site already shows these pages - not pushed"
             echo "### Not deployed: the build came out identical to the live site (only its build stamps differ)" >> $GITHUB_STEP_SUMMARY
             exit 0
