@@ -76,7 +76,11 @@ jobs:
           sha = head["sha"]
           age = time.time() - calendar.timegm(time.strptime(head["commit"]["committer"]["date"], "%Y-%m-%dT%H:%M:%SZ"))
           host = api("contents/CNAME?ref=gh-pages", raw=True).split()[0]
-          want = stamp(api("contents/build.json?ref=gh-pages", raw=True))
+          try:
+              want = stamp(api("contents/build.json?ref=gh-pages", raw=True))
+          except Exception as e:   # no build.json on the live branch yet: nothing to compare with
+              print("the live branch has no readable build.json (%s)" % e)
+              want = ""
           have = ""
           for _ in range(3):   # the site, asked like a browser (the default Python signature gets a 403)
               try:
