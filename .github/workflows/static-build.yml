@@ -199,6 +199,22 @@ jobs:
           PAGES_GIT_DIR: ${{ runner.temp }}/pages/.git
         run: python3 _build/fingerprint.py finish
 
+      # GitHub Pages publishes reliably only under 1 GB; above it the publish step times out now and then.
+      # Report only: the size goes to the run summary, with a warning from 900 MB, so growth is seen before the limit is.
+      - name: Site size
+        continue-on-error: true
+        run: |
+          mb=$(du -sm static | cut -f1); files=$(find static -type f | wc -l)
+          {
+            echo "### Site size: ${mb} MB in ${files} files (GitHub Pages limit: 1,000 MB)"
+            echo '```'
+            for e in png webp jpg pdf gif html js mp4; do
+              printf '%6s MB  .%s\n' "$(find static -type f -name "*.$e" -print0 | du -cm --files0-from=- 2>/dev/null | tail -n 1 | cut -f1)" "$e"
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$mb" -gt 900 ]; then echo "::warning::The published site is ${mb} MB; GitHub Pages' limit is 1,000 MB"; fi
+
       - name: Did the cache change
         id: cache
         if: always()
