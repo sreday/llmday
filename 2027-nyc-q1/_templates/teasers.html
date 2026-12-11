@@ -920,6 +920,13 @@
           var t = v.replace(/<\/span> <span class="w">((?:(?!<span class="w">)[\s\S])*)$/, '\u00a0$1');
           if (t !== v) variants.push(t);
         });
+        // a long tied chunk ("Reversibility-as-a-Service:") may break at its hyphens, at a cost, as on the Modern cards: tied,
+        // it stayed one line as wide as the card, pinned to the top against the event line (Warsaw 2027 Q1, 2026-12-11)
+        var split = {};
+        variants.slice().forEach(function (v) {
+          var t = v.replace(/<span class="nw">([^<]*)<\/span>/g, '$1');
+          if (t !== v && variants.indexOf(t) < 0) { variants.push(t); split[t] = 1; }
+        });
         var len = el.textContent.replace(/\s+/g, ' ').trim().length, maxS = len <= 40 ? 58 : len <= 70 ? 54 : len <= 100 ? 50 : 46, cands = [], top = 0;
         function at(t) { el.style.top = Math.round(t) + 'px'; cvFlow(el, edges); return cvLines(el, edges); }
         el.style.transform = '';
@@ -928,9 +935,11 @@
             el.innerHTML = h; el.style.fontSize = sz + 'px';
             var m = at(zTop - 0);
             m = at(zTop - m.top);
-            if (m.cross || el.offsetTop + m.bottom > zBot + 1) continue;
+            // the title starts in its zone: a tied chunk too wide for any line beside the head was pushed below it, the box
+            // moved up by that much and the title landed on the event line (Warsaw 2027 Q1, 2026-12-11)
+            if (m.cross || el.offsetTop + m.top < zTop - 2 || el.offsetTop + m.bottom > zBot + 1) continue;
             top = Math.max(top, sz);
-            cands.push({ h: h, s: sz, t: el.offsetTop, n: m.n, score: sz - 2 * m.lone - 4 * m.widow });
+            cands.push({ h: h, s: sz, t: el.offsetTop, n: m.n, score: sz - 2 * m.lone - 4 * m.widow - 8 * (split[h] || 0) });
           }
         });
         // the size comes first (Marek: "matching that new style flawlessly" - big type): only layouts within 6 px of the biggest
@@ -946,7 +955,7 @@
         var pick = best.t, gap = 1e9;
         for (var t = best.t; t <= zBot; t += 6) {
           var m2 = at(t), y0 = t + m2.top, y1 = t + m2.bottom;
-          if (m2.cross || y1 > zBot + 1) break;
+          if (m2.cross || y0 < zTop - 2 || y1 > zBot + 1) break;
           var d = Math.abs((y0 + y1) / 2 - zMid);
           if (d < gap) { gap = d; pick = t; }
           if ((y0 + y1) / 2 > zMid) break;
