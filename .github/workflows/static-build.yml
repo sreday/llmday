@@ -51,6 +51,7 @@ jobs:
     timeout-minutes: 15   # deploys queue now: a hung one must not hold the site for GitHub's default 6 hours
     outputs:
       missing: ${{ steps.teasers.outputs.missing }}   # pictures not in the cache yet: the render job runs only when there are some
+      pending: ${{ steps.squeeze.outputs.pending }}   # PNGs the deploy had no time to make smaller: the render job does them
       site: ${{ steps.deploy.outputs.site }}     # the site's domain and this build's time, for the "landed" check below
       built: ${{ steps.deploy.outputs.built }}
     steps:
@@ -182,6 +183,15 @@ jobs:
       # fallback to the event/home picture, redirect stubs take their target's preview; never fails the build
       - name: Link preview pictures and tags
         run: python _build/og_images.py --prune
+
+      # Smaller PNGs at the same URLs (2026-12-11; GitHub Pages publishes reliably only under 1 GB): teaser cards and
+      # YouTube thumbnails get a 256-colour palette (quality floor 85), headshots and other photos a lossless pass,
+      # logos nothing. After the link previews, so their keys do not move. Cached; whatever does not fit in 20 s is
+      # left as it is and done by the render job below, which then queues one more deploy.
+      - name: Smaller PNGs
+        id: squeeze
+        continue-on-error: true
+        run: python _build/optimize_images.py --squeeze --budget 20
 
       # Pages use the .webp siblings optimize_images.py wrote, asset URLs get ?v=<content hash>
       # (a changed file always gets a new URL; HTML itself is never cached long), images lazy-load
@@ -421,7 +431,7 @@ jobs:
   # report) still runs it: when in doubt, draw.
   render-teasers:
     needs: build-and-deploy
-    if: needs.build-and-deploy.outputs.missing != '0'
+    if: needs.build-and-deploy.outputs.missing != '0' || (needs.build-and-deploy.outputs.pending != '0' && needs.build-and-deploy.outputs.pending != '')
     runs-on: ubuntu-latest
     timeout-minutes: 40   # a first full redraw of every picture fits; whatever it drew is saved even when it stops
     concurrency:
@@ -463,15 +473,21 @@ jobs:
         id: render
         run: python _build/render_teasers.py --jobs 4 --prune   # headless Chrome (preinstalled on the runner); never fails
 
+      - name: Smaller PNGs
+        id: squeeze
+        if: always()
+        continue-on-error: true
+        run: python _build/optimize_images.py --squeeze   # everything the deploy left, no time limit here
+
       - name: Save image and teaser cache
-        if: always() && steps.render.outputs.rendered != '0'
+        if: always() && (steps.render.outputs.rendered != '0' || (steps.squeeze.outputs.squeezed != '0' && steps.squeeze.outputs.squeezed != ''))
         uses: actions/cache/save@v6
         with:
           path: .cache
           key: site-cache-render-${{ github.run_id }}
 
       - name: Publish the new pictures
-        if: steps.render.outputs.rendered != '0' && steps.render.outputs.rendered != ''
+        if: (steps.render.outputs.rendered != '0' && steps.render.outputs.rendered != '') || (steps.squeeze.outputs.squeezed != '0' && steps.squeeze.outputs.squeezed != '')
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run static-build.yml --ref ${{ github.ref_name }}
