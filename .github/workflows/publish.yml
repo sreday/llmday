@@ -34,6 +34,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 80
+    environment: github-pages   # GitHub Pages only takes a deployment from a job in this environment
     # one publish at a time: the running one finishes, a newer one waits and publishes the branch as it is by then
     concurrency:
       group: pages-publish
@@ -147,7 +148,7 @@ jobs:
               print("::error::The upload for GitHub Pages is missing from this run"); sys.exit(1)
           artifact = max(found, key=lambda a: a["id"])
           print("upload %s: %d MB" % (artifact["id"], artifact["size_in_bytes"] // 1048576))
-          t0, notes, live = time.time(), [], False
+          t0, notes, live, started = time.time(), [], False, 0
           for n in range(1, tries + 1):
               name = "%s-%s-%s-%d" % (sha[:12], run, os.environ.get("GITHUB_RUN_ATTEMPT", "1"), n)
               with open(os.path.join(os.environ["RUNNER_TEMP"], "deployment"), "w") as f:
@@ -156,6 +157,7 @@ jobs:
                   made = api("pages/deployments", "POST", {"artifact_id": artifact["id"], "pages_build_version": name, "oidc_token": proof()})
               except Exception as e:
                   notes.append("try %d could not start (%s)" % (n, e)); print("::warning::" + notes[-1]); time.sleep(30); continue
+              started += 1
               dep, t1, last, state, quiet = made.get("id") or name, time.time(), None, "", 0
               print("try %d: deployment %s" % (n, dep), flush=True)
               while time.time() - t1 < try_s:
@@ -192,6 +194,9 @@ jobs:
           except OSError:
               pass
           total, story = int(time.time() - t0), "; ".join(notes)
+          if not started:   # not GitHub being slow: the set-up is wrong, and trying again will not help
+              msg = "### Could not publish: GitHub Pages refused every deployment - %s" % story
+              print("::error::" + msg[4:]); summary.write(msg + "\n"); sys.exit(1)
           if live:
               msg = "### Live: %s shows build %s (live branch %s), %d s after this job began - %s" % (host, want, sha[:7], total, story)
               print(msg[4:]); summary.write(msg + "\n"); sys.exit(0)
