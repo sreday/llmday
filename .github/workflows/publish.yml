@@ -143,7 +143,12 @@ jobs:
               except Exception:
                   return ""
 
-          found = api("actions/runs/%s/artifacts?name=github-pages" % run)["artifacts"]
+          found = []
+          for _ in range(12):   # the list can lag a few seconds behind the upload
+              found = api("actions/runs/%s/artifacts?name=github-pages" % run)["artifacts"]
+              if found:
+                  break
+              time.sleep(10)
           if not found:
               print("::error::The upload for GitHub Pages is missing from this run"); sys.exit(1)
           artifact = max(found, key=lambda a: a["id"])
