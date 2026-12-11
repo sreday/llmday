@@ -335,9 +335,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 33
     permissions:
-      contents: read
+      contents: write # when GitHub's publishing failed: the same files as one more commit on the live branch, once
       actions: read   # GitHub's publishing runs for the live branch
-      pages: write    # "publish the live branch again", once, when GitHub's publishing failed
     steps:
       - name: Is this build live
         env:
@@ -352,8 +351,9 @@ jobs:
           repo, token = os.environ["GITHUB_REPOSITORY"], os.environ.get("GH_TOKEN", "")
           QUIET, SETTLE, CAP = 840, 300, 1800   # seconds: no view of GitHub / published but not showing / the longest wait
 
-          def api(path, method="GET"):
+          def api(path, method="GET", body=None):
               req = urllib.request.Request("https://api.github.com/repos/%s/%s" % (repo, path), method=method,
+                                           data=json.dumps(body).encode() if body is not None else None,
                                            headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "deploy landed check"})
               return json.load(urllib.request.urlopen(req, timeout=20))
 
@@ -368,10 +368,16 @@ jobs:
               return head, sorted(runs, key=lambda r: r["created_at"], reverse=True)
 
           def publish_again(why):
-              """Ask GitHub Pages to publish the live branch once more. Always the branch as it is now, never an older build."""
+              """Make GitHub Pages publish the live branch once more: the same files as one more commit on it.
+              2026-12-11: asking again for the same commit failed every time (Conf42 four times, LLMday, SREday:
+              the second try sat on an empty status until it timed out), while a new commit published at once.
+              Always the branch as it is now, never an older build; refused if a newer deploy moved the branch."""
               try:
-                  api("pages/builds", "POST")
-                  print("::warning::%s - asked GitHub Pages to publish the live branch again" % why)
+                  head = api("git/ref/heads/gh-pages")["object"]["sha"]
+                  tree = api("git/commits/" + head)["tree"]["sha"]
+                  new = api("git/commits", "POST", {"message": "Publish again: GitHub Pages failed on %s" % head[:7], "tree": tree, "parents": [head]})["sha"]
+                  api("git/refs/heads/gh-pages", "PATCH", {"sha": new, "force": False})
+                  print("::warning::%s - the same files went out as a new commit (%s) for GitHub Pages to publish" % (why, new[:7]))
                   return True
               except Exception as e:
                   print("::warning::%s - asking GitHub Pages to publish again did not work (%s: %s)" % (why, type(e).__name__, e))
@@ -412,6 +418,9 @@ jobs:
                           state = "failed"
                           if len(runs) >= 2:
                               why = "GitHub Pages failed to publish twice (runs %s)" % ", ".join(str(r["id"]) for r in runs[:2])
+                              break
+                          if asked and head not in asked:
+                              why = "GitHub Pages failed again after the files went out as a new commit (run %s)" % runs[0]["id"]
                               break
                           if head not in asked:
                               time.sleep(random.uniform(0, 20))   # several checks may be watching the same deploy: only one should ask
