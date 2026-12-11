@@ -251,7 +251,7 @@ jobs:
       # Fast deploy: static/ goes out as one fresh commit on gh-pages (it keeps only the live site, not every past version -
       # the repo had grown to GBs). The live branch is fetched without file contents (seconds, where the old deploy action
       # downloaded the whole site, ~1 min on SREday) and the push sends only new or changed files. The live CNAME is kept
-      # when static/ has none, as the old action did; an unchanged site is not pushed again.
+      # when static/ has none, as the old action did; a site that differs from the live one only in its build stamp is not pushed.
       # FAST_DEPLOY at the top of this file switches between this step and the old one below.
       - name: Deploy 🚀
         if: env.FAST_DEPLOY == 'true'
@@ -273,9 +273,17 @@ jobs:
           PAGES_GIT_DIR=$GIT_DIR python3 _build/fingerprint.py graft   # finished events kept from the live site (none in 'shadow')
           tree=$(git write-tree --missing-ok)   # kept folders are listed by id only: their files were never downloaded
           PAGES_GIT_DIR=$GIT_DIR python3 _build/fingerprint.py referee "$old" "$tree" || true
+          # Nothing to publish (2026-12-11): every build writes a new time into build.json (fingerprints.json follows the
+          # calendar, the frozen 2022-2024 generators put the time into sitemap.xml), so the old "same tree" test never
+          # matched. When nothing else differs from the live site, nothing is pushed and GitHub Pages does not publish the
+          # whole site again; the landed check is skipped (no new build.json).
+          if [ -n "$old" ] && [ -z "$(git diff-tree -r --name-only "$old^{tree}" "$tree" | grep -vxE 'build\.json|fingerprints\.json|(.*/)?sitemap\.xml' | head -1)" ]; then
+            echo "Nothing changed: the live site already shows these pages - not pushed"
+            echo "### Not deployed: the build came out identical to the live site (only its build stamp differs)" >> $GITHUB_STEP_SUMMARY
+            exit 0
+          fi
           echo "site=$(git show :CNAME 2>/dev/null | head -1 | tr -d '[:space:]')" >> $GITHUB_OUTPUT
           echo "built=$(python3 -c "import json; print(json.load(open('static/build.json'))['time'])")" >> $GITHUB_OUTPUT
-          if [ -n "$old" ] && [ "$tree" = "$(git rev-parse "$old^{tree}")" ]; then echo "Nothing changed: the live site is already this build"; exit 0; fi
           commit=$(git -c user.name="${{ github.actor }}" -c user.email="${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com" \
             commit-tree "$tree" -m "Deploying to gh-pages from @ ${{ github.repository }}@${{ github.sha }} 🚀")
           git push -q --force origin "$commit:refs/heads/gh-pages"
