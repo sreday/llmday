@@ -40,6 +40,11 @@ import json
 
 STATIC = Path("static")
 WEBP_FROM = (".png", ".jpg", ".jpeg")
+# GIFs (2026-12-11): <img src="...gif"> and CSS url() of a GIF point at static/anim/<sha1 of the GIF>.webp (an animated
+# WebP, optimize_images.py) when it exists; anim/ files no page points at are deleted at the end. The GIF stays published.
+# A GIF with an .mp4 / .mov+.webm sibling still becomes a lazy <video> loop first (lazy_videos), as before.
+ANIM_DIR = "anim"
+_anim_used = set()
 _hash_cache = {}
 _stats = {"webp": 0, "versioned": 0, "files": 0, "videos": 0}
 
@@ -104,6 +109,14 @@ def rewrite_url(base_dir, url):
         return url
     parts = urlsplit(url)
     path = parts.path
+    if target.suffix.lower() == ".gif":
+        # an animated GIF -> the animated WebP optimize_images.py made of it (one shared file per distinct GIF)
+        anim = STATIC / ANIM_DIR / (hashlib.sha1(target.read_bytes()).hexdigest()[:12] + ".webp")
+        if anim.is_file():
+            _anim_used.add(anim.name)
+            _stats["webp"] += 1
+            _stats["versioned"] += 1
+            return f"/{ANIM_DIR}/{anim.name}?v={file_hash(anim)}"
     if target.suffix.lower() in WEBP_FROM:
         webp = target.with_suffix(".webp")
         if webp.is_file():
@@ -305,6 +318,13 @@ def main():
         if not frozen(html):
             rewrite_html(html)
     write_build_json()
+    anim = STATIC / ANIM_DIR
+    if anim.is_dir():   # unused animated WebPs are not published (a reused event's are carried over by fingerprint.py graft)
+        for f in anim.iterdir():
+            if f.name not in _anim_used:
+                f.unlink()
+        if not any(anim.iterdir()):
+            anim.rmdir()
     print(f"Rewrote {_stats['files']} files: {_stats['webp']} references to WebP, "
           f"{_stats['versioned']} URLs versioned with ?v=, {_stats['videos']} loops made lazy")
     return 0

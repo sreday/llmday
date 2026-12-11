@@ -300,9 +300,10 @@ def graft():
                 meta, path = l.split("\t", 1)
                 entries.append("%s\t%s/%s" % (meta, e, path))
         git("update-index", "--add", "-z", "--index-info", inp=("\0".join(entries) + "\0").encode("utf-8", "surrogateescape"))
-    # /og/<hash>.jpg is shared by all pages: keep the live ones, a reused page still points at them
-    have = set(git("ls-files", "-z", "--", "og/").split("\0"))
-    add = [l for l in git("ls-tree", "-r", "-z", p["live"], "--", "og/").split("\0")
+    # /og/<hash>.jpg and /anim/<hash>.webp (animated GIFs, 2026-12-11) are shared by all pages: keep the live ones,
+    # a reused page still points at them
+    have = set(git("ls-files", "-z", "--", "og/", "anim/").split("\0"))
+    add = [l for l in git("ls-tree", "-r", "-z", p["live"], "--", "og/", "anim/").split("\0")
            if l and l.split("\t", 1)[1] not in have]
     if add:
         git("update-index", "--add", "-z", "--index-info", inp=("\0".join(add) + "\0").encode("utf-8", "surrogateescape"))
