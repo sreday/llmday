@@ -40,8 +40,14 @@ def frozen(path):
     return path.relative_to(STATIC_DIR).parts[0].startswith(FROZEN_EVENTS)
 
 CACHE_DIR = Path(os.environ.get("SITE_CACHE_DIR", ".cache")) / "images"
-# Any change to this script (sizes, quality, code) invalidates every entry.
-SCRIPT_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16]
+# The version of this script in every key. It was this file's own hash, so any edit (a comment, a new step) made every
+# image miss and the next deploy re-encode thousands of them. Since 2026-12-11 it is fixed at the hash the file had
+# then (the keys stay as they were): bump it by hand when a change alters how an existing step's output comes out.
+SCRIPT_HASH = "9d956d8e10b42dd1"
+# Animated GIFs (2026-12-11): an animated WebP of each distinct GIF, at static/anim/<sha1 of the GIF>.webp - one file
+# for all the copies of a GIF (LLMday's 9.9 MB footer llama sat in every event folder). rewrite_assets.py points the
+# pages at it and deletes the ones no page uses; the GIFs stay where they were, at the same URLs.
+ANIM_DIR = "anim"
 _used = set()
 _stats = {"hit": 0, "miss": 0}
 
@@ -201,6 +207,55 @@ def make_poster(gif):
     gif.with_name(gif.stem + ".poster.webp").write_bytes(entry.read_bytes())
 
 
+def anim_name(data):
+    """static/anim/<name> of a GIF's animated WebP (rewrite_assets.py computes the same name)."""
+    return hashlib.sha1(data).hexdigest()[:12] + ".webp"
+
+
+def make_anim_webp(gif):
+    """An animated WebP of the GIF (every frame, its timing, loop and transparency kept; lossy like the photos' WebP),
+    written once per distinct GIF to static/anim/. No file when it is not >= 10% smaller than the GIF."""
+    data = gif.read_bytes()
+    if len(data) < MIN_FILE_SIZE:
+        return
+    out = STATIC_DIR / ANIM_DIR / anim_name(data)
+    if out.exists():   # another copy of the same GIF
+        return
+    key = hashlib.sha256(("%s|anim|%s|%s|" % (SCRIPT_HASH, WEBP_QUALITY, PIL.__version__)).encode() + data).hexdigest()
+    entry = CACHE_DIR / key
+    _used.add(key)
+    if entry.exists():
+        os.utime(entry)
+        _stats["hit"] += 1
+    else:
+        try:
+            import io
+            from PIL import ImageSequence
+            img = Image.open(gif)
+            frames, durations = [], []
+            for frame in ImageSequence.Iterator(img):
+                frames.append(frame.convert("RGBA"))
+                durations.append(frame.info.get("duration") or img.info.get("duration") or 100)
+            buf = io.BytesIO()
+            frames[0].save(buf, "WEBP", save_all=True, append_images=frames[1:], duration=durations,
+                           loop=img.info.get("loop", 0), quality=WEBP_QUALITY, method=4)
+            webp = buf.getvalue()
+            del frames
+        except Exception as e:
+            print(f"  WARNING: {gif}: {e}")
+            return
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = entry.with_suffix(".tmp")
+        tmp.write_bytes(webp if len(webp) <= 0.9 * len(data) else b"")
+        tmp.replace(entry)
+        _stats["miss"] += 1
+        print(f"  {gif}: animated WebP {len(data) // 1024}KB -> {len(webp) // 1024}KB")
+    webp = entry.read_bytes()
+    if webp:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(webp)
+
+
 def process_files(pattern, handler, label, skip_frozen=False):
     """Find files matching glob pattern under STATIC_DIR and process them."""
     files = sorted(f for f in STATIC_DIR.glob(pattern) if not (skip_frozen and frozen(f)))
@@ -259,9 +314,12 @@ def main():
     for f in webp_sources:
         make_webp(f)
 
-    for gif in STATIC_DIR.rglob("*.gif"):
-        if not frozen(gif):
-            make_poster(gif)
+    gifs = sorted(g for g in STATIC_DIR.rglob("*.gif") if not frozen(g))
+    for gif in gifs:
+        make_poster(gif)
+    print(f"\nAnimated WebP of GIFs ({len(gifs)} files)...")
+    for gif in gifs:
+        make_anim_webp(gif)
 
     print(f"\nImage cache: {_stats['hit']} reused, {_stats['miss']} optimized")
     if "--prune" in sys.argv:
