@@ -273,13 +273,13 @@ jobs:
           PAGES_GIT_DIR=$GIT_DIR python3 _build/fingerprint.py graft   # finished events kept from the live site (none in 'shadow')
           tree=$(git write-tree --missing-ok)   # kept folders are listed by id only: their files were never downloaded
           PAGES_GIT_DIR=$GIT_DIR python3 _build/fingerprint.py referee "$old" "$tree" || true
-          # Nothing to publish (2026-12-11): every build writes a new time into build.json (fingerprints.json follows the
-          # calendar, the frozen 2022-2024 generators put the time into sitemap.xml), so the old "same tree" test never
-          # matched. When nothing else differs from the live site, nothing is pushed and GitHub Pages does not publish the
-          # whole site again; the landed check is skipped (no new build.json).
-          if [ -n "$old" ] && [ -z "$(git diff-tree -r --name-only "$old^{tree}" "$tree" | grep -vxE 'build\.json|fingerprints\.json|(.*/)?sitemap\.xml' | head -1)" ]; then
+          # Nothing to publish (2026-12-11): every build writes its time into build.json, the sitemaps and the /status/
+          # page, so the old "same tree" test never matched and every run made GitHub Pages publish the whole site again.
+          # Now a build that differs from the live site only in those stamps is not pushed (fingerprint.py unchanged;
+          # any other difference, or any doubt, deploys); the landed check is then skipped (no new build.json).
+          if PAGES_GIT_DIR=$GIT_DIR python3 _build/fingerprint.py unchanged "$old" "$tree"; then
             echo "Nothing changed: the live site already shows these pages - not pushed"
-            echo "### Not deployed: the build came out identical to the live site (only its build stamp differs)" >> $GITHUB_STEP_SUMMARY
+            echo "### Not deployed: the build came out identical to the live site (only its build stamps differ)" >> $GITHUB_STEP_SUMMARY
             exit 0
           fi
           echo "site=$(git show :CNAME 2>/dev/null | head -1 | tr -d '[:space:]')" >> $GITHUB_OUTPUT

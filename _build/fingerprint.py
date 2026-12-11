@@ -31,6 +31,7 @@ run summary as a reuse bug (the fresh output is what gets deployed). REUSE_EVENT
   python3 _build/fingerprint.py finish    after the build: static/fingerprints.json for the new live site
   python3 _build/fingerprint.py graft     in the deploy (GIT_DIR / index set): reused folders into the new tree
   python3 _build/fingerprint.py referee <old commit> <new tree>    in the deploy: compare, report
+  python3 _build/fingerprint.py unchanged <old commit> <new tree>  in the deploy: exit 0 = only build stamps differ, not pushed
 Never fails the deploy: on any error it prints a WARN and nothing is reused.
 """
 import csv
@@ -338,6 +339,35 @@ def referee(old, new_tree):
         print("WARN fingerprint referee: %s: %s" % (type(e).__name__, e))
 
 
+STAMP_FILES = ("build.json", "fingerprints.json")   # always differ: the build's time, the calendar
+STAMP_RE = re.compile(rb'<meta name="build" content="[0-9a-f]+">'                 # a page's own stamp (rewrite_assets.py)
+                      rb'|\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}| UTC)?')   # times
+
+
+def unchanged(old, new_tree):
+    """Exit 0 when the new tree differs from the live commit only in build stamps: build.json, fingerprints.json, and
+    sitemaps and /status/ files (their lastmod / "built" times) that are equal once times and page stamps are masked -
+    the /status/ numbers themselves still count. Anything else, or any doubt, is a change (exit 1) and gets deployed."""
+    try:
+        if not old:
+            return 1
+        names = [n for n in git("diff-tree", "-r", "--name-only", "-z", old + "^{tree}", new_tree).split("\0") if n]
+        for n in names:
+            if n in STAMP_FILES:
+                continue
+            # only files that carry the build's time; elsewhere a time may be content (a talk moved to 10:00)
+            if not (n == "sitemap.xml" or n.endswith("/sitemap.xml") or n.startswith("status/")):
+                return 1
+            a = subprocess.run(["git", "cat-file", "blob", "%s:%s" % (old, n)], capture_output=True)
+            b = subprocess.run(["git", "cat-file", "blob", "%s:%s" % (new_tree, n)], capture_output=True)
+            if a.returncode or b.returncode or STAMP_RE.sub(b"", a.stdout) != STAMP_RE.sub(b"", b.stdout):
+                return 1
+        return 0
+    except Exception as e:
+        print("WARN fingerprint unchanged: %s: %s - deploying" % (type(e).__name__, e))
+        return 1
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "plan":
@@ -348,5 +378,7 @@ if __name__ == "__main__":
         graft()      # errors stop the deploy step: a half-assembled site must never go out
     elif cmd == "referee":
         referee(sys.argv[2], sys.argv[3])
+    elif cmd == "unchanged":
+        sys.exit(unchanged(sys.argv[2], sys.argv[3]))
     else:
         sys.exit(__doc__)
