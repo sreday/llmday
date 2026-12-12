@@ -220,7 +220,11 @@ if (pageNavWrapper) {
 
 
 // Initialize Gumshoe
-var spy = new Gumshoe('#navigation a', {
+// Only where the menu points at a section of this page: with nothing to watch (talk pages, /host/, ...) the
+// plugin threw "Cannot read properties of undefined (reading 'content')" on every scroll.
+var spy = [].some.call(document.querySelectorAll('#navigation a'), function (a) {
+	try { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.substr(1))); } catch (e) { return false; }
+}) ? new Gumshoe('#navigation a', {
 	offset: 69 //page .header heights
-});
+}) : null;
 
