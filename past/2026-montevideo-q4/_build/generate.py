@@ -565,6 +565,8 @@ def _event_over():
 if _event_over() and str(context.get('event_state') or '').strip() != 'after':
     print("Event over (24 h past its last day): event_state %s -> after" % context.get('event_state'))
     context['event_state'] = 'after'
+if _event_over():
+    context["schedule_wip"] = False   # set here, before any page is written: a finished event's schedule is what happened
 
 # FINAL STATS (Marek 2026-10-15): a past event shows its real numbers instead of the metadata estimates ("10+"
 # speakers, "100+" attendees). Speakers = the people on the talks.csv lineup (live rows; co-presented sessions and
@@ -854,7 +856,9 @@ context["keynotes"] = keynotes
 # session once.
 # HELLO INTRO (Marek 2026-11-08): the intro is built in (see HELLO INTRO below the break sync), so an old "Hello ..."
 # entry in metadata breaks is dropped; its talks_before moves on to the next break, so every other break stays put
-_hello_bl = context.get("breaks") or []
+# hello_in_breaks: true in metadata (a finished event that listed its own Hello slot, e.g. PLATFORMday San Francisco
+# 2026 Q4 at 13:10): that slot stays where it was and nothing is built in, so the published schedule is the one held.
+_hello_bl = [] if context.get("hello_in_breaks") else (context.get("breaks") or [])
 for _hi in range(len(_hello_bl) - 1, -1, -1):
     if re.match(r"\s*hello\b", str(_hello_bl[_hi].get("title", "")), re.I):
         _hello_old = _hello_bl.pop(_hi)
@@ -1009,12 +1013,24 @@ context["tracks"] = tracks_ordered
 context["tracks_display"] = _planned_tracks or max(len(tracks_ordered), 1)
 
 # no keynotes (Marek 2026-10-06): the opening "Coffee break" (the break before the first talk) becomes "Registration and
-# coffee" - without a plenary to open the day, that slot is when people arrive and register
+# coffee" - without a plenary to open the day, that slot is when people arrive and register. On multi-track events the
+# Hello intro sits in that same opening group (Marek 2026-11-06: intro + coffee before the second track launches); without
+# keynotes registration comes first, so the intro waits until people are in.
 if not keynotes:
-    for _b in context.get("breaks") or []:
-        if int(_b.get("talks_before") or 0) == 0 and str(_b.get("title", "")).strip().lower() == "coffee break":
-            _b["title"] = "Registration and coffee"
-        break
+    _bl = context.get("breaks") or []
+    _lead = []
+    for _b in _bl:
+        if _b.get("opening"):
+            continue
+        if int(_b.get("talks_before") or 0) != 0:
+            break
+        _lead.append(_b)
+    _cof = next((b for b in _lead if str(b.get("title", "")).strip().lower() == "coffee break"), None)
+    if _cof is not None:
+        _cof["title"] = "Registration and coffee"
+        if _lead[0] is not _cof:
+            _bl.remove(_cof)
+            _bl.insert(_bl.index(_lead[0]), _cof)
 # insert breaks & wrap up into each track
 # a break with a NEGATIVE talks_before (-1, -2, ...) splits the keynotes instead:
 # it lands after that many keynotes of each day (e.g. -2 = after keynote 2), on
@@ -1023,6 +1039,11 @@ breaks = context.get("breaks") or []
 for _bi, _brk in enumerate(breaks):
     _brk["_brk_idx"] = _bi
 keynote_breaks = [b for b in breaks if int(b.get("talks_before") or 0) < 0]
+# an "opening: true" break (e.g. Doors open) comes before the first keynote on every track and
+# ENDS at start_time, so start_time stays the first keynote (countdown, calendar, cfp.ninja)
+# and the day starts that many minutes earlier (Marek 2026-10-28, SREday Amsterdam 2026 Q4)
+opening_breaks = [b for b in breaks if b.get("opening")]
+_opening_minutes = sum(int(b.get("duration") or 0) for b in opening_breaks)
 for track in tracks_ordered:
     # TRACK OFFSET: x empty slots ahead of the first talk (dropped with the keynote placeholders, once the times are in)
     _off = _toff(track)
@@ -1031,9 +1052,9 @@ for track in tracks_ordered:
     new_order = []
     offset = 0
     for brk in breaks:
-        if brk in keynote_breaks:
+        if brk in keynote_breaks or brk in opening_breaks:
             continue
-        _n = brk.get("talks_before")
+        _n = int(brk.get("talks_before") or 0)   # a break without a number ("Doors open") sits before everything
         if _extra and _n > 0:                     # negative offset: the first block takes x more rows
             _n, _extra = _n + _extra, 0
         for i in range(_n):
@@ -1083,11 +1104,11 @@ for i, track in enumerate(tracks_ordered):
         _after = -int(brk["talks_before"])
         if _after < len(prepend):
             prepend.insert(_after, brk.copy())
-    tracks[track] = prepend + tracks[track]
+    tracks[track] = [b.copy() for b in opening_breaks] + prepend + tracks[track]
 
 # insert times & durations
 for track in tracks:
-    current_time = datetime.datetime.fromisoformat(context.get("start_time"))
+    current_time = datetime.datetime.fromisoformat(context.get("start_time")) - timedelta(minutes=_opening_minutes)
     for talk in tracks[track]:
         raw = talk.get("duration")
         talk["duration"] = int(raw) if raw is not None and raw != "" else DEFAULT_TALK_DURATION
@@ -1131,13 +1152,14 @@ for _ti, _track in enumerate(tracks_ordered):
 # - several tracks: the last coffee break that ends before a second room starts its first talk (so an offset track
 #   still gets the intro in the morning); no coffee break before the split = the last break before it
 # A doors open / registration break (people still arriving) gives its LAST 10 minutes instead of the first.
-# Not with a 3rd-party schedule (schedule_embed): that agenda is the real one. Light blue in every schedule view.
+# Not with a 3rd-party schedule (schedule_embed): that agenda is the real one, nor with hello_in_breaks: true (the
+# event's own Hello break is kept as listed). Light blue in every schedule view.
 HELLO_MINUTES = 10
 _hello_rooms = context.get("rooms") or []
 _hello_where = str(_hello_rooms[0]).strip() if _hello_rooms else ""
 _hello_where = _hello_where[:1].upper() + _hello_where[1:]
 _hello_title = "Hello %s!!! - short Intro to %s" % (str(context.get("city_name") or "").strip(), str(context.get("brand_name") or "").strip())
-if context.get("city_name") and not context.get("schedule_embed"):
+if context.get("city_name") and not context.get("schedule_embed") and not context.get("hello_in_breaks"):
     _hello_pd = max(len(tracks_ordered) // max(int(context.get("days") or 1), 1), 1)
     for _hello_d in range(0, len(tracks_ordered), _hello_pd):
         _hello_day = [t for t in tracks_ordered[_hello_d:_hello_d + _hello_pd] if tracks[t]]
@@ -1178,7 +1200,7 @@ if context.get("city_name") and not context.get("schedule_embed"):
 # ── END HELLO INTRO ──────────────────────────────────────────────────────────
 
 # compute schedule time bracket
-schedule_start = datetime.datetime.fromisoformat(context.get("start_time"))
+schedule_start = datetime.datetime.fromisoformat(context.get("start_time")) - timedelta(minutes=_opening_minutes)
 schedule_end = schedule_start
 for track in tracks:
     for talk in tracks[track]:
@@ -2408,7 +2430,8 @@ except ValueError:
 _tz_pct = 20 if _tz_days is None or _tz_days >= 21 else 40   # SRE40 / LLM40 / PLAT40 / PEC40 (Marek 2026-10-09, was 60)
 context['tz'] = {
     'scheme': _tz_k, 'dl': _tz_opposite(context.get('brand_color') or '#333'), 'ramp': _tz_ramp(), 'ramp45': _tz_ramp(135), 'sweeps': _tz_sweeps_svg(), 'sweeps_sunrise': _tz_sweeps_svg(_TZ_SUNRISE), 'sweeps_waves': _tz_sweeps_svg(_TZ_WAVES), 'sweeps_corners': _tz_sweeps_svg(_TZ_CORNERS), 'sweeps_halo': _tz_sweeps_svg(_TZ_HALO), 'logo': _tz_logo, 'logo_left': _tz_logo_left, 'blend': _tz_blend,
-    'free': bool(context['hero_event'].get('is_free')) or _tz_key == 'platformday',   # PLATFORMday is always free (Marek's rule), whatever Luma says
+    # PLATFORMday is free (Marek's rule), whatever Luma says - unless metadata says registration_free: false (London 2027 Q2 is paid)
+    'free': bool(context['hero_event'].get('is_free')) or (_tz_key == 'platformday' and context.get('registration_free') is None),
     # Marek 2026-10-08: no ball at all unless the event is on Luma (and Luma answered) AND has a confirmed venue -
     # Tel Aviv (free, in10t registration) and Campinas (paid, venue TBC, no Luma yet) show no ball, never a code nobody can use
     'show': (bool(context.get('luma_connected')) or (_tz_key == 'platformday' and bool(context.get('luma_evt')))) and not context.get('venue_tbc'), 'pct': _tz_pct, 'code': '%s%d' % (_tz_prefix, _tz_pct),
@@ -2483,7 +2506,8 @@ _TH_BRANDS = {
     # logos, rather than reinterpreted fonts"): transparent, trimmed PNGs next to each logo in home/assets/images, cut from
     # sreday_square.png, llmday_sticker_new.png and platformday_sticker.png. imgs = [left, right] as [src, width px]; the
     # widths keep the logo's own proportions; img_top shifts the pair (their centre sits at img_top + 360).
-    'sreday': {'layout': 'split', 'bg': 'linear-gradient(125deg, #7a2e3c 0%, #4f3168 48%, #2e3c80 100%)', 'img_top': 20,
+    # SREday: Marek's own background picture, used as is (2026-10-08: red-purple-blue with film grain, no CSS gradient matches)
+    'sreday': {'layout': 'split', 'bg': "#4f3a63 url('../../assets/images/sreday_thumb_bg.png') center / cover no-repeat", 'img_top': 20,
                'imgs': [['../../assets/images/sreday_sre.png', 295], ['../../assets/images/sreday_day.png', 318]]},
     'llmday': {'layout': 'split', 'bg': '#141414', 'img_top': 22,
                'imgs': [['../../assets/images/llmday_llm.png', 300], ['../../assets/images/llmday_day.png', 300]]},
@@ -2767,6 +2791,19 @@ for talk in _talk_pages:
                                                                         _og_parse.quote(_th_by_talk[id(talk)])))
     with open(BASE_FOLDER + "/" + talk.get("short_url").replace(".html","")  + ".html", "w", encoding="utf-8") as f:
         f.write(env.get_template("talk.html").render(talk=talk, **_ctx))
+# A link that went out keeps working: metadata.yml "old_talk_links" (old page name: new page name) leaves a small
+# page at the old address that sends the visitor on (2026-12-12: the 2022-2024 sheets lost their co-speaker column,
+# which was part of seven talk addresses).
+_live_pages = {t.get("short_url") for t in _talk_pages}
+for _old, _new in (context.get('old_talk_links') or {}).items():
+    if _new not in _live_pages:
+        raise SystemExit("old_talk_links: %s points at %s, which is not a talk page of this event" % (_old, _new))
+    if _old in _live_pages:
+        continue
+    with open(BASE_FOLDER + "/" + _old + ".html", "w", encoding="utf-8") as f:
+        f.write('<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="%s.html">'
+                '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=%s.html">'
+                '<a href="%s.html">This talk has moved</a>' % (_new, _new, _new))
 _os.makedirs(BASE_FOLDER + "/teasers", exist_ok=True)
 with open(BASE_FOLDER + "/teasers/index.html", "w", encoding="utf-8") as f:
     # the YouTube thumbnails never expire (Marek 2026-10-07: the talk videos go up after the event), so a past event's

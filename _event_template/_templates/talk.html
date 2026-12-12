@@ -51,17 +51,23 @@
         <div class="card talk-content">
           <div class="card-body">
 
+              {% if talk.abstract and talk.abstract | trim %}
               <div class="desc p-2 p-lg-3">
                 <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
                 <p>{{ talk.abstract | markdown }}</p>
               </div>
+              {% endif %}
+              {% if talk.description and talk.description | trim %}
               <div class="desc p-2 p-lg-3">
                 <p>{{ talk.description | markdown }}</p>
               </div>
+              {% endif %}
+              {% if talk.bio and talk.bio | trim %}
               <div class="desc p-2 p-lg-3">
                 <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
                 <p>{{ talk.bio | markdown }}</p>
               </div>
+              {% endif %}
 
               {% if talk.slides_url %}
               <div class="desc p-2 p-lg-3">
