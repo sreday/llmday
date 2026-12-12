@@ -51,7 +51,7 @@ PLAN = os.path.join(STATE, "plan.json")
 IGNORED_ROOT = {"past", "speakers", "hello-deck", "live-factory", "_event_template", ".claude", ".gitignore",
                 ".headshots-inbox-sha", "README.md", "CLAUDE.md", "sync.sh", "twins.yml", "home", "_build", ".github"}
 BUILD_SCRIPTS = ("optimize_images.py", "og_images.py", "rewrite_assets.py", "render_teasers.py", "scrub_csv.py",
-                 "fingerprint.py", "requirements.txt")
+                 "transcripts.py", "fingerprint.py", "requirements.txt")
 HOME_INPUTS = ("metadata.yml", "assets")
 HOME_DB = ("sponsors.csv", "ambassadors.csv")
 VOLATILE = ("sitemap.xml",)   # carries the build's time in older generators: not a difference worth reporting

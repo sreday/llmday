@@ -52,6 +52,7 @@ static/20%/index.html: .build/20%/static/index.html
 	cp -r .build/20$*/static/ static/20$*
 	cp .build/20$*/metadata.yml static/20$*
 	python3 _build/scrub_csv.py .build/20$*/_db/talks.csv static/20$*/talks.csv   # never the raw sheet export: no emails or phones on the site
+	python3 _build/transcripts.py .build/20$*/_db/transcripts static/20$*   # talk transcripts folded under the video, closed: read by search engines and AI (2026-12-12)
 
 # Home (and its /status/ page) reads the upcoming events' built pages (the schedule's start / end hours), so with make -j
 # it must wait for them; without this it raced them and saw no page = "no schedule yet" (PLATFORMday, 2026-10-22).
