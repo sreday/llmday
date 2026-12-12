@@ -8,9 +8,9 @@ only): Google treats hidden text and bot-only content as spam and can drop the w
 the form that is allowed. Conf42 is the brand that shows transcripts openly; here they stay quiet.
 
 Where the text comes from: <event>/_db/transcripts/<YouTube id>.txt, one paragraph per line as
-"<seconds><TAB><text>"; lines starting with # are notes. The LIVE factory writes them (live_factory/sitetext.py) once
-the video is public - never before, the repo is public. Matching is by YouTube id, so a page that shows the same video
-on two brands (PEC London mirrors LLMday London) gets the same text.
+"<seconds><TAB><text>"; lines starting with # are notes. The LIVE factory writes them (live_factory/sitetext.py)
+as soon as the video is uploaded, and its backfill from YouTube's captions for older talks. Matching is by YouTube id,
+so a page that shows the same video on two brands (PEC London mirrors LLMday London) gets the same text.
 
 A page gets a transcript only when it shows exactly one video and that video is out: while the release waits
 (talk.video_waiting, the "vr-after" wrapper) nothing is added, and the next build after the release adds it.
