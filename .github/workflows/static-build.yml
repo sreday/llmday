@@ -198,6 +198,11 @@ jobs:
       - name: WebP, versioned asset URLs, lazy images
         run: python _build/rewrite_assets.py
 
+      # Each event folder carried a full copy of the sponsor library; only the pictures its pages name go out
+      # (2026-12-12, SREday: 291 MB of copies for 6 MB of pictures). To switch off: delete this step.
+      - name: Unused copies out of the event folders
+        run: python _build/prune_copies.py static
+
       - name: Page weight report
         continue-on-error: true   # report only: lists first-view/full-scroll bytes and any missing files
         run: python _build/page_weight.py static/index.html static/20*/index.html
