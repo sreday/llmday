@@ -43,9 +43,22 @@
       </div>
       <div class="lead-group" data-group="regions">
         <div class="lead-group-label">Regions <em>(one or more)</em></div>
+        {#- this event's region is pre-picked, from the country at the end of location_string (none if unknown) -#}
+        {%- set _lead_country = (location_string | default('', true)).split(',')[-1] | trim | lower -%}
+        {%- set _lead_regions = {
+              'US': ['usa', 'us', 'united states', 'united states of america'],
+              'UK': ['uk', 'united kingdom', 'england', 'scotland', 'wales', 'northern ireland'],
+              'EU': ['netherlands', 'germany', 'poland', 'france', 'spain', 'portugal', 'italy', 'belgium', 'ireland', 'austria',
+                     'switzerland', 'sweden', 'denmark', 'norway', 'finland', 'czechia', 'czech republic', 'estonia', 'latvia',
+                     'lithuania', 'greece', 'romania', 'hungary', 'croatia', 'slovakia', 'slovenia', 'bulgaria', 'luxembourg'],
+              'ASIA': ['india', 'singapore', 'japan', 'china', 'south korea', 'korea', 'vietnam', 'indonesia', 'malaysia',
+                       'thailand', 'philippines', 'taiwan', 'hong kong', 'australia', 'new zealand'],
+              'Middle East & Africa': ['israel', 'uae', 'united arab emirates', 'saudi arabia', 'qatar', 'turkey', 'egypt',
+                                       'south africa', 'nigeria', 'kenya', 'morocco'],
+              'LATAM': ['brazil', 'uruguay', 'argentina', 'mexico', 'chile', 'colombia', 'peru', 'costa rica'] } -%}
         <div class="lead-chips">
-          {% for r in ['US', 'EU', 'ASIA', 'LATAM'] %}
-          <label class="lead-chip"><input type="checkbox" name="regions" value="{{ r }}"><span>{{ r }}</span></label>
+          {% for r in ['US', 'UK', 'EU', 'ASIA', 'Middle East & Africa', 'LATAM'] %}
+          <label class="lead-chip"><input type="checkbox" name="regions" value="{{ r }}"{% if _lead_country in _lead_regions[r] %} checked{% endif %}><span>{{ r }}</span></label>
           {% endfor %}
         </div>
         <div class="lead-group-hint">Pick at least one</div>
@@ -53,14 +66,14 @@
       <div class="lead-group" data-group="budget">
         <div class="lead-group-label">Budget</div>
         <div class="lead-chips">
-          {% for m in ['No budget', '$1K-5K', '$5K-10K', '$10K+'] %}
+          {% for m in ['No budget', 'Under $1K', '$1K-5K', '$5K-10K', '$10K-25K', '$25K+'] %}
           <label class="lead-chip"><input type="radio" name="budget" value="{{ m }}"><span>{{ m }}</span></label>
           {% endfor %}
         </div>
         <div class="lead-group-hint">Pick one</div>
       </div>
       <div class="lead-group lead-consent" data-group="consent">
-        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share my email with the organizer</span></label>
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
         <div class="lead-group-hint">Required</div>
       </div>
       {# honeypot: real people never see or fill this #}
@@ -92,7 +105,7 @@
 .lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
 .lead-inner {
   background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
-  max-width: 640px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
 }
 .lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
 .lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
@@ -175,6 +188,17 @@
 .lead-mailto-link { color: #cfcfcf; }
 .lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
 .lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
 </style>
 <script>
 var LEAD_FORM_URL = "{{ lead_form_url | default('') }}";
@@ -258,11 +282,24 @@ function leadShowError(msg, d) {
   err.hidden = false;
   leadFit();
 }
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
 // Clear a group's "pick at least one" marker as soon as something is picked
 document.getElementById('lead-form').addEventListener('change', function(ev) {
   var group = ev.target.closest('.lead-group');
   if (group) group.classList.remove('is-invalid');
   if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
   leadFit();
 });
 document.getElementById('lead-form').addEventListener('submit', function(ev) {

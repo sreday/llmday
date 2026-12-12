@@ -136,6 +136,18 @@
   .spk-glass .talk-content { background: rgba(247,247,250,.86); }
   .spk-glass .card .meta { color: #3d3a40; }
   .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.9); color: var(--brand); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
   @media (max-width: 767.98px) {
     .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
       box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
@@ -145,7 +157,7 @@
 </style>
 
 
-<body>
+<body{% if videos_waiting %} data-vr-release="{{ video_release_iso }}"{% endif %}>
 	<header id="header" class="header fixed-top">
 		<div class="branding">
 			<div class="container-fluid">
@@ -226,7 +238,7 @@
 						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="{{ youtube_url }}"><i class="fab fa-youtube fa-fw"></i></a></li>
 					</ul>
 					{% if youtube_playlist %}
-					<a class="btn btn-secondary btn-lg cta-right" href="{{ youtube_playlist }}" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
+					<a class="btn btn-secondary btn-lg cta-right{% if videos_waiting %} vr-after{% endif %}" href="{{ youtube_playlist }}" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
 					{% elif event_state != 'after' %}
 					<a class="btn btn-secondary btn-lg cta-right" href="{% if talk %}./#sponsors{% else %}#sponsors{% endif %}">Sponsor</a>
 					{% endif %}
@@ -338,5 +350,28 @@
   document.documentElement.addEventListener('pointerleave', release);
 })();
 </script>
+{% if videos_waiting %}
+<style>
+  /* VIDEO RELEASE: until the release moment each talk has a grey Watch button (.vr-before) with the date on hover
+     (Marek 2026-12-04: no countdown band); then the script swaps in the .vr-after parts (player, Watch buttons, playlist) */
+  body:not(.vr-released) .vr-after { display:none !important; }
+  body.vr-released .vr-before { display:none !important; }
+  .vr-soon, .vr-soon:hover, .vr-soon:focus { background:#8b929c; color:#fff; cursor:default; }
+</style>
+<script>
+  (function () {
+    var body = document.body, at = new Date(body.getAttribute('data-vr-release')).getTime();
+    if (!at) return;
+    var tip = 'Available ' + new Date(at).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
+    var soon = document.querySelectorAll('.vr-soon');
+    Array.prototype.forEach.call(soon, function (el) { el.title = tip; el.setAttribute('aria-label', 'Video: ' + tip); });
+    window.addEventListener('load', function () {   // the site's own tooltip: at once, and on tap; else the browser's title
+      if (window.bootstrap && bootstrap.Tooltip) Array.prototype.forEach.call(soon, function (el) { new bootstrap.Tooltip(el, {container: 'body'}); });
+    });
+    function out() { if (Date.now() >= at) { body.classList.add('vr-released'); return true; } }
+    if (!out()) { var t = setInterval(function () { if (out()) clearInterval(t); }, 1000); }
+  })();
+</script>
+{% endif %}
 </body>
 </html>

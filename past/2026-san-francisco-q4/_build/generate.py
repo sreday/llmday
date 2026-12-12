@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import json
 import datetime
 import math
 import re
@@ -38,7 +39,7 @@ _JT_ROLE_NOUNS = {
     'contractor', 'principal', 'intern', 'owner', 'strategist', 'practitioner', 'expert', 'coach',
     'trainer', 'programmer', 'administrator', 'technologist', 'executive', 'officer', 'president',
     'speaker', 'blogger', 'investor', 'mentor', 'fellow', 'phd', 'entrepreneur', 'designer',
-    'writer', 'hacker', 'tester', 'freelancer',
+    'writer', 'hacker', 'tester', 'freelancer', 'auditor', 'operator', 'educator', 'instructor',
 }
 # words that only ever appear in titles, never as the distinctive part of a company name
 _JT_VOCAB = {
@@ -88,9 +89,52 @@ def looks_like_job_title(org):
     return all(_jt_part_is_title(p) for p in org.split('&'))
 
 
+# Marek 2026-10-17: a super focused list. Legal suffixes go ("Mirror Panel Inc." -> "Mirror Panel"), and so do
+# "(ex-Google)" / "formerly Meta" asides and job titles sitting next to the company ("Acme, Independent Researcher").
+_JT_LEGAL = _jt_re.compile(
+    r'(?:[\s,]+(?:inc|incorporated|llc|l\.l\.c|ltd|limited|gmbh|ag|plc|corp|corporation|co|company|s\.?a|'
+    r'b\.?v|n\.?v|s\.?r\.?l|s\.?a\.?s|oy|ab|pty(?:\s+ltd)?|pvt(?:\s+ltd)?|private\s+limited|'
+    r'sp\.?\s*z\s*o\.?\s*o|kg|ug|sarl|s\.?p\.?a|lp|llp)\.?)+\s*$', _jt_re.I)
+_JT_ASIDE = _jt_re.compile(r'\(\s*(?:ex|former|formerly|previously|prev)\b[^)]*\)', _jt_re.I)
+
+
+# universities and schools aren't presenting companies either (Marek 2026-10-25), in the common languages:
+# university / université / universidad(e) / università / Universität / universiteit / universitet / uniwersytet /
+# univerzita / universitatea / üniversitesi / университет / Hochschule / politechnika / egyetem / yliopisto /
+# ülikool / sveučilište / πανεπιστήμιο / 大学 / 대학교 / جامعة / אוניברסיטה / มหาวิทยาลัย / विश्वविद्यालय / đại học.
+# No word boundary in front: compounds ("Fachhochschule") and scripts without spaces (東京大学) still match
+_JT_ACADEMIC = _jt_re.compile(
+    r'(?:univ[eе]rsi[tdт]\w*|univerz\w*|uniwersyt\w*|üniversite\w*|universitaet\w*|университет\w*|університет\w*|'
+    r'универзитет\w*|hochschule|polytechni\w*|politecnic\w*|politechnik\w*|polytechnique|egyetem\w*|yliopisto\w*|'
+    r'ülikool\w*|sveučilišt\w*|sveuciliste|πανεπιστήμ\w*|大学|大學|대학교|جامعة|אוניברסיט|มหาวิทยาลัย|'
+    r'विश्वविद्यालय|đại\s+học|'
+    r'\bcollege\b|\binstitute\s+of\s+technology|\binstituto\s+tecnol|\bschool\s+of\b|\bbusiness\s+school\b|'
+    r'\btu\s+(?:munich|münchen|berlin|delft|dresden|wien|vienna|darmstadt|eindhoven)\b|'
+    r'\b(?:lse|mit|ucl|eth\s+zurich|epfl|kth|tum|iit|iisc|kaist|nus|ntu|agh)\b)', _jt_re.I)
+
+_JT_OURS = _jt_re.compile(r'\b(?:sre\s*day|llm\s*day|platform\s*day|conf\s*42|prompt\s+engineering\s+conference|devops\s+not\s+dead)\b', _jt_re.I)
+
+
+def _org_clean(part):
+    """One company part without legal suffixes or stray punctuation."""
+    p = _jt_re.sub(r'\s+', ' ', part).strip(' ,;|/-')
+    for _ in range(3):
+        q = _JT_LEGAL.sub('', p).strip(' ,;|/-')
+        if q == p or not q:
+            break
+        p = q
+    return p
+
+
 def company_parts(org):
-    """The parts of an organization value that are real companies (titles removed)."""
-    parts = [p.strip() for p in org.split('&')]
+    """The parts of an organization value that are real companies (titles, ex-employers and legal suffixes removed)."""
+    org = _JT_ASIDE.sub(' ', str(org or ''))
+    # "&" splits only with spaces around it, so "AT&T" stays whole
+    parts = [_org_clean(p) for p in _jt_re.split(r'\s+&\s+|\s*[;|,]\s*|\s+/\s+', org.strip())]
+    parts = [p for p in parts if p and not _JT_LEGAL.fullmatch(' ' + p)
+             and not _jt_re.match(r'(?:ex|former|formerly|previously)\b', p, _jt_re.I)]
+    if not parts:
+        return []
     flags = [_jt_part_is_title(p) for p in parts]
     if any(flags):
         # sibling rule: "Azure Cloud & AI Architect and Advisor" -> "Azure Cloud" is a title fragment
@@ -98,7 +142,17 @@ def company_parts(org):
             toks = _jt_tokens(p)
             if not flags[i] and 0 < len(toks) <= 2 and all(t in _JT_GENERIC for t in toks):
                 flags[i] = True
-    return [p for p, f in zip(parts, flags) if p and not f]
+    # our own brands aren't presenting companies (Marek 2026-10-19: "SREday Team" in the list); Reliaburger stays
+    keep = []
+    for p, f in zip(parts, flags):
+        if not p or f or _JT_OURS.search(p):
+            continue
+        if _JT_ACADEMIC.search(p):
+            # "T-Labs and Kozminski University": keep the company, drop the university
+            keep += [q.strip() for q in _jt_re.split(r'\s+and\s+', p) if q.strip() and not _JT_ACADEMIC.search(q)]
+        else:
+            keep.append(p)
+    return keep
 # ─────────────────────────────────────────────────────────────────────────────
 
 DIVIDER = "#"*80
@@ -283,6 +337,11 @@ def luma_is_free(evt_id):
             print("WARN: Luma pricing not readable at %s (%s)" % (url.split('?')[0], e))
             continue
         _m = re.search(r'"is_free"\s*:\s*(true|false)', body)
+        try:                                       # ticket types on sale: the embed grows by one row each (luma_fit in tickets.html)
+            context["luma_tickets"] = len([t for t in json.loads(body).get("ticket_types") or []
+                                           if not t.get("is_hidden") and not t.get("is_disabled")])
+        except Exception:                          # noqa: BLE001 - the embed page, not the JSON API: no count, default heights
+            pass
         if _m:
             context["luma_connected"] = True   # Luma answered: only then may a teaser show a code ball (Marek 2026-10-08)
             return _m.group(1) == "true"
@@ -445,17 +504,46 @@ _ob_vname, _ob_vaddr = (_VENUE_TBC, str(context.get('location_string', ''))) if 
 # Same numbers as _SLOTS_PER_TRACK / SCHEDULE_AUTO_PCT in home/_build/generate.py.
 SCHEDULE_AUTO_PCT = 70
 SLOTS_PER_TRACK = 12
+# 2-day events (Marek 2026-10-20, Campinas 2026): 12 slots per track PER DAY, so the slot counts below use tracks x days
+SLOT_DAYS = int(re.sub(r"[^\d]", "", str(context.get("days") or "1")) or 1)
+# TRACK OFFSET (Marek 2026-11-08): metadata `track_offset: {<track>: x}` starts that track x slots (DEFAULT_TALK_DURATION
+# each) after the others would start it, right after the opening break(s), so a short track needs no filler rows in
+# the sheet; the breaks still land where they do on every other track. A negative x digs into the opening break(s)
+# instead: the track starts x slots earlier and its first block of talks gets x more rows. Keys are the CSV "track"
+# values (on a split 2-day track the offset applies to each day). The offset slots leave (or add to) the slot count.
+_track_offset = {str(k).strip(): int(v or 0) for k, v in (context.get("track_offset") or {}).items()}
+_toff = lambda track: _track_offset.get(str(track).split(" (day ")[0].strip(), 0)
+_TOFF_SLOTS = sum(_track_offset.values())
 if str(context.get("event_state") or "").strip() == "before":
-    _auto_tracks = int(re.sub(r"[^\d]", "", str(context.get("tracks") or "1")) or 1)
+    _auto_tracks = int(re.sub(r"[^\d]", "", str(context.get("tracks") or "1")) or 1) * SLOT_DAYS
     _auto_live = sum(1 for t in talks_raw if talk_kind(t.get("status")) in LIVE_KINDS)
-    _auto_pct = round(100.0 * _auto_live / (_auto_tracks * SLOTS_PER_TRACK))
+    _auto_pct = round(100.0 * _auto_live / max(_auto_tracks * SLOTS_PER_TRACK - _TOFF_SLOTS, 1))
     _auto_venue = not context.get("venue_tbc") and bool(_ob_vname) \
         and not re.search(r"\b(tba|tbc|tbd|to be (confirmed|announced))\b", _ob_vname, re.I)
     if _auto_pct >= SCHEDULE_AUTO_PCT and _auto_venue:
         context["event_state"] = "active"
-        print("Schedule auto-published: %d/%d talks (%d%%), event_state before -> active" % (_auto_live, _auto_tracks * SLOTS_PER_TRACK, _auto_pct))
+        # ...and metadata.yml says so too (Marek 2026-11-05): only the event_state value changes, comments stay;
+        # the CI build commits it back to main, so the flip happens once and the file matches the site
+        with open('metadata.yml', encoding='utf-8') as f:
+            _auto_src = f.read()
+        _auto_new = re.sub(r'^(event_state:[ \t]*)["\']?before["\']?', r'\1active', _auto_src, count=1, flags=re.M)
+        if _auto_new != _auto_src:
+            with open('metadata.yml', 'w', encoding='utf-8') as f:
+                f.write(_auto_new)
+        print("Schedule auto-published: %d/%d talks (%d%%), event_state before -> active" % (_auto_live, _auto_tracks * SLOTS_PER_TRACK - _TOFF_SLOTS, _auto_pct))
     else:
-        print("Schedule not published yet: %d/%d talks (%d%%, publishes at %d%%)%s" % (_auto_live, _auto_tracks * SLOTS_PER_TRACK, _auto_pct, SCHEDULE_AUTO_PCT, "" if _auto_venue else ", and no confirmed venue"))
+        print("Schedule not published yet: %d/%d talks (%d%%, publishes at %d%%)%s" % (_auto_live, _auto_tracks * SLOTS_PER_TRACK - _TOFF_SLOTS, _auto_pct, SCHEDULE_AUTO_PCT, "" if _auto_venue else ", and no confirmed venue"))
+
+# SCHEDULE HEADING (Marek 2026-10-17): "Schedule - work in progress" until 80% of the talk slots are filled - the same
+# count as above, live talks.csv rows against 12 slots per track - then just "Schedule". An event that is over always
+# says "Schedule" (see EVENT OVER below).
+SCHEDULE_FULL_PCT = 80
+_sh_tracks = int(re.sub(r"[^\d]", "", str(context.get("tracks") or "1")) or 1) * SLOT_DAYS
+_sh_live = sum(1 for t in talks_raw if talk_kind(t.get("status")) in LIVE_KINDS)
+context["schedule_fill_pct"] = round(100.0 * _sh_live / max(_sh_tracks * SLOTS_PER_TRACK - _TOFF_SLOTS, 1))
+context["schedule_wip"] = context["schedule_fill_pct"] < SCHEDULE_FULL_PCT
+print("Schedule heading: %d/%d talks (%d%%)%s" % (_sh_live, _sh_tracks * SLOTS_PER_TRACK - _TOFF_SLOTS, context["schedule_fill_pct"],
+                                                  " - work in progress" if context["schedule_wip"] else ""))
 
 # EVENT OVER -> "after" (Marek 2026-10-15): over = metadata says event_state: after, OR a full 24 h have passed since
 # the event ended (end of its last day, `days` long, in the event's own timezone). Then the build treats the event as
@@ -477,6 +565,8 @@ def _event_over():
 if _event_over() and str(context.get('event_state') or '').strip() != 'after':
     print("Event over (24 h past its last day): event_state %s -> after" % context.get('event_state'))
     context['event_state'] = 'after'
+if _event_over():
+    context["schedule_wip"] = False   # set here, before any page is written: a finished event's schedule is what happened
 
 # FINAL STATS (Marek 2026-10-15): a past event shows its real numbers instead of the metadata estimates ("10+"
 # speakers, "100+" attendees). Speakers = the people on the talks.csv lineup (live rows; co-presented sessions and
@@ -645,12 +735,71 @@ def _videos_out():
         return True
 # ── END VIDEO RELEASE ───────────────────────────────────────────────────────
 
+
+# ── PREMIERE COUNTDOWN (Marek 2026-11-28): "a timer like in conf42, suggesting the videos are uploaded, but they are
+# waiting for 5 weeks after the event - putting us in a spot where people are like 'oh ok, so they do it on purpose and
+# we can watch 5 weeks later, OR WE SHOULD ATTEND'". The release moment (the same rule as _videos_out) for the
+# countdown, and the next event to attend live (same city first) from home/metadata.yml.
+def _video_release_at():
+    try:
+        rel = str(context.get('video_release') or '').strip()
+        if rel:
+            t = datetime.datetime.fromisoformat(rel.replace('Z', '+00:00'))
+            return t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc)
+        start = datetime.datetime.fromisoformat(str(context.get('start_time') or ''))
+        return datetime.datetime.combine(start.date() + datetime.timedelta(days=35), datetime.time(9, 0),
+                                         start.tzinfo or datetime.timezone.utc)
+    except ValueError:
+        return None
+
+
+def _next_live():
+    import os as _o
+    try:
+        with open('../home/metadata.yml', encoding='utf-8') as _f:
+            _hm = yaml.load(_f, Loader=yaml.FullLoader) or {}
+    except (OSError, yaml.YAMLError):
+        return None
+    _here = _o.path.basename(_o.getcwd())
+    _city = re.sub(r'^\d{4}-|-q\d$', '', _here)
+    _ahead = []
+    for _e in _hm.get('events') or []:
+        _url = str((_e or {}).get('url') or '')
+        _folder = _url.strip('./').rstrip('/')
+        if not _url.startswith('./') or not _folder or _folder == _here:
+            continue
+        try:
+            with open('../' + _folder + '/metadata.yml', encoding='utf-8') as _f:
+                _m = yaml.load(_f, Loader=yaml.FullLoader) or {}
+            _s = datetime.datetime.fromisoformat(str(_m.get('start_time') or ''))
+        except (OSError, yaml.YAMLError, ValueError):
+            continue
+        if _s.date() >= datetime.date.today():
+            _ahead.append((_city not in _folder, _s.date(), _e.get('name') or _folder, '../' + _folder + '/'))
+    if not _ahead:
+        return None
+    _ahead.sort()
+    return {'name': _ahead[0][2], 'url': _ahead[0][3]}
+
+
+_vr_at = _video_release_at()
+context['videos_waiting'] = bool(_vr_at) and not _videos_out() and \
+    any((t.get('YouTube') or '').strip() for t in talks_raw)
+context['video_release_iso'] = _vr_at.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if _vr_at else ''
+context['video_release_text'] = (_vr_at.astimezone(datetime.timezone.utc).strftime('%A %d %B, %H:%M UTC')
+                                 if _vr_at else '')
+context['next_live'] = _next_live() if context['videos_waiting'] else None
+# ── END PREMIERE COUNTDOWN ──────────────────────────────────────────────────
+
 # pick up the ids & photos
 for i, talk in enumerate(talks_raw):
     talk["id"] = str(i)
     talk["kind"] = talk_kind(talk.get("status"))
     talk["pill"], talk["title_display"] = talk_pill(talk)
     photo = talk.get("photo")
+    if photo and not os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "speakers", photo)):
+        print("WARN: headshot %r for %s is not in speakers/ - no photo on the site or the cards" % (photo, talk.get("name")))
+        photo = None   # no headshot = no photo at all, never a broken placeholder (Marek 2026-10-09)
     if photo:
         talk["photo_url"] = "../speakers/" + photo
     else:
@@ -662,8 +811,9 @@ for i, talk in enumerate(talks_raw):
         talk["youtube_embed_url"] = "https://www.youtube.com/embed/" + m.group(1) if m else ""
     else:
         talk["youtube_embed_url"] = ""
-    if yt and not _videos_out():                   # the video is still private (VIDEO RELEASE above): no player,
-        talk["youtube_embed_url"] = talk["YouTube"] = ""   # no Watch button
+    # uploaded but still private (VIDEO RELEASE above): the pages show a premiere countdown instead of the player and
+    # the Watch buttons; both are in the page and appear by themselves at the release moment (no rebuild needed)
+    talk["video_waiting"] = bool(yt) and not _videos_out()
     # smart line-breaking for speaker names on cards
     # split on ", " and " & " keeping separators, one name per line
     name = (talk.get("name") or "").strip()
@@ -704,17 +854,21 @@ context["keynotes"] = keynotes
 # breaks' "talks_before" counts sheet rows; the merged-away rows are dropped
 # after the breaks go in. Everything else (pages, modals, counts) sees each
 # session once.
-# TRACK OFFSET (Marek 2026-11-08): metadata `track_offset: {<track>: x}` starts that track x slots (DEFAULT_TALK_DURATION
-# each) after the others would start it, right after the opening break(s), so a short track needs no filler rows in
-# the sheet; the breaks still land where they do on every other track. A negative x digs into the opening break(s)
-# instead: the track starts x slots earlier and its first block of talks gets x more rows. Keys are the CSV "track"
-# values (on a split 2-day track the offset applies to each day). The offset slots leave (or add to) the slot count.
-_track_offset = {str(k).strip(): int(v or 0) for k, v in (context.get("track_offset") or {}).items()}
-_toff = lambda track: _track_offset.get(str(track).split(" (day ")[0].strip(), 0)
+# HELLO INTRO (Marek 2026-11-08): the intro is built in (see HELLO INTRO below the break sync), so an old "Hello ..."
+# entry in metadata breaks is dropped; its talks_before moves on to the next break, so every other break stays put
+# hello_in_breaks: true in metadata (a finished event that listed its own Hello slot, e.g. PLATFORMday San Francisco
+# 2026 Q4 at 13:10): that slot stays where it was and nothing is built in, so the published schedule is the one held.
+_hello_bl = [] if context.get("hello_in_breaks") else (context.get("breaks") or [])
+for _hi in range(len(_hello_bl) - 1, -1, -1):
+    if re.match(r"\s*hello\b", str(_hello_bl[_hi].get("title", "")), re.I):
+        _hello_old = _hello_bl.pop(_hi)
+        if _hi < len(_hello_bl) and int(_hello_old.get("talks_before") or 0) > 0:
+            _hello_bl[_hi]["talks_before"] = int(_hello_bl[_hi].get("talks_before") or 0) + int(_hello_old["talks_before"])
 _break_cuts = set()
 _rows_before = 0
 for _brk in context.get("breaks") or []:
-    _rows_before += _brk.get("talks_before") or 0
+    # negative talks_before = a break between keynotes, not between track rows
+    _rows_before += max(int(_brk.get("talks_before") or 0), 0)
     _break_cuts.add(_rows_before)
 _rows_by_track = {}
 for _talk in talks:
@@ -771,16 +925,15 @@ if len(_about_talks) >= 3:
     for _t in _about_talks:
         _raw = (_t.get("organization") or "")
         _kept = company_parts(_raw)
-        for _p in (p.strip() for p in _raw.split('&')):
-            if _p and _p not in _kept and _p not in _about_dropped:
-                _about_dropped.append(_p)
+        if _raw.strip() and _kept != [_raw.strip()] and _raw.strip() not in _about_dropped:
+            _about_dropped.append(_raw.strip())
         for _org in _kept:
             _org_l = _org.lower()
             if 'university' not in _org_l and _org_l not in _about_seen_orgs:
                 _about_seen_orgs.add(_org_l)
                 _about_companies.append(_org)
     if _about_dropped:
-        print("About panel: dropped job-title organizations: " + "; ".join(_about_dropped))
+        print("About panel: cleaned organizations (titles, ex-employers, legal suffixes): " + "; ".join(_about_dropped))
     _about_companies.sort(key=lambda s: s.lower())
 context["about_companies"] = _about_companies
 # "more talks soon" shows while confirmed talks are below 60% of the event's
@@ -834,12 +987,25 @@ context["about_topics"] = _about_topics
 tracks_ordered = []
 # all talks sorted in tracks (every sheet row: see LONGER SESSIONS)
 tracks = dict()
+# multi-day events (Marek 2026-10-20, Campinas 2026: one track over two days, "track" 1 on both days, "day" 1 / 2):
+# the schedule splits days by track order (tracks / days per day), so a track value used on several days becomes one
+# track per day, "1 (day 2)" etc., in day order. Track values that differ per day (Paris "day1" / "day2") are untouched.
+_tk_days = max(1, int(context.get("days") or 1))
+_tk_seen = {}
+for talk in _talk_rows:
+    _tk_seen.setdefault(talk.get("track"), set()).add(str(talk.get("day") or "").strip())
+_tk_split = _tk_days > 1 and any(len(v) > 1 for v in _tk_seen.values())
 for talk in _talk_rows:
     track = talk.get("track")
+    if _tk_split and len(_tk_seen[track]) > 1:
+        track = "%s (day %s)" % (track, str(talk.get("day") or "").strip() or "1")
     if track not in tracks:
         tracks[track] = []
         tracks_ordered.append(track)
     tracks[track].append(talk)
+if _tk_split:
+    _tk_day = lambda k: int(str(tracks[k][0].get("day") or "1").strip() or 1) if str(tracks[k][0].get("day") or "1").strip().isdigit() else 1
+    tracks_ordered.sort(key=_tk_day)
 # metadata.yml may declare the planned track count ("tracks: N") - that wins
 # for display so pages show the plan before talks are announced
 _planned_tracks = context.get("tracks") if isinstance(context.get("tracks"), int) else None
@@ -847,14 +1013,37 @@ context["tracks"] = tracks_ordered
 context["tracks_display"] = _planned_tracks or max(len(tracks_ordered), 1)
 
 # no keynotes (Marek 2026-10-06): the opening "Coffee break" (the break before the first talk) becomes "Registration and
-# coffee" - without a plenary to open the day, that slot is when people arrive and register
+# coffee" - without a plenary to open the day, that slot is when people arrive and register. On multi-track events the
+# Hello intro sits in that same opening group (Marek 2026-11-06: intro + coffee before the second track launches); without
+# keynotes registration comes first, so the intro waits until people are in.
 if not keynotes:
-    for _b in context.get("breaks") or []:
-        if int(_b.get("talks_before") or 0) == 0 and str(_b.get("title", "")).strip().lower() == "coffee break":
-            _b["title"] = "Registration and coffee"
-        break
+    _bl = context.get("breaks") or []
+    _lead = []
+    for _b in _bl:
+        if _b.get("opening"):
+            continue
+        if int(_b.get("talks_before") or 0) != 0:
+            break
+        _lead.append(_b)
+    _cof = next((b for b in _lead if str(b.get("title", "")).strip().lower() == "coffee break"), None)
+    if _cof is not None:
+        _cof["title"] = "Registration and coffee"
+        if _lead[0] is not _cof:
+            _bl.remove(_cof)
+            _bl.insert(_bl.index(_lead[0]), _cof)
 # insert breaks & wrap up into each track
-breaks = context.get("breaks")
+# a break with a NEGATIVE talks_before (-1, -2, ...) splits the keynotes instead:
+# it lands after that many keynotes of each day (e.g. -2 = after keynote 2), on
+# every track; the usual talks_before: 0 break still follows the last keynote
+breaks = context.get("breaks") or []
+for _bi, _brk in enumerate(breaks):
+    _brk["_brk_idx"] = _bi
+keynote_breaks = [b for b in breaks if int(b.get("talks_before") or 0) < 0]
+# an "opening: true" break (e.g. Doors open) comes before the first keynote on every track and
+# ENDS at start_time, so start_time stays the first keynote (countdown, calendar, cfp.ninja)
+# and the day starts that many minutes earlier (Marek 2026-10-28, SREday Amsterdam 2026 Q4)
+opening_breaks = [b for b in breaks if b.get("opening")]
+_opening_minutes = sum(int(b.get("duration") or 0) for b in opening_breaks)
 for track in tracks_ordered:
     # TRACK OFFSET: x empty slots ahead of the first talk (dropped with the keynote placeholders, once the times are in)
     _off = _toff(track)
@@ -862,8 +1051,10 @@ for track in tracks_ordered:
     _extra = max(-_off, 0)
     new_order = []
     offset = 0
-    for brk in context.get("breaks"):
-        _n = brk.get("talks_before")
+    for brk in breaks:
+        if brk in keynote_breaks or brk in opening_breaks:
+            continue
+        _n = int(brk.get("talks_before") or 0)   # a break without a number ("Doors open") sits before everything
         if _extra and _n > 0:                     # negative offset: the first block takes x more rows
             _n, _extra = _n + _extra, 0
         for i in range(_n):
@@ -877,7 +1068,7 @@ for track in tracks_ordered:
         offset += 1
     new_order.append(dict(
         title="Wrap up",
-        comment="Scan each other's QR codes & head to a nearby pub!",
+        comment=context.get("wrap_up_comment") or "Scan each other's QR codes & head to a nearby pub!",   # metadata wrap_up_comment: the event's own line
         duration=0,
     ))
     # negative offset: the track starts x slots into the opening break(s), shortened from the end (gone at 0 min)
@@ -907,11 +1098,17 @@ for i, track in enumerate(tracks_ordered):
                     placeholder=True,
                     duration=talk.get("duration"),
                 ))
-    tracks[track] = prepend + tracks[track]
+    # keynote-splitting breaks (negative talks_before), deepest split first so
+    # earlier insert positions stay valid; only when keynotes follow the break
+    for brk in sorted(keynote_breaks, key=lambda b: int(b["talks_before"])):
+        _after = -int(brk["talks_before"])
+        if _after < len(prepend):
+            prepend.insert(_after, brk.copy())
+    tracks[track] = [b.copy() for b in opening_breaks] + prepend + tracks[track]
 
 # insert times & durations
 for track in tracks:
-    current_time = datetime.datetime.fromisoformat(context.get("start_time"))
+    current_time = datetime.datetime.fromisoformat(context.get("start_time")) - timedelta(minutes=_opening_minutes)
     for talk in tracks[track]:
         raw = talk.get("duration")
         talk["duration"] = int(raw) if raw is not None and raw != "" else DEFAULT_TALK_DURATION
@@ -919,19 +1116,20 @@ for track in tracks:
         talk["end_time"] = current_time + timedelta(minutes=talk["duration"])
         current_time += timedelta(minutes=talk["duration"])
 
-# synchronize break times across tracks
-for brk in context.get("breaks"):
-    brk_title = brk["title"]
+# synchronize break times across tracks (matched by position in metadata
+# `breaks`, so two breaks may share a title, e.g. two coffee breaks)
+for brk in breaks:
+    brk_idx = brk["_brk_idx"]
     max_time = None
     for track in tracks:
         for talk in tracks[track]:
-            if talk.get("title") == brk_title and not talk.get("name"):
+            if talk.get("_brk_idx") == brk_idx and not talk.get("name"):
                 if max_time is None or talk["start_time"] > max_time:
                     max_time = talk["start_time"]
     if max_time is not None:
         for track in tracks:
             for i, talk in enumerate(tracks[track]):
-                if talk.get("title") == brk_title and not talk.get("name"):
+                if talk.get("_brk_idx") == brk_idx and not talk.get("name"):
                     talk["start_time"] = max_time
                     current = max_time + timedelta(minutes=talk["duration"])
                     for j in range(i + 1, len(tracks[track])):
@@ -946,8 +1144,63 @@ for _ti, _track in enumerate(tracks_ordered):
         _same_day = tracks_ordered[_wd * (_ti // _wd):_wd * (_ti // _wd + 1)]
         tracks[_track][-1]["start_time"] = max(tracks[t][-1]["start_time"] for t in _same_day if tracks[t])
 
+# ── HELLO INTRO (Marek 2026-11-08) ───────────────────────────────────────────
+# Every day gets "Hello <city>!!! - short Intro to <brand>", 10 minutes carved out of a break that is already there, so
+# the listed breaks keep their even lengths (coffee 30, lunch 60) and the talks their even start times. It is never a
+# metadata break and can't be moved. We present before people split into rooms:
+# - one track that day: the first 10 minutes of the first lunch break
+# - several tracks: the last coffee break that ends before a second room starts its first talk (so an offset track
+#   still gets the intro in the morning); no coffee break before the split = the last break before it
+# A doors open / registration break (people still arriving) gives its LAST 10 minutes instead of the first.
+# Not with a 3rd-party schedule (schedule_embed): that agenda is the real one, nor with hello_in_breaks: true (the
+# event's own Hello break is kept as listed). Light blue in every schedule view.
+HELLO_MINUTES = 10
+_hello_rooms = context.get("rooms") or []
+_hello_where = str(_hello_rooms[0]).strip() if _hello_rooms else ""
+_hello_where = _hello_where[:1].upper() + _hello_where[1:]
+_hello_title = "Hello %s!!! - short Intro to %s" % (str(context.get("city_name") or "").strip(), str(context.get("brand_name") or "").strip())
+if context.get("city_name") and not context.get("schedule_embed") and not context.get("hello_in_breaks"):
+    _hello_pd = max(len(tracks_ordered) // max(int(context.get("days") or 1), 1), 1)
+    for _hello_d in range(0, len(tracks_ordered), _hello_pd):
+        _hello_day = [t for t in tracks_ordered[_hello_d:_hello_d + _hello_pd] if tracks[t]]
+        _hello_brks = {}
+        for _t in _hello_day:
+            for _x in tracks[_t]:
+                if "_brk_idx" in _x and not _x.get("name") and int(_x.get("duration") or 0) > HELLO_MINUTES:
+                    _hello_brks.setdefault(_x["_brk_idx"], _x)
+        _hello_cands = sorted(_hello_brks.values(), key=lambda x: x["start_time"])
+        if len(_hello_day) == 1:
+            _hello_pick = next((x for x in _hello_cands if "lunch" in str(x.get("title", "")).lower()), None)
+        else:
+            _hello_firsts = sorted(min(x["start_time"] for x in tracks[t] if x.get("name"))
+                                   for t in _hello_day if any(x.get("name") for x in tracks[t]))
+            _hello_split = _hello_firsts[1] if len(_hello_firsts) > 1 else None
+            _hello_before = [x for x in _hello_cands if _hello_split is None
+                             or x["start_time"] + timedelta(minutes=int(x["duration"])) <= _hello_split]
+            _hello_pick = next((x for x in reversed(_hello_before) if "coffee" in str(x.get("title", "")).lower()),
+                               _hello_before[-1] if _hello_before else None)
+        if _hello_pick is None:
+            continue
+        _hello_last = bool(_hello_pick.get("opening")) or bool(re.search(r"doors open|registration", str(_hello_pick.get("title", "")), re.I))
+        for _t in _hello_day:
+            for _i, _x in enumerate(tracks[_t]):
+                if _x.get("_brk_idx") == _hello_pick["_brk_idx"] and not _x.get("name"):
+                    _x["duration"] = int(_x["duration"]) - HELLO_MINUTES
+                    _h = dict(title=_hello_title, comment=_hello_where, duration=HELLO_MINUTES, hello=True)
+                    if _hello_last:
+                        _h["start_time"] = _x["start_time"] + timedelta(minutes=_x["duration"])
+                        tracks[_t].insert(_i + 1, _h)
+                    else:
+                        _h["start_time"] = _x["start_time"]
+                        _x["start_time"] = _x["start_time"] + timedelta(minutes=HELLO_MINUTES)
+                        tracks[_t].insert(_i, _h)
+                    _h["end_time"] = _h["start_time"] + timedelta(minutes=HELLO_MINUTES)
+                    _x["end_time"] = _x["start_time"] + timedelta(minutes=_x["duration"])
+                    break
+# ── END HELLO INTRO ──────────────────────────────────────────────────────────
+
 # compute schedule time bracket
-schedule_start = datetime.datetime.fromisoformat(context.get("start_time"))
+schedule_start = datetime.datetime.fromisoformat(context.get("start_time")) - timedelta(minutes=_opening_minutes)
 schedule_end = schedule_start
 for track in tracks:
     for talk in tracks[track]:
@@ -1638,7 +1891,7 @@ def _inv_host_company(sponsors):
 
 _inv_rows = _inv_confirmed(talks_raw)
 _inv_tracks = int(context.get('tracks_display') or 1)
-_inv_target = _INV_SLOTS_PER_TRACK * _inv_tracks
+_inv_target = _INV_SLOTS_PER_TRACK * _inv_tracks * SLOT_DAYS
 _inv_pct = int(round(100.0 * len(_inv_rows) / _inv_target)) if _inv_target else 0
 _inv_tier = 'strong' if _inv_pct >= 50 else ('building' if _inv_pct >= 25 else 'early')
 _inv_src = context['onboarding_event']
@@ -1714,6 +1967,8 @@ print("Sponsor onboarding: %s | %d opportunities | size %s" % (
 # onboarding, fasttrack, teasers, communityhero, invitation and onboardsponsor pages are written as "This event has
 # ended" (ended.html) so a past event's forms, cards and ticket codes can no longer be used. The waitlist stays live.
 _EVENT_ENDED = _event_over()
+if _EVENT_ENDED:
+    context["schedule_wip"] = False                 # a past event's schedule is what happened: no "work in progress"
 
 
 def _next_sponsorship_url():
@@ -1978,7 +2233,7 @@ print("Writing out communityhero/index.html (hidden, not in sitemap)")
 # 1200x1200 social card per confirmed session (exported as a 1500x1500 PNG by _build/render_teasers.py) in the order
 # of talks.csv, searchable by speaker, company and title, downloadable per sorting ("Download all" / "Download track N").
 # The card: the brand's square logo top left (never typed out), the discount ball top right (20% off 3+ weeks before
-# the event, 60% closer; SRE / LLM / PLAT / PEC + the percent; "FREE EVENT" for a free event), the conference name,
+# the event, 40% closer; SRE / LLM / PLAT / PEC + the percent; "FREE EVENT" for a free event), the conference name,
 # the title (size tier by length, a line budget, orphan-free breaks: _tz_title_html here + the fit script in
 # teasers.html), the headshot exactly as on the site, speaker + company (a panel of 3+ names drops the company and
 # shows every full name on two lines), and a ticket with the date and "venue / City, Country" (the community hero
@@ -2166,16 +2421,17 @@ def _tz_opposite(hexc):
     return '#%02x%02x%02x' % tuple(round(x * 255) for x in c)
 
 
-# the ball: a free event says FREE EVENT; otherwise 20% off 3+ weeks before the event (the day this build runs), 60% closer
+# the ball: a free event says FREE EVENT; otherwise 20% off 3+ weeks before the event (the day this build runs), 40% closer
 _tz_days = None
 try:
     _tz_days = (datetime.datetime.fromisoformat(str(context.get('start_time') or '')).date() - datetime.date.today()).days
 except ValueError:
     pass
-_tz_pct = 20 if _tz_days is None or _tz_days >= 21 else 60   # SRE60 / LLM60 / PLAT60 / PEC60 (Marek 2026-10-08)
+_tz_pct = 20 if _tz_days is None or _tz_days >= 21 else 40   # SRE40 / LLM40 / PLAT40 / PEC40 (Marek 2026-10-09, was 60)
 context['tz'] = {
     'scheme': _tz_k, 'dl': _tz_opposite(context.get('brand_color') or '#333'), 'ramp': _tz_ramp(), 'ramp45': _tz_ramp(135), 'sweeps': _tz_sweeps_svg(), 'sweeps_sunrise': _tz_sweeps_svg(_TZ_SUNRISE), 'sweeps_waves': _tz_sweeps_svg(_TZ_WAVES), 'sweeps_corners': _tz_sweeps_svg(_TZ_CORNERS), 'sweeps_halo': _tz_sweeps_svg(_TZ_HALO), 'logo': _tz_logo, 'logo_left': _tz_logo_left, 'blend': _tz_blend,
-    'free': bool(context['hero_event'].get('is_free')) or _tz_key == 'platformday',   # PLATFORMday is always free (Marek's rule), whatever Luma says
+    # PLATFORMday is free (Marek's rule), whatever Luma says - unless metadata says registration_free: false (London 2027 Q2 is paid)
+    'free': bool(context['hero_event'].get('is_free')) or (_tz_key == 'platformday' and context.get('registration_free') is None),
     # Marek 2026-10-08: no ball at all unless the event is on Luma (and Luma answered) AND has a confirmed venue -
     # Tel Aviv (free, in10t registration) and Campinas (paid, venue TBC, no Luma yet) show no ball, never a code nobody can use
     'show': (bool(context.get('luma_connected')) or (_tz_key == 'platformday' and bool(context.get('luma_evt')))) and not context.get('venue_tbc'), 'pct': _tz_pct, 'code': '%s%d' % (_tz_prefix, _tz_pct),
@@ -2185,6 +2441,62 @@ context['tz'] = {
     'venue': context['hero_event'].get('venue_short', ''), 'place': context['hero_event'].get('venue_line', ''),
     'place_full': context['hero_event'].get('venue_line_full', ''),
 }
+# City view (Marek 2026-10-11): the talk teasers' second look, "Modern | City view" on /<event>/teasers/ - the city's
+# panorama behind the card instead of the slimes. One picture per city in <repo>/panoramas/, named as the event's city_name
+# (Austin.png, NYC.png, San Francisco.png), shared by every edition in that city. Tinted here in the brand's colours (the soft
+# duotone Marek picked: the picture's light mapped dark -> mid brand colour, fading into the background towards the footer)
+# into teasers/city-<hash>.jpg; no picture for the city, or a past event, means no City view.
+_TZ_CITY = {'llmday': ('#020c09', '#598f76', '#062019'), 'sreday': ('#04020c', '#73669e', '#0b0620'),
+            'platformday': ('#0b0602', '#a07a3a', '#1f0c05'), 'pec': ('#04040f', '#66709c', '#0d1430')}
+_TZ_CITY['prompt engineering conference'] = _TZ_CITY['pec']
+context['tz']['city_bg'] = None
+context['tz']['city_deep'] = _TZ_CITY.get(_tz_key, (None, None, _tz_k['bg'][2]))[2]   # the brand's deep shade (City view's left tint)
+context['tz']['city_grey'] = None
+# the host cards' venue photo and vignette (Marek 2026-10-11, "darken with dark {brand color} instead of just black"): the
+# brand's mid colour (the City view's) multiplied over the photo at the share that darkens it as much as before, and a deep
+# shade of it for the vignette
+_tz_tint = _TZ_CITY.get(_tz_key, (None, _tz_k['accent'], None))[1]
+_tz_rgb = [int(_tz_tint[i:i + 2], 16) for i in (1, 3, 5)]
+_tz_lum = (.299 * _tz_rgb[0] + .587 * _tz_rgb[1] + .114 * _tz_rgb[2]) / 255
+context['tz']['tint'] = _tz_tint
+context['tz']['tint_k'] = round(1 / max(.2, 1 - _tz_lum), 3)            # multiply share per unit of darkening
+context['tz']['tint_dark'] = '#%02x%02x%02x' % tuple(round(c * .28) for c in _tz_rgb)
+_tz_city = str(context['hero_event'].get('city') or context.get('city_name') or '').strip().lower()
+if _tz_city and not _EVENT_ENDED and _os.path.isdir('../panoramas'):
+    _tz_pano = next((_f for _f in sorted(_os.listdir('../panoramas')) if _os.path.splitext(_f)[0].strip().lower() == _tz_city
+                     and _os.path.splitext(_f)[1].lower() in ('.png', '.jpg', '.jpeg', '.webp')), None)
+    if _tz_pano:
+        try:
+            import io as _tz_io, hashlib as _tz_hash
+            from PIL import Image as _TzImage, ImageOps as _TzOps
+            _lo, _hi, _bg = _TZ_CITY.get(_tz_key, (_tz_k['bg'][1], _tz_k['accent'], _tz_k['bg'][2]))
+            _im = _TzOps.fit(_TzImage.open('../panoramas/' + _tz_pano).convert('RGB'), (1200, 1200), _TzImage.LANCZOS)
+            _im = _TzOps.colorize(_im.convert('L'), black=_lo, white=_hi)
+            # towards the footer the picture fades into the background: 0 down to 70%, 15% at 70%, 60% at 90%, 80% at the bottom
+            def _tz_ramp_at(y, stops=((0, 0), (840, .15), (1080, .6), (1199, .8))):
+                for (y0, v0), (y1, v1) in zip(stops, stops[1:]):
+                    if y <= y1:
+                        return v0 + (v1 - v0) * (y - y0) / (y1 - y0)
+                return stops[-1][1]
+            _mask = _TzImage.new('L', (1, 1200)); _mask.putdata([round(255 * _tz_ramp_at(_y)) for _y in range(1200)])
+            _im = _TzImage.composite(_TzImage.new('RGB', (1200, 1200), _bg), _im, _mask.resize((1200, 1200)))
+            _buf = _tz_io.BytesIO(); _im.save(_buf, 'JPEG', quality=85, optimize=True)
+            _tz_name = 'city-%s.jpg' % _tz_hash.md5(_buf.getvalue()).hexdigest()[:10]
+            _os.makedirs(BASE_FOLDER + '/teasers', exist_ok=True)
+            with open(BASE_FOLDER + '/teasers/' + _tz_name, 'wb') as _f:
+                _f.write(_buf.getvalue())
+            context['tz']['city_bg'] = _tz_name
+            # the Flag covers (Marek 2026-10-13): the same panorama in plain grey at the PNG's own 1500 px, tinted in the
+            # country's flag colours by the page script - one small file per event, no per-card work here
+            _gr = _TzOps.autocontrast(_TzOps.fit(_TzImage.open('../panoramas/' + _tz_pano).convert('L'), (1500, 1500), _TzImage.LANCZOS), cutoff=1)
+            _buf = _tz_io.BytesIO(); _gr.save(_buf, 'JPEG', quality=85, optimize=True)
+            _tz_grey = 'city-grey-%s.jpg' % _tz_hash.md5(_buf.getvalue()).hexdigest()[:10]
+            with open(BASE_FOLDER + '/teasers/' + _tz_grey, 'wb') as _f:
+                _f.write(_buf.getvalue())
+            context['tz']['city_grey'] = _tz_grey
+            print('teasers: City view from panoramas/%s' % _tz_pano)
+        except Exception as _e:                                   # noqa: BLE001 - no City view, the page still builds
+            print('WARN teasers: panorama %s not used (%s: %s)' % (_tz_pano, type(_e).__name__, _e))
 # YouTube thumbnails (Marek 2026-10-07): the second tab of /<event>/teasers/, one 1280x720 image per talk (rendered to
 # PNG named after the speaker by _build/render_teasers.py, YouTube's size, under its 2 MB limit), after Marek's four samples: the brand name
 # split around the headshot (SRE | DAY, LLM | DAY, PLAT FORM | DAY), PEC: its logo left, the headshot right.
@@ -2194,7 +2506,8 @@ _TH_BRANDS = {
     # logos, rather than reinterpreted fonts"): transparent, trimmed PNGs next to each logo in home/assets/images, cut from
     # sreday_square.png, llmday_sticker_new.png and platformday_sticker.png. imgs = [left, right] as [src, width px]; the
     # widths keep the logo's own proportions; img_top shifts the pair (their centre sits at img_top + 360).
-    'sreday': {'layout': 'split', 'bg': 'linear-gradient(125deg, #7a2e3c 0%, #4f3168 48%, #2e3c80 100%)', 'img_top': 20,
+    # SREday: Marek's own background picture, used as is (2026-10-08: red-purple-blue with film grain, no CSS gradient matches)
+    'sreday': {'layout': 'split', 'bg': "#4f3a63 url('../../assets/images/sreday_thumb_bg.png') center / cover no-repeat", 'img_top': 20,
                'imgs': [['../../assets/images/sreday_sre.png', 295], ['../../assets/images/sreday_day.png', 318]]},
     'llmday': {'layout': 'split', 'bg': '#141414', 'img_top': 22,
                'imgs': [['../../assets/images/llmday_llm.png', 300], ['../../assets/images/llmday_day.png', 300]]},
@@ -2213,7 +2526,8 @@ context['th'] = _TH_BRANDS.get(_tz_key) or {'layout': 'split', 'bg': '#111', 'wo
 # with. Then one card per sponsor, then per partner - sponsor or partner exactly as the home carousels split them
 # (../partners.yaml: non_sponsor_orgs, community_partners, sister_conferences_job_boards, minor_companies = partner;
 # hidden_duplicates get no card; Reliaburger is not listed there, so it is a sponsor, as on the carousel).
-_SP_PLACEHOLDER_MD5 = {'f9506377aab307012c4c3be41b572b1c', '4bd670b2998b63c3865770dfa8e948cd', 'ddb05183a86250b940d6e9b285fd4859'}  # ING Cedar
+_SP_PLACEHOLDER_MD5 = {'f9506377aab307012c4c3be41b572b1c', '4bd670b2998b63c3865770dfa8e948cd', 'ddb05183a86250b940d6e9b285fd4859',   # ING Cedar (2026-amsterdam-q4)
+                       '707a55be1a750e0cc3ee59f8b385f2fe', 'd8aa81e8207d86385b6ea397b1dca694', '0e06bc4a4f01c9346b878d3d86e52952'}   # the same photos as _event_template ships them (1320x740)
 try:
     with open('../partners.yaml', encoding='utf-8') as _f:
         _pcfg = yaml.load(_f, Loader=yaml.FullLoader) or {}
@@ -2272,12 +2586,57 @@ try:
     _gn_date = '%s · %d %s %d' % (_gn_day.strftime('%A'), _gn_day.day, _gn_day.strftime('%B'), _gn_day.year)
 except ValueError:
     _gn_date = str(context.get('date_string', ''))
+# Flag covers (Marek 2026-10-13, "the duo/trio-tone that corresponds with national colors of the country"): each country's
+# flag colours in flag order (top to bottom, left to right), as they are. Black and white are left out ("if the flag has black
+# or white, ignore those colors"); the covers take three colours, so a two-colour result gets a dark blend of its two in the
+# middle and a single colour a light tint and a deep shade of itself (_gn_flag_tones). No country here = no Flag covers.
+_GN_FLAGS = {
+    'united states': ['#B31942', '#FFFFFF', '#0A3161'], 'united kingdom': ['#C8102E', '#FFFFFF', '#012169'],
+    'netherlands': ['#AE1C28', '#FFFFFF', '#21468B'], 'poland': ['#FFFFFF', '#DC143C'],
+    'germany': ['#000000', '#DD0000', '#FFCE00'], 'france': ['#002654', '#FFFFFF', '#ED2939'],
+    'spain': ['#AA151B', '#F1BF00', '#AA151B'], 'portugal': ['#046A38', '#DA291C', '#FFE900'],
+    'italy': ['#008C45', '#FFFFFF', '#CD212A'], 'ireland': ['#169B62', '#FFFFFF', '#FF883E'],
+    'belgium': ['#000000', '#FDDA24', '#EF3340'], 'brazil': ['#009C3B', '#FFDF00', '#002776'],
+    'uruguay': ['#0038A8', '#FFFFFF', '#FCD116'], 'india': ['#FF9933', '#FFFFFF', '#138808'],
+    'israel': ['#FFFFFF', '#0038B8'], 'canada': ['#D80621', '#FFFFFF'],
+    'switzerland': ['#DA291C', '#FFFFFF'], 'austria': ['#C8102E', '#FFFFFF', '#C8102E'],
+    'sweden': ['#006AA7', '#FECC00'], 'denmark': ['#C8102E', '#FFFFFF'],
+    'norway': ['#BA0C2F', '#FFFFFF', '#00205B'], 'finland': ['#FFFFFF', '#002F6C'],
+    'czechia': ['#FFFFFF', '#D7141A', '#11457E'], 'czech republic': ['#FFFFFF', '#D7141A', '#11457E'],
+    'singapore': ['#EF3340', '#FFFFFF'], 'australia': ['#00008B', '#FFFFFF', '#E4002B'],
+    'mexico': ['#006847', '#FFFFFF', '#CE1126'],
+}
+
+
+def _gn_flag_tones(flag):
+    """the flag's colours without black and white (and without repeats: Spain's red-yellow-red is two colours), made up to three"""
+    def rgb(h): return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    def hexs(c): return '#%02X%02X%02X' % tuple(max(0, min(255, round(v))) for v in c)
+    cols = []
+    for h in flag or []:
+        c = rgb(h); lum = (.299 * c[0] + .587 * c[1] + .114 * c[2]) / 255; sat = (max(c) - min(c)) / 255
+        if sat < .15 and (lum < .2 or lum > .85) or h.upper() in cols:   # black or white (navy blues stay: they are saturated)
+            continue
+        cols.append(h.upper())
+    if not cols:
+        return None
+    if len(cols) == 1:
+        c = rgb(cols[0])
+        return [hexs([v + (255 - v) * .35 for v in c]), cols[0], hexs([v * .4 for v in c])]
+    if len(cols) == 2:
+        a, b = rgb(cols[0]), rgb(cols[1])
+        return [cols[0], hexs([(x + y) / 2 * .35 for x, y in zip(a, b)]), cols[1]]
+    return cols[:3]
+
+
 context['gn'] = {'photos': [('../' + p[3:]) if p.startswith('../') else p for p in _sp_photos],   # as seen from /<event>/teasers/
                  'city': ' · '.join(x.strip() for x in str(context['tz'].get('place_full') or context['tz'].get('place') or context.get('location_string', '')).split(',') if x.strip()),
                  'date': _gn_date, 'venue': context['tz'].get('venue', ''),
                  # SREday: the clean square logo from Marek's picked covers (the card logo carries a grey backing); the file as it is
                  'logo': '../../assets/images/sreday_square.png' if _tz_key == 'sreday' else _tz_logo,
+                 'flag': None,
                  'site': _GN_SITE.get('pec' if _tz_key == 'prompt engineering conference' else _tz_key, '')}
+context['gn']['flag'] = _gn_flag_tones(_GN_FLAGS.get(context['gn']['city'].split(' · ')[-1].strip().lower())) if ' · ' in context['gn']['city'] else None
 # the logos in sponsors/ sit in padded squares; the cards use copies trimmed to the logo itself (only empty or white margin
 # cut, nothing else touched) so the circle can max the logo out by its real shape. No Pillow: the padded files are used.
 _sp_trimmed = {}
@@ -2301,6 +2660,26 @@ except Exception as _e:                                           # noqa: BLE001
     print('WARN sponsor cards: logos not trimmed (%s: %s)' % (type(_e).__name__, _e))
 context['teaser_talks'] = []
 _tz_shown ={id(_x) for _x in keynotes + talks}              # confirmed sessions (each repo sorts its rows into these)
+# a title that only says the talk isn't ready ("Coming Soon", "Title TBC", "Keynote - TBD", "???") greys the card out like a
+# missing one (Marek 2026-11-05): every piece between - | : / , ( ) must be one of these
+_TZ_PLACEHOLDERS = {
+    'tbd', 'tba', 'tbc', 'tbs', 'tbh', 'to be announced', 'to be confirmed', 'to be decided', 'to be determined',
+    'to be defined', 'to be revealed', 'to be shared', 'to be updated', 'to be added', 'to be finalised', 'to be finalized',
+    'to come', 'coming soon', 'coming shortly', 'soon', 'announced soon', 'announcing soon', 'revealed soon', 'reveal soon',
+    'more soon', 'more to come', 'details soon', 'more details soon', 'details to follow', 'stay tuned', 'watch this space',
+    'under wraps', 'will be announced', 'will be announced soon', 'will be confirmed', 'pending', 'title pending',
+    'topic pending', 'title tbd', 'title tbc', 'title tba', 'talk tbd', 'talk tbc', 'talk tba', 'topic tbd', 'topic tbc',
+    'topic tba', 'session tbd', 'session tbc', 'keynote tbd', 'keynote tbc', 'title coming soon', 'talk title coming soon',
+    'topic coming soon', 'talk coming soon', 'session coming soon', 'abstract coming soon', 'title to be announced',
+    'title to be confirmed', 'talk to be announced', 'topic to be announced', 'placeholder', 'untitled', 'untitled talk',
+    'no title', 'title', 'talk', 'topic', 'session', 'keynote', 'secret', 'secret talk', 'mystery talk', 'surprise',
+    'surprise talk', 'wip', 'work in progress', 'draft', 'na', 'none', 'null', 'xxx', 'lorem ipsum', 'later',
+}
+def _tz_placeholder_title(_s):
+    _s = re.sub(r'\bn/a\b', 'na', str(_s or '').lower().replace('\u2019', "'"))
+    _s = re.sub(r"[^\w\s'|:/,;()\[\]\u2013\u2014-]", ' ', _s)    # emoji, ?, !, ... and other decoration
+    _parts = [re.sub(r'\s+', ' ', _p).strip(" '") for _p in re.split(r'[-\u2013\u2014|:/,;()\[\]]+', _s)]
+    return all(_p in _TZ_PLACEHOLDERS for _p in _parts if _p)
 for _t in talks_raw:                                         # spreadsheet order
     if id(_t) not in _tz_shown or _t.get('merged_into'):
         continue
@@ -2308,14 +2687,20 @@ for _t in talks_raw:                                         # spreadsheet order
     _title = str(_t.get('title_display') or _t.get('title') or '').strip()
     if _title.lower().startswith('keynote:'):
         _title = _title[len('keynote:'):].strip()
-    if not _name or _name.startswith('_') or not _title:
+    if not _name or _name.startswith('_'):
         continue
+    # a card missing its photo or a real title is shown greyed out: no download, not in Download all / Duo / Trio /
+    # Carousel, never rendered (Marek 2026-10-09)
+    _missing = [_w for _w, _gone in (('title', _tz_placeholder_title(_title)),
+                                     ('headshot', not _t.get('photo_url'))) if _gone]
+    _title = _title or 'TBD'
     _org = (_t.get('organization') or '').strip()
     _lines = _tz_name_lines(_name)
     context['teaser_talks'].append({
         'title': _title, 'title_html': _tz_title_html(_title), 'size': _tz_title_size(_title), 'lines': _tz_title_lines(_title),
         'name': _name, 'name_lines': _lines, 'panel': len(_lines) > 1, 'organization': '' if len(_lines) > 1 else _org,
         'photo': ('../' + _t['photo_url']) if str(_t.get('photo_url') or '').startswith('../') else (_t.get('photo_url') or ''),
+        'missing': ' and '.join(_missing),
         'track': str(_t.get('track') or '').strip(), 'day': str(_t.get('day') or '').strip(), 'kind': 'keynote' if _t in keynotes else _t.get('kind', 'talk'),
                 '_id': id(_t), 'search': ' '.join([_name, _org, _title]).lower(),
         # sorting keys (Marek 2026-10-07): the first speaker's first / last name, and the website's order = the schedule
@@ -2333,6 +2718,26 @@ for _t in talks_raw:                                         # spreadsheet order
         while '%s-%d.png' % (_base, _n) in _tz_seen:
             _n += 1
         context['teaser_talks'][-1]['file'] = '%s-%d.png' % (_base, _n)
+for _x in context['teaser_talks']:
+    _x['cv_file'] = _x['file'][:-4] + '-city.png'          # its City view picture, next to it
+# City view text around the speaker (Marek 2026-10-11, "the text might come into the transparent part of the speaker
+# image"): the headshot (circle + head above it) drawn 760 px at 466 / 288 on the card - per 8 px band of card rows,
+# from y 288, the leftmost x the picture is opaque at (1200: nothing there). The page flows the title round it.
+if context['tz'].get('city_bg'):
+    try:
+        from PIL import Image as _TzImage
+        _cv_edges = {}
+        for _x in context['teaser_talks']:
+            _f = '../speakers/' + _os.path.basename(str(_x.get('photo') or ''))
+            if not _x.get('photo') or not _os.path.isfile(_f):
+                continue
+            if _f not in _cv_edges:
+                _m = _TzImage.open(_f).convert('RGBA').getchannel('A').resize((760, 760), _TzImage.BILINEAR).point(lambda v: 255 if v > 48 else 0)
+                _cv_edges[_f] = ','.join(str(466 + _bb[0] if _bb else 1200)
+                                         for _bb in (_m.crop((0, _y, 760, _y + 8)).getbbox() for _y in range(0, 760, 8)))
+            _x['cv_edge'] = _cv_edges[_f]
+    except Exception as _e:                                       # noqa: BLE001 - the title keeps its plain column
+        print('WARN teasers: City view outlines not measured (%s: %s)' % (type(_e).__name__, _e))
 for _i, _x in enumerate(sorted(context['teaser_talks'], key=lambda x: x['_web'])):
     _x['web'] = _i                                            # position on the website (schedule order)
 _th_seen = set()
@@ -2386,6 +2791,19 @@ for talk in _talk_pages:
                                                                         _og_parse.quote(_th_by_talk[id(talk)])))
     with open(BASE_FOLDER + "/" + talk.get("short_url").replace(".html","")  + ".html", "w", encoding="utf-8") as f:
         f.write(env.get_template("talk.html").render(talk=talk, **_ctx))
+# A link that went out keeps working: metadata.yml "old_talk_links" (old page name: new page name) leaves a small
+# page at the old address that sends the visitor on (2026-12-12: the 2022-2024 sheets lost their co-speaker column,
+# which was part of seven talk addresses).
+_live_pages = {t.get("short_url") for t in _talk_pages}
+for _old, _new in (context.get('old_talk_links') or {}).items():
+    if _new not in _live_pages:
+        raise SystemExit("old_talk_links: %s points at %s, which is not a talk page of this event" % (_old, _new))
+    if _old in _live_pages:
+        continue
+    with open(BASE_FOLDER + "/" + _old + ".html", "w", encoding="utf-8") as f:
+        f.write('<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="%s.html">'
+                '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=%s.html">'
+                '<a href="%s.html">This talk has moved</a>' % (_new, _new, _new))
 _os.makedirs(BASE_FOLDER + "/teasers", exist_ok=True)
 with open(BASE_FOLDER + "/teasers/index.html", "w", encoding="utf-8") as f:
     # the YouTube thumbnails never expire (Marek 2026-10-07: the talk videos go up after the event), so a past event's
@@ -2405,6 +2823,17 @@ with open(BASE_FOLDER + "/onboardsponsor/index.html", "w", encoding="utf-8") as 
     f.write(_hidden_page("onboardsponsor.html", ended_cta_url=_next_sponsorship_url() if _EVENT_ENDED else "",
                          ended_cta_label="Sponsor our next event", ended_note="Looking to sponsor? Have a look at our next event."))
 print("Writing out onboardsponsor/index.html (hidden, not in sitemap)")
+
+# HIDDEN PAGE: /<event>/hello/ (the opening deck on the venue screen: Hello <city>, team, partners, sister brands,
+# upcoming events; full-screen button). Built by _build/hello.py from hello-deck/hello.yaml + metadata; never breaks the build.
+import hello as _hello
+_hello.build(context, env, BASE_FOLDER)
+
+# HIDDEN PAGE: /<event>/live/ (the schedule as it happens, for a screen at the venue: what's on in every room with the
+# minutes left, what's next, the breaks; full-screen button). Built by _build/live.py from talks_by_tracks above; never
+# breaks the build.
+import live as _live
+_live.build(context, env, BASE_FOLDER)
 
 # SITEMAP
 print(DIVIDER)
