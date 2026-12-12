@@ -203,6 +203,12 @@ jobs:
       - name: Unused copies out of the event folders
         run: python _build/prune_copies.py static
 
+      # Each event folder also carried the whole template (styles, fonts, plugins, icons, stock pictures), byte for
+      # byte the same as the home page's /assets/. The pages now point at that one copy and the event's copy goes;
+      # a file an event changed stays. To switch off: delete this step.
+      - name: One shared copy of the template files
+        run: python _build/share_copies.py static
+
       - name: Page weight report
         continue-on-error: true   # report only: lists first-view/full-scroll bytes and any missing files
         run: python _build/page_weight.py static/index.html static/20*/index.html
