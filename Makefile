@@ -14,16 +14,23 @@ generate:
 	# Serve the files as they are: no Jekyll pass on GitHub Pages (it took ~4 min per deploy)
 	touch static/.nojekyll
 
-# Home first (2026-12-13): under make -j it starts as soon as the upcoming events it reads are built and runs beside the
-# finished ones, instead of alone at the end (~20 s on SREday). The finished events go through their own make (same
-# job slots): queued in this one, they took every slot ahead of home. Home no longer waits for them: index404.py
-# fills in the 404 page's lists once everything is built.
+# Home first (2026-12-13): under make -j it starts as soon as the events it reads are built and runs beside the others,
+# instead of alone at the end (~20 s on SREday). The other finished events go through their own make (same job
+# slots): queued in this one, they took every slot ahead of home. index404.py fills in the 404 page's lists once
+# everything is built.
+# Home reads the built pages of the upcoming events, of the events its metadata.yml lists (the /status/ hours) and of
+# redirect targets (one stub per page of a renamed event): it waits for those, also when one is finished (or kept
+# from the live site: then built here for home only). Those finished ones are built in this make, never in both.
 upcoming := $(filter-out $(REUSE),$(wildcard 20*))
 finished := $(filter-out $(REUSE),$(notdir $(wildcard past/20*)))
-site: static/index.html $(addprefix static/,$(addsuffix /index.html,$(upcoming))) finished-events
+home_reads := $(shell python3 -c "import yaml; m = yaml.safe_load(open('home/metadata.yml', encoding='utf-8')) or {}; print(' '.join(sorted({str(e.get('url') or '').strip('./').rstrip('/') for e in (m.get('events') or []) if isinstance(e, dict)} | {str(r.get('to') or '').strip('/') for r in (m.get('redirects') or []) if isinstance(r, dict)})))" 2>/dev/null)
+home_reads := $(filter $(notdir $(wildcard 20* past/20*)),$(home_reads))
+static/index.html: $(addprefix .build/,$(addsuffix /static/index.html,$(home_reads)))
+
+site: static/index.html $(addprefix static/,$(addsuffix /index.html,$(upcoming) $(filter $(home_reads),$(finished)))) finished-events
 
 finished-events:
-	+@$(if $(finished),$(MAKE) --no-print-directory $(addprefix static/,$(addsuffix /index.html,$(finished))),true)
+	+@$(if $(filter-out $(home_reads),$(finished)),$(MAKE) --no-print-directory $(addprefix static/,$(addsuffix /index.html,$(filter-out $(home_reads),$(finished)))),true)
 
 # .build/ = every event folder (top and past/) and home, hard-linked, their static/ left out; everything else at the
 # root linked in as it is. sponsors/ is hard-linked too: event Makefiles run "cp -r ../sponsors static", which would
