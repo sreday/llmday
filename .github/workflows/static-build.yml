@@ -13,9 +13,10 @@ env:
   #   'shadow'  every event is still built; the run summary says which finished events it WOULD have kept, and
   #             checks that each of those came out identical to the live site (the trial week, from 2026-12-03)
   #   'true'    unchanged finished events are kept from the live site as they are (the nightly build still
-  #             rebuilds everything and checks them)
+  #             rebuilds everything and checks them). On since 2026-12-13: 46 trial checks in the four repos, all
+  #             identical but one (teaser PNGs made smaller after the deploy; such folders are no longer recorded)
   #   'false'   off: everything is built, nothing is checked. Safe to set at any time.
-  REUSE_EVENTS: 'shadow'
+  REUSE_EVENTS: 'true'
 
 on:
   push:
@@ -61,8 +62,12 @@ jobs:
       - name: Checkout 🛎️
         uses: actions/checkout@v7
 
+      # In the background (2026-12-13): the history comes down while the dependencies and the cache do; the build
+      # waits for it in "Wait for the history" below, and a failed fetch still fails the deploy there.
       - name: History for /status/ speaker log
-        run: git fetch --no-tags --shallow-since="$(date -u -d '45 days ago' +%F)" origin ${{ github.ref_name }}
+        run: |
+          ( if git fetch --no-tags --shallow-since="$(date -u -d '45 days ago' +%F)" origin ${{ github.ref_name }} > "$RUNNER_TEMP/history.log" 2>&1
+            then echo 0; else echo 1; fi > "$RUNNER_TEMP/history.rc" ) > /dev/null 2>&1 < /dev/null &
 
       - name: Pip cache
         uses: actions/cache@v6
@@ -87,6 +92,12 @@ jobs:
 
       - name: Remember the cache as restored
         run: mkdir -p .cache && touch .cache/.restored && find .cache -type f | sort > /tmp/cache-before.txt
+
+      - name: Wait for the history
+        run: |
+          for i in $(seq 900); do [ -s "$RUNNER_TEMP/history.rc" ] && break; sleep 0.2; done
+          cat "$RUNNER_TEMP/history.log" 2>/dev/null || true
+          exit "$(cat "$RUNNER_TEMP/history.rc" 2>/dev/null || echo 1)"
 
       # Finished events move to past/ on their own (Marek 2026-12-01): 24 h after an event's last day its
       # metadata.yml gets event_state: after and the folder moves (_build/archive_events.py; URLs don't change).

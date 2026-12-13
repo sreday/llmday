@@ -10,10 +10,14 @@ events := $(filter-out $(REUSE),$(wildcard 20*) $(notdir $(wildcard past/20*)))
 generate:
 	@$(MAKE) --no-print-directory stage
 	@$(MAKE) --no-print-directory site
+	python3 _build/index404.py   # the 404 page's lists of each event's pages, now that every event is built
 	# Serve the files as they are: no Jekyll pass on GitHub Pages (it took ~4 min per deploy)
 	touch static/.nojekyll
 
-site: $(addprefix static/,$(addsuffix /index.html,$(events))) static/index.html
+# Home first (2026-12-13): under make -j it starts as soon as the upcoming events it reads are built and runs beside the
+# finished ones, instead of alone at the end (~20 s on SREday). It no longer waits for those: index404.py fills in the
+# 404 page's lists once everything is built.
+site: static/index.html $(addprefix static/,$(addsuffix /index.html,$(events)))
 
 # .build/ = every event folder (top and past/) and home, hard-linked, their static/ left out; everything else at the
 # root linked in as it is. sponsors/ is hard-linked too: event Makefiles run "cp -r ../sponsors static", which would

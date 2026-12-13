@@ -51,7 +51,9 @@ PLAN = os.path.join(STATE, "plan.json")
 IGNORED_ROOT = {"past", "speakers", "hello-deck", "live-factory", "_event_template", ".claude", ".gitignore",
                 ".headshots-inbox-sha", "README.md", "CLAUDE.md", "sync.sh", "twins.yml", "home", "_build", ".github"}
 BUILD_SCRIPTS = ("optimize_images.py", "og_images.py", "rewrite_assets.py", "render_teasers.py", "scrub_csv.py",
-                 "transcripts.py", "fingerprint.py", "requirements.txt")
+                 "transcripts.py", "fingerprint.py", "requirements.txt",
+                 # the deploy steps that also change event folders (2026-12-13, before reuse went live)
+                 "prune_copies.py", "share_copies.py", "file_sites.py")
 HOME_INPUTS = ("metadata.yml", "assets")
 HOME_DB = ("sponsors.csv", "ambassadors.csv")
 VOLATILE = ("sitemap.xml",)   # carries the build's time in older generators: not a difference worth reporting
@@ -267,6 +269,11 @@ def finish():
                 missing = json.load(f)
         except (OSError, ValueError):
             missing = None   # the pictures step did not report: no folder of this build is recorded as complete
+        try:   # PNGs the deploy had no time to make smaller (optimize_images.py --squeeze): that folder is not done yet
+            with open(os.path.join(STATE, "squeeze-pending.json"), encoding="utf-8") as f:
+                squeezing = json.load(f)
+        except (OSError, ValueError):
+            squeezing = None   # the squeeze did not report: likewise, nothing is recorded
         live = {}
         if p["reuse"]:
             raw = pages_git("show", p["live"] + ":fingerprints.json", check=False)
@@ -275,7 +282,8 @@ def finish():
         for e, rec in p["events"].items():
             if e in p["reuse"]:
                 out[e] = live.get(e, rec)
-            elif missing is not None and not missing.get(e) and os.path.isfile(os.path.join("static", e, "index.html")):
+            elif (missing is not None and not missing.get(e) and squeezing is not None and not squeezing.get(e)
+                  and os.path.isfile(os.path.join("static", e, "index.html"))):
                 out[e] = rec    # a folder still waiting for pictures is not recorded: the next build completes it
         with open(os.path.join("static", "fingerprints.json"), "w", encoding="utf-8") as f:
             json.dump({"v": V, "events": out}, f, sort_keys=True)
