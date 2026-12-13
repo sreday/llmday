@@ -245,10 +245,39 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
 
       {% endfor %}
     </div>
-    {% if events_past|length > 1 %}
-    <div class="text-center mt-2 mb-4">
-      <a href="javascript:void(0);" id="show-more-past-conf" class="btn btn-past-more deck-more" data-deck="deck-past-conf" onclick="openDeck(this)">Show more</a>
+    {% if events_past|length > 2 %}
+    {# Past conferences: 2 while closed, then "Show 2 more" / "Show all N" (Marek 2026-12-13) #}
+    <div class="text-center mt-2 mb-4" id="past-conf-btns">
+      {% if events_past|length > 4 %}<a href="javascript:void(0);" id="show-more-past-conf" class="btn btn-past-more mx-1 mb-2" onclick="pastStep()">Show 2 more</a>{% endif %}
+      <a href="javascript:void(0);" id="show-all-past-conf" class="btn btn-past-more mx-1 mb-2" onclick="pastAll()">Show all {{ events_past|length }}</a>
     </div>
+    <script>
+    function pastDeal(cards) {
+      cards.forEach(function (c, i) {
+        c.classList.remove('past-hid');
+        c.style.animationDelay = Math.min(i, 14) * 55 + 'ms';
+        c.classList.add('deck-deal');
+        c.addEventListener('animationend', function () { c.classList.remove('deck-deal'); c.style.animationDelay = ''; if (window.splashQueue) splashQueue.kick(); }, { once: true });
+      });
+      if (typeof glowIntensity === 'function') glowIntensity();
+    }
+    function pastHidden(deck) { return [].filter.call(deck.children, function (c) { return !c.offsetParent; }); }
+    function pastStep() {
+      var deck = document.getElementById('deck-past-conf'), hidden = pastHidden(deck);
+      hidden.forEach(function (c) { c.classList.add('past-hid'); });
+      deck.classList.remove('deck-closed');
+      pastDeal(hidden.slice(0, 2));
+      var left = hidden.length - 2, more = document.getElementById('show-more-past-conf');
+      if (left <= 0) document.getElementById('past-conf-btns').style.display = 'none';
+      else if (left <= 2) more.style.display = 'none';   /* "Show all" now does the same */
+    }
+    function pastAll() {
+      var deck = document.getElementById('deck-past-conf'), hidden = pastHidden(deck);
+      deck.classList.remove('deck-closed');
+      pastDeal(hidden);
+      document.getElementById('past-conf-btns').style.display = 'none';
+    }
+    </script>
     {% endif %}
     {% endif %}
     {% if meetups_past %}
@@ -456,17 +485,18 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 .deck > .deck-hid { display: none !important; }
 #deck-amb.deck-closed > :nth-child(n+5) { display: none; }   /* ambassadors: 4 while closed (Marek 2026-12-12) */
 #deck-testimonials.deck-closed > :nth-child(n+9) { display: none; }
-#deck-past-conf.deck-closed > :nth-child(n+7), #deck-past-meetup.deck-closed > :nth-child(n+7) { display: none; }
+#deck-past-meetup.deck-closed > :nth-child(n+7) { display: none; }
+#deck-past-conf.deck-closed > :nth-child(n+3), #deck-past-conf > .past-hid { display: none !important; }   /* past conferences: 2 while closed, every width (Marek 2026-12-13) */
 @media (max-width: 1099.98px) {
   #deck-amb.deck-closed > :nth-child(n+5) { display: none; }
   #deck-testimonials.deck-closed > :nth-child(n+7) { display: none; }
 }
 @media (max-width: 991.98px) {
-  #deck-past-conf.deck-closed > :nth-child(n+4), #deck-past-meetup.deck-closed > :nth-child(n+4) { display: none; }
+  #deck-past-meetup.deck-closed > :nth-child(n+4) { display: none; }
 }
 @media (max-width: 767.98px) {
   #deck-amb.deck-closed > :nth-child(n+3), #deck-testimonials.deck-closed > :nth-child(n+3) { display: none; }
-  #deck-past-conf.deck-closed > :nth-child(n+2), #deck-past-meetup.deck-closed > :nth-child(n+2) { display: none; }
+  #deck-past-meetup.deck-closed > :nth-child(n+2) { display: none; }
 }
 @media (max-width: 575.98px) {
   #deck-amb.deck-closed > :nth-child(n+2), #deck-testimonials.deck-closed > :nth-child(n+2) { display: none; }
