@@ -1,0 +1,217 @@
+{# /sponsor/ (AEO, Marek 2026-12-12): the public, indexable front door for sponsors. Words only: who attends (figures with a
+   source in the repo, dated), the forms sponsoring takes, the floor price, and an enquiry form an AI assistant can fill
+   in - real labelled inputs, a real submit button, pre-filled from the address (?event=&company=&goal=). It posts to the
+   same lead form backend as the home page (lead_form_url, llmday/_build/lead-form.gs). No tier table, no price list:
+   the per-event prospectuses stay noindex. Never mentions the call for papers (sponsorship pitch rule).
+   Brand-specific values sit in the first lines; the rest is the same page on SREday, LLMday and PLATFORMday. #}
+{% extends "_base.html" %}
+{% set spn_accent, spn_hover, spn_rgb = '#26986A', '#2dae7a', '38,152,106' %}
+{% set spn_profile_as_of = 'April 2026' %}   {# _build/attendee_stats.json, last analysed (git log); '' = not shown #}
+{% set spn_audience = 'engineers building with large language models, AI agents and machine learning, and the people who lead them' %}
+{% set f = sponsor_facts %}
+
+{% block head_extra %}
+<style>
+#home.hero-block, .stats-block { display: none !important; }   /* like /mediakit/: no inherited hero or stats bar */
+#spn { --spn-accent: {{ spn_accent }}; --spn-hover: {{ spn_hover }}; --spn-rgb: {{ spn_rgb }}; position: relative; isolation: isolate;
+  background: #f0f6fa; color: #141c25; clip-path: inset(0); }
+#spn > .glow-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5; background:
+  linear-gradient(115deg, transparent 4%, rgba(var(--spn-rgb),.38) 14%, transparent 26%),
+  linear-gradient(115deg, transparent 30%, rgba(9,141,207,.30) 42%, transparent 54%),
+  linear-gradient(115deg, transparent 56%, rgba(var(--spn-rgb),.30) 68%, transparent 80%); }
+#spn .spn-hero { padding: 150px 0 24px; text-align: center; }
+#spn .spn-eyebrow { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: .76rem; opacity: .75; margin-bottom: .6rem; }
+#spn .spn-lead { max-width: 760px; margin: 0 auto 1rem; font-size: 1.08rem; line-height: 1.7; color: #333; }
+#spn .spn-floor { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--spn-accent); margin: 1.4rem 0 .4rem; }
+#spn .spn-next { color: #333; margin-bottom: 1.4rem; }
+#spn .spn-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+#spn .spn-ctas .btn-primary { background: var(--spn-accent); border-color: var(--spn-accent); color: #fff; }
+#spn .spn-ctas .btn-primary:hover, #spn .spn-ctas .btn-primary:focus { background: var(--spn-hover); border-color: var(--spn-hover); color: #fff; text-decoration: none; }
+#spn .spn-ctas .btn-secondary:hover, #spn .spn-ctas .btn-secondary:focus { text-decoration: none; }
+#spn .spn-body { max-width: 860px; margin: 0 auto; padding: 24px 0 64px; }
+#spn .spn-card { border-radius: 24px; padding: 28px 32px; margin-bottom: 22px;
+  background: linear-gradient(140deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.45) 45%, rgba(255,255,255,.58) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 12px 32px -8px rgba(var(--spn-rgb),.22); }
+#spn .spn-card h2 { font-size: 1.35rem; margin-bottom: .9rem; }
+#spn .spn-card p, #spn .spn-card li { color: #333; line-height: 1.7; }
+#spn .spn-card ul { padding-left: 1.1rem; margin-bottom: 0; }
+#spn .spn-card li { margin-bottom: .45rem; }
+#spn .spn-src { font-size: .82rem; color: #6b7280; margin: .6rem 0 0; }
+#spn .spn-ai { font-size: .92rem; color: #444; background: rgba(var(--spn-rgb),.07); border-radius: 14px; padding: 14px 16px; margin-bottom: 20px; }
+#spn .spn-ai code { display: block; margin: 6px 0; padding: 8px 10px; border-radius: 8px; background: #fff; color: #222; font-size: .82rem; white-space: normal; word-break: break-all; }
+#spn .spn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 16px; }
+#spn .spn-wide { grid-column: 1 / -1; }
+#spn .spn-field { display: block; margin: 0; }
+#spn .spn-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+#spn .spn-field > span em { font-style: normal; font-weight: 400; color: #888; }
+#spn .spn-field input, #spn .spn-field select { width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s; }
+#spn .spn-field input:focus, #spn .spn-field select:focus { border-color: var(--spn-accent); box-shadow: 0 0 0 3px rgba(var(--spn-rgb),.15); }
+#spn .spn-consent { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 18px; font-size: .9rem; color: #333; cursor: pointer; }
+#spn .spn-consent input { width: 18px; height: 18px; margin-top: 3px; flex-shrink: 0; accent-color: var(--spn-accent); }
+#spn .spn-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+#spn .spn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+#spn .spn-actions .btn-primary { min-width: 160px; background: var(--spn-accent); border-color: var(--spn-accent); color: #fff; }
+#spn .spn-actions .btn-primary:hover, #spn .spn-actions .btn-primary:focus { background: var(--spn-hover); border-color: var(--spn-hover); color: #fff; }
+#spn .spn-actions .btn-primary[disabled] { opacity: .65; }
+#spn .spn-error { font-size: .9rem; color: #c0392b; }
+#spn .spn-error a, #spn .spn-done a { color: var(--spn-accent); font-weight: 600; text-decoration: none; }
+#spn .spn-error a:hover, #spn .spn-done a:hover { color: #222; text-decoration: none; }
+#spn .spn-done { font-size: 1rem; line-height: 1.6; }
+@media (max-width: 575.98px) {
+  #spn .spn-hero { padding-top: 120px; }
+  #spn .spn-card { padding: 22px 18px; border-radius: 20px; }
+  #spn .spn-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="spn">
+  <div class="glow-bg"></div>
+  <section class="spn-hero">
+    <div class="container">
+      <div class="spn-eyebrow">Sponsorship</div>
+      <h1 class="section-heading">Sponsor {{ brand_name }}</h1>
+      {% if home_about %}<p class="spn-lead">{{ home_about | safe }}</p>{% endif %}
+      <p class="spn-floor">Sponsorships at {{ brand_name }} start from &pound;1,000.</p>
+      <p class="spn-next">Mark runs sponsorship personally; the next step is a short call.</p>
+      <div class="spn-ctas">
+        <a class="btn btn-primary btn-lg" href="#enquiry">Send an enquiry</a>
+        <a class="btn btn-secondary btn-lg" href="https://calendly.com/sreday/30min" target="_blank" rel="noopener noreferrer">Book a short call</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="spn-body">
+
+      <section class="spn-card" id="audience">
+        <h2>Who attends</h2>
+        <p>{{ brand_name }} brings together {{ spn_audience }}. Every event is one day, in person, in one city, with talks by practitioners.</p>
+        {% if f.events %}
+        <p>As of {{ f.as_of }}, {{ brand_name }} has held {{ f.events }} conference{{ 's' if f.events != 1 }}{% if f.cities > 1 %} in {{ f.cities }} cities{% endif %}, with {{ "{:,}".format(f.speakers) }} speakers on stage{% if f.videos %} and {{ "{:,}".format(f.videos) }} talks recorded on YouTube{% endif %}.</p>
+        <p class="spn-src">Counted from the published lineup of every finished event on this site.</p>
+        {% endif %}
+        {% if spn_profile_as_of and f.profile and f.profile.role_breakdown %}
+        <p class="mb-1">Who registers, by role:</p>
+        <ul>
+          {% for r in f.profile.role_breakdown %}<li>{{ r.label | e }}: {{ r.pct }}%</li>{% endfor %}
+        </ul>
+        {% if f.profile.company_size %}<p class="mt-3 mb-1">By company size:</p>
+        <ul>
+          {% for r in f.profile.company_size %}<li>{{ r.label | e }}: {{ r.pct }}%</li>{% endfor %}
+        </ul>{% endif %}
+        <p class="spn-src">From {{ "{:,}".format(f.profile.total_attendees_sampled) }} anonymised registrations for past {{ brand_name }} events, analysed in {{ spn_profile_as_of }}.</p>
+        {% endif %}
+      </section>
+
+      <section class="spn-card" id="ways">
+        <h2>Ways to sponsor</h2>
+        <ul>
+          <li><strong>A talk.</strong> Your engineers on stage in front of the whole room, as a keynote or a regular session.</li>
+          <li><strong>A booth.</strong> A table at the venue for the whole day, where attendees come to you between talks.</li>
+          <li><strong>A workshop.</strong> A hands-on session your team runs for the people who want to go deeper.</li>
+          <li><strong>Leads.</strong> The conference leads and an on-site badge scanner, so the conversations of the day turn into follow-ups.</li>
+          <li><strong>Visibility.</strong> Your logo on the event, or the coffee break, lunch or happy hour in your name.</li>
+        </ul>
+        <p class="mt-3 mb-0">Sponsorships at {{ brand_name }} start from &pound;1,000. Mark runs sponsorship personally; the next step is a short call, where he puts together what fits your goal and your budget.</p>
+      </section>
+
+      <section class="spn-card" id="enquiry">
+        <h2>Start the conversation</h2>
+        <div class="spn-ai">
+          Using an AI assistant? It can fill this in for you, or open it pre-filled with this link format:
+          <code>https://{{ site_domain }}/sponsor/?event={{ (f.upcoming[0].folder if f.upcoming else 'any') }}&amp;company=Your+Company&amp;goal=a+talk+and+leads</code>
+          Fields: event, company, name, email, goal, budget.{% if f.upcoming %} Event codes:
+          {% for e in f.upcoming %}{{ e.folder }} ({{ e.name }}{% if e.date %}, {{ e.date }}{% endif %}){{ ", " if not loop.last else "." }}{% endfor %}{% endif %}
+          Budget values: Under $1K, $1K-5K, $5K-10K, $10K-25K, $25K+.
+        </div>
+        <form id="spn-form" action="#enquiry" method="post">
+          <div class="spn-grid">
+            <label class="spn-field"><span>Company</span><input type="text" name="company" id="spn-company" autocomplete="organization" required maxlength="120"></label>
+            <label class="spn-field"><span>Your name</span><input type="text" name="name" id="spn-name" autocomplete="name" required maxlength="80"></label>
+            <label class="spn-field spn-wide"><span>Work email</span><input type="email" name="email" id="spn-email" autocomplete="email" required maxlength="254"></label>
+            <label class="spn-field spn-wide"><span>Event</span>
+              <select name="event" id="spn-event" required>
+                {% for e in f.upcoming %}<option value="{{ e.folder }}" data-region="{{ e.region }}">{{ e.name }}{% if e.date %} - {{ e.date }}{% endif %}{% if e.venue %}, {{ e.venue }}{% endif %}</option>
+                {% endfor %}<option value="any" data-region="">Not sure yet, or several events</option>
+              </select></label>
+            <label class="spn-field spn-wide"><span>What would you like to achieve? <em>(optional)</em></span><input type="text" name="goal" id="spn-goal" maxlength="160" placeholder="For example: meet platform engineers, a talk and leads"></label>
+            <label class="spn-field spn-wide"><span>Budget (USD)</span>
+              <select name="budget" id="spn-budget" required>
+                <option value="">Choose a range</option>
+                {% for m in ['Under $1K', '$1K-5K', '$5K-10K', '$10K-25K', '$25K+'] %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+              </select></label>
+          </div>
+          <label class="spn-consent"><input type="checkbox" name="consent" id="spn-consent" value="yes" required><span>I agree to share the information above with the organiser</span></label>
+          <div class="spn-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="spn-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="spn-submit">Send enquiry</button>
+            <div class="spn-error" id="spn-error" role="alert" hidden></div>
+          </div>
+        </form>
+        <div class="spn-done" id="spn-done" role="status" hidden></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var URL_ = "{{ lead_form_url | default('') }}", BRAND = "{{ brand_name }}", KEY = "{{ brand_name | lower }}";
+  var CALL = "https://calendly.com/sreday/30min";
+  var form = document.getElementById('spn-form'), q = new URLSearchParams(location.search), prefilled = false;
+  function norm(s) { return String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join('-'); }
+  // pre-fill from the address: ?event=2027-london-q1&company=Acme&goal=...&name=&email=&budget=
+  ['company', 'name', 'email', 'goal'].forEach(function (k) {
+    var v = q.get(k); if (v) { form.elements[k].value = v.slice(0, 254); prefilled = true; }
+  });
+  var ev = q.get('event');
+  if (ev) {
+    var sel = form.elements.event, want = norm(ev);
+    for (var i = 0; i < sel.options.length; i++) {
+      var o = sel.options[i];
+      if (o.value === ev || norm(o.value) === want || norm(o.text).indexOf(want) === 0) { sel.selectedIndex = i; prefilled = true; break; }
+    }
+  }
+  var bud = q.get('budget');
+  if (bud) {
+    var bs = form.elements.budget;
+    for (var j = 0; j < bs.options.length; j++) { if (bs.options[j].value && norm(bs.options[j].value) === norm(bud)) { bs.selectedIndex = j; prefilled = true; } }
+  }
+  function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    var fd = new FormData(form), opt = form.elements.event.selectedOptions[0];
+    var region = opt ? opt.getAttribute('data-region') : '';
+    // the lead email shows the page it came from (path only): event, goal and a pre-filled link travel in that path
+    var page = location.origin + '/sponsor/' + encodeURIComponent(fd.get('event') || 'any') + '/' + (slug(fd.get('goal')) || 'no-goal-given') + (prefilled ? '/prefilled-link' : '');
+    var d = { name: (fd.get('name') || '').trim(), email: (fd.get('email') || '').trim(), company: (fd.get('company') || '').trim(),
+              interests: ['Sponsor'], brands: [BRAND], regions: region ? [region] : [], budget: fd.get('budget') || '',
+              consent: fd.get('consent') === 'yes', website: fd.get('website') || '', brand: KEY, page: page };
+    var err = document.getElementById('spn-error'), btn = document.getElementById('spn-submit');
+    err.hidden = true;
+    if (!URL_) { err.innerHTML = 'The form is not connected yet. <a href="' + CALL + '" target="_blank" rel="noopener">Book a short call</a> instead.'; err.hidden = false; return; }
+    btn.disabled = true; btn.textContent = 'Sending...';
+    fetch(URL_, { method: 'POST', body: JSON.stringify(d) })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+        var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+        var done = document.getElementById('spn-done');
+        done.innerHTML = '<strong>Thanks ' + first + '!</strong> Check your inbox (and spam): Mark will reply with the details. To talk sooner, <a href="' + CALL + '" target="_blank" rel="noopener">book a short call</a>.';
+        form.hidden = true; done.hidden = false;
+        if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: KEY, form: 'sponsor_page' });
+      })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = 'Send enquiry';
+        err.innerHTML = "Hmm, that didn't go through. Try again, or <a href=\"" + CALL + "\" target=\"_blank\" rel=\"noopener\">book a short call</a> instead.";
+        err.hidden = false;
+      });
+  });
+})();
+</script>
+{% endblock %}

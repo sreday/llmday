@@ -274,6 +274,13 @@ for _ev in (context.get("events") or []):
     _cfp_folder = str(_ev.get("url") or "").strip("./").rstrip("/")
     _ev["cfp_button_url"] = _home_cfp_button(_cfp_folder) if _cfp_folder and os.path.isdir("../" + _cfp_folder) else ""
 
+# ANSWER ENGINES (AEO, Marek 2026-12-12): date and venue on the event cards, the brand sentence, the share-preview
+# cities from real events, the family footer line, logo names - all in ../_build/aeo_home.py (same file in all four repos)
+import sys as _aeo_sys
+_aeo_sys.path.insert(0, "../_build")
+import aeo_home as _aeo
+_aeo.setup(env, context)
+
 # MAIN PAGES
 print(DIVIDER)
 pages = ["index.html", "ambassadorship.html"]
@@ -2218,6 +2225,25 @@ _html = env.get_template("mediakit.html").render(page="mediakit.html", mk_home="
 for _rel, _abs in (('href="assets/', 'href="/assets/'), ('src="assets/', 'src="/assets/'),
                    ('href="./assets/', 'href="/assets/'), ('src="./assets/', 'src="/assets/')):
     _html = _html.replace(_rel, _abs)
+_html = _aeo.mediakit_inject(_html)   # the brand list as text, for readers that run no JavaScript (AEO)
 with open(BASE_FOLDER + "/mediakit/index.html", "w", encoding="utf-8") as f:
     print("Writing out", f.name)
     f.write(_html)
+
+# PUBLIC SPONSOR PAGE (AEO, Marek 2026-12-12): /sponsor/ - who attends (sourced figures only), the forms sponsoring takes,
+# the floor price, and an enquiry form an AI assistant can fill in or pre-fill from the address; it posts to the same
+# lead form backend as the home page (lead_form_url). No prices table: the per-event prospectuses stay noindex.
+_aeo_home_pages = ["", "mediakit/"] + [str(m.get("url")) for m in meetups if m.get("url")]
+if os.path.exists("_templates/sponsor.html"):
+    os.makedirs(BASE_FOLDER + "/sponsor", exist_ok=True)
+    _html = env.get_template("sponsor.html").render(page="sponsor.html", sponsor_facts=_aeo.sponsor_facts(context), **context)
+    for _rel, _abs in (('href="assets/', 'href="/assets/'), ('src="assets/', 'src="/assets/'),
+                       ('href="./assets/', 'href="/assets/'), ('src="./assets/', 'src="/assets/')):
+        _html = _html.replace(_rel, _abs)
+    with open(BASE_FOLDER + "/sponsor/index.html", "w", encoding="utf-8") as f:
+        print("Writing out", f.name)
+        f.write(_html)
+    _aeo_home_pages.insert(1, "sponsor/")
+
+# /sitemap.xml (every event's sitemap + the home pages) and /robots.txt naming it (AEO)
+_aeo.write_root_files(BASE_FOLDER, context, _aeo_home_pages)

@@ -28,7 +28,7 @@
         <p class="ac-companies">{{ about_companies|join(', ')|e }}</p>
         {% endif %}
         {% if about_topics %}
-        <h5 class="ac-topics-heading">Topics so far:</h5>
+        <h5 class="ac-topics-heading">{{ "Topics:" if event_state == 'after' else "Topics so far:" }}</h5>
         {% for group in about_topics %}
         <div class="ac-topic-group">
           <div class="ac-topic-name">{{ group.category }}</div>
@@ -182,7 +182,18 @@
     {% if event_state != 'after' %}
       <h4 class="countdown-intro mb-2 text-center mb-3">Event Starts In:</h4>
       <div id="countdown-box" class="countdown-box"></div>
+      {# AEO (2026-12-12): the dated call for papers (cfp.ninja) and the sponsorship floor, as plain sentences #}
+      {% if cfp_line_url or sponsor_hint %}
+      <style>.aeo-notes { margin: 18px auto 0; max-width: 720px; font-size: .95rem; color: #555; }
+        .aeo-notes p { margin: 0 0 6px; } .aeo-notes a { color: var(--brand); font-weight: 600; text-decoration: none; }
+        .aeo-notes a:hover, .aeo-notes a:focus { color: #222; text-decoration: none; }</style>
+      <div class="aeo-notes">
+        {% if cfp_line_url %}<p>Call for papers: speak at {{ onboarding_event.event_name }}. Submit a talk on <a href="{{ cfp_line_url }}" target="_blank" rel="noopener">cfp.ninja</a>{% if cfp_line_date %} by {{ cfp_line_date }}{% endif %}.</p>{% endif %}
+        {% if sponsor_hint %}<p><a href="{{ sponsor_hint_url }}">{{ sponsor_hint }}</a></p>{% endif %}
+      </div>
+      {% endif %}
     {% else %}
+      {% if took_place_line %}<p class="took-place text-center mb-2" style="font-size:1.05rem;color:#444;">{{ took_place_line }}</p>{% endif %}
       <h4 class="countdown-intro mb-2 text-center mb-3">This is a past event, what's next?</h4>
       {% if timeline_events %}
       <style>
@@ -825,7 +836,7 @@
             <div class="meta">
               <h4 class="time mb-3">{{ talk.start_time.strftime('%H:%M') }}{% if talk.slots and talk.slots > 1 %}&ndash;{{ talk.end_label }}{% endif %}</h4>{% if talk.slots and talk.slots > 1 %}<span class="slot-badge mb-2">{{ talk.duration }} min</span>{% endif %}
               <div class="profile">
-                {% if talk.photo_url %}<a href="#modal-speaker-{{ talk.id }}" data-bs-toggle="modal" data-bs-target="#modal-speaker-{{ talk.id }}"><img class="profile-image rounded-circle mb-2" src="{{ talk.photo_url }}" alt=""></a>{% endif %}
+                {% if talk.photo_url %}<a href="#modal-speaker-{{ talk.id }}" data-bs-toggle="modal" data-bs-target="#modal-speaker-{{ talk.id }}"><img class="profile-image rounded-circle mb-2" src="{{ talk.photo_url }}" alt="{{ talk.name }}"></a>{% endif %}
                 <div class="name">{{ talk.name }}</div>
               </div>
             </div>
@@ -1035,7 +1046,7 @@
 
       <div class="col mb-4">
         <div class="card">
-          <div class="spk-pic"><a href="#modal-speaker-{{ talk.id }}" data-bs-toggle="modal" data-bs-target="#modal-speaker-{{ talk.id }}"><img src="{{ talk.photo_url }}" class="card-img-top rounded-0" alt=""></a>{% if talk.linkedin %}<a class="spk-li{% if talk.linkedin2 %} spk-li-left{% endif %}" target="_blank" rel="noopener" href="{{ talk.linkedin }}" aria-label="{{ talk.name }} on LinkedIn"><i class="fab fa-linkedin-in"></i></a>{% endif %}{% if talk.linkedin2 %}<a class="spk-li" target="_blank" rel="noopener" href="{{ talk.linkedin2 }}" aria-label="{{ talk.name }} on LinkedIn"><i class="fab fa-linkedin-in"></i></a>{% endif %}</div>
+          <div class="spk-pic"><a href="#modal-speaker-{{ talk.id }}" data-bs-toggle="modal" data-bs-target="#modal-speaker-{{ talk.id }}"><img src="{{ talk.photo_url }}" class="card-img-top rounded-0" alt="{{ talk.name }}"></a>{% if talk.linkedin %}<a class="spk-li{% if talk.linkedin2 %} spk-li-left{% endif %}" target="_blank" rel="noopener" href="{{ talk.linkedin }}" aria-label="{{ talk.name }} on LinkedIn"><i class="fab fa-linkedin-in"></i></a>{% endif %}{% if talk.linkedin2 %}<a class="spk-li" target="_blank" rel="noopener" href="{{ talk.linkedin2 }}" aria-label="{{ talk.name }} on LinkedIn"><i class="fab fa-linkedin-in"></i></a>{% endif %}</div>
           <div class="card-body">
             <h5 class="card-title mb-2">{{ talk.display_name }}</h5>
             <div class="card-text mb-3">
@@ -1085,7 +1096,7 @@
     <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
     <div class="row logos justify-content-center">
       {% for sponsor in sponsors %}
-      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="{{sponsor.url}}" target="_blank"><img src="../sponsors/{{ sponsor.logo }}" style="--trim:{{ sponsor.logo|logo_trim }}%" alt=""></a></div>
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="{{sponsor.url}}" target="_blank"><img src="../sponsors/{{ sponsor.logo }}" style="--trim:{{ sponsor.logo|logo_trim }}%" alt="{{ sponsor | sponsor_name }}"></a></div>
       {% endfor %}
     </div><!--//row-->
     <div class="sponsors-cta text-center pt-5">{% include '_lead_form.html' %}</div>
@@ -1179,7 +1190,7 @@
               <div class="theme-bg-light p-5">
                   <div class="row">
                       <div class="col-12 col-md-auto text-center">
-                          {% if talk.photo_url %}<img class="profile-image mb-3 mb-md-0 me-md-4 mx-auto" src="{{ talk.photo_url }}" alt="" />{% endif %}
+                          {% if talk.photo_url %}<img class="profile-image mb-3 mb-md-0 me-md-4 mx-auto" src="{{ talk.photo_url }}" alt="{{ talk.name }}" />{% endif %}
                       </div>
 
                       <div class="col text-center text-md-start mx-auto">
