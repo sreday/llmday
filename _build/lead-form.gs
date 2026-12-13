@@ -134,6 +134,8 @@ function doPost(e) {
   // Send from the brand alias when this account has it configured ("Send mail as"); otherwise the
   // primary address is used. getAliases() never lists the primary address, so that case falls through.
   if (GmailApp.getAliases().indexOf(brand.from) !== -1) options.from = brand.from;
+  // Conf42 without its alias here: the sponsor's reply still goes to the Conf42 address, not to this account's
+  else if (brandKey === 'conf42') options.replyTo = brand.inbox;
 
   // Send via a draft so we get the message back: a mail sent from this very account would otherwise
   // sit read-only in "Sent". Pull its thread into the Inbox, unread + important, under a label.
