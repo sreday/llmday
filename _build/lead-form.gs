@@ -25,7 +25,7 @@ var BRANDS = {
   platformday: { inbox: 'hello@platformday.com', from: 'mark@platformday.com', site: 'platformday.com' },
   // PEC shares this deployment; no mark@promptengineering.rocks alias exists, so it sends from the LLMday alias
   pec:         { inbox: 'hello@promptengineering.rocks', from: 'mark@llmday.com', site: 'promptengineering.rocks' },
-  conf42:      { inbox: 'mark@conf42.com', from: 'mark@conf42.com', site: 'conf42.com', calendly: 'https://calendly.com/sreday/sponsor-conf42' }
+  conf42:      { inbox: 'mark@conf42.com', from: 'mark@conf42.com', site: 'conf42.com', calendly: 'https://calendly.com/mark-conf42/30-sponsor-partner' }
 };
 var ALLOWED_INTERESTS = ['Sponsor', 'Host', 'Partner'];
 var ALLOWED_BRANDS = ['LLMday', 'SREday', 'PLATFORMday', 'Prompt Engineering Conference', 'Conf42'];
