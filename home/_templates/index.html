@@ -106,148 +106,6 @@
 </section>
 {% endif %}
 
-{% if ambassadors %}
-<section id="ambassadors" class="section theme-bg-light">
-    <div class="container">
-        <h2 class="section-heading text-center mb-3">{{ brand_name }} Ambassadors</h2>
-        <div class="section-intro text-center single-col-max mx-auto mb-5">
-            Ambassadors are key community members who help us make {{ brand_name }} amazing<br class="d-none d-md-inline"> and bring it to cities around the world.
-            <a href="{{ mailto }}?subject=Ambassador%20nomination">Nominate {{ brand_name }} Ambassador!</a>
-        </div>
-
-        <div class="amb-grid deck deck-closed" id="deck-amb">
-            {% for ambassador in ambassadors %}
-            <article class="amb lg-glass">
-                <div class="amb-head">
-                    <div class="amb-pic">
-                        <img class="amb-pop" src="./ambassadors/{{ ambassador.Headshot }}" loading="lazy" decoding="async" width="180" height="180" alt="{{ ambassador.Name }}">
-                        {% if ambassador.Linkedin %}<a class="amb-li" target="_blank" rel="noopener" href="{{ ambassador.Linkedin }}" aria-label="{{ ambassador.Name }} on LinkedIn"><i class="fab fa-linkedin-in"></i></a>{% endif %}
-                    </div>
-                    <div class="amb-name">{{ ambassador.Name }}</div>
-                    {% if ambassador.Job %}<div class="amb-job">{{ ambassador.Job }}</div>{% endif %}
-                    {% if ambassador.Company %}<div class="amb-co">{{ ambassador.Company }}</div>{% endif %}
-                    {% if ambassador.Event %}<span class="amb-aff"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>{{ ambassador.Event }}</span>{% endif %}
-                    <div class="amb-gap"></div>
-                    {% if ambassador.Note %}<button type="button" class="event-read-more-btn amb-story" aria-expanded="false" onclick="toggleStory(this)"><span>Story</span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>{% endif %}
-                </div>
-                {% if ambassador.Note %}<div class="amb-more"><div><p class="amb-note">{{ ambassador.Note }}</p></div></div>{% endif %}
-            </article>
-            {% endfor %}
-        </div>
-        {% if ambassadors|length > 1 %}
-        <div class="text-center mt-4 mb-4">
-          <a href="javascript:void(0);" id="show-more-amb" class="btn btn-outline-secondary deck-more mx-1 mb-2" data-deck="deck-amb" data-step="row" onclick="stepDeck(this)">Show more</a>
-          <a href="javascript:void(0);" id="show-all-amb" class="btn btn-outline-secondary deck-all mx-1 mb-2" data-deck="deck-amb" onclick="openDeck(this)">Show all {{ ambassadors|length }}</a>
-        </div>
-        {% endif %}
-    </div>
-</section>
-{% endif %}
-</div>
-<script>
-/* Ambassador story opens underneath, inside the same card */
-function toggleStory(btn) {
-  var card = btn.closest('.amb'), grid = storyGrid(card);
-  if (grid) storyHeight(card);
-  var open = card.classList.toggle('open');
-  btn.setAttribute('aria-expanded', open);
-  if (grid) { layoutStories(grid); watchStory(card, open); }
-  return open;
-  }
-/* Grids where an open card pushes only its own column: ambassador stories + testimonial "Read more" */
-var STORY_GRIDS = ['deck-amb', 'deck-testimonials'];
-function storyGrid(card) { var g = card.parentNode; return g && STORY_GRIDS.indexOf(g.id) >= 0 ? g : null; }
-/* Ambassador grid (2026-11-25): an open story pushes down only the cards of its own column.
-   The open card keeps its row's height (negative margin = story height), the cards under it slide
-   down with `translate` (shardTilt owns `transform`), and the grid grows at the bottom when needed. */
-function storyHeight(card) {
-  var inner = card.querySelector('.amb-more > div');
-  if (inner) { card.style.setProperty('--story-h', inner.scrollHeight + 'px'); return; }
-  var t = card.querySelector('.testimonial-text');   /* testimonial: the quote grows from its three clamped lines */
-  if (!t) return;
-  var clamp = card.classList.contains('open') ? Math.round(parseFloat(getComputedStyle(t).lineHeight) * 3) : t.clientHeight;
-  card.style.setProperty('--clamp-h', clamp + 'px');
-  card.style.setProperty('--story-h', Math.max(0, t.scrollHeight - clamp) + 'px');
-}
-function ambOneColumn() { return !matchMedia('(min-width: 576px)').matches; }
-function layoutStories(grid) {
-  if (!grid) { STORY_GRIDS.forEach(function (id) { var g = document.getElementById(id); if (g) layoutStories(g); }); return; }
-  if (ambOneColumn()) {   /* phones: plain story, nothing slides */
-    [].forEach.call(grid.children, function (c) { c.style.translate = ''; });
-    grid.style.paddingBottom = '';
-    return;
-  }
-  var cards = [].filter.call(grid.children, function (c) { return c.classList.contains('amb') && c.offsetParent; });
-  var gap = parseFloat(getComputedStyle(grid).rowGap) || 0, cols = {}, natural = 0, needed = 0;
-  cards.forEach(function (c) {
-    var more = c.querySelector('.amb-more'), quote = !more && c.querySelector('.testimonial-text');
-    var grown = more ? more.offsetHeight : quote ? quote.offsetHeight - (parseFloat(c.style.getPropertyValue('--clamp-h')) || quote.offsetHeight) : 0;
-    var closed = c.offsetHeight - grown;
-    c.__closed = closed;
-    c.__h = closed + (c.classList.contains('open') && (more || quote) ? parseFloat(c.style.getPropertyValue('--story-h')) || 0 : 0);
-    natural = Math.max(natural, c.offsetTop + closed);
-    (cols[c.offsetLeft] = cols[c.offsetLeft] || []).push(c);
-  });
-  Object.keys(cols).forEach(function (k) {
-    var bottom = -Infinity;
-    cols[k].sort(function (a, b) { return a.offsetTop - b.offsetTop; }).forEach(function (c) {
-      var push = Math.max(0, Math.round(bottom + gap - c.offsetTop));
-      c.style.translate = push ? '0 ' + push + 'px' : '';
-      bottom = c.offsetTop + push + c.__h;
-    });
-    needed = Math.max(needed, bottom - natural);
-  });
-  grid.style.paddingBottom = needed > 0 ? Math.ceil(needed) + 'px' : '';
-}
-/* A story closes by itself once its card has scrolled out of view, so stories never pile up */
-var storyWatch = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-  es.forEach(function (e) {
-    if (e.isIntersecting || !e.target.classList.contains('open') || ambOneColumn()) return;
-    var b = e.target.querySelector('.amb-story');
-    if (b) b.click();
-  });
-}) : null;
-function watchStory(card, open) {
-  if (!storyWatch) return;
-  if (open) storyWatch.observe(card); else storyWatch.unobserve(card);
-}
-window.addEventListener('resize', function () {
-  clearTimeout(window.__storyT);
-  window.__storyT = setTimeout(function () {
-    [].forEach.call(document.querySelectorAll('#deck-amb .amb.open, #deck-testimonials .amb.open'), storyHeight);
-    layoutStories();
-  }, 160);
-});
-/* Every card in a row gets the row's tallest head, so closed cards line up */
-function equalizeAmb() {
-  var heads = [].slice.call(document.querySelectorAll('.amb')).filter(function (c) { return c.offsetParent && !c.classList.contains('open'); })
-    .map(function (c) { return c.querySelector('.amb-head'); });
-  heads.forEach(function (h) { h.style.minHeight = ''; });
-  var rows = {};
-  heads.forEach(function (h) { var k = 0; for (var e = h.parentNode; e; e = e.offsetParent) k += e.offsetTop; (rows[k] = rows[k] || []).push(h); });
-  Object.keys(rows).forEach(function (k) {
-    var m = Math.max.apply(null, rows[k].map(function (h) { return h.offsetHeight; }));
-    rows[k].forEach(function (h) { h.style.minHeight = m + 'px'; });
-  });
-}
-document.addEventListener('DOMContentLoaded', equalizeAmb);
-window.addEventListener('load', equalizeAmb);
-if (document.fonts) document.fonts.ready.then(equalizeAmb);
-window.addEventListener('resize', function () { clearTimeout(window.__ambEqT); window.__ambEqT = setTimeout(equalizeAmb, 150); });
-</script>
-<noscript><style>img.amb-pop { transform: none; }</style></noscript>
-<script>
-/* Ambassador headshots: pop once the picture has loaded and scrolled into view (the frame is watched: a scale(0) picture has no size) */
-(function () {
-  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); e.target.querySelector('img.amb-pop').classList.add('popped'); } });
-  }, { threshold: 0.2 }) : null;
-  [].forEach.call(document.querySelectorAll('img.amb-pop'), function (img) {
-    function ready() { if (io) io.observe(img.parentNode); else img.classList.add('popped'); }
-    if (img.complete) ready(); else { img.addEventListener('load', ready); img.addEventListener('error', ready); }
-  });
-})();
-</script>
 <script>
 /* Decks: "Show N more" counts the cards hidden at the current width; opening deals them in */
 function deckHidden(deck) { return [].filter.call(deck.children, function (c) { return !c.offsetParent; }); }
@@ -650,7 +508,151 @@ window.addEventListener('resize', function () { clearTimeout(window.__showMoreT)
 </script>
 
 
-{% if testimonials %}
+{% if ambassadors %}
+<section id="ambassadors" class="section theme-bg-light">
+    <div class="container">
+        <h2 class="section-heading text-center mb-3">{{ brand_name }} Ambassadors</h2>
+        <div class="section-intro text-center single-col-max mx-auto mb-5">
+            Ambassadors are key community members who help us make {{ brand_name }} amazing<br class="d-none d-md-inline"> and bring it to cities around the world.
+            <a href="{{ mailto }}?subject=Ambassador%20nomination">Nominate {{ brand_name }} Ambassador!</a>
+        </div>
+
+        <div class="amb-grid deck deck-closed" id="deck-amb">
+            {% for ambassador in ambassadors %}
+            <article class="amb lg-glass">
+                <div class="amb-head">
+                    <div class="amb-pic">
+                        <img class="amb-pop" src="./ambassadors/{{ ambassador.Headshot }}" loading="lazy" decoding="async" width="180" height="180" alt="{{ ambassador.Name }}">
+                        {% if ambassador.Linkedin %}<a class="amb-li" target="_blank" rel="noopener" href="{{ ambassador.Linkedin }}" aria-label="{{ ambassador.Name }} on LinkedIn"><i class="fab fa-linkedin-in"></i></a>{% endif %}
+                    </div>
+                    <div class="amb-name">{{ ambassador.Name }}</div>
+                    {% if ambassador.Job %}<div class="amb-job">{{ ambassador.Job }}</div>{% endif %}
+                    {% if ambassador.Company %}<div class="amb-co">{{ ambassador.Company }}</div>{% endif %}
+                    {% if ambassador.Event %}<span class="amb-aff"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>{{ ambassador.Event }}</span>{% endif %}
+                    <div class="amb-gap"></div>
+                    {% if ambassador.Note %}<button type="button" class="event-read-more-btn amb-story" aria-expanded="false" onclick="toggleStory(this)"><span>Story</span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>{% endif %}
+                </div>
+                {% if ambassador.Note %}<div class="amb-more"><div><p class="amb-note">{{ ambassador.Note }}</p></div></div>{% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% if ambassadors|length > 1 %}
+        <div class="text-center mt-4 mb-4">
+          <a href="javascript:void(0);" id="show-more-amb" class="btn btn-outline-secondary deck-more mx-1 mb-2" data-deck="deck-amb" data-step="row" onclick="stepDeck(this)">Show more</a>
+          <a href="javascript:void(0);" id="show-all-amb" class="btn btn-outline-secondary deck-all mx-1 mb-2" data-deck="deck-amb" onclick="openDeck(this)">Show all {{ ambassadors|length }}</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+</div>
+<script>
+/* Ambassador story opens underneath, inside the same card */
+function toggleStory(btn) {
+  var card = btn.closest('.amb'), grid = storyGrid(card);
+  if (grid) storyHeight(card);
+  var open = card.classList.toggle('open');
+  btn.setAttribute('aria-expanded', open);
+  if (grid) { layoutStories(grid); watchStory(card, open); }
+  return open;
+  }
+/* Grids where an open card pushes only its own column: ambassador stories + testimonial "Read more" */
+var STORY_GRIDS = ['deck-amb', 'deck-testimonials'];
+function storyGrid(card) { var g = card.parentNode; return g && STORY_GRIDS.indexOf(g.id) >= 0 ? g : null; }
+/* Ambassador grid (2026-11-25): an open story pushes down only the cards of its own column.
+   The open card keeps its row's height (negative margin = story height), the cards under it slide
+   down with `translate` (shardTilt owns `transform`), and the grid grows at the bottom when needed. */
+function storyHeight(card) {
+  var inner = card.querySelector('.amb-more > div');
+  if (inner) { card.style.setProperty('--story-h', inner.scrollHeight + 'px'); return; }
+  var t = card.querySelector('.testimonial-text');   /* testimonial: the quote grows from its three clamped lines */
+  if (!t) return;
+  var clamp = card.classList.contains('open') ? Math.round(parseFloat(getComputedStyle(t).lineHeight) * 3) : t.clientHeight;
+  card.style.setProperty('--clamp-h', clamp + 'px');
+  card.style.setProperty('--story-h', Math.max(0, t.scrollHeight - clamp) + 'px');
+}
+function ambOneColumn() { return !matchMedia('(min-width: 576px)').matches; }
+function layoutStories(grid) {
+  if (!grid) { STORY_GRIDS.forEach(function (id) { var g = document.getElementById(id); if (g) layoutStories(g); }); return; }
+  if (ambOneColumn()) {   /* phones: plain story, nothing slides */
+    [].forEach.call(grid.children, function (c) { c.style.translate = ''; });
+    grid.style.paddingBottom = '';
+    return;
+  }
+  var cards = [].filter.call(grid.children, function (c) { return c.classList.contains('amb') && c.offsetParent; });
+  var gap = parseFloat(getComputedStyle(grid).rowGap) || 0, cols = {}, natural = 0, needed = 0;
+  cards.forEach(function (c) {
+    var more = c.querySelector('.amb-more'), quote = !more && c.querySelector('.testimonial-text');
+    var grown = more ? more.offsetHeight : quote ? quote.offsetHeight - (parseFloat(c.style.getPropertyValue('--clamp-h')) || quote.offsetHeight) : 0;
+    var closed = c.offsetHeight - grown;
+    c.__closed = closed;
+    c.__h = closed + (c.classList.contains('open') && (more || quote) ? parseFloat(c.style.getPropertyValue('--story-h')) || 0 : 0);
+    natural = Math.max(natural, c.offsetTop + closed);
+    (cols[c.offsetLeft] = cols[c.offsetLeft] || []).push(c);
+  });
+  Object.keys(cols).forEach(function (k) {
+    var bottom = -Infinity;
+    cols[k].sort(function (a, b) { return a.offsetTop - b.offsetTop; }).forEach(function (c) {
+      var push = Math.max(0, Math.round(bottom + gap - c.offsetTop));
+      c.style.translate = push ? '0 ' + push + 'px' : '';
+      bottom = c.offsetTop + push + c.__h;
+    });
+    needed = Math.max(needed, bottom - natural);
+  });
+  grid.style.paddingBottom = needed > 0 ? Math.ceil(needed) + 'px' : '';
+}
+/* A story closes by itself once its card has scrolled out of view, so stories never pile up */
+var storyWatch = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+  es.forEach(function (e) {
+    if (e.isIntersecting || !e.target.classList.contains('open') || ambOneColumn()) return;
+    var b = e.target.querySelector('.amb-story');
+    if (b) b.click();
+  });
+}) : null;
+function watchStory(card, open) {
+  if (!storyWatch) return;
+  if (open) storyWatch.observe(card); else storyWatch.unobserve(card);
+}
+window.addEventListener('resize', function () {
+  clearTimeout(window.__storyT);
+  window.__storyT = setTimeout(function () {
+    [].forEach.call(document.querySelectorAll('#deck-amb .amb.open, #deck-testimonials .amb.open'), storyHeight);
+    layoutStories();
+  }, 160);
+});
+/* Every card in a row gets the row's tallest head, so closed cards line up */
+function equalizeAmb() {
+  var heads = [].slice.call(document.querySelectorAll('.amb')).filter(function (c) { return c.offsetParent && !c.classList.contains('open'); })
+    .map(function (c) { return c.querySelector('.amb-head'); });
+  heads.forEach(function (h) { h.style.minHeight = ''; });
+  var rows = {};
+  heads.forEach(function (h) { var k = 0; for (var e = h.parentNode; e; e = e.offsetParent) k += e.offsetTop; (rows[k] = rows[k] || []).push(h); });
+  Object.keys(rows).forEach(function (k) {
+    var m = Math.max.apply(null, rows[k].map(function (h) { return h.offsetHeight; }));
+    rows[k].forEach(function (h) { h.style.minHeight = m + 'px'; });
+  });
+}
+document.addEventListener('DOMContentLoaded', equalizeAmb);
+window.addEventListener('load', equalizeAmb);
+if (document.fonts) document.fonts.ready.then(equalizeAmb);
+window.addEventListener('resize', function () { clearTimeout(window.__ambEqT); window.__ambEqT = setTimeout(equalizeAmb, 150); });
+</script>
+<noscript><style>img.amb-pop { transform: none; }</style></noscript>
+<script>
+/* Ambassador headshots: pop once the picture has loaded and scrolled into view (the frame is watched: a scale(0) picture has no size) */
+(function () {
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); e.target.querySelector('img.amb-pop').classList.add('popped'); } });
+  }, { threshold: 0.2 }) : null;
+  [].forEach.call(document.querySelectorAll('img.amb-pop'), function (img) {
+    function ready() { if (io) io.observe(img.parentNode); else img.classList.add('popped'); }
+    if (img.complete) ready(); else { img.addEventListener('load', ready); img.addEventListener('error', ready); }
+  });
+})();
+</script>
+
+{# "What others say" parked 2026-12-12 (Marek: outdated testimonials); remove "false and" to bring it back #}
+{% if false and testimonials %}
 <div class="glow-band">
 <div class="glow-bg" aria-hidden="true"></div>
 <section id="testimonials" class="sponsors-section section">
