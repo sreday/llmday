@@ -126,7 +126,7 @@
           <code>https://{{ site_domain }}/sponsor/?event={{ (f.upcoming[0].folder if f.upcoming else 'any') }}&amp;company=Your+Company&amp;goal=a+talk+and+leads</code>
           Fields: event, company, name, email, goal, budget.{% if f.upcoming %} Event codes:
           {% for e in f.upcoming %}{{ e.folder }} ({{ e.name }}{% if e.date %}, {{ e.date }}{% endif %}){{ ", " if not loop.last else "." }}{% endfor %}{% endif %}
-          Budget values: Under $1K, $1K-5K, $5K-10K, $10K-25K, $25K+.
+          Budget values: $1K-5K, $5K-10K, $10K-25K, $25K+.
         </div>
         <form id="spn-form" action="#enquiry" method="post">
           <div class="spn-grid">
@@ -142,7 +142,7 @@
             <label class="spn-field spn-wide"><span>Budget (USD)</span>
               <select name="budget" id="spn-budget" required>
                 <option value="">Choose a range</option>
-                {% for m in ['Under $1K', '$1K-5K', '$5K-10K', '$10K-25K', '$25K+'] %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+                {% for m in ['$1K-5K', '$5K-10K', '$10K-25K', '$25K+'] %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
               </select></label>
           </div>
           <label class="spn-consent"><input type="checkbox" name="consent" id="spn-consent" value="yes" required><span>I agree to share the information above with the organiser</span></label>
