@@ -221,6 +221,38 @@ def mediakit_inject(page_html):
     return page_html[:at] + block + page_html[at:]
 
 
+def write_llms(base_folder, context, site):
+    """/llms.txt (llmstxt.org; Marek 2026-12-12 "sure ship it"): what the brand is (about.yaml's two sentences), its
+    events with dates and places, the public sponsor page and cfp.ninja. Facts only; read mostly by coding assistants."""
+    dom = context.get("site_domain") or domain_of(context)
+    name = SITE_NAMES.get(dom, str(context.get("brand_name") or ""))
+    out = ["# %s" % name, "", "> %s" % re.sub(r"\s+([,.;:])", r"\1", plain(context.get("home_about") or "")), ""]
+    if dom != "promptengineering.rocks":                 # PEC's talks are not recorded
+        out += ["Every recorded talk has its own page with the video, abstract, speaker and transcript; each event "
+                "page links its talks.", ""]
+    out += ["## About", "- [%s home](%s): upcoming and past events" % (name, site)]
+    if os.path.exists(os.path.join(base_folder, "sponsor", "index.html")) or dom != "promptengineering.rocks":
+        out.append("- [Sponsor %s](%ssponsor/): who attends and how to start a conversation; sponsorships start from "
+                   "\u00a31,000" % (name, site))
+    out.append("- [Speak at our events](https://cfp.ninja/): open calls for papers for Conf42, SREday, LLMday and "
+               "PLATFORMday ([cfp.ninja/llms.txt](https://cfp.ninja/llms.txt))")
+    for n, u in FAMILY.get(dom, []):
+        out.append("- [%s](%s): same team" % (n, u))
+    for key, title in (("events", "Upcoming events"), ("events_past", "Past events")):
+        rows = []
+        for ev in context.get(key) or []:
+            f = ev.get("folder") or folder_of(ev)
+            if not f:
+                continue
+            bits = [b for b in (ev.get("date"), ev.get("venue")) if b]
+            rows.append("- [%s](%s%s/)%s" % (plain(ev.get("name") or f), site, f, (": " + ", ".join(bits)) if bits else ""))
+        if rows:
+            out += ["", "## " + title] + rows
+    with open(os.path.join(base_folder, "llms.txt"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out) + "\n")
+    print("aeo_home: llms.txt written (%d lines)" % len(out))
+
+
 def write_root_files(base_folder, context, home_pages):
     """/sitemap.xml (index), /sitemap-home.xml and /robots.txt. Event sitemaps are listed for the folders of
     home/metadata.yml whose generator writes full addresses (the frozen archives on the old one are left out)."""
@@ -252,4 +284,8 @@ def write_root_files(base_folder, context, home_pages):
         f.write("</sitemapindex>\n")
     with open(os.path.join(base_folder, "robots.txt"), "w", encoding="utf-8") as f:
         f.write("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % site)
+    try:
+        write_llms(base_folder, context, site)
+    except Exception as e:                               # noqa: BLE001
+        warn("llms.txt not written: %s" % e)
     print("aeo_home: sitemap.xml lists %d sitemaps, robots.txt written" % len(maps))
