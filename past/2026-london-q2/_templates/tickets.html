@@ -43,6 +43,14 @@
   .luma-shard a.luma-reg:hover span { transform: translateX(3px); }
   @media (max-width: 760px) { .luma-col { width: 100%; } }
 </style>
+{# Ticket names and prices as text above the frame (AEO, 2026-12-12): what Luma's own answer says at build time, so an
+   assistant that reads no frames can quote them (generate.py _luma_keep); nothing when Luma did not answer #}
+{% if luma_offers %}
+<style>.luma-prices { max-width: 912px; margin: 0 auto 18px; color: #444; font-size: .95rem; line-height: 1.6; }
+  .luma-prices span { display: block; } .luma-prices em { font-style: normal; color: #777; }</style>
+<p class="luma-prices">{% if luma_offers | selectattr('cents') | list | length == 0 %}Free to attend, registration required.{% else %}
+  {% for o in luma_offers %}<span>{{ o.name }}: <strong>{{ o.price }}</strong>{% if o.note %} <em>({{ o.note }})</em>{% endif %}</span>{% endfor %}{% endif %}</p>
+{% endif %}
 <div class="luma-col">
   <div class="luma-glow"></div>
   <div class="luma-shard">

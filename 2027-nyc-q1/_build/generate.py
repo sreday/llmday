@@ -322,6 +322,50 @@ with open('metadata.yml', encoding='utf-8') as f:
 
 
 
+def _luma_keep(j):
+    """AEO (2026-12-12): the Luma answer the build already fetches also carries the ticket names and prices and the
+    venue's address. Kept for the ticket line above the Luma frame (tickets.html) and the event's JSON-LD: tickets on
+    sale now or later (not hidden, not disabled, not past their last day), the Luma page, the full address."""
+    ev = j.get("event") or {}
+    geo = ev.get("geo_address_info") or {}
+    context["luma_place"] = {"url": ("https://luma.com/" + ev["url"]) if ev.get("url") else "",
+                             "full_address": str(geo.get("full_address") or ""), "city": str(geo.get("city") or ""),
+                             "country": str(geo.get("country") or ""), "end_at": str(ev.get("end_at") or "")}
+    _now = datetime.datetime.now(datetime.timezone.utc)
+    _sym = {"GBP": "\u00a3", "USD": "$", "EUR": "\u20ac"}
+    def _when(v):
+        try:
+            return datetime.datetime.fromisoformat(str(v).replace("Z", "+00:00")) if v else None
+        except ValueError:
+            return None
+    _out = []
+    for t in j.get("ticket_types") or []:
+        if t.get("is_hidden") or t.get("is_disabled") or not str(t.get("name") or "").strip():
+            continue
+        _end, _start = _when(t.get("valid_end_at")), _when(t.get("valid_start_at"))
+        if _end and _end < _now:
+            continue
+        _cents = t.get("cents")
+        if _cents is None and t.get("type") != "free":
+            continue
+        _cents, _cur = int(_cents or 0), str(t.get("currency") or "").upper()
+        _amt = ("%d" % (_cents // 100) if _cents % 100 == 0 else "%.2f" % (_cents / 100.0))
+        _amt = "{:,}".format(int(_amt)) if _amt.isdigit() else _amt
+        _price = "Free" if _cents == 0 else (_sym[_cur] + _amt if _cur in _sym else "%s %s" % (_amt, _cur))
+        _note = ""
+        try:                                       # dates in the event's own timezone (an early bird ends at 23:59 local)
+            _tz = datetime.datetime.fromisoformat(str(context.get("start_time") or "")).tzinfo
+        except ValueError:
+            _tz = None
+        if _start and _start > _now:
+            _note = "from %s" % (_start.astimezone(_tz) if _tz else _start).strftime("%B %-d, %Y")
+        elif _end:
+            _note = "until %s" % (_end.astimezone(_tz) if _tz else _end).strftime("%B %-d, %Y")
+        _out.append({"name": str(t["name"]).strip(), "cents": _cents, "currency": _cur, "price": _price, "note": _note,
+                     "valid_from": str(t.get("valid_start_at") or ""), "valid_through": str(t.get("valid_end_at") or "")})
+    context["luma_offers"] = _out
+
+
 def luma_is_free(evt_id):
     """Luma's own answer, free or paid - only an EXPLICIT one counts (Marek 2026-10-09: the CI build got a page without
     "is_free" from Luma, read it as paid and put PLAT60 on free PLATFORMday Austin). The JSON event API first, then the
@@ -338,8 +382,10 @@ def luma_is_free(evt_id):
             continue
         _m = re.search(r'"is_free"\s*:\s*(true|false)', body)
         try:                                       # ticket types on sale: the embed grows by one row each (luma_fit in tickets.html)
-            context["luma_tickets"] = len([t for t in json.loads(body).get("ticket_types") or []
+            _lj = json.loads(body)
+            context["luma_tickets"] = len([t for t in _lj.get("ticket_types") or []
                                            if not t.get("is_hidden") and not t.get("is_disabled")])
+            _luma_keep(_lj)
         except Exception:                          # noqa: BLE001 - the embed page, not the JSON API: no count, default heights
             pass
         if _m:
@@ -380,6 +426,8 @@ def cfp_is_open(url, event_state):
         ev = data.get('data', data) if isinstance(data, dict) else {}
         status = str(ev.get('cfp_status') or '').lower()
         close_at = str(ev.get('cfp_close_at') or '')
+        context['cfp_close_at'] = close_at                 # the dated call-for-papers line on the event page (AEO, 2026-12-12)
+        context['cfp_known'] = True
         closed = status in ('closed', 'reviewing', 'complete')
         if status == 'open' and close_at:
             try:
@@ -393,6 +441,7 @@ def cfp_is_open(url, event_state):
         return not closed
     except Exception as e:
         print("WARN: could not check cfp.ninja status for %s (%s); keeping the CFP pill" % (slug, e))
+        context['cfp_known'] = getattr(e, 'code', None) != 404   # cfp.ninja does not know it yet: no call-for-papers line
         return True
 
 
@@ -1279,6 +1328,29 @@ COMPANY_DISPLAY_NAMES = {
 def _normalize_company_name(raw):
     return COMPANY_DISPLAY_NAMES.get(raw.strip().lower(), raw.strip())
 
+def sponsor_name(s):
+    """A sponsor's name for its logo's alt text: metadata name, else the logo file's name ("cast_ai.png" -> "CAST AI")."""
+    s = s or {}
+    if str(s.get('name') or '').strip():
+        return str(s['name']).strip()
+    _stem = re.sub(r'\.[a-z0-9]+$', '', str(s.get('logo') or '').strip().lower())
+    if _stem in _SPONSOR_NAMES:
+        return _SPONSOR_NAMES[_stem]
+    return _normalize_company_name(re.sub(r'[-_]+', ' ', _stem).title()) if _stem else ''
+_SPONSOR_NAMES = {   # logo files whose name is not the company's own spelling
+    'cockroachlabs': 'Cockroach Labs', 'grafanalabs': 'Grafana Labs', 'houseofai': 'House of AI', 'incidentfox': 'IncidentFox',
+    'aifrontiers': 'AI Frontiers', 'aigeeks': 'AI Geeks', 'gdg_london': 'GDG London', 'gdg-london': 'GDG London',
+    'gdg_warsaw': 'GDG Warsaw', 'microsoftazure': 'Microsoft Azure', 'gitnation': 'GitNation', 'newrelic': 'New Relic',
+    'freecodecamp-london': 'freeCodeCamp London', 'jug-amsterdam': 'JUG Amsterdam', 'kube_careers': 'Kube Careers',
+    'kube_events': 'Kube Events', 'kube-events': 'Kube Events', 'dev_events': 'dev.events', 'devevents': 'dev.events',
+    'devit_black': 'DevIT', 'devit-usa': 'DevIT', 'iacconf': 'IaCConf', 'pec': 'Prompt Engineering Conference',
+    'netdata': 'Netdata', 'neubird': 'NeuBird', 'stackgen': 'StackGen', 'runwhen': 'RunWhen', 'nofire': 'NoFire',
+    'hcltech': 'HCLTech',
+    'oxfordknight': 'Oxford Knight', 'riversafe': 'RiverSafe', 'starterai': 'StarterAI', 'cubixai': 'CubixAI',
+    'hockeystick': 'Hockeystick', 'reliaburger': 'Reliaburger',
+}
+env.filters["sponsor_name"] = sponsor_name
+
 print(DIVIDER)
 print("Generating sponsorship.html")
 
@@ -1729,6 +1801,122 @@ print("Done: sponsorship.html")
 
 # MAIN PAGES (rendered after sponsorship so timeline_events is available)
 context["timeline_events"] = _timeline_events
+
+# ── ANSWER ENGINES (AEO, Marek 2026-12-12) ───────────────────────────────────
+# What search engines and AI assistants read in the raw HTML (they run no JavaScript): the page's own <title> and
+# description, the event as schema.org JSON-LD, a dated call-for-papers line, the sponsorship floor and, once the
+# event is over, a plain "took place on" sentence. Same code in the SREday, LLMday, PLATFORMday and PEC repos.
+import html as _aeo_html                                    # "html" itself is reused as a page variable below
+def _aeo_text(v):
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', _aeo_html.unescape(str(v or '')))).strip()
+_aeo_folder = _os.path.basename(_os.getcwd())
+_aeo_site = 'https://%s/' % context.get('brand_domain', '')
+_aeo_url = _aeo_site + _aeo_folder + '/'
+_aeo_name = context['onboarding_event']['event_name']
+_aeo_after = context.get('event_state') == 'after'
+_aeo_venue = '' if context.get('venue_tbc') else str(context['onboarding_event'].get('venue_name') or '')
+_aeo_city = str(context.get('city_name') or context['onboarding_event'].get('city') or '')
+_aeo_where = ('%s, %s' % (_aeo_venue, _aeo_city)) if _aeo_venue and _aeo_city and _aeo_city not in _aeo_venue else (_aeo_venue or str(context.get('location_string') or ''))
+_aeo_days = max(1, int(context.get('days') or 1))
+_aeo_what = str(context.get('brand_description') or '').strip().rstrip('.')
+_aeo_what = ('conference' + _aeo_what[len('Conference'):]) if _aeo_what.lower().startswith('conference ') else 'conference'
+_aeo_kind = '%s in-person %s' % ({1: 'one-day', 2: 'two-day', 3: 'three-day'}.get(_aeo_days, '%d-day' % _aeo_days), _aeo_what)
+context['page_title'] = '%s - %s - %s' % (_aeo_name, context.get('date_string', ''), context.get('location_string', ''))
+if _aeo_after:
+    context['page_description'] = '%s, a %s, took place on %s at %s. Talks, speakers%s.' % (
+        _aeo_name, _aeo_kind, context.get('date_string', ''), _aeo_where, ' and videos' if context.get('youtube_playlist') else '')
+    context['took_place_line'] = '%s took place on %s at %s.' % (_aeo_name, context.get('date_string', ''), _aeo_where)
+else:
+    context['page_description'] = '%s: a %s. %s at %s.' % (_aeo_name, _aeo_kind, context.get('date_string', ''), _aeo_where)
+# call for papers: upcoming events whose cfp.ninja call is open, with its closing date (never on sponsorship pages)
+_aeo_cfp = str(context.get('cfp_url') or '').strip()
+context['cfp_line_url'] = ''
+if not _aeo_after and context.get('cfp_open') and context.get('cfp_known', True) and cfp_ninja_slug(_aeo_cfp):
+    context['cfp_line_url'] = _aeo_cfp
+    try:
+        _aeo_close = datetime.datetime.fromisoformat(str(context.get('cfp_close_at') or '').replace('Z', '+00:00'))
+        context['cfp_line_date'] = _aeo_close.strftime('%B %-d, %Y')
+    except ValueError:
+        context['cfp_line_date'] = ''
+# the sponsorship floor, on brands that have the public /sponsor/ page (home/_templates/sponsor.html)
+_aeo_year = (re.search(r'\b(20\d\d)\b', _aeo_folder) or re.search(r'(20\d\d)', str(context.get('date_string', '')))).group(1)
+context['sponsor_hint'] = ''
+if not _aeo_after and _os.path.exists('../home/_templates/sponsor.html'):
+    context['sponsor_hint'] = 'Sponsorships at %s %s %s start from \u00a31,000' % (context.get('brand_name', ''), _aeo_city, _aeo_year)
+    context['sponsor_hint_url'] = '/sponsor/?event=' + _aeo_folder
+# the organiser line in every footer (5.3): the team's other brands, never PEC on the three sister sites
+_AEO_FAMILY = {
+    'sreday.com': [('LLMday', 'https://llmday.com/'), ('PLATFORMday', 'https://platformday.com/'), ('Conf42', 'https://www.conf42.com/')],
+    'llmday.com': [('SREday', 'https://sreday.com/'), ('PLATFORMday', 'https://platformday.com/'), ('Conf42', 'https://www.conf42.com/')],
+    'platformday.com': [('SREday', 'https://sreday.com/'), ('LLMday', 'https://llmday.com/'), ('Conf42', 'https://www.conf42.com/')],
+    'promptengineering.rocks': [('LLMday', 'https://llmday.com/'), ('Conf42', 'https://www.conf42.com/')],
+}
+_aeo_fam = ['<a href="%s">%s</a>' % (u, n) for n, u in _AEO_FAMILY.get(context.get('brand_domain', ''), [])]
+context['family_line'] = ('%s is organised by the team behind %s.' % (
+    _aeo_html.escape(str(context.get('brand_name', ''))), ', '.join(_aeo_fam[:-1]) + ' and ' + _aeo_fam[-1] if len(_aeo_fam) > 1 else ''.join(_aeo_fam))) if _aeo_fam else ''
+# schema.org Event (P12): name, dates, place, organiser, performers from talks.csv, the Luma page as the offer
+def _aeo_people():
+    _seen, _out = set(), []
+    for _t in _talk_pages:
+        _names = [n.strip() for n in re.split(r'\s*&\s*|\s*,\s*|\s+and\s+', str(_t.get('name') or '')) if n.strip()]
+        _orgs = [o.strip() for o in re.split(r'\s*&\s*', str(_t.get('organization') or '')) if o.strip()]
+        for _i, _n in enumerate(_names):
+            if _n.lower() in _seen:
+                continue
+            _seen.add(_n.lower())
+            _p = {'@type': 'Person', 'name': _n}
+            _o = _orgs[_i] if len(_orgs) == len(_names) else (_orgs[0] if len(_orgs) == 1 else '')
+            if _o:
+                _p['worksFor'] = {'@type': 'Organization', 'name': _o}
+            _li = _t.get('linkedin2' if _i == 1 else 'linkedin') if _i < 2 else ''
+            if _li and str(_li).startswith('http'):
+                _p['sameAs'] = str(_li)
+            _out.append(_p)
+    return _out
+_aeo_lp = context.get('luma_place') or {}
+_aeo_ld = {
+    '@context': 'https://schema.org', '@type': 'Event', '@id': _aeo_url + '#event', 'name': _aeo_name,
+    'url': _aeo_url, 'eventStatus': 'https://schema.org/EventScheduled',
+    'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode', 'inLanguage': 'en',
+    'startDate': str(context.get('start_time') or ''),
+}
+try:
+    _aeo_start = datetime.datetime.fromisoformat(str(context.get('start_time') or ''))
+    _aeo_end = None
+    if _aeo_lp.get('end_at'):
+        _aeo_end = datetime.datetime.fromisoformat(_aeo_lp['end_at'].replace('Z', '+00:00'))
+        _aeo_end = _aeo_end.astimezone(_aeo_start.tzinfo) if _aeo_start.tzinfo else _aeo_end
+        if _aeo_end.date() != _aeo_start.date() + datetime.timedelta(days=_aeo_days - 1):
+            _aeo_end = None                                     # Luma disagrees with the site about the day: the site wins
+    _aeo_ld['endDate'] = _aeo_end.isoformat() if _aeo_end else (_aeo_start.date() + datetime.timedelta(days=_aeo_days - 1)).isoformat()
+except ValueError:
+    pass
+if _aeo_text(context.get('about_blurb')):
+    _aeo_ld['description'] = _aeo_text(context.get('about_blurb'))
+if context.get('og_image_url'):
+    _aeo_ld['image'] = str(context['og_image_url'])
+_aeo_addr = {'@type': 'PostalAddress', 'addressLocality': _aeo_city}
+_aeo_street = _aeo_lp.get('full_address') or ('' if context.get('venue_tbc') else str(context['onboarding_event'].get('venue_address') or ''))
+if _aeo_street:
+    _aeo_addr['streetAddress'] = _aeo_street
+_aeo_country = _aeo_lp.get('country') or str(context.get('location_string') or '').split(',')[-1].strip()
+if _aeo_country and _aeo_country != _aeo_city:
+    _aeo_addr['addressCountry'] = _aeo_country
+_aeo_ld['location'] = {'@type': 'Place', 'name': _aeo_venue or _aeo_city, 'address': _aeo_addr}
+_aeo_ld['organizer'] = {'@type': 'Organization', 'name': context.get('brand_name', ''), 'url': _aeo_site}
+_aeo_perf = _aeo_people()
+if _aeo_perf:
+    _aeo_ld['performer'] = _aeo_perf
+if context.get('luma_evt') and not _aeo_after:
+    _aeo_offer_url = _aeo_lp.get('url') or 'https://lu.ma/event/%s' % context['luma_evt']
+    _aeo_offers = [dict({'@type': 'Offer', 'name': _o['name'], 'price': '%.2f' % (_o['cents'] / 100.0), 'priceCurrency': _o['currency'],
+                         'url': _aeo_offer_url, 'availability': 'https://schema.org/InStock'},
+                        **({'validFrom': _o['valid_from']} if _o['valid_from'] else {}))
+                   for _o in context.get('luma_offers') or [] if _o['currency'] or not _o['cents']]
+    _aeo_ld['offers'] = _aeo_offers or {'@type': 'Offer', 'url': _aeo_offer_url, 'availability': 'https://schema.org/InStock'}
+context['event_jsonld'] = json.dumps(_aeo_ld, ensure_ascii=False, indent=1).replace('</', '<\\/')
+print("AEO: title %r, %d performers, %d offers, CFP line %s, sponsor hint %s" % (
+    context['page_title'], len(_aeo_perf), len(context.get('luma_offers') or []), 'yes' if context['cfp_line_url'] else 'no', 'yes' if context['sponsor_hint'] else 'no'))
 print(DIVIDER)
 # Venue refresh (2026-09-28): the Google Maps embed opens VENUE_MAP_ZOOM_OUT levels further out, so it shows where
 # the venue sits in the city instead of just its street; the section gets the venue-v2 class (bento photos + rounded
@@ -1751,7 +1939,7 @@ for page in pages:
     with open(BASE_FOLDER + "/" + page, "w", encoding="utf-8") as f:
         print("Writing out", page)
         template = env.get_template(page)
-        html = template.render(page=page, **context)
+        html = template.render(page=page, page_jsonld=context.get('event_jsonld', ''), **context)
         f.write(venue_refresh(html) if page == "index.html" else html)
         if page != "index.html":
             SITEMAP_URLS.append((page.replace(".html",""), 0.75))
@@ -2783,11 +2971,20 @@ def _slides_set(t):
         t['slides_url'] = 'slides/' + t['short_url'] + '.pdf'
         t['slides_name'] = re.sub(r'[\/:*?"<>|]+', ' ', '%s - %s.pdf' % (str(t.get('name') or '').strip(), context['onboarding_event']['event_name']))
 _th_by_talk = {_x['_id']: _x['thumb'] for _x in context['teaser_talks']}
+def _aeo_talk(t):                                           # AEO: the talk page's own title, description and fact line
+    _tt = _aeo_text(t.get('title_display') or t.get('title'))
+    if _tt.lower().startswith('keynote:'):
+        _tt = _tt[len('keynote:'):].strip()
+    _who, _org = _aeo_text(t.get('name')), _aeo_text(t.get('organization'))
+    _line = '%s%s at %s, %s, %s.' % ('Talk by ' + _who if _who else 'A talk', ' (%s)' % _org if _org else '',
+                                    _aeo_name, context.get('date_string', ''), _aeo_city)
+    return {'page_title': '%s: %s | %s' % (_who, _tt, _aeo_name) if _who else '%s | %s' % (_tt, _aeo_name),
+            'page_description': _og_talk_desc(t) or _line, 'talk_line': _line, 'page_jsonld': ''}
 for talk in _talk_pages:
     _slides_set(talk)
-    _ctx = context
+    _ctx = dict(context, **_aeo_talk(talk))
     if id(talk) in _th_by_talk:
-        _ctx = dict(context, og_type='article', og_title=_og_talk_title(talk), og_description=_og_talk_desc(talk), og_image_url='https://%s/%s/teasers/%s' % (context['brand_domain'], _os.path.basename(_os.getcwd()),
+        _ctx = dict(_ctx, og_type='article', og_title=_og_talk_title(talk), og_description=_og_talk_desc(talk), og_image_url='https://%s/%s/teasers/%s' % (context['brand_domain'], _os.path.basename(_os.getcwd()),
                                                                         _og_parse.quote(_th_by_talk[id(talk)])))
     with open(BASE_FOLDER + "/" + talk.get("short_url").replace(".html","")  + ".html", "w", encoding="utf-8") as f:
         f.write(env.get_template("talk.html").render(talk=talk, **_ctx))
@@ -2838,7 +3035,8 @@ _live.build(context, env, BASE_FOLDER)
 # SITEMAP
 print(DIVIDER)
 print("Generating sitemap.xml with %d items" % len(SITEMAP_URLS))
-now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=datetime.timezone.utc).isoformat()
+# every address = site + event folder + page (the event page itself first); no "last changed" stamp: a build time
+# that is new every day tells a crawler nothing (AEO, 2026-12-12). The root /sitemap.xml lists this file.
 with open(BASE_FOLDER + "/sitemap.xml", "w", encoding="utf-8") as f:
     template = env.get_template("sitemap.xml")
-    f.write(template.render(urls=SITEMAP_URLS, now=now, **context))
+    f.write(template.render(urls=SITEMAP_URLS, sm_base=_aeo_url, **context))

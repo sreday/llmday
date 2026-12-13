@@ -20,6 +20,10 @@
     .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
   }
   /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  .talk-line { color: #555; font-size: .95rem; max-width: 760px; margin-left: auto; margin-right: auto; }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
   .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
 </style>
 
@@ -27,11 +31,12 @@
   <div class="spk-aurora" aria-hidden="true"></div>
   <div class="container">
     <h1 class="section-heading text-center mb-3">{% if talk.pill %}<span class="kn-pill">{{ talk.pill }}</span>{{ talk.title_display }}{% else %}{{ talk.title }}{% endif %}</h1>
+    {% if talk_line %}<p class="talk-line text-center mb-4">{{ talk_line }}</p>{% endif %}
     <div class="row">
 
       <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
         <div class="card talk-speaker">
-          <div class="spk-pic">{% if talk.photo_url %}<img src="{{ talk.photo_url }}" class="card-img-top rounded-0" alt="">{% endif %}{% if talk.linkedin %}<a class="spk-li{% if talk.linkedin2 %} spk-li-left{% endif %}" target="_blank" rel="noopener" href="{{ talk.linkedin }}" aria-label="{{ talk.name }} on LinkedIn"><i class="fab fa-linkedin-in"></i></a>{% endif %}{% if talk.linkedin2 %}<a class="spk-li" target="_blank" rel="noopener" href="{{ talk.linkedin2 }}" aria-label="{{ talk.name }} on LinkedIn"><i class="fab fa-linkedin-in"></i></a>{% endif %}</div>
+          <div class="spk-pic">{% if talk.photo_url %}<img src="{{ talk.photo_url }}" class="card-img-top rounded-0" alt="{{ talk.name }}">{% endif %}{% if talk.linkedin %}<a class="spk-li{% if talk.linkedin2 %} spk-li-left{% endif %}" target="_blank" rel="noopener" href="{{ talk.linkedin }}" aria-label="{{ talk.name }} on LinkedIn"><i class="fab fa-linkedin-in"></i></a>{% endif %}{% if talk.linkedin2 %}<a class="spk-li" target="_blank" rel="noopener" href="{{ talk.linkedin2 }}" aria-label="{{ talk.name }} on LinkedIn"><i class="fab fa-linkedin-in"></i></a>{% endif %}</div>
           <div class="card-body">
             <h5 class="card-title mb-2">{{ talk.name }}</h5>
             <div class="card-text mb-3">
@@ -90,6 +95,7 @@
                     <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
                   </button>
                 </div>
+                {% if not talk.video_waiting %}<a class="talk-yt-link" href="https://youtu.be/{{ talk.youtube_embed_url.split('/')[-1] }}" target="_blank" rel="noopener">Watch on YouTube</a>{% endif %}
               </div>
               {% endif %}
 
@@ -115,7 +121,7 @@
     <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
     <div class="row logos justify-content-center">
       {% for sponsor in sponsors %}
-      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="{{sponsor.url}}" target="_blank"><img src="../sponsors/{{ sponsor.logo }}" style="--trim:{{ sponsor.logo|logo_trim }}%" alt=""></a></div>
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="{{sponsor.url}}" target="_blank"><img src="../sponsors/{{ sponsor.logo }}" style="--trim:{{ sponsor.logo|logo_trim }}%" alt="{{ sponsor | sponsor_name }}"></a></div>
       {% endfor %}
     </div><!--//row-->
     <div class="sponsors-cta text-center pt-5">{% include '_lead_form.html' %}</div>

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<title>{{ brand_name }} - {{ location_string }}, {{ date_string }}</title>
+	<title>{{ page_title or (brand_name ~ ' - ' ~ location_string ~ ', ' ~ date_string) }}</title>
 
 	<!-- Meta -->
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="description" content="{{ brand_name }} conference">
+	<meta name="description" content="{{ page_description or (brand_name ~ ' conference') }}">
 
 	<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 	<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
@@ -46,6 +46,7 @@
 	twq('config','{{ brand_twt_pixel }}');
 	</script>
 	<!-- End Twitter conversion tracking base code -->
+	{% if page_jsonld %}<script type="application/ld+json">{{ page_jsonld | safe }}</script>{% endif %}
 	{% block head_extra %}{% endblock %}
 </head>
 
@@ -300,6 +301,11 @@
             <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
             <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="{{ youtube_url }}"><i class="fab fa-youtube fa-fw"></i></a></li>
         </ul>
+        {# AEO (2026-12-12): the organiser line linking the family, and where to submit a talk - never on the sponsorship page #}
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 600; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #fff; opacity: .75; text-decoration: none; }</style>
+        {% if family_line %}<p class="footer-family mb-2">{{ family_line | safe }}</p>{% endif %}
+        {% if page != 'sponsorship.html' %}<p class="footer-family mb-4">Speak at our events: <a href="https://cfp.ninja/">cfp.ninja</a></p>{% endif %}
         <div class="py-4 text-center">
             <img src="assets/images/llama-gif.gif" alt="LLMday Llama" style="height:400px;">
         </div>

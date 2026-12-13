@@ -15,7 +15,8 @@ For every static/**/*.html with an og:image it:
   3. rewrites the page's Open Graph / Twitter tags as one block right after <title> (some crawlers read only the start
      of the page): og:title, og:description, og:type, og:url, og:site_name, og:locale, og:image (+ secure_url, type,
      width, height, alt), twitter:card summary_large_image, twitter:site/creator, twitter:title, twitter:description,
-     twitter:image (+ alt). Titles and descriptions come from the page's own tags; nothing else in the page changes.
+     twitter:image (+ alt). Titles and descriptions come from the page's own tags; nothing else in the page changes;
+  4. puts a <link rel="canonical"> on every indexable page (bare domain, the og:url form of the address).
 
 Content-addressed cache: .cache/og/<key>.jpg (key = this script + the source bytes), kept between CI runs with the
 rest of .cache; --prune drops entries unused for 14 days. Never fails the build: problems are printed as WARN.
@@ -50,6 +51,8 @@ with open(__file__, "rb") as _f:
 
 META_RE = re.compile(r'[ \t]*<meta\b[^>]*\b(?:property|name)\s*=\s*"(?:og:|twitter:|image\b)[^"]*"[^>]*>[ \t]*\n?', re.I)
 TITLE_RE = re.compile(r'<title>.*?</title>[ \t]*\n?', re.I | re.S)
+CANON_RE = re.compile(r'[ \t]*<link\b[^>]*\brel\s*=\s*"canonical"[^>]*>[ \t]*\n?', re.I)
+NOINDEX_RE = re.compile(r'<meta\b[^>]*name\s*=\s*"robots"[^>]*content\s*=\s*"[^"]*noindex', re.I)
 
 
 def attr(tag, name):
@@ -289,7 +292,32 @@ def main():
             f.write(new_head + txt[end:])
         heads[p] = (new_head + txt[end:], len(new_head))
         fixed += 1
-    print("og_images: %d pages, %d preview pictures, %d fell back, %d without a picture" % (fixed, previews, fell_back, missing))
+    # canonical address on every page (AEO, 2026-12-12): the bare domain, folder pages without index.html, talk pages
+    # without .html - the same address as og:url and the sitemaps. A redirect stub names its target; noindex pages none.
+    canon = 0
+    for p, (txt, end) in list(heads.items()):
+        head = txt[:end]
+        if NOINDEX_RE.search(head) and not redirects.get(p):
+            continue
+        host = site_host
+        m = re.search(r'<meta property="og:url" content="https://([^/"]+)/', head)
+        if m and m.group(1).removeprefix("www.") in SITE_NAMES:
+            host = m.group(1).removeprefix("www.")
+        if not host:
+            continue
+        link = '\t<link rel="canonical" href="%s">\n' % esc(page_url(root, redirects.get(p) or p, host))
+        new_head = CANON_RE.sub("", head)
+        m = TITLE_RE.search(new_head)
+        if m:
+            new_head = new_head[: m.end()] + link + new_head[m.end():]
+        else:
+            new_head = re.sub(r"(<head[^>]*>\s*)", lambda x: x.group(1) + link, new_head, count=1, flags=re.I)
+            if link not in new_head:                            # no <head> tag at all (a bare redirect stub)
+                new_head = link + new_head
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(new_head + txt[end:])
+        canon += 1
+    print("og_images: %d pages, %d preview pictures, %d fell back, %d without a picture, %d canonical" % (fixed, previews, fell_back, missing, canon))
 
 
 if __name__ == "__main__":

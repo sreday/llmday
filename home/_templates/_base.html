@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"> 
 <head>
-	<title>LLMday - Large Language Models, Agents & AI Systems conferences</title>
+	{% set _page_titles = {'mediakit.html': 'Media kit: logos, colours and artwork | LLMday', 'sponsor.html': 'Sponsor LLMday: who attends, how it works, how to start | LLMday', 'host.html': 'Host LLMday at your office | LLMday', 'ambassadorship.html': 'Become an ambassador | LLMday'} %}
+	<title>{{ page_title or _page_titles.get(page) or 'LLMday - Large Language Models, Agents & AI Systems conferences' }}</title>
 	
 	<!-- Meta -->
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="description" content="Flagship conference on Large Language Models, Agents &amp; AI Systems">
+	{% if page != 'mediakit.html' %}<meta name="description" content="{{ page_description or home_description or 'Conference on Large Language Models, Agents & AI Systems' }}">{% endif %}
 
 	<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 	<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
@@ -28,13 +29,13 @@
 
     <meta name="image" property="og:image" content="https://llmday.com/photos/{{ hero_pictures[0].split('/')[-1] }}">
     <meta property="og:type" content="article"/>
-    <meta property="og:title" content="LLMday - London, San Francisco, New York, Tokyo, Amsterdam"/>
+    <meta property="og:title" content="LLMday{% if share_cities %} - {{ share_cities }}{% endif %}"/>
     <meta property="og:description" content="Conference on Large Language Models, Agents &amp; AI Systems. Probably the most awesome LLM conference!"/>
 
 	<meta name="twitter:card" content="summary_large_image">
 	<meta name="twitter:site" content="@llmday_com">
 	<meta name="twitter:creator" content="@llmday_com">
-    <meta name="twitter:title" content="LLMday - London, San Francisco, New York, Tokyo, Amsterdam"/>
+    <meta name="twitter:title" content="LLMday{% if share_cities %} - {{ share_cities }}{% endif %}"/>
     <meta name="twitter:description" content="Conference on Large Language Models, Agents &amp; AI Systems. Probably the most awesome LLM conference!"/>
     <meta name="twitter:image" content="https://llmday.com/photos/{{ hero_pictures[0].split('/')[-1] }}">
 
@@ -178,6 +179,7 @@ section[id] {
 		</div><!--//branding-->
 	</header><!--//header-->
 	
+	{% if page != 'sponsor.html' %}{# the sponsor page shows no hero: its CFP button must not reach a sponsorship page (AEO 2026-12-12) #}
 	<div id="home" class="hero-block" style="height:auto;min-height:620px;padding-bottom:60px;">
 		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
 			<div class="carousel-inner">
@@ -207,7 +209,7 @@ section[id] {
 			</div><!--//hero-text-block-->
 		</div><!--//container-->
 
-	</div><!--//hero-block-->
+	</div><!--//hero-block-->{% endif %}
 	
 	{% if not noindex %}<div class="stats-block theme-bg-primary text-white py-4 text-center">
 		<div class="container">
@@ -258,6 +260,11 @@ section[id] {
             <li class="list-inline-item me-3"><a href="{{ mailto }}"><i class="fas fa-envelope fa-fw"></i></a></li>
             <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="{{ youtube_url }}"><i class="fab fa-youtube fa-fw"></i></a></li>
         </ul>
+        {# AEO (2026-12-12): the organiser line linking the family, and where to submit a talk - never on the sponsor page #}
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 600; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #fff; opacity: .75; text-decoration: none; }</style>
+        {% if family_line %}<p class="footer-family mb-2">{{ family_line | safe }}</p>{% endif %}
+        {% if page != 'sponsor.html' %}<p class="footer-family mb-3">Speak at our events: <a href="https://cfp.ninja/">cfp.ninja</a></p>{% endif %}
         <div class="small mb-3" style="opacity:.85"><a href="./assets/tnc.pdf" target="_blank" style="color:inherit">Terms &amp; Conditions</a> &middot; <a href="./assets/privacy.pdf" target="_blank" style="color:inherit">Privacy Policy</a></div>
 
         <div class="py-4 text-center">

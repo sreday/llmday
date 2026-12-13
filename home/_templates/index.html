@@ -5,6 +5,15 @@
 <script>document.documentElement.classList.add('splash-js')</script>
 <div class="glow-band">
 <div class="glow-bg" aria-hidden="true"></div>
+{# AEO (2026-12-12): what the brand is, in one visible paragraph (about.yaml blurb, the same text as on the event pages) #}
+{% if home_about %}
+<section class="home-about-section">
+  <div class="container"><p class="home-about">{{ home_about | safe }}</p></div>
+</section>
+<style>.home-about-section { position: relative; z-index: 1; padding: 2.75rem 0 0; }
+  .home-about { max-width: 780px; margin: 0 auto; text-align: center; font-size: 1.05rem; line-height: 1.7; color: #333; }
+  @media (max-width: 575.98px) { .home-about { font-size: .98rem; text-align: left; } }</style>
+{% endif %}
 {% if events or meetups %}
 <section id="events" class="sponsors-section section theme-bg-light text-white">
   <div class="container">
@@ -22,7 +31,7 @@
           <div class="card-body">
             <h5 class="card-title mb-2">{{ event.name }}</h5>
             <div class="card-text mb-3">
-              <div class="meta">{{ event.date }}</div>
+              <div class="meta">{{ event.date }}{% if event.date and event.venue %} · {% endif %}{{ event.venue }}</div>
             </div>
             {% if event.url %}
             <a href="{{ event.url }}" class="event-read-more-btn">Explore</a>
@@ -361,7 +370,7 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
           <div class="card-body">
             <h5 class="card-title mb-2">{{ event.name }}</h5>
             <div class="card-text mb-3">
-              <div class="meta">{{ event.date }}</div>
+              <div class="meta">{{ event.date }}{% if event.date and event.venue %} · {% endif %}{{ event.venue }}</div>
             </div>
             {% if event.url %}
             <a href="{{ event.url }}" class="event-read-more-btn">Explore</a>
@@ -718,10 +727,10 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
         <div class="sponsor-carousel-wrap" style="background:#fff;border-radius:999px;box-shadow:0 4px 20px rgba(0,0,0,.07);padding:28px 0;margin:1.95rem auto 1.5rem;overflow:hidden;width:100%;">
           <div class="sponsor-carousel-track">
             {% for logo in sponsor_logos %}
-            <div class="sponsor-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo.split('.')[0] }}" decoding="async"></div>
+            <div class="sponsor-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo | logo_name }}" decoding="async"></div>
             {% endfor %}
             {% for logo in sponsor_logos %}
-            <div class="sponsor-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo.split('.')[0] }}" decoding="async"></div>
+            <div class="sponsor-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo | logo_name }}" decoding="async"></div>
             {% endfor %}
           </div>
         </div>
@@ -834,10 +843,10 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
         <div class="partner-carousel-wrap" style="background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);border-radius:999px;box-shadow:inset 0 1px 0 #fff,0 12px 32px -10px rgba(var(--glow-accent-rgb),.25);padding:28px 0;margin:1.95rem auto 1.5rem;overflow:hidden;width:100%;">
           <div class="partner-carousel-track">
             {% for logo in partner_logos %}
-            <div class="partner-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo.split('.')[0] }}" decoding="async"></div>
+            <div class="partner-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo | logo_name }}" decoding="async"></div>
             {% endfor %}
             {% for logo in partner_logos %}
-            <div class="partner-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo.split('.')[0] }}" decoding="async"></div>
+            <div class="partner-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo | logo_name }}" decoding="async"></div>
             {% endfor %}
           </div>
         </div>
