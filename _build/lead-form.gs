@@ -15,6 +15,8 @@
  *   Re-deploy after editing: Deploy -> Manage deployments -> edit -> new version (the URL stays the same).
  *
  * The same deployment serves all three brands: the form sends `brand` and BRANDS picks inbox + alias.
+ * Conf42 (conf42.com/sponsor, 2026-12-13) shares it too, kept apart from the in-person brands: its own inbox, its own
+ * booking link, and its form sends only the conference "Conf42" (no brand or region picker).
  */
 
 var BRANDS = {
@@ -22,10 +24,11 @@ var BRANDS = {
   sreday: { inbox: 'hello@sreday.com', from: 'mark@sreday.com', site: 'sreday.com' },
   platformday: { inbox: 'hello@platformday.com', from: 'mark@platformday.com', site: 'platformday.com' },
   // PEC shares this deployment; no mark@promptengineering.rocks alias exists, so it sends from the LLMday alias
-  pec:         { inbox: 'hello@promptengineering.rocks', from: 'mark@llmday.com', site: 'promptengineering.rocks' }
+  pec:         { inbox: 'hello@promptengineering.rocks', from: 'mark@llmday.com', site: 'promptengineering.rocks' },
+  conf42:      { inbox: 'mark@conf42.com', from: 'mark@conf42.com', site: 'conf42.com', calendly: 'https://calendly.com/sreday/sponsor-conf42' }
 };
 var ALLOWED_INTERESTS = ['Sponsor', 'Host', 'Partner'];
-var ALLOWED_BRANDS = ['LLMday', 'SREday', 'PLATFORMday', 'Prompt Engineering Conference'];
+var ALLOWED_BRANDS = ['LLMday', 'SREday', 'PLATFORMday', 'Prompt Engineering Conference', 'Conf42'];
 var ALLOWED_REGIONS = ['US', 'UK', 'EU', 'ASIA', 'Middle East & Africa', 'LATAM'];
 var ALLOWED_BUDGETS = ['No budget', 'Under $1K', '$1K-5K', '$5K-10K', '$10K-25K', '$25K+',
                        '$10K+'];   // $10K+ = the old top chip, still accepted from pages opened before the split
@@ -56,6 +59,10 @@ function doPost(e) {
   var email = clean(data.email, 254).toLowerCase();
   var interests = pick(data.interests, ALLOWED_INTERESTS);
   var brands = pick(data.brands, ALLOWED_BRANDS);
+  // Conf42 stays separate: its form is only ever about Conf42, and no other form can add it
+  if (brandKey === 'conf42') brands = ['Conf42'];
+  else brands = brands.filter(function (b) { return b !== 'Conf42'; });
+  var calendly = brand.calendly || CALENDLY_URL;
   var regions = pick(data.regions, ALLOWED_REGIONS);
   var budget = ALLOWED_BUDGETS.indexOf(data.budget) !== -1 ? data.budget : '';
   var source = sourceFromPage(clean(data.page, 300));
@@ -94,14 +101,15 @@ function doPost(e) {
     'Sender\'s email: ' + email,
     'Form sent from: ' + source
   ];
+  if (brandKey === 'conf42') lines.splice(1, 1);   // online conference, its form has no region picker: no Regions line
   // Event and Goal get their own lines, right under the conference line (only when the form sent them)
   var extra = [];
   if (eventLine) extra.push('Event: ' + eventLine);
   if (eventLine) extra.push('Goal: ' + (goal || 'not given'));
   else if (goal) extra.push('Goal: ' + goal);
   lines.splice.apply(lines, [1, 0].concat(extra));
-  var outro = '\n\nMark will reply and share the relevant prospectuses soon.' + '\n\n' +
-    'In the meantime, you can schedule a quick call here: ' + CALENDLY_URL + '\n\n' +
+  var outro = '\n\nMark will reply and share the ' + (brandKey === 'conf42' ? 'Conf42 prospectus' : 'relevant prospectuses') + ' soon.' + '\n\n' +
+    'In the meantime, you can schedule a quick call here: ' + calendly + '\n\n' +
     'Best,' + '\n' + 'Mark';
 
   // plain-text version (fallback for clients that do not render HTML)
@@ -117,7 +125,7 @@ function doPost(e) {
     nl2br(esc(intro)) +
     '<b>' + esc(name) + '</b> from <b>' + esc(company) + '</b> would like to learn more about ' + interestHtml + ':<br><br>' +
     lines.map(esc).join('<br>') +
-    nl2br(esc(outro)).replace(esc(CALENDLY_URL), '<a href="' + CALENDLY_URL + '">' + CALENDLY_URL + '</a>') +
+    nl2br(esc(outro)).replace(esc(calendly), '<a href="' + calendly + '">' + calendly + '</a>') +
     '</div>';
 
   // Sponsor in To, brand inbox in Cc: a plain Reply from Mark then goes to the sponsor and
@@ -207,6 +215,17 @@ function testSponsorPageLead() {
     interests: ['Sponsor'], brands: ['LLMday'], regions: ['UK'], budget: '$5K-10K', consent: true,
     event: '2027-london-q1', event_name: 'LLMday London 2027 (test)', goal: 'a talk and leads', prefilled: false,
     brand: 'llmday', page: 'https://llmday.com/sponsor/2027-london-q1/a-talk-and-leads'
+  }) } };
+  Logger.log(doPost(e).getContent());
+}
+
+// Same, as conf42.com/sponsor sends it (no brand or region picker). Real email to the Conf42 inbox only.
+function testConf42Lead() {
+  Logger.log('mark@conf42.com is a send-as alias here: %s', GmailApp.getAliases().indexOf('mark@conf42.com') !== -1);
+  var e = { postData: { contents: JSON.stringify({
+    name: 'Test Lead', email: 'mark@conf42.com', company: 'TEST - ignore',
+    interests: ['Sponsor'], brands: ['Conf42'], regions: [], budget: '$5K-10K', consent: true,
+    brand: 'conf42', page: 'https://www.conf42.com/sponsor'
   }) } };
   Logger.log(doPost(e).getContent());
 }
