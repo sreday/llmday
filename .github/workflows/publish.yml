@@ -192,7 +192,7 @@ jobs:
               dep, t1, last, state, quiet = made.get("id") or name, time.time(), None, "", 0
               print("try %d: deployment %s (named after %s)" % (n, dep, names), flush=True)
               while time.time() - t1 < try_s:
-                  time.sleep(10)
+                  time.sleep(3)   # every 3 s, not 10 (2026-12-13): a publish takes ~20-30 s, so the wait was a third of it
                   try:
                       state = api("pages/deployments/%s" % dep).get("status") or ""
                       quiet = 0
@@ -200,15 +200,15 @@ jobs:
                       state, quiet = "unreadable (%s)" % e, quiet + 1
                   if state != last:
                       print("%5d s: %s" % (time.time() - t1, state or "(no status)"), flush=True); last = state
-                  if state == "succeed" or state in FAILED or quiet >= 12:
+                  if state == "succeed" or state in FAILED or quiet >= 40:   # ~2 minutes unreadable
                       break
               took = int(time.time() - t1)
               if state == "succeed":
                   notes.append("try %d published in %d s" % (n, took))
-                  for _ in range(30):   # up to 5 minutes for the site to show it
+                  for _ in range(100):   # up to 5 minutes for the site to show it
                       if site_shows() == want or not want:
                           live = True; break
-                      time.sleep(10)
+                      time.sleep(3)
                   if live:
                       break
                   notes.append("but %s did not show it within 5 minutes" % host)

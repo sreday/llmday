@@ -13,6 +13,7 @@ doubt it stays. Also dropped: <event>/assets/scss (style sources, which no brows
   python3 _build/prune_copies.py static [--dry-run]
 """
 import os, re, shutil, sys, urllib.parse
+from concurrent.futures import ProcessPoolExecutor
 
 TEXT = {'html', 'css', 'js', 'json', 'xml', 'txt', 'yml', 'yaml', 'csv', 'webmanifest', 'svg', 'md'}
 EVENT = re.compile(r'^20\d\d-')
@@ -33,15 +34,38 @@ def event_text(folder):
     return '\n'.join(parts).lower()
 
 
+def unused(folder):
+    """The sponsor copies of one event that none of its files name (None: not a built event, left alone).
+    Read-only, so the events are looked at side by side (4 cores: ~30 s -> ~8 s on SREday, 2026-12-13)."""
+    lib = os.path.join(folder, 'sponsors')
+    if not os.path.isdir(lib):
+        return None
+    text = event_text(folder)
+    if len(text) < 20000:   # a page set this small is not a built event: leave it alone
+        return None
+    found, keep, drop = {}, 0, []
+    for root, _, files in os.walk(lib):
+        for name in files:
+            stem = name.rsplit('.', 1)[0].lower()
+            if stem not in found:   # x.png and x.webp ask the same question once
+                found[stem] = len(stem) < 3 or stem in text or urllib.parse.quote(stem).lower() in text
+            if found[stem]:
+                keep += 1
+            else:
+                drop.append(os.path.join(root, name))
+    return keep, drop
+
+
 def main():
     site = sys.argv[1]
     dry = '--dry-run' in sys.argv
     gone = freed = kept = 0
-    for ev in sorted(os.listdir(site)):
+    events = [ev for ev in sorted(os.listdir(site))
+              if EVENT.match(ev) and os.path.isfile(os.path.join(site, ev, 'index.html'))]
+    with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+        verdicts = list(pool.map(unused, [os.path.join(site, ev) for ev in events]))
+    for ev, verdict in zip(events, verdicts):   # in name order, as before: the guard below sees the same counts
         folder = os.path.join(site, ev)
-        lib = os.path.join(folder, 'sponsors')
-        if not EVENT.match(ev) or not os.path.isfile(os.path.join(folder, 'index.html')):
-            continue
         scss = os.path.join(folder, 'assets', 'scss')
         if os.path.isdir(scss):
             for root, _, files in os.walk(scss):
@@ -50,25 +74,16 @@ def main():
                     freed += os.path.getsize(os.path.join(root, name))
             if not dry:
                 shutil.rmtree(scss)
-        if not os.path.isdir(lib):
+        if verdict is None:
             continue
-        text = event_text(folder)
-        if len(text) < 20000:   # a page set this small is not a built event: leave it alone
-            continue
-        ev_gone = 0
-        for root, _, files in os.walk(lib):
-            for name in files:
-                stem = name.rsplit('.', 1)[0].lower()
-                if len(stem) < 3 or stem in text or urllib.parse.quote(stem).lower() in text:
-                    kept += 1
-                    continue
-                path = os.path.join(root, name)
-                gone += 1
-                ev_gone += 1
-                freed += os.path.getsize(path)
-                if not dry:
-                    os.remove(path)
-        if kept == 0 and ev_gone:
+        keep, drop = verdict
+        kept += keep
+        for path in drop:
+            gone += 1
+            freed += os.path.getsize(path)
+            if not dry:
+                os.remove(path)
+        if kept == 0 and drop:
             raise SystemExit('prune_copies: %s would lose every sponsor picture - stopping, nothing is published like this' % ev)
     print('Unused copies: %d files, %d MB out of the event folders (%d sponsor copies kept)' % (gone, freed >> 20, kept))
 

@@ -333,6 +333,10 @@ def squeeze_targets():
     return sorted(out.items())
 
 
+_pending_paths = []   # PNGs the budget left as they are: their event folders are not recorded as finished (fingerprint.py)
+_squeeze_ok = False   # the squeeze ran to its end (it may still have left PNGs for the render job)
+
+
 def squeeze(budget=None, jobs=4):
     import time
     from concurrent.futures import ProcessPoolExecutor
@@ -370,6 +374,7 @@ def squeeze(budget=None, jobs=4):
             if budget is not None and time.time() - t0 > budget:
                 rest = keys[i:]
                 pending = sum(len(todo[k][2]) for k in rest)
+                _pending_paths.extend(f for k in rest for f in todo[k][2])
                 after += sum(len(todo[k][0]) * len(todo[k][2]) for k in rest)
                 break
             batch = keys[i:i + jobs * 2]
@@ -385,6 +390,8 @@ def squeeze(budget=None, jobs=4):
                 done += 1
     print(f"Squeeze: {len(targets)} PNGs, {hit} from cache, {done} squeezed now, {pending} left for the render job; "
           f"{before // 1024 // 1024} MB -> {after // 1024 // 1024} MB in {time.time() - t0:.0f} s")
+    global _squeeze_ok
+    _squeeze_ok = True
     return done, pending
 
 
@@ -477,5 +484,20 @@ if __name__ == "__main__":
         if os.environ.get("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as f:
                 f.write(f"squeezed={done}\npending={pending}\n")
+        # per event folder, for fingerprint.py finish: a folder still waiting for smaller PNGs is not recorded, so the
+        # next build makes it again instead of keeping the bigger PNGs (2026-12-13). No file (the squeeze failed) = none recorded.
+        fp_dir = os.path.join(".build", ".fp")
+        if os.path.isdir(fp_dir) and _squeeze_ok:
+            try:
+                import json
+                by_event = {}
+                for p_ in _pending_paths:
+                    parts = Path(p_).relative_to(STATIC_DIR).parts
+                    key = parts[0] if len(parts) > 1 else ""
+                    by_event[key] = by_event.get(key, 0) + 1
+                with open(os.path.join(fp_dir, "squeeze-pending.json"), "w", encoding="utf-8") as f:
+                    json.dump(by_event, f, sort_keys=True)
+            except Exception as e:
+                print(f"WARN squeeze: pending list not written ({type(e).__name__}: {e})")
     else:
         main()
