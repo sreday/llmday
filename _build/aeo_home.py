@@ -163,6 +163,7 @@ def setup(env, context):
     context["home_about"] = blurb
     context["home_description"] = short(blurb) if blurb else ""
     fam = ['<a href="%s">%s</a>' % (u, n) for n, u in FAMILY.get(dom, [])]
+    context["family_links"] = ", ".join(fam)
     context["family_line"] = ("%s is organised by the team behind %s." % (
         html.escape(SITE_NAMES.get(dom, str(context.get("brand_name") or ""))),
         (", ".join(fam[:-1]) + " and " + fam[-1]) if len(fam) > 1 else "".join(fam))) if fam else ""
