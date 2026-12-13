@@ -249,8 +249,10 @@ def write_llms(base_folder, context, site):
                    "\u00a31,000" % (name, site))
     out.append("- [Speak at our events](https://cfp.ninja/): open calls for papers for Conf42, SREday, LLMday and "
                "PLATFORMday ([cfp.ninja/llms.txt](https://cfp.ninja/llms.txt))")
-    for n, u in FAMILY.get(dom, []):
-        out.append("- [%s](%s): same team" % (n, u))
+    fam = ["[%s](%s)" % (n, u) for n, u in FAMILY.get(dom, [])]
+    if fam:                                              # the footer's organiser line, word for word
+        out.append("- %s is organised by the team behind %s." % (
+            name, (", ".join(fam[:-1]) + " and " + fam[-1]) if len(fam) > 1 else fam[0]))
     for key, title in (("events", "Upcoming events"), ("events_past", "Past events")):
         rows = []
         for ev in context.get(key) or []:
