@@ -60,6 +60,13 @@ function doPost(e) {
   var budget = ALLOWED_BUDGETS.indexOf(data.budget) !== -1 ? data.budget : '';
   var source = sourceFromPage(clean(data.page, 300));
   var consent = data.consent === true;
+  // /sponsor/ page only (optional, older forms and pages do not send them): the chosen event and the stated goal.
+  // event = event folder code ('2027-london-q1') or 'any'; event_name = the dropdown's own text for that event.
+  var eventCode = /^[a-z0-9-]{1,60}$/.test(String(data.event || '')) ? String(data.event) : '';
+  var eventName = clean(data.event_name, 160);
+  var eventLine = !eventCode ? '' : eventCode === 'any' ? 'Not sure yet, or several events'
+                : (eventName ? eventName + ' (' + eventCode + ')' : eventCode);
+  var goal = clean(data.goal, 160);
 
   // Everything is mandatory: the form enforces it, this is the backstop.
   if (!name || !company || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
@@ -87,6 +94,12 @@ function doPost(e) {
     'Sender\'s email: ' + email,
     'Form sent from: ' + source
   ];
+  // Event and Goal get their own lines, right under the conference line (only when the form sent them)
+  var extra = [];
+  if (eventLine) extra.push('Event: ' + eventLine);
+  if (eventLine) extra.push('Goal: ' + (goal || 'not given'));
+  else if (goal) extra.push('Goal: ' + goal);
+  lines.splice.apply(lines, [1, 0].concat(extra));
   var outro = '\n\nMark will reply and share the relevant prospectuses soon.' + '\n\n' +
     'In the meantime, you can schedule a quick call here: ' + CALENDLY_URL + '\n\n' +
     'Best,' + '\n' + 'Mark';
@@ -117,7 +130,7 @@ function doPost(e) {
   // Send via a draft so we get the message back: a mail sent from this very account would otherwise
   // sit read-only in "Sent". Pull its thread into the Inbox, unread + important, under a label.
   var message = GmailApp.createDraft(email, subject, body, options).send();
-  snapLog('lead-form', 'sent', { source: 'lead-form', brand: brandKey, event: brands.join(', '), recipients: 2, subject: subject,
+  snapLog('lead-form', 'sent', { source: 'lead-form', brand: brandKey, event: eventCode && eventCode !== 'any' ? eventCode : brands.join(', '), recipients: 2, subject: subject,
                                  thread: threadOf(message), note: 'from ' + source });
   try {
     var thread = message.getThread();
@@ -130,7 +143,8 @@ function doPost(e) {
     Logger.log('Sent, but could not file the thread: ' + err);
   }
   Logger.log('Lead sent: %s <%s> (%s) -> %s [%s / %s / %s / %s]', name, email, company, brand.inbox,
-             interests.join('+'), brands.join('+'), regions.join('+'), budget + ' from ' + source);
+             interests.join('+'), brands.join('+'), regions.join('+'),
+             budget + ' from ' + source + (eventLine ? ' / event ' + eventLine : '') + (goal ? ' / goal ' + goal : ''));
   return respond({ ok: true });
 }
 
@@ -182,6 +196,17 @@ function testLead() {
     name: 'Anna Kowalska', email: 'hello@llmday.com', company: 'Chainguard',
     interests: ['Sponsor', 'Host'], brands: ['LLMday', 'SREday'], regions: ['EU'], budget: '$5K-10K', consent: true,
     brand: 'llmday', page: 'https://www.llmday.com/2026-san-francisco-q4/?v=2#sponsors'
+  }) } };
+  Logger.log(doPost(e).getContent());
+}
+
+// Same, as the /sponsor/ page sends it (event + goal as their own fields). Real email to the inbox only.
+function testSponsorPageLead() {
+  var e = { postData: { contents: JSON.stringify({
+    name: 'Test Lead', email: 'hello@llmday.com', company: 'TEST - ignore',
+    interests: ['Sponsor'], brands: ['LLMday'], regions: ['UK'], budget: '$5K-10K', consent: true,
+    event: '2027-london-q1', event_name: 'LLMday London 2027 (test)', goal: 'a talk and leads', prefilled: false,
+    brand: 'llmday', page: 'https://llmday.com/sponsor/2027-london-q1/a-talk-and-leads'
   }) } };
   Logger.log(doPost(e).getContent());
 }
