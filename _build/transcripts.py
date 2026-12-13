@@ -17,11 +17,14 @@ A page gets a transcript only when it shows exactly one video and that video is 
 
   python3 _build/transcripts.py <event>/_db/transcripts static/<event>
 
+The page's VideoObject JSON-LD (generate.py) also gets the transcript text (capped) and its language.
+
 Run by the root Makefile for every event it builds; no folder = nothing to do. Never fails the build.
 Identical in the SREday, LLMday, PLATFORMday and PEC repos.
 """
 import glob
 import html
+import json
 import os
 import re
 import sys
@@ -84,6 +87,25 @@ def block(video_id, paras, lang):
         "%s</div></details>\n" % (MARK, html.escape(lang), "".join(rows)))
 
 
+LD = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
+LD_CHARS = 20000                                       # as Conf42's TRANSCRIPT_LD_CHARS
+
+
+def add_to_video_ld(s, paras, lang):
+    """The page's VideoObject (generate.py _talk_video_ld) gets the transcript text and its language (2026-12-13)."""
+    def put(m):
+        try:
+            data = json.loads(m.group(2))
+        except ValueError:
+            return m.group(0)
+        if not isinstance(data, dict) or data.get("@type") != "VideoObject" or "transcript" in data:
+            return m.group(0)
+        data["transcript"] = re.sub(r"\s+", " ", " ".join(text for _, text in paras)).strip()[:LD_CHARS]
+        data["inLanguage"] = lang
+        return m.group(1) + json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/") + m.group(3)
+    return LD.sub(put, s)
+
+
 def inject(page, folder):
     with open(page, encoding="utf-8") as f:
         s = f.read()
@@ -107,7 +129,7 @@ def inject(page, folder):
     paras, lang = read(src)
     if not paras:
         return None
-    s = s[:close] + block(vid, paras, lang) + s[close:]
+    s = add_to_video_ld(s[:close] + block(vid, paras, lang) + s[close:], paras, lang)
     with open(page, "w", encoding="utf-8") as f:
         f.write(s)
     return vid
