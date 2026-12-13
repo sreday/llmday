@@ -15,9 +15,15 @@ generate:
 	touch static/.nojekyll
 
 # Home first (2026-12-13): under make -j it starts as soon as the upcoming events it reads are built and runs beside the
-# finished ones, instead of alone at the end (~20 s on SREday). It no longer waits for those: index404.py fills in the
-# 404 page's lists once everything is built.
-site: static/index.html $(addprefix static/,$(addsuffix /index.html,$(events)))
+# finished ones, instead of alone at the end (~20 s on SREday). The finished events go through their own make (same
+# job slots): queued in this one, they took every slot ahead of home. Home no longer waits for them: index404.py
+# fills in the 404 page's lists once everything is built.
+upcoming := $(filter-out $(REUSE),$(wildcard 20*))
+finished := $(filter-out $(REUSE),$(notdir $(wildcard past/20*)))
+site: static/index.html $(addprefix static/,$(addsuffix /index.html,$(upcoming))) finished-events
+
+finished-events:
+	+@$(if $(finished),$(MAKE) --no-print-directory $(addprefix static/,$(addsuffix /index.html,$(finished))),true)
 
 # .build/ = every event folder (top and past/) and home, hard-linked, their static/ left out; everything else at the
 # root linked in as it is. sponsors/ is hard-linked too: event Makefiles run "cp -r ../sponsors static", which would
@@ -92,4 +98,4 @@ serve:
 optimize:
 	python _build/optimize_images.py
 
-.PHONY: env deps clean serve optimize stage site archive
+.PHONY: env deps clean serve optimize stage site archive finished-events
