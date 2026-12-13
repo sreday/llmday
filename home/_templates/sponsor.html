@@ -187,11 +187,13 @@
     if (!form.reportValidity()) return;
     var fd = new FormData(form), opt = form.elements.event.selectedOptions[0];
     var region = opt ? opt.getAttribute('data-region') : '';
-    // the lead email shows the page it came from (path only): event, goal and a pre-filled link travel in that path
+    // event, event_name and goal go as their own fields (llmday/_build/lead-form.gs prints them as "Event:" and
+    // "Goal:" lines). The page path still carries them too, for a script version that predates those fields.
     var page = location.origin + '/sponsor/' + encodeURIComponent(fd.get('event') || 'any') + '/' + (slug(fd.get('goal')) || 'no-goal-given') + (prefilled ? '/prefilled-link' : '');
     var d = { name: (fd.get('name') || '').trim(), email: (fd.get('email') || '').trim(), company: (fd.get('company') || '').trim(),
               interests: ['Sponsor'], brands: [BRAND], regions: region ? [region] : [], budget: fd.get('budget') || '',
-              consent: fd.get('consent') === 'yes', website: fd.get('website') || '', brand: KEY, page: page };
+              event: fd.get('event') || 'any', event_name: opt ? opt.text.trim() : '', goal: (fd.get('goal') || '').trim(),
+              prefilled: prefilled, consent: fd.get('consent') === 'yes', website: fd.get('website') || '', brand: KEY, page: page };
     var err = document.getElementById('spn-error'), btn = document.getElementById('spn-submit');
     err.hidden = true;
     if (!URL_) { err.innerHTML = 'The form is not connected yet. <a href="' + CALL + '" target="_blank" rel="noopener">Book a short call</a> instead.'; err.hidden = false; return; }
