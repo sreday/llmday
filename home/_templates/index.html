@@ -7,12 +7,13 @@
 <div class="glow-bg" aria-hidden="true"></div>
 {# AEO (2026-12-12): what the brand is, in one visible paragraph (about.yaml blurb, the same text as on the event pages) #}
 {% if home_about %}
-<section class="home-about-section">
+<section class="home-about-section aeo-hidden">{# AEO 2026-12-13: hidden for people for now, still in the HTML for bots #}
   <div class="container"><p class="home-about">{{ home_about | safe }}</p></div>
 </section>
 <style>.home-about-section { position: relative; z-index: 1; padding: 2.75rem 0 0; }
   .home-about { max-width: 780px; margin: 0 auto; text-align: center; font-size: 1.05rem; line-height: 1.7; color: #333; }
-  @media (max-width: 575.98px) { .home-about { font-size: .98rem; text-align: left; } }</style>
+  @media (max-width: 575.98px) { .home-about { font-size: .98rem; text-align: left; } }
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }</style>
 {% endif %}
 {% if events or meetups %}
 <section id="events" class="sponsors-section section theme-bg-light text-white">
