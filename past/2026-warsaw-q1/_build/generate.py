@@ -1869,23 +1869,27 @@ context['family_links'] = ', '.join(_aeo_fam)
 context['family_line'] = ('%s is organised by the team behind %s.' % (
     _aeo_html.escape(str(context.get('brand_name', ''))), ', '.join(_aeo_fam[:-1]) + ' and ' + _aeo_fam[-1] if len(_aeo_fam) > 1 else ''.join(_aeo_fam))) if _aeo_fam else ''
 # schema.org Event (P12): name, dates, place, organiser, performers from talks.csv, the Luma page as the offer
+def _aeo_persons(_t):                                       # one talk's speakers as schema.org Person
+    _out = []
+    _names = [n.strip() for n in re.split(r'\s*&\s*|\s*,\s*|\s+and\s+', str(_t.get('name') or '')) if n.strip()]
+    _orgs = [o.strip() for o in re.split(r'\s*&\s*', str(_t.get('organization') or '')) if o.strip()]
+    for _i, _n in enumerate(_names):
+        _p = {'@type': 'Person', 'name': _n}
+        _o = _orgs[_i] if len(_orgs) == len(_names) else (_orgs[0] if len(_orgs) == 1 else '')
+        if _o:
+            _p['worksFor'] = {'@type': 'Organization', 'name': _o}
+        _li = _t.get('linkedin2' if _i == 1 else 'linkedin') if _i < 2 else ''
+        if _li and str(_li).startswith('http'):
+            _p['sameAs'] = str(_li)
+        _out.append(_p)
+    return _out
 def _aeo_people():
     _seen, _out = set(), []
     for _t in _talk_pages:
-        _names = [n.strip() for n in re.split(r'\s*&\s*|\s*,\s*|\s+and\s+', str(_t.get('name') or '')) if n.strip()]
-        _orgs = [o.strip() for o in re.split(r'\s*&\s*', str(_t.get('organization') or '')) if o.strip()]
-        for _i, _n in enumerate(_names):
-            if _n.lower() in _seen:
-                continue
-            _seen.add(_n.lower())
-            _p = {'@type': 'Person', 'name': _n}
-            _o = _orgs[_i] if len(_orgs) == len(_names) else (_orgs[0] if len(_orgs) == 1 else '')
-            if _o:
-                _p['worksFor'] = {'@type': 'Organization', 'name': _o}
-            _li = _t.get('linkedin2' if _i == 1 else 'linkedin') if _i < 2 else ''
-            if _li and str(_li).startswith('http'):
-                _p['sameAs'] = str(_li)
-            _out.append(_p)
+        for _p in _aeo_persons(_t):
+            if _p['name'].lower() not in _seen:
+                _seen.add(_p['name'].lower())
+                _out.append(_p)
     return _out
 _aeo_lp = context.get('luma_place') or {}
 _aeo_ld = {
@@ -2993,7 +2997,55 @@ def _aeo_talk(t):                                           # AEO: the talk page
     _line = '%s%s at %s, %s, %s.' % ('Talk by ' + _who if _who else 'A talk', ' (%s)' % _org if _org else '',
                                     _aeo_name, context.get('date_string', ''), _aeo_city)
     return {'page_title': '%s: %s | %s' % (_who, _tt, _aeo_name) if _who else '%s | %s' % (_tt, _aeo_name),
-            'page_description': _og_talk_desc(t) or _line, 'talk_line': _line, 'page_jsonld': ''}
+            'page_description': _og_talk_desc(t) or _line, 'talk_line': _line, 'page_jsonld': _talk_video_ld(t)}
+# VIDEO STRUCTURED DATA (Marek 2026-12-13: "we want robots to find it"): a talk page whose video is out carries a
+# schema.org VideoObject, so search engines and AI assistants tie the YouTube video to this page (a link in a YouTube
+# description is nofollow; this is the page's own claim). Modelled on Conf42's build/blog.py video_jsonld. While the
+# release waits (video_waiting) nothing is added; the nightly build after the release adds it. _build/transcripts.py
+# adds the transcript and its language into this block when the talk has one.
+def _md_text(v):                                            # the abstract as plain text: markdown links/marks out
+    v = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', str(v or ''))
+    return _aeo_text(re.sub(r'(\*\*|__|`|^#+\s*)', '', v, flags=re.M))
+def _talk_video_ld(t):
+    _m = re.search(r'/embed/([\w-]{11})', str(t.get('youtube_embed_url') or ''))
+    if not _m or t.get('video_waiting'):
+        return ''
+    _vid = _m.group(1)
+    _tt = _aeo_text(t.get('title_display') or t.get('title'))
+    if _tt.lower().startswith('keynote:'):
+        _tt = _tt[len('keynote:'):].strip()
+    _thumbs = []
+    if id(t) in _th_by_talk:
+        _thumbs.append('https://%s/%s/teasers/%s' % (context['brand_domain'], _aeo_folder, _og_parse.quote(_th_by_talk[id(t)])))
+    _thumbs.append('https://i.ytimg.com/vi/%s/hqdefault.jpg' % _vid)
+    _ld = {'@context': 'https://schema.org', '@type': 'VideoObject',
+           'name': _tt or _aeo_name,
+           'description': (_md_text(t.get('abstract')) or _tt or _aeo_name)[:2000],
+           'thumbnailUrl': _thumbs,
+           'embedUrl': 'https://www.youtube.com/embed/' + _vid,
+           'url': _aeo_url + str(t.get('short_url') or '').replace('.html', '') + '.html',
+           'inLanguage': 'en',
+           'publisher': {'@type': 'Organization', 'name': context.get('brand_name', ''), 'url': _aeo_site}}
+    _rel = _video_release_at()
+    if _rel:
+        _ld['uploadDate'] = _rel.isoformat()
+    _rec = {'@type': 'Event', '@id': _aeo_url + '#event', 'name': _aeo_name, 'url': _aeo_url,
+            'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode', 'location': _aeo_ld['location']}
+    for _k in ('startDate', 'endDate'):
+        if _aeo_ld.get(_k):
+            _rec[_k] = _aeo_ld[_k]
+    _ld['recordedAt'] = _rec
+    _who = _aeo_persons(t)
+    if _who:
+        _ld['author'] = _who
+    _kw = []
+    _trk = _aeo_text(t.get('track'))
+    _trk = '' if re.fullmatch(r'(?i)(track\s*)?[\w]?\d*', _trk) else _trk    # "1", "Track 2", "A": a room, not a topic
+    for _k in (_trk, context.get('brand_name', ''), _aeo_name):
+        if _k and _k.casefold() not in {x.casefold() for x in _kw}:
+            _kw.append(_k)
+    _ld['keywords'] = _kw
+    return json.dumps(_ld, ensure_ascii=False, indent=1).replace('</', '<\\/')
 for talk in _talk_pages:
     _slides_set(talk)
     _ctx = dict(context, **_aeo_talk(talk))
