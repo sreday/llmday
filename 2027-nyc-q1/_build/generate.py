@@ -1865,6 +1865,7 @@ _AEO_FAMILY = {
     'promptengineering.rocks': [('LLMday', 'https://llmday.com/'), ('Conf42', 'https://www.conf42.com/')],
 }
 _aeo_fam = ['<a href="%s">%s</a>' % (u, n) for n, u in _AEO_FAMILY.get(context.get('brand_domain', ''), [])]
+context['family_links'] = ', '.join(_aeo_fam)
 context['family_line'] = ('%s is organised by the team behind %s.' % (
     _aeo_html.escape(str(context.get('brand_name', ''))), ', '.join(_aeo_fam[:-1]) + ' and ' + _aeo_fam[-1] if len(_aeo_fam) > 1 else ''.join(_aeo_fam))) if _aeo_fam else ''
 # schema.org Event (P12): name, dates, place, organiser, performers from talks.csv, the Luma page as the offer

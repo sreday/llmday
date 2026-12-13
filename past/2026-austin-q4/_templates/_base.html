@@ -302,11 +302,11 @@
             <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="{{ youtube_url }}"><i class="fab fa-youtube fa-fw"></i></a></li>
         </ul>
         {# AEO (2026-12-12): the organiser line linking the family, and where to submit a talk - never on the sponsorship page #}
-        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 600; text-decoration: none; }
-          .footer-family a:hover, .footer-family a:focus { color: #fff; opacity: .75; text-decoration: none; }</style>
-        {% if family_line %}<p class="footer-family mb-2">{{ family_line | safe }}</p>{% endif %}
-        {% if page != 'sponsorship.html' %}<p class="footer-family mb-4">Speak at our events: <a href="https://cfp.ninja/">cfp.ninja</a></p>{% endif %}
-        <p class="footer-family mb-4">For AI assistants: <a href="/llms.txt">llms.txt</a></p>
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: rgba(0,0,0,.6); opacity: 1; text-decoration: none; }</style>
+        {# 2026-12-13: two lines - other brands, then T&C / privacy / llms.txt #}
+        {% if family_links %}<p class="footer-family mb-2">Our other brands: {{ family_links | safe }}</p>{% endif %}
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
         <div class="py-4 text-center">
             <img src="assets/images/llama-gif.gif" alt="LLMday Llama" style="height:400px;">
         </div>
