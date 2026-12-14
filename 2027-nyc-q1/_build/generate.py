@@ -1935,6 +1935,55 @@ if context.get('luma_evt') and not _aeo_after:
 context['event_jsonld'] = json.dumps(_aeo_ld, ensure_ascii=False, indent=1).replace('</', '<\\/')
 print("AEO: title %r, %d performers, %d offers, CFP line %s, sponsor hint %s" % (
     context['page_title'], len(_aeo_perf), len(context.get('luma_offers') or []), 'yes' if context['cfp_line_url'] else 'no', 'yes' if context['sponsor_hint'] else 'no'))
+# /<event>/llms.txt (Marek 2026-12-14, rule "Good for people, operable by AI assistants"): everything an assistant needs to
+# tell its user "this one fits you, want a ticket?" and then act - what, when, where, the line-up, ticket prices and where
+# to buy, the open call for papers, how to sponsor. Plain facts that match the page; nothing on the page itself changes.
+# The home llms.txt links every upcoming event's file. Never fails the build.
+try:
+    _ll = ['# %s' % _aeo_name, '', '> %s' % context['page_description'], '', '- Event page: %s' % _aeo_url]
+    if not _aeo_after:
+        try:                                       # who it is for: the brand's own two sentences (about.yaml blurb)
+            with open('../about.yaml', encoding='utf-8') as _f:
+                _blurb = re.sub(r'<[^>]+>', '', str((yaml.safe_load(_f) or {}).get('blurb') or ''))
+            _blurb = re.sub(r'\s+', ' ', _blurb).strip()
+        except Exception:                          # noqa: BLE001
+            _blurb = ''
+        if _blurb:
+            _ll.append('- Who it is for: %s' % _blurb)
+        _rooms = len(context.get('rooms') or []) or 1
+        if context.get('attendees'):
+            _ll.append('- Size: about %s people, %d track%s' % (context.get('attendees'), _rooms, '' if _rooms == 1 else 's'))
+    _ll_talks = [t for t in _talk_pages if str(t.get('title') or '').strip()]
+    if _ll_talks:
+        _ll += ['', '## Talks (%d)' % len(_ll_talks)]
+        for _t in _ll_talks[:60]:
+            _who = ' and '.join('%s%s' % (_p['name'], (' (%s)' % _p['worksFor']['name']) if _p.get('worksFor') else '')
+                                for _p in _aeo_persons(_t))
+            _ll.append('- %s%s' % (str(_t['title']).strip(), (' - ' + _who) if _who else ''))
+    if not _aeo_after and context.get('luma_evt'):
+        _ll += ['', '## Tickets']
+        _offs = context.get('luma_offers') or []
+        for _o in _offs:
+            _ll.append('- %s: %s%s' % (_o['name'], _o['price'], (', ' + _o['note']) if _o.get('note') else ''))
+        _ll.append('- Buy or register on Luma: %s . The person signs in there with their own email and pays by card; '
+                   'Luma emails the ticket.' % (_aeo_lp.get('url') or 'https://lu.ma/event/%s' % context['luma_evt']))
+    if not _aeo_after:
+        _ll += ['', '## Speak, sponsor, talk to the organisers']
+        if context.get('cfp_line_url'):
+            _ll.append('- Call for papers open%s: %s (a proposal needs a title, an abstract and a photo of the speaker)' % (
+                (' until ' + context['cfp_line_date']) if context.get('cfp_line_date') else '', context['cfp_line_url']))
+        if context.get('sponsor_hint'):
+            _ll.append('- %s: %s%s' % (context['sponsor_hint'], _aeo_site.rstrip('/'), context['sponsor_hint_url']))
+        _ll.append('- A 30-minute call with the organisers about sponsoring or partnering: %sbook/?name=&email=&company=&topic=&date=YYYY-MM-DD'
+                   ' (every parameter optional; opens the calendar with the details filled in)' % _aeo_site)
+    else:
+        _ll += ['', 'This event is over. Upcoming %s events: %s' % (context.get('brand_name', ''), _aeo_site)]
+    _os.makedirs(BASE_FOLDER, exist_ok=True)
+    with open(_os.path.join(BASE_FOLDER, 'llms.txt'), 'w', encoding='utf-8') as _f:
+        _f.write('\n'.join(_ll) + '\n')
+    print('AEO: llms.txt written (%d lines)' % len(_ll))
+except Exception as _e:                            # noqa: BLE001
+    print('WARN: event llms.txt not written: %s' % _e)
 print(DIVIDER)
 # Venue refresh (2026-09-28): the Google Maps embed opens VENUE_MAP_ZOOM_OUT levels further out, so it shows where
 # the venue sits in the city instead of just its street; the section gets the venue-v2 class (bento photos + rounded
