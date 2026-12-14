@@ -7,8 +7,8 @@
  * member they spoke with. The script emails ONE organizer-facing message From the brand alias, To that
  * same alias, Cc only the outreach route when the team member is recognised (see TEAM), Reply-To the
  * speaker. Subject "<Name> - Fast Track - <Event>"; body = red heading + a Name/Email/
- * Organization/LinkedIn/Talk Title/Talk Abstract/Bio table (Marek's layout, 2026-09-13). The headshot, when
- * given, is attached RAW (the untouched upload) renamed to "<Name>.<original extension>", with no mention in
+ * Organization/LinkedIn/Talk Title/Talk Abstract/Bio table (Marek's layout, 2026-09-13). The headshot (required
+ * since 2026-12-14, co-speaker's too) is attached RAW (the untouched upload) renamed to "<Name>.<original extension>", with no mention in
  * the body. The thread is filed in the Inbox unread + important under "Fast track".
  *
  * Abuse guards (no passphrase - speakers use this): honeypot, daily cap (FASTTRACK_DAILY property),
@@ -70,11 +70,15 @@ function doPost(e) {
   var s = normalizeSubmission(data);
   if (s.errors.length) return respond({ ok: false, error: 'invalid', fields: s.errors });
 
-  // headshot is optional; attached raw, renamed to the speaker: "<Name>.<original extension>"
+  // headshot is required (Marek 2026-12-14); attached raw, renamed to the speaker: "<Name>.<original extension>"
   var photo = decodeImage(data.photo_b64, photoMime(data.photo_type, data.photo_name), s.name + photoExt(data.photo_type, data.photo_name));
   var photo2 = s.name2 ? decodeImage(data.photo2_b64, photoMime(data.photo2_type, data.photo2_name), s.name2 + photoExt(data.photo2_type, data.photo2_name)) : null;
   if (photo === 'too large' || photo2 === 'too large') return respond({ ok: false, error: 'image too large' });
-  var attachments = [photo, photo2].filter(function (b) { return b; });
+  var missing = [];
+  if (!photo) missing.push('headshot');
+  if (s.name2 && !photo2) missing.push('co-speaker headshot');
+  if (missing.length) return respond({ ok: false, error: 'invalid', fields: missing });
+  var attachments = [photo, photo2];
 
   var match = matchOutreach(s.outreach);
   var from = GmailApp.getAliases().indexOf(brand.from) !== -1 ? brand.from : Session.getEffectiveUser().getEmail();
@@ -347,7 +351,7 @@ function testFasttrack() {
     linkedin: 'https://www.linkedin.com/in/leonlobo27/', title: 'Designing Hybrid Intelligence for Enterprise Finance',
     abstract: 'AI agents in Enterprise finance products improve user experiences.\n\nHowever, finance processes also depend on strict rules.\nThis session explores the balance.',
     bio: 'Leon Lobo is a Software Engineering Director at Oracle with 15+ years of experience.',
-    photo_png_b64: tiny, photo_jpg_b64: '',
+    photo_b64: tiny, photo_type: 'image/png', photo_name: 'leon.png',
     event: { brand: 'sreday', brand_name: 'SREday', slug: '2026-london-q3', event_name: 'SREday London 2026 Q3', city: 'London', date: 'September 24, 2026', event_url: 'https://www.sreday.com/2026-london-q3/' }
   }) } };
   Logger.log(doPost(e).getContent());
