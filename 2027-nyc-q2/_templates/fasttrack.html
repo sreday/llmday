@@ -57,7 +57,7 @@
     }
     .ft-field textarea { resize: vertical; line-height: 1.5; }
     .ft-field input:focus, .ft-field textarea:focus { border-color: var(--ft-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ft-accent) 18%, transparent); }
-    .ft-field.is-invalid input, .ft-field.is-invalid textarea, .ft-drop.is-invalid { border-color: var(--ft-danger) !important; }
+    .ft-field.is-invalid input, .ft-field.is-invalid textarea, .ft-drop.is-invalid, .ft-field.is-invalid .ft-drop { border-color: var(--ft-danger) !important; }
     .ft-hint { font-size: .8rem; color: #888; margin-top: 6px; min-height: 1em; }
     .ft-hint.warn { color: #b26a00; }
     .ft-hint.ok { color: #2e7d32; }
@@ -104,7 +104,7 @@
         <label class="ft-field ft-wide" data-field="linkedin"><span>LinkedIn profile URL</span><input type="url" name="linkedin" autocomplete="url" placeholder="https://www.linkedin.com/in/..." maxlength="300"></label>
         <label class="ft-field ft-wide" data-field="bio"><span>Short bio <small>(single paragraph in third person, markdown supported)</small></span><textarea name="bio" rows="5" maxlength="4000"></textarea></label>
         <div class="ft-field ft-wide" data-field="photo">
-          <span>Headshot <small>(optional; JPG or PNG; 10MB max)</small></span>
+          <span>Headshot <small>(JPG or PNG; 10MB max)</small></span>
           <label class="ft-drop" id="ft-drop">
             <input type="file" name="photo" accept="image/*">
             <img class="ft-thumb" id="ft-thumb" alt="" hidden>
@@ -123,7 +123,7 @@
           <label class="ft-field ft-wide" data-field="linkedin2"><span>LinkedIn profile URL</span><input type="url" name="linkedin2" autocomplete="off" placeholder="https://www.linkedin.com/in/..." maxlength="300"></label>
           <label class="ft-field ft-wide" data-field="bio2"><span>Short bio <small>(single paragraph in third person, markdown supported)</small></span><textarea name="bio2" rows="4" maxlength="4000"></textarea></label>
           <div class="ft-field ft-wide" data-field="photo2">
-            <span>Headshot <small>(optional; JPG or PNG; 10MB max)</small></span>
+            <span>Headshot <small>(JPG or PNG; 10MB max)</small></span>
             <label class="ft-drop" id="ft-drop2">
               <input type="file" name="photo2" accept="image/*">
               <img class="ft-thumb" id="ft-thumb2" alt="" hidden>
@@ -199,7 +199,7 @@ function setupPhoto(dropId, inputName, thumbId, textId, hintId) {
       state.b64 = String(reader.result).split(',')[1] || ''; state.type = file.type || ''; state.name = file.name || ''; state.ok = true;
       var size = file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB';
       text.innerHTML = '<b>Attached.</b> ' + file.name.replace(/[<>&"]/g, '') + ' (' + size + '), sent as is.<br>Click or drop to replace.';
-      hint.textContent = ''; drop.classList.remove('is-invalid');
+      hint.textContent = ''; drop.classList.remove('is-invalid'); drop.closest('[data-field]').classList.remove('is-invalid');
       loadImage(file).then(function(img) {
         thumb.src = img.src; thumb.hidden = false;
         if (Math.max(img.naturalWidth, img.naturalHeight) < 600) { hint.className = 'ft-hint warn'; hint.textContent = 'Quite small (' + img.naturalWidth + ' x ' + img.naturalHeight + ' px). A bigger photo would look sharper.'; }
@@ -241,13 +241,13 @@ function validate() {
     outreach: !!val('outreach'), name: !!val('name'), company: !!val('company'), consent: form.elements['consent'].checked,
     email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email')),
     linkedin: /^https?:\/\/(www\.)?linkedin\.com\/.+/i.test(val('linkedin')),
-    title: !!val('title'), abstract: !!val('abstract'), bio: !!val('bio'), photo: true   // headshot is optional
+    title: !!val('title'), abstract: !!val('abstract'), bio: !!val('bio'), photo: !!photo.b64   // headshot is required (Marek 2026-12-14)
   };
   if (coOpen) {
     checks.name2 = !!val('name2'); checks.company2 = !!val('company2');
     checks.email2 = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email2'));
     checks.linkedin2 = /^https?:\/\/(www\.)?linkedin\.com\/.+/i.test(val('linkedin2'));
-    checks.bio2 = !!val('bio2'); checks.photo2 = true;
+    checks.bio2 = !!val('bio2'); checks.photo2 = !!photo2.b64;
   }
   Object.keys(checks).forEach(function(k) {
     var el = form.querySelector('[data-field="' + k + '"]');
@@ -271,7 +271,7 @@ form.addEventListener('submit', function(ev) {
   ev.preventDefault();
   $('ft-error').hidden = true;
   var bad = validate();
-  if (bad.length) { showError(bad.length === 1 && (bad[0] === 'linkedin' || bad[0] === 'linkedin2') ? 'The LinkedIn link should start with https://www.linkedin.com/' : bad.length === 1 && bad[0] === 'consent' ? 'Please tick the consent box so we can use your details.' : 'Please fill in the highlighted fields.'); return; }
+  if (bad.length) { showError(bad.length === 1 && (bad[0] === 'linkedin' || bad[0] === 'linkedin2') ? 'The LinkedIn link should start with https://www.linkedin.com/' : bad.length === 1 && bad[0] === 'consent' ? 'Please tick the consent box so we can use your details.' : bad.length === 1 && (bad[0] === 'photo' || bad[0] === 'photo2') ? 'Please add a headshot, we need one for the website.' : 'Please fill in the highlighted fields.'); return; }
   if (!FT_URL) { showError('This form is not connected yet (fasttrack_form_url is empty). Please email us instead.'); return; }
   var body = {
     brand: FT_EVENT.brand, event: FT_EVENT,

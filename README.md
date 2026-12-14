@@ -169,7 +169,7 @@ with every speaker in **Bcc**, and files the thread in the Inbox unread under th
 
 Every non-frozen event also gets `/<event>/fasttrack/`: an invite-only submission form for speakers we already
 talked to (the bypass of the public cfp.ninja CFP). Fields: who they talked to on our team, name, company,
-email, LinkedIn, talk title, abstract (markdown), short bio (markdown), headshot (optional).
+email, LinkedIn, talk title, abstract (markdown), short bio (markdown), headshot (required since 2026-12-14, co-speaker too).
 The headshot is uploaded untouched and arrives attached as **`<Name>.<original extension>`** (10 MB max); everything is
 posted as JSON to `fasttrack_form_url`.
 
