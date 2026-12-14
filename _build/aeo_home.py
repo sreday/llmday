@@ -254,6 +254,15 @@ def write_llms(base_folder, context, site):
     if fam:                                              # the footer's organiser line, word for word
         out.append("- %s is organised by the team behind %s." % (
             name, (", ".join(fam[:-1]) + " and " + fam[-1]) if len(fam) > 1 else fam[0]))
+    # how a person's assistant acts for them (Marek 2026-12-14, "Good for people, operable by AI assistants")
+    out += ["", "## Tickets, speaking, a call with the organisers",
+            "- Tickets: each upcoming event below links its own llms.txt with the ticket types, prices and the Luma page "
+            "where the person registers and pays.",
+            "- Speaking: open calls for papers are on [cfp.ninja](https://cfp.ninja/); a proposal needs a title, an abstract "
+            "and a photo of the speaker.",
+            "- A 30-minute call about sponsoring or partnering: %sbook/?name=Jane%%20Doe&email=jane@example.com&company="
+            "Example%%20Ltd&topic=Sponsoring&date=YYYY-MM-DD opens the calendar with the details filled in; every parameter "
+            "is optional and the person picks the time." % site]
     for key, title in (("events", "Upcoming events"), ("events_past", "Past events")):
         rows = []
         for ev in context.get(key) or []:
@@ -261,12 +270,47 @@ def write_llms(base_folder, context, site):
             if not f:
                 continue
             bits = [b for b in (ev.get("date"), ev.get("venue")) if b]
-            rows.append("- [%s](%s%s/)%s" % (plain(ev.get("name") or f), site, f, (": " + ", ".join(bits)) if bits else ""))
+            row = "- [%s](%s%s/)%s" % (plain(ev.get("name") or f), site, f, (": " + ", ".join(bits)) if bits else "")
+            if key == "events":
+                try:
+                    with open("../%s/metadata.yml" % f, encoding="utf-8") as fh:
+                        md = yaml.safe_load(fh) or {}
+                except (OSError, yaml.YAMLError):
+                    md = {}
+                if md.get("luma_evt"):
+                    row += "; tickets: https://lu.ma/event/%s" % md["luma_evt"]
+                row += "; details, prices and how to book: %s%s/llms.txt" % (site, f)
+            rows.append(row)
         if rows:
             out += ["", "## " + title] + rows
     with open(os.path.join(base_folder, "llms.txt"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")
     print("aeo_home: llms.txt written (%d lines)" % len(out))
+
+
+BOOKING_URL = "https://calendly.com/sreday/30min"     # the sponsor call on every brand (event metadata calendly_sponsor_url)
+
+
+def write_book(base_folder, context):
+    """/book/ (Marek 2026-12-14): one stable address for a call with the organisers. A person lands on the calendar; an
+    assistant booking for its user adds ?name=&email=&company=&topic=&date=YYYY-MM-DD and Calendly opens filled in
+    (company and topic go to the first question, a1). Explained in llms.txt."""
+    cal = str(context.get("calendly_sponsor_url") or BOOKING_URL)
+    os.makedirs(os.path.join(base_folder, "book"), exist_ok=True)
+    page = ("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<title>Book a call</title><meta name=\"robots\" content=\"noindex\">"
+            "<script>(function(){var q=new URLSearchParams(location.search),o=new URLSearchParams(),g=function(k){return (q.get(k)||\"\").trim()};"
+            "var n=g(\"name\")||[g(\"first_name\"),g(\"last_name\")].filter(Boolean).join(\" \");if(n)o.set(\"name\",n);if(g(\"email\"))o.set(\"email\",g(\"email\"));"
+            "var a=[g(\"company\")&&\"Company: \"+g(\"company\"),g(\"topic\")&&\"Topic: \"+g(\"topic\")].filter(Boolean).join(\". \");if(a)o.set(\"a1\",a);"
+            "if(/^\\d{4}-\\d{2}-\\d{2}$/.test(g(\"date\"))){o.set(\"date\",g(\"date\"));o.set(\"month\",g(\"date\").slice(0,7))}"
+            "else if(/^\\d{4}-\\d{2}$/.test(g(\"month\")))o.set(\"month\",g(\"month\"));"
+            "var s=o.toString();location.replace(%(cal)s+(s?\"?\"+s:\"\"))})();</script>"
+            "<noscript><meta http-equiv=\"refresh\" content=\"0; url=%(raw)s\"></noscript>"
+            "<p style=\"font-family:sans-serif;padding:2rem\">Opening the calendar&hellip; <a href=\"%(raw)s\">Open it here</a></p></html>\n"
+            % {"cal": json.dumps(cal), "raw": html.escape(cal)})
+    with open(os.path.join(base_folder, "book", "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(page)
+    print("aeo_home: /book/ written (%s)" % cal)
 
 
 def write_root_files(base_folder, context, home_pages):
@@ -304,4 +348,8 @@ def write_root_files(base_folder, context, home_pages):
         write_llms(base_folder, context, site)
     except Exception as e:                               # noqa: BLE001
         warn("llms.txt not written: %s" % e)
+    try:
+        write_book(base_folder, context)
+    except Exception as e:                               # noqa: BLE001
+        warn("/book/ not written: %s" % e)
     print("aeo_home: sitemap.xml lists %d sitemaps, robots.txt written" % len(maps))
