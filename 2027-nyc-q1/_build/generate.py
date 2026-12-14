@@ -1941,6 +1941,13 @@ print("AEO: title %r, %d performers, %d offers, CFP line %s, sponsor hint %s" % 
 # The home llms.txt links every upcoming event's file. Never fails the build.
 try:
     _ll = ['# %s' % _aeo_name, '', '> %s' % context['page_description'], '', '- Event page: %s' % _aeo_url]
+    try:                                           # when: the day and the start time in the event's own timezone
+        _st = datetime.datetime.fromisoformat(str(context.get('start_time') or ''))
+        _ll.append('- When: %s, starts at %s local time' % (context.get('date_string', ''), _st.strftime('%H:%M')))
+    except ValueError:
+        pass
+    if _aeo_lp.get('full_address') and not context.get('venue_tbc'):
+        _ll.append('- Where: %s' % _aeo_lp['full_address'])
     if not _aeo_after:
         try:                                       # who it is for: the brand's own two sentences (about.yaml blurb)
             with open('../about.yaml', encoding='utf-8') as _f:
