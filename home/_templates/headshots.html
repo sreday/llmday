@@ -578,9 +578,74 @@
   // as the picture's brighter skin, in solid runs (skin-coloured curls are darker and scattered); its width with all
   // skin on those rows, as calibrated. A darker forehead just above (within 0.2 face widths) still counts as face.
   var FACE_LUM_SHARE = 0.40;
-  function findSkinFace(id) {                                           // hairline, skin width (85th percentile row), centre
+  // Snort's eyes.go (2026-12-14): a solo hangs by the eyes. They are found by brightness alone (so black and white
+  // pictures work too): two dark boxes side by side, a brighter nose bridge between them, brighter cheeks under
+  // them, tried at every row of the head, a few face sizes and centres. The hairline is then set EYE_DROP face
+  // widths above the eyes: a fringe, a high forehead and a bald head all get the same eye line (y 346 on a solo).
+  // Eyes far under the top found by colour (past EYE_GAP_HEAD face widths) mean that top was the top of the head
+  // (light brown hair passes for skin: the head came out 15% too big, eyes 120 px low): the width is read again
+  // around the eyes.
+  var EYE_DROP = 0.58, EYE_GAP_MIN = 0.12, EYE_GAP_MAX = 1.15, EYE_GAP_HEAD = 0.7, EYE_MIN_SCORE = 22, EYE_COVER = 0.85;
+  function greySums(id) {                                               // summed-area tables: grey of the solid pixels, and their count
+    var d = id.data, W = id.width, H = id.height, w = W + 1, g = new Float64Array(w * (H + 1)), n = new Float64Array(w * (H + 1));
+    for (var y = 0; y < H; y++) {
+      var rg = 0, rn = 0;
+      for (var x = 0; x < W; x++) {
+        var i = (y * W + x) * 4;
+        if (d[i + 3] / 255 > 0.5) { rg += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; rn++; }
+        var j = (y + 1) * w + x + 1;
+        g[j] = g[j - w] + rg; n[j] = n[j - w] + rn;
+      }
+    }
+    return { w: w, h: H + 1, g: g, n: n };
+  }
+  function greyBox(s, x0, y0, x1, y1) {                                 // mean grey of the person in a box; null when too little of it is on the person
+    var c = function (v, hi) { var i = Math.round(v); return i < 0 ? 0 : i > hi ? hi : i; };
+    var ax = c(x0, s.w - 1), bx = c(x1, s.w - 1), ay = c(y0, s.h - 1), by = c(y1, s.h - 1), area = Math.round(x1 - x0) * Math.round(y1 - y0);
+    if (bx <= ax || by <= ay || area <= 0) return null;
+    var sum = function (t) { return t[by * s.w + bx] - t[ay * s.w + bx] - t[by * s.w + ax] + t[ay * s.w + ax]; };
+    var n = sum(s.n);
+    return n < EYE_COVER * area ? null : sum(s.g) / n;
+  }
+  function findEyes(id, min) {                                          // { y, cx, f, score } or null; min: the first row to look at
+    var sil = readSilhouette(id); if (!sil) return null;
+    var L = sil.neck - sil.top, from = Math.max(sil.top + 0.25 * L, min || 0), to = sil.top + 0.8 * L, s = greySums(id), best = null;
+    [0.42, 0.5, 0.58, 0.66].forEach(function (fs) {
+      var F = fs * L, h = 0.035 * F;
+      [-0.08, -0.04, 0, 0.04, 0.08].forEach(function (sx) {
+        var c = sil.cx + sx * L;
+        for (var y = Math.round(from); y < to; y += 2) {
+          var eL = greyBox(s, c - 0.31 * F, y - h, c - 0.11 * F, y + h), eR = greyBox(s, c + 0.11 * F, y - h, c + 0.31 * F, y + h);
+          var br = greyBox(s, c - 0.045 * F, y - h, c + 0.045 * F, y + h);
+          var cL = greyBox(s, c - 0.31 * F, y + 0.17 * F, c - 0.11 * F, y + 0.27 * F), cR = greyBox(s, c + 0.11 * F, y + 0.17 * F, c + 0.31 * F, y + 0.27 * F);
+          if (eL === null || eR === null || br === null || cL === null || cR === null) continue;
+          var e = (eL + eR) / 2, sc = Math.min(br - e, (cL + cR) / 2 - e) - 0.5 * Math.abs(eL - eR);
+          if (!best || sc > best.score) best = { y: y, cx: c, f: F, score: sc };
+        }
+      });
+    });
+    return best && best.score >= EYE_MIN_SCORE ? best : null;
+  }
+  var faceMemo = new WeakMap();                                         // per picture: the face is asked for many times while fitting
+  function memoSig(id) { var d = id.data, n = 0, step = Math.max(4, Math.floor(d.length / 997 / 4) * 4 + 4); for (var i = 3; i < d.length; i += step) n = (n * 31 + d[i] + d[i - 1]) | 0; return n; }
+  function findSkinFace(id) {                                           // the face by colour, its hairline set from the eyes when they are found
+    var sig = memoSig(id), m = faceMemo.get(id);
+    if (m && m.sig === sig) return m.fc ? { top: m.fc.top, width: m.fc.width, cx: m.fc.cx } : null;
+    var fc = findSkinFaceFrom(id, 0);
+    if (fc) {
+      var ey = findEyes(id, fc.top + 0.1 * fc.width), gap = ey ? (ey.y - fc.top) / fc.width : 0;
+      if (ey && gap >= EYE_GAP_MIN && gap <= EYE_GAP_MAX) {
+        if (gap > EYE_GAP_HEAD) { var g = findSkinFaceFrom(id, Math.trunc(ey.y - 0.6 * fc.width)); if (g) { fc.width = g.width; fc.cx = g.cx; } }
+        fc.top = ey.y - EYE_DROP * fc.width;
+      }
+    }
+    faceMemo.set(id, { sig: sig, fc: fc });
+    return fc ? { top: fc.top, width: fc.width, cx: fc.cx } : null;
+  }
+  function findSkinFaceFrom(id, start) {                                // hairline, skin width (85th percentile row), centre; looked for from row start down
     var d = id.data, W = id.width, H = id.height, sil = readSilhouette(id);
     if (!sil) return null;
+    if (start > sil.top) sil.top = Math.min(start, H - 1);
     var need = Math.floor(Math.max(3, W * 0.02)), x, y, i;
     var lums = [];
     for (y = sil.top; y < H; y += 4) for (x = 0; x < W; x += 4) { i = (y * W + x) * 4; if (d[i + 3] / 255 > 0.9 && isSkin(d, i)) lums.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]); }
@@ -646,7 +711,8 @@
     var sil = readSilhouette(id);
     if (!sil) return null;
     k = s.Head / (sil.neck - sil.top);
-    return { k: k, dx: s.X - sil.cx * k, dy: s.Top - sil.top * k, face: false };
+    var ey = findEyes(id, 0);                                           // no face by colour (black and white): the outline sizes the head, the eyes hang it
+    return { k: k, dx: s.X - sil.cx * k, dy: ey ? s.FaceTop + EYE_DROP * s.FaceW - ey.y * k : s.Top - sil.top * k, face: false };
   }
   function duoPlacement(front, back) {
     var F = faceSize(front), B = faceSize(back);
@@ -668,7 +734,8 @@
   var HAIR_FIT_MIN = 0.7, HAIR_SLACK = 8, HAIR_BAND = 0.45;
   function scaleAround(id, pl, f) {
     var fc = findSkinFace(id), ax = id.width / 2, ay = id.height * 0.3;
-    if (fc) { ax = fc.cx; ay = fc.top + 0.45 * fc.width; }
+    if (fc) { ax = fc.cx; ay = fc.top + EYE_DROP * fc.width; }
+    else { var ey = findEyes(id, 0); if (ey) { ax = ey.cx; ay = ey.y; } }
     var cx = pl.dx + ax * pl.k, cy = pl.dy + ay * pl.k, k = pl.k * f;
     return { k: k, dx: cx - ax * k, dy: cy - ay * k, face: pl.face };
   }
