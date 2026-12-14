@@ -78,7 +78,7 @@ function doPost(e) {
   if (!photo) missing.push('headshot');
   if (s.name2 && !photo2) missing.push('co-speaker headshot');
   if (missing.length) return respond({ ok: false, error: 'invalid', fields: missing });
-  var attachments = [photo, photo2];
+  var attachments = [photo, photo2].filter(function (b) { return b; });
 
   var match = matchOutreach(s.outreach);
   var from = GmailApp.getAliases().indexOf(brand.from) !== -1 ? brand.from : Session.getEffectiveUser().getEmail();
