@@ -712,7 +712,23 @@
     if (!sil) return null;
     k = s.Head / (sil.neck - sil.top);
     var ey = findEyes(id, 0);                                           // no face by colour (black and white): the outline sizes the head, the eyes hang it
+    if (ey) { var w = earSpan(id, ey.y, sil.neck - sil.top); if (w > 0) k = Math.min(Math.max(k, s.FaceW * EAR_SHARE / w), k * EAR_GROW_MAX); }
     return { k: k, dx: s.X - sil.cx * k, dy: ey ? s.FaceTop + EYE_DROP * s.FaceW - ey.y * k : s.Top - sil.top * k, face: false };
+  }
+  // Snort's earSpan: the outline's width around the eye row (median row from just above the eyes to the nose). Tall hair
+  // makes the outline's head long and the face small; ear to ear is 1.04-1.05 of the face width found by colour on short
+  // hair and wider on long hair, so it only ever makes a person bigger than the outline did, at most by EAR_GROW_MAX.
+  var EAR_SHARE = 1.045, EAR_GROW_MAX = 1.2;
+  function earSpan(id, eyeY, L) {
+    var d = id.data, W = id.width, H = id.height, ws = [];
+    for (var y = Math.max(0, Math.trunc(eyeY - 0.02 * L)); y <= Math.trunc(eyeY + 0.12 * L) && y < H; y++) {
+      var l = -1, r = -1;
+      for (var x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] / 255 > 0.5) { if (l < 0) l = x; r = x; }
+      if (l >= 0) ws.push(r - l + 1);
+    }
+    if (!ws.length) return 0;
+    ws.sort(function (a, b) { return a - b; });
+    return ws[ws.length >> 1];
   }
   function duoPlacement(front, back) {
     var F = faceSize(front), B = faceSize(back);
