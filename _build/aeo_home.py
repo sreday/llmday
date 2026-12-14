@@ -272,14 +272,7 @@ def write_llms(base_folder, context, site):
             bits = [b for b in (ev.get("date"), ev.get("venue")) if b]
             row = "- [%s](%s%s/)%s" % (plain(ev.get("name") or f), site, f, (": " + ", ".join(bits)) if bits else "")
             if key == "events":
-                try:
-                    with open("../%s/metadata.yml" % f, encoding="utf-8") as fh:
-                        md = yaml.safe_load(fh) or {}
-                except (OSError, yaml.YAMLError):
-                    md = {}
-                if md.get("luma_evt"):
-                    row += "; tickets: https://lu.ma/event/%s" % md["luma_evt"]
-                row += "; details, prices and how to book: %s%s/llms.txt" % (site, f)
+                row += "; who it is for, talks, ticket prices and the ticket link: %s%s/llms.txt" % (site, f)
             rows.append(row)
         if rows:
             out += ["", "## " + title] + rows
