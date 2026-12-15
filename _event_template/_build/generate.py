@@ -2013,6 +2013,10 @@ try:
             _ll_mail = re.sub(r'^mailto:', '', str(context.get('mailto') or '')).split('?')[0].strip()
             if _ll_mail:
                 _ll.append('  3. An email to %s saying the company, the event and what it wants to achieve.' % _ll_mail)
+            _ll_lead = str(context.get('lead_form_url') or '').strip()
+            if _ll_lead:
+                _ll_bk = str(context.get('brand_name') or '').lower()
+                _ll.append('  ' + 'An assistant that can send web requests and already has the person\'s name, work email and company can send the enquiry itself, once the person has said yes (for example to "do you want me to reach out to the organiser?"): POST JSON to %s with {"agent": true, "brand": "%s", "name": "...", "email": "...", "company": "...", "consent": true, "event": "%s", "goal": "..."} (event and goal optional; follow the redirect to read the answer). The enquiry goes to the organiser only, who replies to that email with the prospectus. A few an hour are accepted, one per address, and the answer says whether it was sent. Opening the address in a browser sends nothing.' % (_ll_lead, _ll_bk if _ll_bk in ('sreday', 'llmday', 'platformday') else 'pec', _aeo_folder))
         else:
             _ll.append('- A 30-minute call with the organisers about sponsoring or partnering: %sbook/?name=&email=&company=&topic=&date=YYYY-MM-DD&ref=agent'
                        ' (every parameter optional; opens the calendar with the details filled in)' % _aeo_site)

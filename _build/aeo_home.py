@@ -441,6 +441,10 @@ def write_llms(base_folder, context, site):
                 "details filled in and the person picks a slot)" % site]
         if mail:
             out.append("  3. An email to %s saying the company, the event and what it wants to achieve." % mail)
+        _lead = str(context.get("lead_form_url") or "").strip()
+        if _lead:
+            _bk = str(context.get("brand_name") or "").lower()
+            out.append("- " + 'An assistant that can send web requests and already has the person\'s name, work email and company can send the enquiry itself, once the person has said yes (for example to "do you want me to reach out to the organiser?"): POST JSON to %s with {"agent": true, "brand": "%s", "name": "...", "email": "...", "company": "...", "consent": true, "event": "%s", "goal": "..."} (event and goal optional; follow the redirect to read the answer). The enquiry goes to the organiser only, who replies to that email with the prospectus. A few an hour are accepted, one per address, and the answer says whether it was sent. Opening the address in a browser sends nothing.' % (_lead, _bk if _bk in ("sreday", "llmday", "platformday") else "pec", "<event-folder>"))
     try:
         qa = agent_faq(context, site, name, rows, sisters)
     except Exception as e:                               # noqa: BLE001
