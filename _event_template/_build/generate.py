@@ -1811,7 +1811,7 @@ def _sp_render(_show_prices):
 # shares after first contact: /<event>/sponsorship-<pricing_token> (sponsorship.yaml, pricing_token). Never
 # linked, never in a sitemap or llms.txt, noindex. No token, or an event that is over: no priced copy.
 with open(BASE_FOLDER + '/sponsorship.html', 'w', encoding='utf-8') as _f:
-    _f.write(timeline_refresh(_sp_render(False)))
+    _f.write(timeline_refresh(_sp_render(True)))
 _sp_token = re.sub(r'[^A-Za-z0-9]', '', str(_sponsorship_config.get('pricing_token') or ''))
 if len(_sp_token) >= 8 and str(context.get('event_state') or '') != 'after':
     with open(BASE_FOLDER + '/sponsorship-%s.html' % _sp_token, 'w', encoding='utf-8') as _f:
