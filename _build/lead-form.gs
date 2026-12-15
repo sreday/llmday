@@ -37,43 +37,88 @@ var CALENDLY_URL = 'https://calendly.com/sreday/30min';
 var SENDER_NAME = 'Mark Pawlikowski';
 var LEAD_LABEL = 'Sponsor leads'; // Gmail label the lead threads are filed under (created on first use)
 
-// GET with ?name=&email=&company= = an enquiry sent by a person's AI assistant on their word (Marek 2026-12-15: "if
-// they have the user's data then just make them ask: do you want me to reach out to the organizer?"). One plain
-// request, no page and no button, documented in each site's llms.txt. Differences from the form (doPost):
-//   - the mail goes ONLY to the brand inbox, never to the address in the request (anyone can call this address, so it
-//     must not be usable to send mail to strangers); Reply-To is the person, so Mark's reply reaches them;
-//   - no budget, interests or region needed: name, work email, company and consent=yes are enough;
-//   - at most AGENT_MAX_PER_HOUR a hour in all, and one per email address a day; a repeat answers ok without sending.
-// A GET without those fields is the old health check.
-var AGENT_MAX_PER_HOUR = 30;
+function doGet() {
+  return respond({ ok: true, service: 'sponsor-lead-form' });
+}
+
+// ---- limits (2026-12-15) ---------------------------------------------------
+// Anyone can call this address, so every route that sends mail is counted. Hour and day counts live in the script
+// properties (they survive between runs), the per-address count in the cache (6 hours). All under the script lock,
+// so a burst of calls at the same moment cannot slip past the count.
+var FORM_LIMITS  = { hour: 10, day: 40,  perAddress: 3 };   // the form on the sites
+var AGENT_LIMITS = { hour: 5,  day: 20,  perAddress: 1 };   // enquiries sent by a person's AI assistant
 var AGENT_BRAND_NAMES = { llmday: 'LLMday', sreday: 'SREday', platformday: 'PLATFORMday', pec: 'Prompt Engineering Conference', conf42: 'Conf42' };
 
-function doGet(e) {
-  var q = (e && e.parameter) || {};
-  if (!q.name && !q.email && !q.company) return respond({ ok: true, service: 'sponsor-lead-form' });
-  if (q.website) return respond({ ok: true });                       // honeypot, as in the form
+// 'ok' (counted, go ahead) | 'repeat' (this address already had its share: answer ok, send nothing) | 'busy' (over the limit)
+// failOpen: what to do when the lock or the storage is not available: the form still sends, the assistant route does not.
+function sendGate(kind, email, limits, failOpen) {
+  var lock;
+  try {
+    lock = LockService.getScriptLock();
+    if (!lock.tryLock(15000)) return failOpen ? 'ok' : 'busy';
+  } catch (err) {
+    return failOpen ? 'ok' : 'busy';
+  }
+  try {
+    var now = new Date();
+    var day = Utilities.formatDate(now, 'UTC', 'yyyyMMdd'), hour = Utilities.formatDate(now, 'UTC', 'yyyyMMddHH');
+    var cache = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties();
+    // one mailbox = one address: 'Jo+x@Site.com' and 'jo@site.com' count together
+    var who = String(email).toLowerCase().replace(/\+[^@]*@/, '@').slice(0, 200);
+    var whoKey = 'gate:' + kind + ':' + who;
+    var w = parseInt(cache.get(whoKey) || '0', 10) || 0;
+    if (w >= limits.perAddress) return 'repeat';
+    var h = countOf(props.getProperty('gate_' + kind + '_hour'), hour), d = countOf(props.getProperty('gate_' + kind + '_day'), day);
+    if (h >= limits.hour || d >= limits.day) return 'busy';
+    props.setProperty('gate_' + kind + '_hour', hour + ':' + (h + 1));
+    props.setProperty('gate_' + kind + '_day', day + ':' + (d + 1));
+    cache.put(whoKey, String(w + 1), 21600);
+    return 'ok';
+  } catch (err) {
+    Logger.log('Limit check not available: ' + err);
+    return failOpen ? 'ok' : 'busy';
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+// '2026121514:3' read in hour '2026121514' -> 3; any other hour, or nothing stored -> 0
+function countOf(stored, stamp) {
+  var m = /^(\d+):(\d+)$/.exec(String(stored || ''));
+  return m && m[1] === stamp ? parseInt(m[2], 10) : 0;
+}
+
+// An enquiry sent by a person's AI assistant on their word (Marek 2026-12-15: "if they have the user's data then just
+// make them ask: do you want me to reach out to the organizer?"). A POST like the form's, with agent: true; documented
+// in each site's llms.txt. POST only: a crawler that follows links cannot set it off. Differences from the form:
+//   - the mail goes ONLY to the brand inbox, never to the address in the request (so this route cannot be used to send
+//     mail to strangers); Reply-To is the person, so Mark's reply reaches them;
+//   - no budget, interests or region: name, work email, company and consent: true are enough;
+//   - AGENT_LIMITS: a few an hour, one per address; a repeat answers ok without sending;
+//   - the example values from the documentation are refused.
+function agentLead(q) {
   var brandKey = String(q.brand || '').toLowerCase();
-  var brand = BRANDS[brandKey];
+  var brand = BRANDS.hasOwnProperty(brandKey) ? BRANDS[brandKey] : null;
   var name = clean(q.name, 80), company = clean(q.company, 120), email = clean(q.email, 254).toLowerCase();
   var goal = clean(q.goal, 300);
   var eventCode = /^[a-z0-9-]{1,60}$/.test(String(q.event || '')) ? String(q.event) : '';
-  var consent = /^(yes|true|1)$/i.test(String(q.consent || ''));
-  if (!brand || !name || !company || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return respond({ ok: false, error: 'invalid fields', needs: 'brand (sreday, llmday, platformday, pec or conf42), name, email, company, consent=yes; optional: event, goal' });
+  if (!brand || !name || !company || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(email)) {
+    return respond({ ok: false, error: 'invalid fields', needs: 'agent: true, brand (sreday, llmday, platformday, pec or conf42), name, email, company, consent: true; optional: event, goal' });
   }
-  if (!consent) {
-    return respond({ ok: false, error: 'consent missing', needs: 'consent=yes, once the person has agreed that their name, email and company are sent to the organiser' });
+  if (q.consent !== true) {
+    return respond({ ok: false, error: 'consent missing', needs: 'consent: true, once the person has agreed that their name, email and company are sent to the organiser' });
+  }
+  if (/@example\.(com|org|net)$/.test(email) || /^example\b/i.test(company) || /^(jane|john) doe$/i.test(name)) {
+    return respond({ ok: false, error: 'example values', needs: 'the person\'s own name, work email and company' });
+  }
+  var calendly = brand.calendly || CALENDLY_URL;
+  var gate = sendGate('agent', email, AGENT_LIMITS, false);
+  if (gate === 'busy') {
+    return respond({ ok: false, error: 'busy', message: 'Not sent. Please use the form on https://' + brand.site + '/ or book a call: ' + calendly });
   }
   var done = { ok: true, sent: true, message: 'The enquiry reached the organiser. Mark replies to ' + email +
-               ' with the sponsorship prospectus (packages and prices). To talk sooner: ' + (brand.calendly || CALENDLY_URL) };
-  var cache = CacheService.getScriptCache();
-  var seenKey = 'agent-lead:' + brandKey + ':' + email;
-  if (cache.get(seenKey)) return respond(done);                       // same person again today: nothing more to send
-  var hourKey = 'agent-leads:' + Utilities.formatDate(new Date(), 'UTC', 'yyyyMMddHH');
-  var n = parseInt(cache.get(hourKey) || '0', 10);
-  if (n >= AGENT_MAX_PER_HOUR) return respond({ ok: false, error: 'busy', message: 'Please use the form or book a call: ' + (brand.calendly || CALENDLY_URL) });
-  cache.put(hourKey, String(n + 1), 3900);
-  cache.put(seenKey, '1', 21600);
+               ' with the sponsorship prospectus (packages and prices). To talk sooner: ' + calendly };
+  if (gate === 'repeat') return respond(done);
 
   var brandName = AGENT_BRAND_NAMES[brandKey];
   var subject = company + ' <> ' + brandName + ' (via AI assistant)';
@@ -111,12 +156,14 @@ function doPost(e) {
   } catch (err) {
     return respond({ ok: false, error: 'bad json' });
   }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return respond({ ok: false, error: 'bad json' });
 
   // Honeypot filled in -> a bot. Pretend success, send nothing.
   if (data.website) return respond({ ok: true });
+  if (data.agent === true) return agentLead(data);
 
   var brandKey = String(data.brand || '').toLowerCase();
-  var brand = BRANDS[brandKey] || BRANDS.llmday;
+  var brand = BRANDS.hasOwnProperty(brandKey) ? BRANDS[brandKey] : BRANDS.llmday;
   var name = clean(data.name, 80);
   var company = clean(data.company, 120);
   var email = clean(data.email, 254).toLowerCase();
@@ -143,6 +190,10 @@ function doPost(e) {
       !interests.length || !brands.length || !budget || !consent) {   // regions optional: the PEC form has no region picker
     return respond({ ok: false, error: 'invalid fields' });
   }
+  // Limits: see FORM_LIMITS. A repeat from the same address answers ok and sends nothing more.
+  var gate = sendGate('form', email, FORM_LIMITS, true);
+  if (gate === 'busy') return respond({ ok: false, error: 'busy' });
+  if (gate === 'repeat') return respond({ ok: true });
 
   var firstName = name.split(/\s+/)[0];
   // 'Sponsoring' / 'Hosting' / 'Sponsoring and potentially also Hosting' (bold words in the HTML version)
