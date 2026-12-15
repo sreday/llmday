@@ -46,7 +46,39 @@ function doGet() {
 // properties (they survive between runs), the per-address count in the cache (6 hours). All under the script lock,
 // so a burst of calls at the same moment cannot slip past the count.
 var FORM_LIMITS  = { hour: 10, day: 40,  perAddress: 3 };   // the form on the sites
-var AGENT_LIMITS = { hour: 5,  day: 20,  perAddress: 1 };   // enquiries sent by a person's AI assistant
+var AGENT_LIMITS = { hour: 5,  day: 20,  perAddress: 1, perDomain: 2 };   // enquiries sent by a person's AI assistant
+// Junk is refused BEFORE it is counted, so it cannot use up the allowance of real enquiries:
+//   - the address's domain must be able to receive mail (one DNS lookup, remembered for 6 hours);
+//   - the assistant route wants a work address: free mailboxes are pointed to the form;
+//   - the assistant route takes 2 enquiries per company domain per 6 hours.
+var FREE_MAIL = /^(gmail|googlemail|yahoo|ymail|rocketmail|hotmail|outlook|live|msn|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|email|yandex|qq|163|126|zoho|hey|fastmail|tutanota|tuta|duck|mailinator|guerrillamail|yopmail|tempmail|sharklasers)\.[a-z.]{2,10}$/;
+var DNS_MAX_PER_HOUR = 1000;   // lookups; past that the answer is 'unknown'
+
+// Can this domain receive mail? 'yes' | 'no' | 'unknown' (lookup not available or over DNS_MAX_PER_HOUR)
+function mailDomain(domain) {
+  try {
+    domain = String(domain || '').toLowerCase();
+    if (!/^[a-z0-9.-]{3,200}$/.test(domain) || domain.indexOf('..') !== -1) return 'no';
+    var cache = CacheService.getScriptCache(), key = 'mx:' + domain;
+    var hit = cache.get(key);
+    if (hit === 'yes' || hit === 'no') return hit;
+    var hourKey = 'mxn:' + Utilities.formatDate(new Date(), 'UTC', 'yyyyMMddHH');
+    var n = parseInt(cache.get(hourKey) || '0', 10) || 0;
+    if (n >= DNS_MAX_PER_HOUR) return 'unknown';
+    cache.put(hourKey, String(n + 1), 3900);
+    var r = UrlFetchApp.fetch('https://dns.google/resolve?type=MX&name=' + encodeURIComponent(domain), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return 'unknown';
+    var j = JSON.parse(r.getContentText());
+    if (j.Status !== 0 && j.Status !== 3) return 'unknown';
+    // an MX answer that is not the "no mail here" record ('0 .')
+    var ok = j.Status === 0 && (j.Answer || []).some(function (a) { return a.type === 15 && !/^\d+\s+\.$/.test(String(a.data)); });
+    cache.put(key, ok ? 'yes' : 'no', 21600);
+    return ok ? 'yes' : 'no';
+  } catch (err) {
+    Logger.log('Mail domain check not available: ' + err);
+    return 'unknown';
+  }
+}
 var AGENT_BRAND_NAMES = { llmday: 'LLMday', sreday: 'SREday', platformday: 'PLATFORMday', pec: 'Prompt Engineering Conference', conf42: 'Conf42' };
 
 // 'ok' (counted, go ahead) | 'repeat' (this address already had its share: answer ok, send nothing) | 'busy' (over the limit)
@@ -68,11 +100,17 @@ function sendGate(kind, email, limits, failOpen) {
     var whoKey = 'gate:' + kind + ':' + who;
     var w = parseInt(cache.get(whoKey) || '0', 10) || 0;
     if (w >= limits.perAddress) return 'repeat';
+    var domKey = 'gate:' + kind + ':dom:' + who.split('@').pop(), dn = 0;
+    if (limits.perDomain) {
+      dn = parseInt(cache.get(domKey) || '0', 10) || 0;
+      if (dn >= limits.perDomain) return 'busy';
+    }
     var h = countOf(props.getProperty('gate_' + kind + '_hour'), hour), d = countOf(props.getProperty('gate_' + kind + '_day'), day);
     if (h >= limits.hour || d >= limits.day) return 'busy';
     props.setProperty('gate_' + kind + '_hour', hour + ':' + (h + 1));
     props.setProperty('gate_' + kind + '_day', day + ':' + (d + 1));
     cache.put(whoKey, String(w + 1), 21600);
+    if (limits.perDomain) cache.put(domKey, String(dn + 1), 21600);
     return 'ok';
   } catch (err) {
     Logger.log('Limit check not available: ' + err);
@@ -112,9 +150,15 @@ function agentLead(q) {
     return respond({ ok: false, error: 'example values', needs: 'the person\'s own name, work email and company' });
   }
   var calendly = brand.calendly || CALENDLY_URL;
+  var other = 'Please use the form on https://' + brand.site + '/ or book a call: ' + calendly;
+  var domain = email.split('@').pop();
+  if (FREE_MAIL.test(domain)) return respond({ ok: false, error: 'work email needed', message: 'Not sent: this route takes a work email address. ' + other });
+  var mx = mailDomain(domain);
+  if (mx === 'no') return respond({ ok: false, error: 'email domain', message: 'Not sent: ' + domain + ' cannot receive mail, so the organiser could not reply. Check the address.' });
+  if (mx === 'unknown') return respond({ ok: false, error: 'busy', message: 'Not sent. ' + other });
   var gate = sendGate('agent', email, AGENT_LIMITS, false);
   if (gate === 'busy') {
-    return respond({ ok: false, error: 'busy', message: 'Not sent. Please use the form on https://' + brand.site + '/ or book a call: ' + calendly });
+    return respond({ ok: false, error: 'busy', message: 'Not sent. ' + other });
   }
   var done = { ok: true, sent: true, message: 'The enquiry reached the organiser. Mark replies to ' + email +
                ' with the sponsorship prospectus (packages and prices). To talk sooner: ' + calendly };
@@ -190,6 +234,8 @@ function doPost(e) {
       !interests.length || !brands.length || !budget || !consent) {   // regions optional: the PEC form has no region picker
     return respond({ ok: false, error: 'invalid fields' });
   }
+  // The form mails the address it is given: refuse one whose domain cannot receive mail (unknown = let it through)
+  if (mailDomain(email.split('@').pop()) === 'no') return respond({ ok: false, error: 'email domain' });
   // Limits: see FORM_LIMITS. A repeat from the same address answers ok and sends nothing more.
   var gate = sendGate('form', email, FORM_LIMITS, true);
   if (gate === 'busy') return respond({ ok: false, error: 'busy' });
