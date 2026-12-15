@@ -621,7 +621,7 @@
       <div class="sp-launch-pill">First {{ brand_name }} in {{ city_name }} - 20% launch discount applied!</div>
     </div>
     {% endif %}
-    {% if sp_show_prices %}
+    {% if sp_show_prices is not defined or sp_show_prices %}
     <p class="sp-gbp-note text-center" style="font-size:1.04rem;margin-top:-.8rem;margin-bottom:1.5rem;">
       We are a London-based company organizing conferences worldwide.<br>
       Sponsors are invoiced in GBP / £ &mdash; British Pound Sterling.<br>
@@ -646,7 +646,7 @@
           {% if tier.subtitle %}<div class="sp-tier-subtitle">{{ tier.subtitle }}</div>{% endif %}
           {% if tier.id == 'startup_discount' %}
           <div class="sp-tier-price">
-            {% if not sp_show_prices %}
+            {% if sp_show_prices is defined and not sp_show_prices %}
             <span class="sp-discount-toggle-label sp-discount-locked">{{ '20% off' if first_in_city else tier.price_label }}</span>
             {% elif first_in_city %}
             <label class="sp-discount-toggle-label sp-discount-locked" title="Launch edition: the 20% discount is always on">
@@ -662,7 +662,7 @@
             </label>
             {% endif %}
           </div>
-          {% elif not sp_show_prices %}
+          {% elif sp_show_prices is defined and not sp_show_prices %}
           <div class="sp-tier-price sp-tier-ask">Attractive pricing</div>
           {% else %}
           <div class="sp-tier-price"{% for cur_code, cur_data in tier.currencies.items() %} data-price-{{ cur_code|lower }}="{% if cur_data.price_label is defined %}{% if cur_data.price_label is mapping %}{{ cur_data.price_label[event_size] }}{% else %}{{ cur_data.price_label }}{% endif %}{% elif cur_data.price is defined %}{{ cur_data.symbol }}{{ cur_data.price[event_size] }}{% endif %}" data-dprice-{{ cur_code|lower }}="{% if cur_data.discounted_price_label is defined %}{% if cur_data.discounted_price_label is mapping %}{{ cur_data.discounted_price_label[event_size] }}{% else %}{{ cur_data.discounted_price_label }}{% endif %}{% elif cur_data.discounted_price is defined %}{{ cur_data.symbol }}{{ cur_data.discounted_price[event_size] }}{% endif %}"{% endfor %}>
