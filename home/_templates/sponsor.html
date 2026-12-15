@@ -126,7 +126,6 @@
           <code>https://{{ site_domain }}/sponsor/?event={{ (f.upcoming[0].folder if f.upcoming else 'any') }}&amp;company=Your+Company&amp;goal=a+talk+and+leads</code>
           Fields: event, company, name, email, goal, budget.{% if f.upcoming %} Event codes:
           {% for e in f.upcoming %}{{ e.folder }} ({{ e.name }}{% if e.date %}, {{ e.date }}{% endif %}){{ ", " if not loop.last else "." }}{% endfor %}{% endif %}
-          Budget values: $1K-5K, $5K-10K, $10K-25K, $25K+.
         </div>
         <form id="spn-form" action="#enquiry" method="post">
           <div class="spn-grid">
