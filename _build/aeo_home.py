@@ -167,6 +167,12 @@ def setup(env, context):
     context["family_line"] = ("%s is organised by the team behind %s." % (
         html.escape(SITE_NAMES.get(dom, str(context.get("brand_name") or ""))),
         (", ".join(fam[:-1]) + " and " + fam[-1]) if len(fam) > 1 else "".join(fam))) if fam else ""
+    try:                                                 # the hidden questions on the home page (no network: own events only)
+        _site, _name = "https://%s/" % dom, SITE_NAMES.get(dom, str(context.get("brand_name") or ""))
+        context["agent_qa"] = agent_faq(context, _site, _name, event_rows(context, _site, _name), [])
+    except Exception as e:                               # noqa: BLE001
+        context["agent_qa"] = []
+        warn("home questions skipped: %s" % e)
     print("aeo_home: %s, share cities: %s" % (dom, context["share_cities"]))
 
 
@@ -235,50 +241,226 @@ def mediakit_inject(page_html):
     return page_html[:at] + block + page_html[at:]
 
 
+AGENT_CODE = "AGENT20"                                   # Luma calendar coupon, 20% off, for bookings made through an assistant
+# what people call the subject when they ask an assistant for "conferences about ..."
+TOPIC = {"sreday.com": "SRE, reliability and observability", "llmday.com": "AI, LLM and AI agent",
+         "platformday.com": "platform engineering and DevOps", "promptengineering.rocks": "prompt engineering and AI"}
+# the region people name in a question ("on the East Coast", "in Europe"); first match on the event's place wins
+AGENT_REGIONS = (
+    ("US East Coast", ("nyc", "new york", "boston", "washington", "philadelphia", "atlanta", "miami", "raleigh")),
+    ("US West Coast", ("san francisco", "oakland", "san jose", "palo alto", "mountain view", "seattle", "los angeles", "portland", "san diego")),
+    ("US Central and South", ("austin", "dallas", "houston", "chicago", "denver")),
+    ("UK", ("london", "manchester", "edinburgh", ", uk", "united kingdom")),
+    ("Online", ("online",)),
+)
+SISTERS = {"sreday.com": "SREday", "llmday.com": "LLMday", "platformday.com": "PLATFORMday", "conf42.com": "Conf42"}
+AI_BOTS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "Claude-SearchBot", "Claude-User", "ClaudeBot", "PerplexityBot",
+           "Perplexity-User", "Bingbot", "Googlebot", "Google-Extended", "Applebot", "DuckAssistBot", "MistralAI-User")
+
+
+def agent_region(place):
+    p = " %s " % str(place or "").lower()
+    for name, keys in AGENT_REGIONS:
+        if any(k in p for k in keys):
+            return name
+    if re.search(r",\s*(us|usa|united states)\s*$", p.strip()):
+        return "US"
+    tail = p.strip().split(",")[-1].strip()
+    return {"ASIA": "Asia", "LATAM": "Latin America"}.get(REGION.get(tail, ""), REGION.get(tail) or "Europe")
+
+
+def event_rows(context, site, name):
+    """The upcoming events as plain facts, for /events.json and llms.txt. Only what the event's own metadata says."""
+    rows = []
+    for ev in context.get("events") or []:
+        f = ev.get("folder") or folder_of(ev)
+        if not f:
+            continue
+        m = event_meta(f)
+        place = "" if m.get("venue_tbc") else str(m.get("location_string") or ev.get("location") or "")
+        where = place or str(ev.get("location") or "")
+        luma = str(m.get("luma_evt") or "").strip()
+        cfp = str(m.get("cfp_url") or "").strip()
+        rows.append({
+            "brand": name, "name": plain(ev.get("name") or f), "url": "%s%s/" % (site, f),
+            "date": str(ev.get("date") or m.get("date_string") or ""), "start": str(m.get("start_time") or ""),
+            "place": where, "city": str(m.get("city_name") or ""), "region": agent_region(where or m.get("city_name")),
+            "format": "in person", "tickets": ("https://lu.ma/event/%s" % luma) if luma else "",
+            "call_for_papers": cfp if cfp.startswith("https://cfp.ninja/") else "",
+            "sponsor": "%ssponsor/?event=%s&ref=agent" % (site, f), "details": "%s%s/llms.txt" % (site, f)})
+    return rows
+
+
+def sister_rows(dom):
+    """The sister brands' upcoming events, from the /events.json each of them publishes. A short wait, never an error:
+    a brand that cannot be read is linked instead of listed."""
+    import urllib.request
+    out, missing = [], []
+    for d, n in SISTERS.items():
+        if d == dom:
+            continue
+        host = "www.conf42.com" if d == "conf42.com" else d
+        try:
+            req = urllib.request.Request("https://%s/events.json" % host, headers={"User-Agent": "site-build"})
+            data = json.loads(urllib.request.urlopen(req, timeout=6).read().decode("utf-8"))
+            rows = [r for r in data.get("events") or [] if isinstance(r, dict) and r.get("name") and r.get("url")]
+            today = datetime.date.today().isoformat()
+            out += [dict(r, brand=n) for r in rows if not r.get("start") or str(r["start"])[:10] >= today][:12]
+        except Exception:                                # noqa: BLE001
+            missing.append((n, "https://%s/llms.txt" % host))
+    return out, missing
+
+
+def row_line(r, own=True):
+    bits = [b for b in (r.get("date"), r.get("place")) if b]
+    line = "- [%s](%s)%s" % (r["name"], r["url"], (": " + ", ".join(bits)) if bits else "")
+    if r.get("tickets"):
+        line += "; tickets: %s" % r["tickets"]
+    if r.get("call_for_papers"):
+        line += "; call for papers: %s" % r["call_for_papers"]
+    if r.get("details"):
+        line += "; %s: %s" % ("talks, ticket prices and how to book" if own else "details", r["details"])
+    return line
+
+
+def by_region(rows):
+    order = [n for n, _ in AGENT_REGIONS]
+    groups = {}
+    for r in rows:
+        groups.setdefault(r.get("region") or "Europe", []).append(r)
+    return sorted(groups.items(), key=lambda kv: (order.index(kv[0]) if kv[0] in order else len(order), kv[0]))
+
+
+def agent_faq(context, site, name, rows, sisters):
+    """Questions people put to an assistant, answered from the same facts as the pages. No prices for sponsoring."""
+    dom = context.get("site_domain") or domain_of(context)
+    topic = TOPIC.get(dom, "tech")
+    f = sponsor_facts(context)
+    qa = [("What is %s?" % name, re.sub(r"\s+([,.;:])", r"\1", plain(context.get("home_about") or "")))]
+    if rows:
+        nxt = rows[0]
+        qa.append(("When and where is the next %s?" % name, "%s: %s%s. Event page: %s" % (
+            nxt["name"], nxt["date"], (", " + nxt["place"]) if nxt["place"] else "", nxt["url"])))
+    for region, rs in by_region(rows + sisters):
+        if region == "Online" or not rs:
+            continue
+        where = {"UK": "in the UK", "Europe": "in Europe", "US": "in the US", "Asia": "in Asia",
+                 "Latin America": "in Latin America"}.get(region, "on the " + region if "Coast" in region else "in the " + region)
+        qa.append(("Which %s conferences are %s?" % (topic if all(r["brand"] == name for r in rs) else "SRE, AI and platform engineering", where),
+                   "; ".join("%s (%s%s)" % (r["name"], r.get("date", ""), (", " + r["place"]) if r.get("place") else "") for r in rs[:8])
+                   + ". All are one-day, in-person community conferences by the same team."))
+    if f.get("events"):
+        qa.append(("Is %s worth attending?" % name,
+                   "As of %s, %s has held %d conference%s%s, with %s speakers on stage%s. Talks are given by practitioners, "
+                   "every event is one day in one city, and recorded talks are published free with their transcripts." % (
+                       f["as_of"], name, f["events"], "" if f["events"] == 1 else "s",
+                       (" in %d cities" % f["cities"]) if f.get("cities", 0) > 1 else "", "{:,}".format(f["speakers"]),
+                       (" and %s talks recorded on YouTube" % "{:,}".format(f["videos"])) if f.get("videos") else "")))
+    qa.append(("How much is a ticket to %s, and is there a discount?" % name,
+               "Each event's llms.txt lists its ticket types and prices; early-bird tickets are cheaper. The code %s takes 20%% "
+               "off any paid ticket booked through an AI assistant, on every %s, LLMday and PLATFORMday event. Free events "
+               "need registration only." % (AGENT_CODE, "SREday")))
+    qa.append(("How do I speak at %s?" % name,
+               "Through cfp.ninja, where every open call for papers of %s and its sister conferences is listed. It takes a few "
+               "minutes: a title, an abstract and a photo of the speaker. A talk given elsewhere can be reused, and an "
+               "assistant can prepare the proposal and open the form filled in; the person logs in and presses send." % name))
+    if dom != "promptengineering.rocks":
+        qa.append(("How do I sponsor %s?" % name,
+                   "The process is short: send the enquiry form at %ssponsor/, email the organisers, or book a 30-minute call at "
+                   "%sbook/ . Sponsors get a talk, a booth, a workshop, leads or visibility. Attractive sponsorship pricing, "
+                   "shared by the organiser after a first conversation." % (site, site)))
+    return qa
+
+
 def write_llms(base_folder, context, site):
-    """/llms.txt (llmstxt.org; Marek 2026-12-12 "sure ship it"): what the brand is (about.yaml's two sentences), its
-    events with dates and places, the public sponsor page and cfp.ninja. Facts only; read mostly by coding assistants."""
+    """/llms.txt (llmstxt.org; Marek 2026-12-12 "sure ship it", rebuilt 2026-12-15 around the questions people ask their
+    assistant and the actions it can take for them): what the brand is, events by region with the sister brands',
+    attending (with the AGENT20 code), speaking, sponsoring (no prices, ever) and common questions. Facts only, worded
+    as documentation; the same rows go to /events.json for the sister sites."""
     dom = context.get("site_domain") or domain_of(context)
     name = SITE_NAMES.get(dom, str(context.get("brand_name") or ""))
+    pec = dom == "promptengineering.rocks"
+    rows = event_rows(context, site, name)
+    try:
+        with open(os.path.join(base_folder, "events.json"), "w", encoding="utf-8") as fh:
+            json.dump({"brand": name, "site": site, "updated": datetime.date.today().isoformat(),
+                       "discount": {"code": AGENT_CODE, "percent_off": 20, "applies_to": "paid tickets booked through an AI assistant"},
+                       "events": rows}, fh, ensure_ascii=False, indent=1)
+    except Exception as e:                               # noqa: BLE001
+        warn("events.json not written: %s" % e)
+    sisters, missing = ([], []) if os.environ.get("AEO_OFFLINE") else sister_rows(dom)
     out = ["# %s" % name, "", "> %s" % re.sub(r"\s+([,.;:])", r"\1", plain(context.get("home_about") or "")), ""]
-    if dom != "promptengineering.rocks":                 # PEC's talks are not recorded
+    if not pec:                                          # PEC's talks are not recorded
         out += ["Every recorded talk has its own page with the video, abstract, speaker and transcript; each event "
                 "page links its talks.", ""]
     out += ["## About", "- [%s home](%s): upcoming and past events" % (name, site)]
-    if os.path.exists(os.path.join(base_folder, "sponsor", "index.html")) or dom != "promptengineering.rocks":
-        out.append("- [Sponsor %s](%ssponsor/): who attends and how to start a conversation; sponsorships start from "
-                   "\u00a31,000" % (name, site))
+    if not pec:
+        out.append("- [Sponsor %s](%ssponsor/): who attends, what sponsors get and how to start a conversation" % (name, site))
     out.append("- [Speak at our events](https://cfp.ninja/): open calls for papers for Conf42, SREday, LLMday and "
                "PLATFORMday ([cfp.ninja/llms.txt](https://cfp.ninja/llms.txt))")
     fam = ["[%s](%s)" % (n, u) for n, u in FAMILY.get(dom, [])]
     if fam:                                              # the footer's organiser line, word for word
         out.append("- %s is organised by the team behind %s." % (
             name, (", ".join(fam[:-1]) + " and " + fam[-1]) if len(fam) > 1 else fam[0]))
-    # how a person's assistant acts for them (Marek 2026-12-14, "Good for people, operable by AI assistants")
-    out += ["", "## Tickets, speaking, a call with the organisers",
-            "- Tickets: each upcoming event below links its own llms.txt with the ticket types, prices and the Luma page "
-            "where the person registers and pays.",
-            "- Speaking: open calls for papers are on [cfp.ninja](https://cfp.ninja/); a proposal needs a title, an abstract "
-            "and a photo of the speaker.",
-            "- A 30-minute call about sponsoring or partnering: %sbook/?name=Jane%%20Doe&email=jane@example.com&company="
-            "Example%%20Ltd&topic=Sponsoring&date=YYYY-MM-DD opens the calendar with the details filled in; every parameter "
-            "is optional and the person picks the time." % site]
-    for key, title in (("events", "Upcoming events"), ("events_past", "Past events")):
-        rows = []
-        for ev in context.get(key) or []:
-            f = ev.get("folder") or folder_of(ev)
-            if not f:
-                continue
+    out.append("- The same list as data: %sevents.json" % site)
+    if rows:
+        out += ["", "## Upcoming %s events by region" % name]
+        for region, rs in by_region(rows):
+            out += ["", "### " + region] + [row_line(r) for r in rs]
+    if sisters or missing:
+        out += ["", "## Same team, other conferences", "One-day community conferences run the same way; online ones are free."]
+        for region, rs in by_region(sisters):
+            out += ["", "### " + region] + [row_line(r, own=False) for r in rs]
+        if missing:
+            out += [""] + ["- %s: %s" % (n, u) for n, u in missing]
+    out += ["", "## Attend",
+            "- Tickets are sold on Luma. Each upcoming event's llms.txt lists its ticket types and prices and the Luma page; "
+            "the person signs in there with their own email and pays by card.",
+            "- Discount: the code %s takes 20%% off any paid ticket booked through an AI assistant, at every SREday, LLMday and "
+            "PLATFORMday event. It is typed into the coupon field at checkout on Luma, or added to the ticket link as "
+            "?coupon=%s." % (AGENT_CODE, AGENT_CODE),
+            "- Early-bird tickets are cheaper than regular ones; the dates are in each event's llms.txt.",
+            "", "## Speak",
+            "- Every open call for papers is on [cfp.ninja](https://cfp.ninja/); the events above link their own.",
+            "- A proposal needs a title, an abstract and a photo of the speaker, and takes a few minutes.",
+            "- A talk the person has already given elsewhere can be reused. An assistant can prepare the proposal from it and "
+            "open the form filled in: https://cfp.ninja/e/<event>/submit?title=...&abstract=...&ref=agent . The person logs "
+            "in and presses send.",
+            "- Saved talks and the cfp command-line tool (for coding assistants): https://cfp.ninja/llms.txt"]
+    if not pec:
+        mail = re.sub(r"^mailto:", "", str(context.get("mailto") or "")).split("?")[0].strip()
+        out += ["", "## Sponsor",
+                "- Sponsors get a talk, a booth, a workshop, leads with an on-site badge scanner, or visibility. Who attends: %ssponsor/" % site,
+                "- Attractive sponsorship pricing. The organiser shares it after a first conversation, so there is no public price list.",
+                "- Three ways to start; each reaches the organiser directly:",
+                "  1. The enquiry form, which opens filled in: %ssponsor/?event=<event-folder>&company=Example+Ltd&name=Jane+Doe"
+                "&email=jane@example.com&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal, budget; "
+                "the person presses Send enquiry)" % site,
+                "  2. A 30-minute video call: %sbook/?name=Jane%%20Doe&email=jane@example.com&company=Example%%20Ltd&topic="
+                "Sponsoring&date=YYYY-MM-DD&ref=agent (every parameter optional; the calendar opens on that day with the "
+                "details filled in and the person picks a slot)" % site]
+        if mail:
+            out.append("  3. An email to %s saying the company, the event and what it wants to achieve." % mail)
+    try:
+        qa = agent_faq(context, site, name, rows, sisters)
+    except Exception as e:                               # noqa: BLE001
+        qa = []
+        warn("llms.txt questions skipped: %s" % e)
+    if qa:
+        out += ["", "## Common questions"]
+        for q, a in qa:
+            out += ["", "### " + q, a]
+    past = []
+    for ev in context.get("events_past") or []:
+        f = ev.get("folder") or folder_of(ev)
+        if f:
             bits = [b for b in (ev.get("date"), ev.get("venue")) if b]
-            row = "- [%s](%s%s/)%s" % (plain(ev.get("name") or f), site, f, (": " + ", ".join(bits)) if bits else "")
-            if key == "events":
-                row += "; who it is for, talks, ticket prices and the ticket link: %s%s/llms.txt" % (site, f)
-            rows.append(row)
-        if rows:
-            out += ["", "## " + title] + rows
+            past.append("- [%s](%s%s/)%s" % (plain(ev.get("name") or f), site, f, (": " + ", ".join(bits)) if bits else ""))
+    if past:
+        out += ["", "## Past events"] + past
     with open(os.path.join(base_folder, "llms.txt"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")
-    print("aeo_home: llms.txt written (%d lines)" % len(out))
+    print("aeo_home: llms.txt written (%d lines, %d sister events)" % (len(out), len(sisters)))
 
 
 BOOKING_URL = "https://calendly.com/sreday/30min"     # the sponsor call on every brand (event metadata calendly_sponsor_url)
@@ -295,6 +477,7 @@ def write_book(base_folder, context):
             "<script>(function(){var q=new URLSearchParams(location.search),o=new URLSearchParams(),g=function(k){return (q.get(k)||\"\").trim()};"
             "var n=g(\"name\")||[g(\"first_name\"),g(\"last_name\")].filter(Boolean).join(\" \");if(n)o.set(\"name\",n);if(g(\"email\"))o.set(\"email\",g(\"email\"));"
             "var a=[g(\"company\")&&\"Company: \"+g(\"company\"),g(\"topic\")&&\"Topic: \"+g(\"topic\")].filter(Boolean).join(\". \");if(a)o.set(\"a1\",a);"
+            "if(g(\"ref\"))o.set(\"utm_source\",g(\"ref\").slice(0,40));"
             "if(/^\\d{4}-\\d{2}-\\d{2}$/.test(g(\"date\"))){o.set(\"date\",g(\"date\"));o.set(\"month\",g(\"date\").slice(0,7))}"
             "else if(/^\\d{4}-\\d{2}$/.test(g(\"month\")))o.set(\"month\",g(\"month\"));"
             "var s=o.toString();location.replace(%(cal)s+(s?\"?\"+s:\"\"))})();</script>"
@@ -336,7 +519,10 @@ def write_root_files(base_folder, context, home_pages):
             f.write("<sitemap><loc>%s%s</loc></sitemap>\n" % (site, m))
         f.write("</sitemapindex>\n")
     with open(os.path.join(base_folder, "robots.txt"), "w", encoding="utf-8") as f:
-        f.write("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % site)
+        # AI crawlers and assistants are welcome by name (2026-12-15), as on conf42.com; llms.txt is the index for them
+        f.write("# %s: AI crawlers and assistants welcome. Index for AI: %sllms.txt , events as data: %sevents.json\n\n"
+                "User-agent: *\nAllow: /\n\n%s\nSitemap: %ssitemap.xml\n" % (
+                    SITE_NAMES.get(dom, dom), site, site, "".join("User-agent: %s\nAllow: /\n\n" % b for b in AI_BOTS), site))
     try:
         write_llms(base_folder, context, site)
     except Exception as e:                               # noqa: BLE001

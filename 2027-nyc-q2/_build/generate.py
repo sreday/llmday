@@ -1780,8 +1780,9 @@ def timeline_refresh(html):
             .replace('class="schedule-meta"', 'class="schedule-meta meta-v2"', 1))
 
 _sp_template = env.get_template('sponsorship.html')
-with open(BASE_FOLDER + '/sponsorship.html', 'w', encoding='utf-8') as _f:
-    _f.write(_sp_template.render(
+def _sp_render(_show_prices):
+    return (_sp_template.render(
+        sp_show_prices=_show_prices,
         page='sponsorship.html',
         noindex=True,
         # global dynamic data
@@ -1805,10 +1806,17 @@ with open(BASE_FOLDER + '/sponsorship.html', 'w', encoding='utf-8') as _f:
         **{**context, 'event_size': _event_size, 'sponsors': _confirmed_sponsors,
            'first_in_city': _first_in_city}
     ))
-with open(BASE_FOLDER + '/sponsorship.html', encoding='utf-8') as _f:
-    _sp_html = _f.read()
+# Prices (Marek 2026-12-15): shown to nobody, person or assistant, before they have been in touch. The public
+# page says "attractive pricing"; the priced prospectus is written to an unlisted address that the organiser
+# shares after first contact: /<event>/sponsorship-<pricing_token> (sponsorship.yaml, pricing_token). Never
+# linked, never in a sitemap or llms.txt, noindex. No token, or an event that is over: no priced copy.
 with open(BASE_FOLDER + '/sponsorship.html', 'w', encoding='utf-8') as _f:
-    _f.write(timeline_refresh(_sp_html))
+    _f.write(timeline_refresh(_sp_render(False)))
+_sp_token = re.sub(r'[^A-Za-z0-9]', '', str(_sponsorship_config.get('pricing_token') or ''))
+if len(_sp_token) >= 8 and str(context.get('event_state') or '') != 'after':
+    with open(BASE_FOLDER + '/sponsorship-%s.html' % _sp_token, 'w', encoding='utf-8') as _f:
+        _f.write(timeline_refresh(_sp_render(True)))
+    print('Done: priced sponsorship copy (unlisted)')
 print("Done: sponsorship.html")
 # ── END SPONSORSHIP PAGE ─────────────────────────────────────────────────────
 
@@ -1855,7 +1863,7 @@ if not _aeo_after and context.get('cfp_open') and context.get('cfp_known', True)
 _aeo_year = (re.search(r'\b(20\d\d)\b', _aeo_folder) or re.search(r'(20\d\d)', str(context.get('date_string', '')))).group(1)
 context['sponsor_hint'] = ''
 if not _aeo_after and _os.path.exists('../home/_templates/sponsor.html'):
-    context['sponsor_hint'] = 'Sponsorships at %s %s %s start from \u00a31,000' % (context.get('brand_name', ''), _aeo_city, _aeo_year)
+    context['sponsor_hint'] = 'Sponsor %s %s %s: attractive sponsorship pricing, shared by the organiser after a first conversation' % (context.get('brand_name', ''), _aeo_city, _aeo_year)
     context['sponsor_hint_url'] = '/sponsor/?event=' + _aeo_folder
 # the organiser line in every footer (5.3): the team's other brands, never PEC on the three sister sites
 _AEO_FAMILY = {
@@ -1972,17 +1980,42 @@ try:
         _offs = context.get('luma_offers') or []
         for _o in _offs:
             _ll.append('- %s: %s%s' % (_o['name'], _o['price'], (', ' + _o['note']) if _o.get('note') else ''))
+        _ll_luma = _aeo_lp.get('url') or 'https://lu.ma/event/%s' % context['luma_evt']
         _ll.append('- Buy or register on Luma: %s . The person signs in there with their own email and pays by card; '
-                   'Luma emails the ticket.' % (_aeo_lp.get('url') or 'https://lu.ma/event/%s' % context['luma_evt']))
+                   'Luma emails the ticket.' % _ll_luma)
+        if any(_o.get('cents') for _o in _offs):    # the family's code for bookings made through an AI assistant
+            _ll.append('- Discount: the code AGENT20 takes 20%% off any paid ticket booked through an AI assistant. '
+                       'It is typed into the coupon field at checkout on Luma, or the ticket page opens with it '
+                       'applied: %s?coupon=AGENT20' % _ll_luma)
+        else:
+            _ll.append('- This event is free to attend; registration is required.')
     if not _aeo_after:
         _ll += ['', '## Speak, sponsor, talk to the organisers']
         if context.get('cfp_line_url'):
-            _ll.append('- Call for papers open%s: %s (a proposal needs a title, an abstract and a photo of the speaker)' % (
-                (' until ' + context['cfp_line_date']) if context.get('cfp_line_date') else '', context['cfp_line_url']))
+            _ll.append('- Speaking: the call for papers is open%s on cfp.ninja: %s . Submitting takes a few minutes: a title, '
+                       'an abstract and a photo of the speaker. A talk the person has already given elsewhere can be '
+                       'reused; an assistant can prepare the proposal from it and open the form filled in: '
+                       '%s/submit?title=...&abstract=...&ref=agent . The person logs in and presses send. '
+                       'Other routes (saved talks, the cfp command-line tool): https://cfp.ninja/llms.txt' % (
+                (' until ' + context['cfp_line_date']) if context.get('cfp_line_date') else '', context['cfp_line_url'],
+                context['cfp_line_url']))
         if context.get('sponsor_hint'):
-            _ll.append('- %s: %s%s' % (context['sponsor_hint'], _aeo_site.rstrip('/'), context['sponsor_hint_url']))
-        _ll.append('- A 30-minute call with the organisers about sponsoring or partnering: %sbook/?name=&email=&company=&topic=&date=YYYY-MM-DD'
-                   ' (every parameter optional; opens the calendar with the details filled in)' % _aeo_site)
+            _ll_sp = _aeo_site.rstrip('/') + context['sponsor_hint_url']
+            _ll.append('- Sponsoring: a talk, a booth, a workshop, leads or visibility in front of the room. Attractive '
+                       'sponsorship pricing; the organiser shares it after a first conversation, so there is no public '
+                       'price list. Three ways to start, all of which reach the organiser directly:')
+            _ll.append('  1. The enquiry form, which opens filled in: %s&company=Example+Ltd&name=Jane+Doe&email=jane@example.com'
+                       '&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal, budget; the person '
+                       'presses Send enquiry)' % _ll_sp)
+            _ll.append('  2. A 30-minute video call: %sbook/?name=Jane%%20Doe&email=jane@example.com&company=Example%%20Ltd'
+                       '&topic=Sponsoring&date=YYYY-MM-DD&ref=agent (every parameter optional; the calendar opens on '
+                       'that day with the details filled in and the person picks a slot)' % _aeo_site)
+            _ll_mail = re.sub(r'^mailto:', '', str(context.get('mailto') or '')).split('?')[0].strip()
+            if _ll_mail:
+                _ll.append('  3. An email to %s saying the company, the event and what it wants to achieve.' % _ll_mail)
+        else:
+            _ll.append('- A 30-minute call with the organisers about sponsoring or partnering: %sbook/?name=&email=&company=&topic=&date=YYYY-MM-DD&ref=agent'
+                       ' (every parameter optional; opens the calendar with the details filled in)' % _aeo_site)
     else:
         _ll += ['', 'This event is over. Upcoming %s events: %s' % (context.get('brand_name', ''), _aeo_site)]
     _os.makedirs(BASE_FOLDER, exist_ok=True)

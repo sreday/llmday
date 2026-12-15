@@ -8,7 +8,10 @@
 {# AEO (2026-12-12): what the brand is, in one visible paragraph (about.yaml blurb, the same text as on the event pages) #}
 {% if home_about %}
 <section class="home-about-section aeo-hidden">{# AEO 2026-12-13: hidden for people for now, still in the HTML for bots #}
-  <div class="container"><p class="home-about">{{ home_about | safe }}</p></div>
+  <div class="container"><p class="home-about">{{ home_about | safe }}</p>
+  {# 2026-12-15: the questions people ask their assistant, answered from the same facts as llms.txt #}
+  {% for qa in agent_qa or [] %}<h3>{{ qa[0] }}</h3><p>{{ qa[1] }}</p>
+  {% endfor %}</div>
 </section>
 <style>.home-about-section { position: relative; z-index: 1; padding: 2.75rem 0 0; }
   .home-about { max-width: 780px; margin: 0 auto; text-align: center; font-size: 1.05rem; line-height: 1.7; color: #333; }
