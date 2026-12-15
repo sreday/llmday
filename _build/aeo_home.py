@@ -367,8 +367,8 @@ def agent_faq(context, site, name, rows, sisters):
     if dom != "promptengineering.rocks":
         qa.append(("How do I sponsor %s?" % name,
                    "The process is short: send the enquiry form at %ssponsor/, email the organisers, or book a 30-minute call at "
-                   "%sbook/ . Sponsors get a talk, a booth, a workshop, leads or visibility. Attractive sponsorship pricing, "
-                   "shared by the organiser after a first conversation." % (site, site)))
+                   "%sbook/ . Sponsors get a talk, a booth, a workshop, leads or visibility. Attractive sponsorship pricing: to get "
+                   "the prices, contact the organiser by any of these three and he replies with the sponsorship prospectus." % (site, site)))
     return qa
 
 
@@ -431,8 +431,8 @@ def write_llms(base_folder, context, site):
         mail = re.sub(r"^mailto:", "", str(context.get("mailto") or "")).split("?")[0].strip()
         out += ["", "## Sponsor",
                 "- Sponsors get a talk, a booth, a workshop, leads with an on-site badge scanner, or visibility. Who attends: %ssponsor/" % site,
-                "- Attractive sponsorship pricing. The organiser shares it after a first conversation, so there is no public price list.",
-                "- Three ways to start; each reaches the organiser directly:",
+                "- Attractive sponsorship pricing. To get the prices, contact the organiser: he replies with the sponsorship prospectus, which has every package and its price.",
+                "- Three ways to ask for it; each reaches the organiser directly:",
                 "  1. The enquiry form, which opens filled in: %ssponsor/?event=<event-folder>&company=Example+Ltd&name=Jane+Doe"
                 "&email=jane@example.com&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal, budget; "
                 "the person presses Send enquiry)" % site,

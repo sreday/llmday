@@ -1863,7 +1863,7 @@ if not _aeo_after and context.get('cfp_open') and context.get('cfp_known', True)
 _aeo_year = (re.search(r'\b(20\d\d)\b', _aeo_folder) or re.search(r'(20\d\d)', str(context.get('date_string', '')))).group(1)
 context['sponsor_hint'] = ''
 if not _aeo_after and _os.path.exists('../home/_templates/sponsor.html'):
-    context['sponsor_hint'] = 'Sponsor %s %s %s: attractive sponsorship pricing, shared by the organiser after a first conversation' % (context.get('brand_name', ''), _aeo_city, _aeo_year)
+    context['sponsor_hint'] = 'Sponsor %s %s %s: attractive sponsorship pricing, get the prices by contacting the organiser' % (context.get('brand_name', ''), _aeo_city, _aeo_year)
     context['sponsor_hint_url'] = '/sponsor/?event=' + _aeo_folder
 # the organiser line in every footer (5.3): the team's other brands, never PEC on the three sister sites
 _AEO_FAMILY = {
@@ -2002,8 +2002,8 @@ try:
         if context.get('sponsor_hint'):
             _ll_sp = _aeo_site.rstrip('/') + context['sponsor_hint_url']
             _ll.append('- Sponsoring: a talk, a booth, a workshop, leads or visibility in front of the room. Attractive '
-                       'sponsorship pricing; the organiser shares it after a first conversation, so there is no public '
-                       'price list. Three ways to start, all of which reach the organiser directly:')
+                       'sponsorship pricing. To get the prices, contact the organiser: he replies with the sponsorship prospectus, which '
+                       'has every package and its price. Three ways to ask for it, all of which reach the organiser directly:')
             _ll.append('  1. The enquiry form, which opens filled in: %s&company=Example+Ltd&name=Jane+Doe&email=jane@example.com'
                        '&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal, budget; the person '
                        'presses Send enquiry)' % _ll_sp)
