@@ -621,6 +621,7 @@
       <div class="sp-launch-pill">First {{ brand_name }} in {{ city_name }} - 20% launch discount applied!</div>
     </div>
     {% endif %}
+    {% if sp_show_prices %}
     <p class="sp-gbp-note text-center" style="font-size:1.04rem;margin-top:-.8rem;margin-bottom:1.5rem;">
       We are a London-based company organizing conferences worldwide.<br>
       Sponsors are invoiced in GBP / £ &mdash; British Pound Sterling.<br>
@@ -633,6 +634,10 @@
         {% for cur_code, cur_info in exchange_rates.items() %}<button class="sp-currency-btn{% if cur_code == 'GBP' %} active{% endif %}" data-currency="{{ cur_code }}" onclick="spSwitchCurrency('{{ cur_code }}')">{{ cur_code }}</button>{% endfor %}
       </span>
     </div>
+    {% else %}{# 2026-12-15: prices are shared by the organiser after first contact, never on the public page #}
+    <p class="sp-gbp-note text-center" style="font-size:1.04rem;margin-top:-.8rem;margin-bottom:1.5rem;">Attractive sponsorship pricing. <a href="#buy" style="color:#fff;font-weight:600;text-decoration:none;">Get in touch</a> and Mark sends it over.</p>
+    <style>.sp-tier-price.sp-tier-ask { font-size: 1.35rem; }</style>
+    {% endif %}
     <div class="row justify-content-center g-4 mt-2">
       {% for tier in sponsorship_tiers %}
       <div class="col-12 col-md-4">
@@ -641,7 +646,9 @@
           {% if tier.subtitle %}<div class="sp-tier-subtitle">{{ tier.subtitle }}</div>{% endif %}
           {% if tier.id == 'startup_discount' %}
           <div class="sp-tier-price">
-            {% if first_in_city %}
+            {% if not sp_show_prices %}
+            <span class="sp-discount-toggle-label sp-discount-locked">{{ '20% off' if first_in_city else tier.price_label }}</span>
+            {% elif first_in_city %}
             <label class="sp-discount-toggle-label sp-discount-locked" title="Launch edition: the 20% discount is always on">
               <input type="checkbox" class="sp-discount-check" checked disabled>
               <span class="sp-discount-switch"></span>
@@ -655,6 +662,8 @@
             </label>
             {% endif %}
           </div>
+          {% elif not sp_show_prices %}
+          <div class="sp-tier-price sp-tier-ask">Attractive pricing</div>
           {% else %}
           <div class="sp-tier-price"{% for cur_code, cur_data in tier.currencies.items() %} data-price-{{ cur_code|lower }}="{% if cur_data.price_label is defined %}{% if cur_data.price_label is mapping %}{{ cur_data.price_label[event_size] }}{% else %}{{ cur_data.price_label }}{% endif %}{% elif cur_data.price is defined %}{{ cur_data.symbol }}{{ cur_data.price[event_size] }}{% endif %}" data-dprice-{{ cur_code|lower }}="{% if cur_data.discounted_price_label is defined %}{% if cur_data.discounted_price_label is mapping %}{{ cur_data.discounted_price_label[event_size] }}{% else %}{{ cur_data.discounted_price_label }}{% endif %}{% elif cur_data.discounted_price is defined %}{{ cur_data.symbol }}{{ cur_data.discounted_price[event_size] }}{% endif %}"{% endfor %}>
             {% if tier.price_label %}{% if tier.price_label is mapping %}{{ tier.price_label[event_size] }}{% else %}{{ tier.price_label }}{% endif %}{% else %}£{{ tier.price[event_size] }}{% endif %}
@@ -729,7 +738,7 @@
   function spRenderStructure(el, text) {
     var tokens = spTokenize(text);
     el.textContent = '';
-    // Each run without spaces ("£1000", "£15pp") goes in a no-wrap .sp-amt, so a line only breaks at a space
+    // Each run without spaces (an amount, a per-person amount) goes in a no-wrap .sp-amt, so a line only breaks at a space
     var amt = null;
     var put = function (node) {
       if (!amt) { amt = document.createElement('span'); amt.className = 'sp-amt'; el.appendChild(amt); }

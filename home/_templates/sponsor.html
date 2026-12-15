@@ -75,7 +75,7 @@
       <div class="spn-eyebrow">Sponsorship</div>
       <h1 class="section-heading">Sponsor {{ brand_name }}</h1>
       {% if home_about %}<p class="spn-lead">{{ home_about | safe }}</p>{% endif %}
-      <p class="spn-floor">Sponsorships at {{ brand_name }} start from &pound;1,000.</p>
+      <p class="spn-floor">Attractive sponsorship pricing.</p>
       <p class="spn-next">Mark runs sponsorship personally; the next step is a short call.</p>
       <div class="spn-ctas">
         <a class="btn btn-primary btn-lg" href="#enquiry">Send an enquiry</a>
@@ -116,12 +116,12 @@
           <li><strong>Leads.</strong> The conference leads and an on-site badge scanner, so the conversations of the day turn into follow-ups.</li>
           <li><strong>Visibility.</strong> Your logo on the event, or the coffee break, lunch or happy hour in your name.</li>
         </ul>
-        <p class="mt-3 mb-0">Sponsorships at {{ brand_name }} start from &pound;1,000. Mark runs sponsorship personally; the next step is a short call, where he puts together what fits your goal and your budget.</p>
+        <p class="mt-3 mb-0">Mark runs sponsorship personally; the next step is a short call, where he puts together what fits your goal and your budget.</p>
       </section>
 
       <section class="spn-card" id="enquiry">
         <h2>Start the conversation</h2>
-        <div class="spn-ai">
+        <div class="spn-ai aeo-hidden" style="position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">{# 2026-12-15: for assistants, hidden for people #}
           Using an AI assistant? It can fill this in for you, or open it pre-filled with this link format:
           <code>https://{{ site_domain }}/sponsor/?event={{ (f.upcoming[0].folder if f.upcoming else 'any') }}&amp;company=Your+Company&amp;goal=a+talk+and+leads</code>
           Fields: event, company, name, email, goal, budget.{% if f.upcoming %} Event codes:
@@ -189,7 +189,7 @@
     var region = opt ? opt.getAttribute('data-region') : '';
     // event, event_name and goal go as their own fields (llmday/_build/lead-form.gs prints them as "Event:" and
     // "Goal:" lines). The page path still carries them too, for a script version that predates those fields.
-    var page = location.origin + '/sponsor/' + encodeURIComponent(fd.get('event') || 'any') + '/' + (slug(fd.get('goal')) || 'no-goal-given') + (prefilled ? '/prefilled-link' : '');
+    var page = location.origin + '/sponsor/' + encodeURIComponent(fd.get('event') || 'any') + '/' + (slug(fd.get('goal')) || 'no-goal-given') + (prefilled ? '/prefilled-link' : '') + (q.get('ref') === 'agent' ? '/via-agent' : '');
     var d = { name: (fd.get('name') || '').trim(), email: (fd.get('email') || '').trim(), company: (fd.get('company') || '').trim(),
               interests: ['Sponsor'], brands: [BRAND], regions: region ? [region] : [], budget: fd.get('budget') || '',
               event: fd.get('event') || 'any', event_name: opt ? opt.text.trim() : '', goal: (fd.get('goal') || '').trim(),
