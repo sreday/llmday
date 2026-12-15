@@ -37,8 +37,71 @@ var CALENDLY_URL = 'https://calendly.com/sreday/30min';
 var SENDER_NAME = 'Mark Pawlikowski';
 var LEAD_LABEL = 'Sponsor leads'; // Gmail label the lead threads are filed under (created on first use)
 
-function doGet() {
-  return respond({ ok: true, service: 'sponsor-lead-form' });
+// GET with ?name=&email=&company= = an enquiry sent by a person's AI assistant on their word (Marek 2026-12-15: "if
+// they have the user's data then just make them ask: do you want me to reach out to the organizer?"). One plain
+// request, no page and no button, documented in each site's llms.txt. Differences from the form (doPost):
+//   - the mail goes ONLY to the brand inbox, never to the address in the request (anyone can call this address, so it
+//     must not be usable to send mail to strangers); Reply-To is the person, so Mark's reply reaches them;
+//   - no budget, interests or region needed: name, work email, company and consent=yes are enough;
+//   - at most AGENT_MAX_PER_HOUR a hour in all, and one per email address a day; a repeat answers ok without sending.
+// A GET without those fields is the old health check.
+var AGENT_MAX_PER_HOUR = 30;
+var AGENT_BRAND_NAMES = { llmday: 'LLMday', sreday: 'SREday', platformday: 'PLATFORMday', pec: 'Prompt Engineering Conference', conf42: 'Conf42' };
+
+function doGet(e) {
+  var q = (e && e.parameter) || {};
+  if (!q.name && !q.email && !q.company) return respond({ ok: true, service: 'sponsor-lead-form' });
+  if (q.website) return respond({ ok: true });                       // honeypot, as in the form
+  var brandKey = String(q.brand || '').toLowerCase();
+  var brand = BRANDS[brandKey];
+  var name = clean(q.name, 80), company = clean(q.company, 120), email = clean(q.email, 254).toLowerCase();
+  var goal = clean(q.goal, 300);
+  var eventCode = /^[a-z0-9-]{1,60}$/.test(String(q.event || '')) ? String(q.event) : '';
+  var consent = /^(yes|true|1)$/i.test(String(q.consent || ''));
+  if (!brand || !name || !company || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return respond({ ok: false, error: 'invalid fields', needs: 'brand (sreday, llmday, platformday, pec or conf42), name, email, company, consent=yes; optional: event, goal' });
+  }
+  if (!consent) {
+    return respond({ ok: false, error: 'consent missing', needs: 'consent=yes, once the person has agreed that their name, email and company are sent to the organiser' });
+  }
+  var done = { ok: true, sent: true, message: 'The enquiry reached the organiser. Mark replies to ' + email +
+               ' with the sponsorship prospectus (packages and prices). To talk sooner: ' + (brand.calendly || CALENDLY_URL) };
+  var cache = CacheService.getScriptCache();
+  var seenKey = 'agent-lead:' + brandKey + ':' + email;
+  if (cache.get(seenKey)) return respond(done);                       // same person again today: nothing more to send
+  var hourKey = 'agent-leads:' + Utilities.formatDate(new Date(), 'UTC', 'yyyyMMddHH');
+  var n = parseInt(cache.get(hourKey) || '0', 10);
+  if (n >= AGENT_MAX_PER_HOUR) return respond({ ok: false, error: 'busy', message: 'Please use the form or book a call: ' + (brand.calendly || CALENDLY_URL) });
+  cache.put(hourKey, String(n + 1), 3900);
+  cache.put(seenKey, '1', 21600);
+
+  var brandName = AGENT_BRAND_NAMES[brandKey];
+  var subject = company + ' <> ' + brandName + ' (via AI assistant)';
+  var lines = ['Conference: ' + brandName];
+  if (eventCode) lines.push('Event: ' + eventCode);
+  lines.push('Goal: ' + (goal || 'not given'));
+  lines.push('Name: ' + name);
+  lines.push('Company: ' + company);
+  lines.push('Sender\'s email: ' + email);
+  lines.push('Sent by: the person\'s AI assistant, with their consent (no budget asked)');
+  var body = name + ' from ' + company + ' asked their AI assistant to reach out about sponsoring:\n\n' + lines.join('\n') +
+    '\n\nReply to this mail to answer them (Reply-To is their address) and share the prospectus.';
+  var options = { name: SENDER_NAME, replyTo: email };
+  if (GmailApp.getAliases().indexOf(brand.from) !== -1) options.from = brand.from;
+  var message = GmailApp.createDraft(brand.inbox, subject, body, options).send();
+  snapLog('lead-form', 'sent', { source: 'lead-form', brand: brandKey, event: eventCode || brandName, recipients: 1, subject: subject,
+                                 thread: threadOf(message), note: 'via AI assistant' });
+  try {
+    var thread = message.getThread();
+    thread.moveToInbox();
+    thread.markUnread();
+    thread.markImportant();
+    thread.addLabel(GmailApp.getUserLabelByName(LEAD_LABEL) || GmailApp.createLabel(LEAD_LABEL));
+  } catch (err) {
+    Logger.log('Sent, but could not file the thread: ' + err);
+  }
+  Logger.log('Agent lead: %s (%s) -> %s [event %s]', company, brandKey, brand.inbox, eventCode || '-');
+  return respond(done);
 }
 
 function doPost(e) {
