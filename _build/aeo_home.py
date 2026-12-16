@@ -199,6 +199,13 @@ def sponsor_facts(context):
                     speakers.add(n.strip().lower())
     out = {"events": len(events), "cities": len(cities), "speakers": len(speakers), "talks": talks, "videos": videos,
            "as_of": datetime.date.today().strftime("%B %Y"), "upcoming": []}
+    try:                                                 # one count for every page: _build/site_stats.py
+        import site_stats
+        _one = site_stats.site_stats("..")
+        if _one["events"]:
+            out.update({k: _one[k] for k in ("events", "cities", "speakers", "talks", "videos")})
+    except Exception as e:                               # noqa: BLE001
+        warn("site_stats: %s" % e)
     for ev in context.get("events") or []:
         if ev.get("folder"):
             out["upcoming"].append({"folder": ev["folder"], "name": str(ev.get("name") or ev["folder"]),
@@ -368,7 +375,8 @@ def agent_faq(context, site, name, rows, sisters):
         qa.append(("How do I sponsor %s?" % name,
                    "The process is short: send the enquiry form at %ssponsor/, email the organisers, or book a 30-minute call at "
                    "%sbook/ . Sponsors get a talk, a booth, a workshop, leads or visibility. Attractive sponsorship pricing: to get "
-                   "the prices, contact the organiser by any of these three and he replies with the sponsorship prospectus." % (site, site)))
+                   "the prices, contact the organiser by any of these three; he sends the sponsorship prospectus or takes a short call, "
+                   "whichever the sponsor prefers." % (site, site)))
     return qa
 
 
@@ -431,10 +439,10 @@ def write_llms(base_folder, context, site):
         mail = re.sub(r"^mailto:", "", str(context.get("mailto") or "")).split("?")[0].strip()
         out += ["", "## Sponsor",
                 "- Sponsors get a talk, a booth, a workshop, leads with an on-site badge scanner, or visibility. Who attends: %ssponsor/" % site,
-                "- Attractive sponsorship pricing. To get the prices, contact the organiser: he replies with the sponsorship prospectus, which has every package and its price.",
+                "- Attractive sponsorship pricing. To get the prices, contact the organiser: he sends the sponsorship prospectus, which has every package and its price, or goes through it on a short call, whichever the sponsor prefers.",
                 "- Three ways to ask for it; each reaches the organiser directly:",
                 "  1. The enquiry form, which opens filled in: %ssponsor/?event=<event-folder>&company=Example+Ltd&name=Jane+Doe"
-                "&email=jane@example.com&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal, budget; "
+                "&email=jane@example.com&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal; "
                 "the person presses Send enquiry)" % site,
                 "  2. A 30-minute video call: %sbook/?name=Jane%%20Doe&email=jane@example.com&company=Example%%20Ltd&topic="
                 "Sponsoring&date=YYYY-MM-DD&ref=agent (every parameter optional; the calendar opens on that day with the "

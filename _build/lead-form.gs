@@ -46,11 +46,15 @@ function doGet() {
 // properties (they survive between runs), the per-address count in the cache (6 hours). All under the script lock,
 // so a burst of calls at the same moment cannot slip past the count.
 var FORM_LIMITS  = { hour: 10, day: 40,  perAddress: 3 };   // the form on the sites
-var AGENT_LIMITS = { hour: 5,  day: 20,  perAddress: 1, perDomain: 2 };   // enquiries sent by a person's AI assistant
+var AGENT_LIMITS = { hour: 5,  day: 20,  perAddress: 1, perDomain: 2, perDomainDay: 2 };   // enquiries sent by a person's AI assistant
+// One company in one UTC day (Marek 2026-12-15: "2 people from the same company within 24h is quite the max", "block off
+// 6th attempt from the same domain in the same day - it's a clear swarming scenario"): 2 enquiries go through, and from
+// the 6th request the domain is refused until the next day, before anything else is counted.
+var DOMAIN_ATTEMPTS_PER_DAY = 5, DOMAINS_TRACKED = 150;
 // Junk is refused BEFORE it is counted, so it cannot use up the allowance of real enquiries:
 //   - the address's domain must be able to receive mail (one DNS lookup, remembered for 6 hours);
 //   - the assistant route wants a work address: free mailboxes are pointed to the form;
-//   - the assistant route takes 2 enquiries per company domain per 6 hours.
+//   - the assistant route takes 2 enquiries per company domain per day, and refuses a domain from its 6th request of the day.
 var FREE_MAIL = /^(gmail|googlemail|yahoo|ymail|rocketmail|hotmail|outlook|live|msn|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|email|yandex|qq|163|126|zoho|hey|fastmail|tutanota|tuta|duck|mailinator|guerrillamail|yopmail|tempmail|sharklasers)\.[a-z.]{2,10}$/;
 var DNS_MAX_PER_HOUR = 1000;   // lookups; past that the answer is 'unknown'
 
@@ -105,8 +109,17 @@ function sendGate(kind, email, limits, failOpen) {
       dn = parseInt(cache.get(domKey) || '0', 10) || 0;
       if (dn >= limits.perDomain) return 'busy';
     }
+    var sentTable = null, domName = who.split('@').pop().slice(0, 100);
+    if (limits.perDomainDay) {
+      sentTable = dayTable(props, 'gate_' + kind + '_domain_sent', day);
+      if (dayCount(sentTable, domName) >= limits.perDomainDay) return 'busy';
+    }
     var h = countOf(props.getProperty('gate_' + kind + '_hour'), hour), d = countOf(props.getProperty('gate_' + kind + '_day'), day);
     if (h >= limits.hour || d >= limits.day) return 'busy';
+    if (sentTable && (dayCount(sentTable, domName) || Object.keys(sentTable.n).length < DOMAINS_TRACKED)) {
+      sentTable.n[domName] = dayCount(sentTable, domName) + 1;
+      props.setProperty('gate_' + kind + '_domain_sent', JSON.stringify(sentTable));
+    }
     props.setProperty('gate_' + kind + '_hour', hour + ':' + (h + 1));
     props.setProperty('gate_' + kind + '_day', day + ':' + (d + 1));
     cache.put(whoKey, String(w + 1), 21600);
@@ -121,6 +134,43 @@ function sendGate(kind, email, limits, failOpen) {
 }
 
 // '2026121514:3' read in hour '2026121514' -> 3; any other hour, or nothing stored -> 0
+// A small table kept for one UTC day in the script properties: { day: 'yyyyMMdd', n: { key: count } }.
+function dayTable(props, name, day) {
+  try {
+    var t = JSON.parse(props.getProperty(name) || 'null');
+    if (t && typeof t === 'object' && t.day === day && t.n && typeof t.n === 'object') return t;
+  } catch (err) {}
+  return { day: day, n: {} };
+}
+function dayCount(table, key) {
+  return Object.prototype.hasOwnProperty.call(table.n, key) ? (parseInt(table.n[key], 10) || 0) : 0;
+}
+// Counts this request against its company domain. 'swarm' from the 6th request of the UTC day on, else 'ok'.
+function domainAttempt(domain) {
+  var lock;
+  try {
+    lock = LockService.getScriptLock();
+    if (!lock.tryLock(15000)) return 'ok';               // the send limits below still fail closed
+  } catch (err) {
+    return 'ok';
+  }
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var day = Utilities.formatDate(new Date(), 'UTC', 'yyyyMMdd'), key = String(domain).toLowerCase().slice(0, 100);
+    var table = dayTable(props, 'gate_agent_domain_tries', day), n = dayCount(table, key);
+    if (n > DOMAIN_ATTEMPTS_PER_DAY) return 'swarm';     // already refused today: nothing left to write
+    if (!n && Object.keys(table.n).length >= DOMAINS_TRACKED) return 'ok';
+    table.n[key] = n + 1;
+    props.setProperty('gate_agent_domain_tries', JSON.stringify(table));
+    return n + 1 > DOMAIN_ATTEMPTS_PER_DAY ? 'swarm' : 'ok';
+  } catch (err) {
+    Logger.log('Domain count not available: ' + err);
+    return 'ok';
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
 function countOf(stored, stamp) {
   var m = /^(\d+):(\d+)$/.exec(String(stored || ''));
   return m && m[1] === stamp ? parseInt(m[2], 10) : 0;
@@ -156,6 +206,7 @@ function agentLead(q) {
   var mx = mailDomain(domain);
   if (mx === 'no') return respond({ ok: false, error: 'email domain', message: 'Not sent: ' + domain + ' cannot receive mail, so the organiser could not reply. Check the address.' });
   if (mx === 'unknown') return respond({ ok: false, error: 'busy', message: 'Not sent. ' + other });
+  if (domainAttempt(domain) === 'swarm') return respond({ ok: false, error: 'busy', message: 'Not sent. ' + other });
   var gate = sendGate('agent', email, AGENT_LIMITS, false);
   if (gate === 'busy') {
     return respond({ ok: false, error: 'busy', message: 'Not sent. ' + other });

@@ -186,6 +186,22 @@ context["counts"] = {
     "speakers":   f"{_spk_rounded}+",
     "attendees":  f"{_att_rounded}+",
 }
+# one count for every page (finished events only, people not rows): _build/site_stats.py, 2026-12-15
+try:
+    import sys as _ss_sys
+    _ss_sys.path.insert(0, "../_build")
+    import site_stats as _ss
+    _ss_d = _ss.site_stats("..")
+    if _ss_d["events"]:
+        context["counts"] = {
+            "events":     f"{_ss_d['events']}+",
+            "countries":  f"{_ss_d['countries'] or 1}+",
+            "speakers":   f"{_ss.round_speakers(_ss_d['speakers'])}+",
+            "attendees":  f"{_ss.round_attendees(_ss_d['attendees'])}+",
+        }
+        print(f"  One count: {context['counts']}")
+except Exception as _ss_e:                               # noqa: BLE001
+    print(f"  WARN site_stats: {_ss_e}")
 
 # SPONSOR LOGOS CAROUSEL
 # Scan the root sponsors/ folder for logos, deduplicate, sort
