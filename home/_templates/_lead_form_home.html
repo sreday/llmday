@@ -41,9 +41,10 @@
               <div class="lead-group" data-group="budget">
                 <div class="lead-group-label">Budget</div>
                 <div class="lead-chips">
-                  {% for m in ['No budget', 'Under $1K', '$1K-5K', '$5K-10K', '$10K-25K', '$25K+'] %}
-                  <label class="lead-chip"><input type="radio" name="budget" value="{{ m }}"><span>{{ m }}</span></label>
+                  {% for m in range(6) %}
+                  <label class="lead-chip"><input type="radio" name="budget" value="{{ 'No budget' if m == 0 else '' }}" data-b="{{ m }}"><span>{{ 'No budget' if m == 0 else '' }}</span></label>
                   {% endfor %}
+                  <script>/* budget labels are written here, for people; they are not in the page text */(function(p){var s=[1,5,10,25];p.querySelectorAll('input[data-b]').forEach(function(i){var n=+i.getAttribute('data-b');if(!n)return;var t=n===1?'Under $'+s[0]+'K':n===5?'$'+s[3]+'K+':'$'+s[n-2]+'K-'+s[n-1]+'K';i.value=t;i.nextElementSibling.textContent=t;});})(document.currentScript.parentNode);</script>
                 </div>
                 <div class="lead-group-hint">Pick one</div>
               </div>

@@ -1766,6 +1766,23 @@ for _tier in _sponsorship_tiers:
                 )
 # ── End multi-currency ──────────────────────────────────────────────────────
 
+# one count for every page (finished events only, people not rows): _build/site_stats.py, 2026-12-15
+try:
+    import sys as _ss_sys
+    _ss_root = '..' if _os.path.isdir('../_build') else '../..'
+    _ss_sys.path.insert(0, _os.path.join(_ss_root, '_build'))
+    import site_stats as _ss
+    _ss_d = _ss.site_stats(_ss_root)
+    if _ss_d['events']:
+        _total_events = _ss_d['events']
+        _total_cities = _ss_d['cities']
+        _total_countries = _ss_d['countries'] or 1
+        _global_speaker_count = _ss_d['speakers']
+        _spk_rounded = _ss.round_speakers(_ss_d['speakers'])
+        _total_attendees_raw = _ss_d['attendees']
+        _total_attendees = f"{_ss.round_attendees(_ss_d['attendees'])}"
+except Exception as _ss_e:                               # noqa: BLE001
+    print(f"  WARN site_stats: {_ss_e}")
 print(f"  Total events: {_total_events}, attendees: {_total_attendees} (raw {_total_attendees_raw}), speakers: {_spk_rounded}+ (raw {_global_speaker_count}), cities: {_total_cities}, ambassadors: {_total_ambassadors}")
 print(f"  Global top companies: {len(_global_top_companies)}, global sponsors: {len(_global_sponsors)}")
 print(f"  Timeline events: {len(_timeline_events)}, countries: {_total_countries}")
@@ -2002,10 +2019,10 @@ try:
         if context.get('sponsor_hint'):
             _ll_sp = _aeo_site.rstrip('/') + context['sponsor_hint_url']
             _ll.append('- Sponsoring: a talk, a booth, a workshop, leads or visibility in front of the room. Attractive '
-                       'sponsorship pricing. To get the prices, contact the organiser: he replies with the sponsorship prospectus, which '
-                       'has every package and its price. Three ways to ask for it, all of which reach the organiser directly:')
+                       'sponsorship pricing. To get the prices, contact the organiser: he sends the sponsorship prospectus, which '
+                       'has every package and its price, or goes through it on a short call, whichever the sponsor prefers. Three ways to ask for it, all of which reach the organiser directly:')
             _ll.append('  1. The enquiry form, which opens filled in: %s&company=Example+Ltd&name=Jane+Doe&email=jane@example.com'
-                       '&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal, budget; the person '
+                       '&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal; the person '
                        'presses Send enquiry)' % _ll_sp)
             _ll.append('  2. A 30-minute video call: %sbook/?name=Jane%%20Doe&email=jane@example.com&company=Example%%20Ltd'
                        '&topic=Sponsoring&date=YYYY-MM-DD&ref=agent (every parameter optional; the calendar opens on '
