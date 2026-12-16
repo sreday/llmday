@@ -637,7 +637,7 @@
       if (ey && gap >= EYE_GAP_MIN && gap <= EYE_GAP_MAX) {
         if (gap > EYE_GAP_HEAD) { var g = findSkinFaceFrom(id, Math.trunc(ey.y - 0.6 * fc.width)); if (g) { fc.width = g.width; fc.cx = g.cx; } }
         var share = hairShare(id, ey);                                  // skin-coloured hair beside the face is taken off the width (Snort's hairShare, 2026-12-16)
-        if (share > HAIR_WIDE) { fc.width /= share; var g2 = findSkinFaceFrom(id, Math.trunc(ey.y - 0.6 * fc.width)); if (g2) fc.cx = g2.cx; }
+        if (share > HAIR_WIDE) { fc.width *= HAIR_WIDE / share; var g2 = findSkinFaceFrom(id, Math.trunc(ey.y - 0.6 * fc.width)); if (g2) fc.cx = g2.cx; }
         fc.top = ey.y - EYE_DROP * fc.width;
       }
     }
