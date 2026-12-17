@@ -1100,6 +1100,19 @@ def _status_added_log(rows):
         if hit:
             hit["kind"], hit["from_event"] = "moved", rem["event"]
             final.remove(rem)
+    # A line links to the talk as it stands today, not as it was first typed: a title or organization corrected later
+    # moves the talk's page, and what was taken out must not live on in this list (2026-12-17).
+    current = {}
+    for e in final:
+        if e["kind"] == "removed":
+            continue
+        if e["folder"] not in current:
+            current[e["folder"]] = _status_talks_at(root, "HEAD", e["folder"] + "/_db/talks.csv") or {}
+        lineup = current[e["folder"]]
+        row = lineup.get(e["key"]) or next((r for k, r in lineup.items() if same(k, e["key"])), None)
+        if row:
+            e["talk_url"] = _lint_talk_url(e["folder"], row)
+            e["title"], e["organization"] = (row.get("title") or "").strip(), (row.get("organization") or "").strip()
     by_day = {d["iso"]: d for d in days}
     for e in sorted(final, key=lambda e: e["when"]):
         d = by_day.get(e["when"].date().isoformat())
