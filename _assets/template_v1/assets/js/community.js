@@ -14,7 +14,7 @@
 
   var JOIN = 'https://chat.whatsapp.com/KS1ce0jAHmNGAiOAoZG6zo';
   var IMG = tag.src.replace(/js\/community\.js.*$/, 'images/community/');
-  var V = '?v=3';                                  // raise it when a chat or a picture changes
+  var V = '?v=4';                                  // raise it when a chat or a picture changes
   var WHO = { m: 'Monkey', l: 'Llama', p: 'Platypus', c: 'Space Corgi' };
 
   var BRANDS = {
@@ -25,8 +25,8 @@
   };
   /* chats for a day or a season, on every site: they only show on their dates, about every second chat.
      where: '' = everyone, or the visitor's region (uk, eu, us), read from the browser's time zone. Nothing is sent anywhere.
-     Monkey, llama and platypus speak in each of them, so every site has its own coloured bubble; on Conf42 the
-     space corgi takes one of the parts. */
+     Monkey, llama and platypus speak in each of them, so every site has its own coloured bubble. Conf42 has
+     its own community-days.js, written with the space corgi. */
   var now;                                         // today at midnight, set before each pick
   function day(m, d) { return new Date(now.getFullYear(), m - 1, d); }
   function is(weekday) { return now.getDay() === weekday; }
@@ -187,9 +187,7 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
     told.special = !!pickToday; told.mine = c[0][0] === B.me;
     told.seen.push(c[0]); told.words = told.words.concat(words(c).join(' ')).slice(-5);
     try { sessionStorage.setItem(KEY, JSON.stringify(told)); } catch (e) {}
-    var part = '';                                 // Conf42, a chat of the day: the corgi plays an animal nobody calls by name
-    if (B.me === 'c' && pickToday) part = ['p', 'l', 'm'].filter(function (w) { return !new RegExp(WHO[w], 'i').test(c.join(' ')); })[0];
-    return c.map(function (l) { return [l[0] === part ? 'c' : l[0], l.slice(2)]; });
+    return c.map(function (l) { return [l[0], l.slice(2)]; });
   }
   function pic(cls, file) { var f = el('img', cls); f.alt = ''; f.src = IMG + file + V; return f; }
 
