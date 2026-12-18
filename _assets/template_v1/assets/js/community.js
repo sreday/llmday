@@ -18,7 +18,7 @@
   var WHO = { m: 'Monkey', l: 'Llama', p: 'Platypus' };
 
   var BRANDS = {
-    sreday: { me: 'm', color: '#713660', ink: '#fff', chats: [
+    sreday: { me: 'm', color: '#713660', chats: [
       ['pager alert', ['l', 'Why do you look so tired?'], ['m', 'The pager went off at 3am.'], ['p', 'What was it?'], ['m', 'An alert saying all alerts are working.'], ['l', 'Well. It was right.']],
       ['nines', ['p', 'We reached five nines!'], ['m', 'Over a year?'], ['p', 'Over lunch.'], ['l', 'Still counts. Who brought cake?']],
       ['dns', ['p', 'Why is the site down?'], ['m', 'It was DNS.'], ['l', 'You have not looked yet.'], ['m', 'I do not need to look.'], ['p', 'Looked. It was DNS.']],
@@ -44,7 +44,7 @@
       ['kubernetes', ['l', 'My pod keeps crashing.'], ['m', 'What did you change?'], ['l', 'Nothing.'], ['m', 'What did you change, llama?'], ['l', 'Everything.']],
       ['cron clock', ['p', 'Why did the cron job run twice?'], ['m', 'The clocks went back.'], ['l', 'So it was early and late.'], ['m', 'On average, on time.']]
     ] },
-    llmday: { me: 'l', color: '#26986A', ink: '#fff', chats: [
+    llmday: { me: 'l', color: '#26986A', chats: [
       ['agent', ['m', 'Did your agent finish the task?'], ['l', 'Yes!'], ['m', 'The one you gave it?'], ['l', 'No. A different one.'], ['p', 'Initiative. I like it.']],
       ['context', ['p', 'How big is your context window?'], ['l', 'A million tokens.'], ['p', 'And what did I ask you yesterday?'], ['l', 'Who are you?']],
       ['demo', ['m', 'Is it production ready?'], ['l', 'It works in the demo.'], ['m', 'Is it production ready?'], ['l', 'It is a very good demo.']],
@@ -70,7 +70,7 @@
       ['injection', ['m', 'Someone told the bot to ignore its instructions.'], ['l', 'Did it?'], ['m', 'It thanked them.'], ['p', 'So polite.']],
       ['tests', ['p', 'Did the AI fix the failing tests?'], ['l', 'All of them!'], ['p', 'How?'], ['l', 'It deleted them.'], ['m', 'Zero failures. Well done.']]
     ] },
-    platformday: { me: 'p', color: '#E2971D', ink: '#1d2733', chats: [
+    platformday: { me: 'p', color: '#E2971D', chats: [
       ['goldenpath', ['m', 'Is anyone on the golden path?'], ['p', 'Two people. One is lost.'], ['l', 'Still counts as traffic.'], ['p', 'I will add a sign.']],
       ['database ticket', ['l', 'How do I get a new database?'], ['p', 'One click!'], ['l', 'Which one?'], ['p', 'After the form, the ticket and the meeting.']],
       ['docs portal', ['l', 'What is in our portal?'], ['p', 'Everything.'], ['m', 'Where are the docs?'], ['p', 'Everything else.'], ['l', 'I will ask in the chat then.']],
@@ -232,7 +232,7 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
 .row.me{flex-direction:row-reverse;transform-origin:100% 100%}\
 .row img{width:38px;height:38px;border-radius:50%;flex:none;background:#fff}\
 .say{max-width:250px;padding:7px 12px 8px;border-radius:16px 16px 16px 5px;background:#fff;color:#1d2733;font-size:14.5px;line-height:1.35;box-shadow:0 1px 3px rgba(10,16,30,.16);text-wrap:balance}\
-.me .say{border-radius:16px 16px 5px 16px;background:var(--c);color:' + B.ink + '}\
+.me .say{border-radius:16px 16px 5px 16px;background:var(--c);color:#fff}\
 .me .dots u{background:currentColor}\
 .say i{display:block;font-style:normal;font-size:12px;font-weight:700;color:#4c5a69}\
 .dots{display:flex;gap:4px;padding:5px 1px}\
