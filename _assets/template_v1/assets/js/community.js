@@ -1,5 +1,5 @@
 /* WHATSAPP COMMUNITY BUBBLE (Marek 2026-12-18): the WhatsApp logo, bottom right; it opens a small panel where the
-   three mascots chat (made-up conversations) above one big "Join WhatsApp Community" button.
+   three mascots chat (made-up conversations) above one big "Join WhatsApp" button.
    - Same file in sreday, llmday and platformday: change it in one, copy it to the others. The brand comes from the tag:
      <script defer src="assets/js/community.js" data-brand="sreday"></script> at the end of each _base.html.
    - Never shown on pages with a noindex robots tag (sponsorship, host, ambassadorship...).
@@ -298,13 +298,13 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
     var panel = el('section', 'panel'); panel.hidden = true; panel.id = 'p';
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'WhatsApp community');
     var top = el('div', 'top'), title = el('div'), x = el('button', 'x', '×');
-    title.appendChild(el('b', '', ({ sreday: 'SREday', llmday: 'LLMday', platformday: 'PLATFORMday' })[brand]));
+    title.appendChild(el('b', '', ({ sreday: 'SREday', llmday: 'LLMday', platformday: 'PLATFORMday' })[brand] + ' Community'));
     x.type = 'button'; x.setAttribute('aria-label', 'Close');
     top.appendChild(title); top.appendChild(x);
     var chat = el('div', 'chat'); chat.setAttribute('aria-hidden', 'true');
     var foot = el('div', 'foot'), join = el('a', 'join');
     join.href = JOIN; join.target = '_blank'; join.rel = 'noopener';
-    join.innerHTML = WA; join.appendChild(el('span', '', 'Join WhatsApp Community'));
+    join.innerHTML = WA; join.appendChild(el('span', '', 'Join WhatsApp'));
     var note = el('p', 'note', 'Members and the organiser can see your number. '), tc = el('a', '', 'T&C');
     tc.href = '/assets/tnc.pdf'; tc.target = '_blank'; note.appendChild(tc);
     foot.appendChild(join); foot.appendChild(note);
