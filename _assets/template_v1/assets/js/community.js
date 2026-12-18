@@ -4,7 +4,7 @@
      <script defer src="assets/js/community.js" data-brand="sreday"></script> at the end of each _base.html.
    - Never shown on pages with a noindex robots tag (sponsorship, host, ambassadorship...).
    - Nothing here is a real message: no real people, companies or claims about the group. Keep it that way.
-   - Pictures: assets/images/community/ (<brand>.jpg in the panel's header, <mascot>.png the
+   - Pictures: assets/images/community/ (<mascot>.png the
      talking animals, the same ones as on the Snore cards). */
 (function () {
   var tag = document.currentScript;
@@ -217,11 +217,9 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
 .go{position:relative;display:block;width:68px;height:68px;padding:0;border:0;border-radius:50%;background:#25d366;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(10,16,30,.32);animation:in .6s cubic-bezier(.3,1.6,.5,1) both;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}\
 .go svg{display:block;width:42px;height:42px;margin:auto}\
 .go:hover{transform:scale(1.18)}\
-.face{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff}\
 .panel{position:absolute;right:0;bottom:88px;width:min(350px,calc(100vw - 24px));border-radius:22px;overflow:hidden;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.75);box-shadow:0 18px 50px rgba(10,16,30,.35);transform-origin:100% 100%;animation:open .35s cubic-bezier(.25,1.35,.5,1) both}\
 .panel[hidden]{display:none}\
-.top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--c);color:#fff}\
-.top .face{width:52px;height:52px;flex:none;border-width:2px}\
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;background:var(--c);color:#fff}\
 .top b{display:block;font-size:16px;line-height:1.25}\
 .top small{font-size:12.5px;opacity:.95}\
 .x{margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:24px;line-height:1;cursor:pointer}\
@@ -295,11 +293,11 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
 
     var panel = el('section', 'panel'); panel.hidden = true; panel.id = 'p';
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'WhatsApp community');
-    var top = el('div', 'top'), big = pic('face', brand + '.jpg'), title = el('div'), x = el('button', 'x', '×');
+    var top = el('div', 'top'), title = el('div'), x = el('button', 'x', '×');
     title.appendChild(el('b', '', ({ sreday: 'SREday', llmday: 'LLMday', platformday: 'PLATFORMday' })[brand] + ' Community'));
     title.appendChild(el('small', '', 'Come to chat!'));
     x.type = 'button'; x.setAttribute('aria-label', 'Close');
-    top.appendChild(big); top.appendChild(title); top.appendChild(x);
+    top.appendChild(title); top.appendChild(x);
     var chat = el('div', 'chat'); chat.setAttribute('aria-hidden', 'true');
     var foot = el('div', 'foot'), join = el('a', 'join');
     join.href = JOIN; join.target = '_blank'; join.rel = 'noopener';
