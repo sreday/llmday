@@ -216,15 +216,20 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
 :focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--c)}\
 .go{position:relative;display:block;width:68px;height:68px;padding:0;border:0;border-radius:50%;background:#25d366;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(10,16,30,.32);animation:in .6s cubic-bezier(.3,1.6,.5,1) both;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}\
 .go svg{display:block;width:42px;height:42px;margin:auto}\
+.go{transform-origin:100% 100%}\
 .go:hover{transform:scale(1.18)}\
-.panel{position:absolute;right:0;bottom:88px;width:min(350px,calc(100vw - 24px));border-radius:22px;overflow:hidden;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.75);box-shadow:0 18px 50px rgba(10,16,30,.35);transform-origin:100% 100%;animation:open .35s cubic-bezier(.25,1.35,.5,1) both}\
+.go.fly{background:none!important;box-shadow:none!important;outline:0!important;transform:none!important;transition:none!important}\
+.go.gone{visibility:hidden}\
+.panel{position:absolute;right:0;bottom:0;width:min(350px,calc(100vw - 24px));border-radius:22px;overflow:hidden;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.75);transition:box-shadow .3s}\
+.panel.on{box-shadow:0 18px 50px rgba(10,16,30,.35)}\
+.cover{position:absolute;inset:0;background:#25d366;opacity:0;pointer-events:none}\
+.panel:not(.on) .join svg{visibility:hidden}\
 .panel[hidden]{display:none}\
-.top{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;background:var(--c);color:#fff}\
-.top b{display:block;font-size:16px;line-height:1.25}\
-.top small{font-size:12.5px;opacity:.95}\
+.top{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 18px;background:var(--c);color:#fff}\
+.top b{display:block;font-size:18px;line-height:1.25;white-space:nowrap}\
 .x{margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:24px;line-height:1;cursor:pointer}\
 .x:hover{background:rgba(255,255,255,.2)}\
-.chat{height:min(320px,calc(100vh - 330px));min-height:120px;padding:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;transition:opacity .35s}\
+.chat{height:min(320px,calc(100vh - 250px));min-height:120px;padding:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;transition:opacity .35s}\
 .chat.out{opacity:0}\
 .row{display:flex;align-items:flex-end;gap:7px;transform-origin:0 100%;animation:pop .42s cubic-bezier(.3,1.7,.5,1) both}\
 .row.me{flex-direction:row-reverse;transform-origin:100% 100%}\
@@ -243,10 +248,9 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
 .note{margin:9px 0 0;font-size:11.5px;line-height:1.35;color:#3d4a58;white-space:nowrap}\
 .note a{color:inherit;font-weight:700;text-decoration:none}\
 @keyframes in{from{transform:scale(0) rotate(-40deg)}}\
-@keyframes open{from{opacity:0;transform:scale(.7) translateY(20px)}}\
 @keyframes pop{from{opacity:0;transform:scale(.5) translateY(14px)}}\
 @keyframes dot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}\
-@media (max-width:575px){:host{right:12px;bottom:12px}.go{width:60px;height:60px}.go svg{width:37px;height:37px}.panel{bottom:72px}}\
+@media (max-width:575px){:host{right:12px;bottom:12px}.go{width:60px;height:60px}.go svg{width:37px;height:37px}}\
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\
 @media (max-width:359px){.note{white-space:normal}.join{font-size:16px}}\
 @media print{:host{display:none}}';
@@ -294,8 +298,7 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
     var panel = el('section', 'panel'); panel.hidden = true; panel.id = 'p';
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'WhatsApp community');
     var top = el('div', 'top'), title = el('div'), x = el('button', 'x', '×');
-    title.appendChild(el('b', '', ({ sreday: 'SREday', llmday: 'LLMday', platformday: 'PLATFORMday' })[brand] + ' Community'));
-    title.appendChild(el('small', '', 'Come to chat!'));
+    title.appendChild(el('b', '', ({ sreday: 'SREday', llmday: 'LLMday', platformday: 'PLATFORMday' })[brand]));
     x.type = 'button'; x.setAttribute('aria-label', 'Close');
     top.appendChild(title); top.appendChild(x);
     var chat = el('div', 'chat'); chat.setAttribute('aria-hidden', 'true');
@@ -306,6 +309,7 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
     tc.href = '/assets/tnc.pdf'; tc.target = '_blank'; note.appendChild(tc);
     foot.appendChild(join); foot.appendChild(note);
     panel.appendChild(top); panel.appendChild(chat); panel.appendChild(foot);
+    var cover = el('div', 'cover'); panel.appendChild(cover);
 
     var go = el('button', 'go');
     go.type = 'button'; go.setAttribute('aria-label', 'WhatsApp community');
@@ -341,11 +345,41 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
       })();
     }
 
+    /* the button becomes the chat: the green circle in the corner opens into the panel while its icon flies to the icon of
+       the Join button; closing plays the same film backwards, also half way through */
+    var moves = [];
+    function settle() {
+      moves.forEach(function (m) { m.onfinish = null; m.cancel(); }); moves = [];
+      panel.hidden = !isOpen; panel.classList.toggle('on', isOpen);
+      go.classList.remove('fly'); go.classList.toggle('gone', isOpen);
+    }
+    function merge() {
+      if (still || !panel.animate) { settle(); return; }
+      if (moves.length) { moves.forEach(function (m) { m.reverse(); }); return; }
+      var icon = go.querySelector('svg'), was = icon.getBoundingClientRect(), size = go.getBoundingClientRect().width;
+      go.classList.remove('gone'); go.classList.add('fly');
+      panel.hidden = false; panel.classList.remove('on');
+      var base = icon.getBoundingClientRect(), goal = join.querySelector('svg').getBoundingClientRect();
+      if (!isOpen) { was = base; size = go.offsetWidth; }
+      function at(b) {
+        return 'translate(' + (b.left + b.width / 2 - base.left - base.width / 2) + 'px,' + (b.top + b.height / 2 - base.top - base.height / 2) + 'px) scale(' + b.width / base.width + ')';
+      }
+      var how = { duration: isOpen ? 520 : 380, easing: 'cubic-bezier(.5,0,.15,1)', direction: isOpen ? 'normal' : 'reverse', fill: 'both' };
+      moves = [
+        panel.animate([
+          { clipPath: 'inset(' + (panel.offsetHeight - size) + 'px 0px 0px ' + (panel.offsetWidth - size) + 'px round ' + size / 2 + 'px)' },
+          { clipPath: 'inset(0px 0px 0px 0px round 22px)' }], how),
+        cover.animate([{ opacity: 1 }, { opacity: 1, offset: .25 }, { opacity: 0, offset: .85 }, { opacity: 0 }], how),
+        icon.animate([{ transform: at(was) }, { transform: at(goal) }], how),
+        join.querySelector('span').animate([{ opacity: 0 }, { opacity: 0, offset: .88 }, { opacity: 1 }], how)   // the label waits for the icon
+      ];
+      moves[0].onfinish = settle;
+    }
     function open(yes) {
       if (yes === isOpen) return;
-      isOpen = yes; panel.hidden = !yes; go.setAttribute('aria-expanded', String(yes));
-      clearTimeout(timer);
-      if (yes) { next(); x.focus({ preventScroll: true }); }
+      isOpen = yes; go.setAttribute('aria-expanded', String(yes));
+      merge(); clearTimeout(timer);
+      if (yes) { chat.textContent = ''; later(next, still ? 0 : 380); x.focus({ preventScroll: true }); }
       else go.focus({ preventScroll: true });
     }
     go.addEventListener('click', function () { open(!isOpen); });
