@@ -1,4 +1,4 @@
-/* The WhatsApp bubble's chats for a day or a season (the dates are in community.js); the same file on all four sites. One chat per line; m = Monkey, l = Llama, p = Platypus, c = Space Corgi. After a change,
+/* The WhatsApp bubble's chats for a day or a season (the dates are in community.js); the same file on the three day sites. One chat per line; m = Monkey, l = Llama, p = Platypus, c = Space Corgi. After a change,
    raise V in community.js. No real people, companies or claims about the group. */
 waCommunity("days", {
   "Mondays": [
