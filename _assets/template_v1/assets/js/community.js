@@ -94,10 +94,10 @@
 *{box-sizing:border-box}\
 button,a{font:inherit;-webkit-tap-highlight-color:transparent}\
 :focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--c)}\
-.go{position:relative;display:block;width:68px;height:68px;padding:0;border:0;border-radius:50%;background:#25d366;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(10,16,30,.32);animation:in .6s cubic-bezier(.3,1.6,.5,1) both;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}\
+.go{position:relative;display:block;width:68px;height:68px;padding:0;border:0;border-radius:50%;background:#25d366;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(10,16,30,.32);animation:in .6s cubic-bezier(.3,1.6,.5,1) backwards;transition:transform .35s ease-out}\
 .go svg{display:block;width:42px;height:42px;margin:auto}\
 .go{transform-origin:100% 100%}\
-.go:hover{transform:scale(1.18)}\
+.go:hover{transform:scale(1.1)}\
 .go.fly{background:none!important;box-shadow:none!important;outline:0!important;transform:none!important;transition:none!important}\
 .go.gone{visibility:hidden}\
 .panel{position:absolute;right:0;bottom:0;width:min(350px,calc(100vw - 24px));border-radius:22px;overflow:hidden;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.75);transition:box-shadow .3s}\
