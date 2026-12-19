@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Andrew Barkett: Your Agent Needs a Kernel, Not a Better Prompt | LLMday San Francisco 2026 Q4</title>
+	<link rel="canonical" href="https://llmday.com/2026-san-francisco-q4/Andrew_Barkett_Miriel_AI_Your_Agent_Needs_a_Kernel__Not_a_Better_Prompt">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Andrew Barkett: Your Agent Needs a Kernel, Not a Better Prompt | LLMday San Francisco">
+	<meta property="og:description" content="The thesis is that once an agent must remain responsive while doing long-running work, it stops being a chatbot and starts resembling an operating system. I’d show an architecture we’ve built at...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-san-francisco-q4/Andrew_Barkett_Miriel_AI_Your_Agent_Needs_a_Kernel__Not_a_Better_Prompt">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/ee41eb00da0c73af.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/ee41eb00da0c73af.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Andrew Barkett: Your Agent Needs a Kernel, Not a Better Prompt | LLMday San Francisco">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Andrew Barkett: Your Agent Needs a Kernel, Not a Better Prompt | LLMday San Francisco">
+	<meta name="twitter:description" content="The thesis is that once an agent must remain responsive while doing long-running work, it stops being a chatbot and starts resembling an operating system. I’d show an architecture we’ve built at...">
+	<meta name="twitter:image" content="https://llmday.com/og/ee41eb00da0c73af.jpg">
+	<meta name="twitter:image:alt" content="Andrew Barkett: Your Agent Needs a Kernel, Not a Better Prompt | LLMday San Francisco">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="The thesis is that once an agent must remain responsive while doing long-running work, it stops being a chatbot and starts resembling an operating system. I’d show an architecture we’ve built at...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Twitter conversion tracking base code -->
+<script>
+	!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+	},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+	a=t.getElementsByTagName(n)[0],_later(function(){a.parentNode.insertBefore(u,a)}))}(window,document,'script');
+	twq('config','ofo1h');
+	</script>
+	<!-- End Twitter conversion tracking base code -->
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Your Agent Needs a Kernel, Not a Better Prompt",
+ "description": "The thesis is that once an agent must remain responsive while doing long-running work, it stops being a chatbot and starts resembling an operating system. I’d show an architecture we’ve built at Miriel that separates real-time dialogue from deliberative work, with durable goals, a shared blackboard, system-call-like tool boundaries, and a scheduler that distinguishes progress, blocking, and runaway loops. It would be a practical technical talk, grounded in working software and actual failure modes, but aimed at giving application developers a different mental model for how serious agents should be built.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-san-francisco-q4/teasers/Andrew%20Barkett.png",
+  "https://i.ytimg.com/vi/YfGmf9jQy6I/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/YfGmf9jQy6I",
+ "url": "https://llmday.com/2026-san-francisco-q4/Andrew_Barkett_Miriel_AI_Your_Agent_Needs_a_Kernel__Not_a_Better_Prompt.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-11-05T09:00:00-07:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-san-francisco-q4/#event",
+  "name": "LLMday San Francisco 2026 Q4",
+  "url": "https://llmday.com/2026-san-francisco-q4/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "Harness.io HQ",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "San Francisco",
+    "streetAddress": "55 Stockton St, San Francisco, CA 94108, USA",
+    "addressCountry": "United States"
+   }
+  },
+  "startDate": "2026-10-01T09:00:00-07:00",
+  "endDate": "2026-10-01T18:00:00-07:00"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Andrew Barkett",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Miriel AI"
+   },
+   "sameAs": "https://www.linkedin.com/in/andrew-barkett-9147473/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday San Francisco 2026 Q4"
+ ],
+ "transcript": "I'm Andy. Nice to meet you all. Trying to go fast here to keep us on time. And I know exactly two people in the audience. One is Luke and one somewhere back there. So thank you. This is a new talk. I hope it's interesting and I welcome your feedback on it when we get to the end here. I should finish with ample time remaining for questions. The the talk is I hope very topical. There's a lot of news stories right now about agents breaking out of their containers and doing things they're not supposed to do and how do we stop ourselves from overspending and using a bajillion tokens. And what I'm going to talk about here sounds abstract, but I hope to make it very concrete and make it relevant to those kinds of problems that people are dealing with today. So my argument here is that we are accidentally reinventing operating systems and what we need to do is think about what a sort of an operating system kernel looks like in an agentic work world. And that's the topic here. And I'm going to make the argument that security and budgets and interrupts and so on are actually all useful analogies for what we need to do and that we can solve them with kind of an AI operating system layer. Here's the four steps of the arguments. Agents grew out of chat windows that got smarter and smarter. And that's cool, but that was a weird place to start and it's led to some sort of weird architectures. Along the way, they picked up operating system shaped problems, if that makes sense. And so concurrency and scheduling and memory paging and all this kind of stuff are kind of analogous problems and I'm going to go into that a little more. And I'm going to then make the argument that the solution for all of those things is really the same layer. It's they're all different forms of the same problem. Something outside the agent has to be able to constrain it. And I'll explain how all of these things fit into that framework. I'm going to then say that something is essentially a kernel. And I'm going to show you just a little bit about what ours looks like, but the point of this is really it's we're not really not going to talk about ours much. It's more general. Okay. So, five chapters of OS history just to frame this a little bit. In the bottom here in black, you have the kind of OS era. So, this is what's happening in the '80s as operating systems are being upgraded substantially all the way through to the 2020s over on kind of the the far right edge. But, you have a synchronous thread. So, you remember you used the first time you used the ChatGPT? The first time you used the ChatGPT, you write one question, you wait, and you get one answer. There's no interrupting, there's no multiple agents, there's nothing. It's evolved a little bit from there, and what it's evolved to from there is an agentic question or job can spawn subprocesses or subagents. We can interrupt it. There's a few things like that, and all of those things are done by the harness. So, the Claude app or the Codex app or the ChatGPT app is providing those kinds of capabilities right now to the extent that you can interrupt something or manage what it has access to, those that happen in the harness. But, think about the fork function in the Linux kernel or in the Unix kernel. Fork is the function that says you have a job, and now that job needs to spawn a whole another program, right? That function is really important, and it governs a lot of how operating systems work, and we haven't come up with a good pattern for how that works that makes sense in the AI agent world. So, who decides when your job should stop? If you say, make my presentation better, when does it stop? When does the ChatGPT stop? It either goes forever, and I've had that a few times, that kind of problem. It goes until it decides arbitrarily that it thinks it has reached a good stopping point. Or it goes until the harness constrains it and says you've hit your token limit for the day or for the week or something like that. So, there's a few ways that it can stop. Who remembers when the window fills up or the process dies? Nobody outside the model and the harness really have any awareness of that. They remember. Who knows what's actually been done? The only real record of what's been done is the message history, the chat itself. Now, that's changing a little. So, Claude has some accounting now outside of the chat, but not a lot. So, we're basically saying almost every check here is really up to the model or to the human. And I'm basically making the argument those are both the wrong places for a lot of these kinds of constraints. There's a new layer that's missing that should be neither the model nor the human, but should be a supervisory layer that has certain awareness of things that's agent agnostic, so it cares about whether or not certain resources are being exhausted. Think about the GPU. Who's in charge of whether the GPU is being overused? Nobody, right? So, the model tries to use it as hard as it can for whatever job it's doing. It doesn't even really understand there is a GPU. It's just running on it. The harness goes, ah, you're running the tokens maybe, and that's its limiting factor. But what if you were like simultaneously watching a movie in another window and it starts dragging because the GPU is too busy? What is monitoring or arbitrating that const that a set of mutually exclusive constraints right now? Your operating system is, but it doesn't really understand what the agentic jobs are doing, so it can't do that at the right layer. That's another way of framing the same problem. Agents now have basically every classic OS problem. Concurrency. How do you handle many agents working at the same time and them sharing information with each other? Scheduling. How do you decide which one should run next? Which one should run first? Which one should run last? Scarce memory. So, not only do you have context window memory that is scarce, you can only have so much that goes into each turn of the LLM, but you have main memory that could also be scarce and these agentic jobs wanting to use it for things. Oops. Shared state. When you read about OpenAI solving math problems with the GPT, you know that they're not running it in the ChatGPT. They're running it in a custom harness that has these long-running goals and certain coordination mechanisms that have been custom made for math problem solve, right? It's the same model, but with a little bit different harness. That's important because these problems like shared state about which claims have been verified and which claims are true and which ones need more follow up and stuff like that, there's not good primitives for that in the chat GPT app. So the chat GPT or a Claude or LM Studio or whatever doesn't have a good model for saying I've started 50 sub agents and they're all working on things and five of them have claims that have been verified and those five claims are now going to be elevated to some special place and the other 45 claims are going to be treated different. There's no mechanism for that in Claude. You have to create a mechanism for that every time you want to do something. Protection, this is a huge one. How does an agent get elevated privileges? So right now you either run it in mode where Claude asks you 58,000 times and you can't run the job overnight because it's going to prompt you every two minutes or you run it in a cloud environment. This is what we do. Run it in the cloud environment, give it access to everything and then have treat the whole environment as dirty and unsafe because you don't know what it's done, but at least it can go fast. But those aren't great solutions to this problem, right? Then finally accounting. It's very hard beyond simple token counting, it's very hard to tell what's happened. How many times the tool has been called, which data has been retrieved from an external source, which jobs fulfilled which goals and overrode another one or changed a goal or changed another agent's results. There's not really good accounting of any of that except what's in the conversation history, which is limited. So Nvidia is working on this. They just released on Monday their new agent sort of shell framework that says how do you constrain an agent and have external security rules. There's something called open shell. We've been early testers of it with them and giving them feedback on it or what not. There's something called open shell that sort of says look you have an agent running and you need to draw a boundary around it and have that boundary have rules that are defined externally and then enforced on the agent. So Nvidia is working on some stuff related to this. None of my ideas here are really new. These are all problems that people know about. Budgets, obviously, everybody's thinking about this problem. How many tokens am I using and how many am I allocating to different sorts of tasks and whatnot? Interruption, people are working on this too in a different way. So if you think about real-time models, real-time models try to handle interruption. An interruption essentially is the the human saying like, stop what you're doing and tell me something else. Do any of you, just by show of hands, any of you use like the ChatGPT in the car? Like you talk to it in the voice mode? One in the back, two in the back. I do it and it sucks. First of all, it's a worse model that's not as smart. And second, it it's not very good at handling interruptions. So you interrupt it and then 5 seconds later it kind of stops and it's like, oh sorry, what were you saying? And then I'm like, no, I already started talking again. It's just not very good at it. So Thinking Machines, which is a company that spun out of a bunch of OpenAI people who left, they're supposedly working on a better version of this, but I haven't seen it yet. But for now, I treat this problem as simply like not handled well in the world. Governance, so policy. If you're putting your policy sentences into the prompt, so I'll give you an example of what I mean. Maybe our policy is we never show a social security number unredacted. If you're writing that into the prompt, that's not a strong guarantee that it will be followed and there's all sorts of problems. When that conversation gets compacted, when it gets too long, who knows if that sentence survives the compaction and is remembered later on. So that's not a sufficient solution to that problem of like policy enforcement. Here's some real examples from our own systems. We have a tool, it's a live operating system shell that you talk to. It's called Nora. And I asked Nora, I said, Nora, make me we have a live video feed or an image or something. And I said, Nora, make me a joystick that I can use to control the live video pan tilt zoom functionality. So Nora is our operating system and it kicks off an agent job. I think it used Claude. And it made a little control and then it puts the UI controls right back into its own interface. And so now I'm working a little joystick. And I start using it. It's working. And then it disappears. And then she makes a new one. And I'm like, okay, okay, fine. She changed it. Cool, whatever. Here's a joystick. And I start using it. And it doesn't work. And then it disappears again. And another one comes back. And what the hell's going on? So I went and debugged it later. She made the joystick 12 times. She started 12 agents over and over again to create the same UI control. Why? One problem is that she couldn't tell that it was working. So one agent finished and said, I built the control, but she couldn't tell if it worked. Another agent was trying to use it, and it wasn't wired up. It couldn't see the output of the button that was put into the UI. So she's sitting there thinking like, I don't know if this is right. Now our Nora tool has its own screenshot tool. So she's actually taking screenshots of the screen, trying to figure out whether I can use the control that she has made and screwing up over and over again. The real missing piece there is analogous to something the kernel does. It's observable IO. The kernel allows you to observe IO. Say, who has the socket? What is open? Is there data waiting in a buffer to be picked up by the other side? Is there anything flowing through it? Is there some process file or something that's been opened, closed, deleted, whatever? That thing, or an error message that goes into some queue somewhere or whatever, can be the feedback there that was missing in this agentic framework. Another one. We had another scenario where Nora told me 19 times that the app was active and ready. And this was because she couldn't tell the difference between the messages in our chat and the actual status of the system. So she kept reporting back in the chat, is it done? And the other agent's like, yes, it's done. And then she was like, okay, it looks like the job is done. I'm going to report that it's done and said it's done. And then the other agent picked it up and said, I see that it 's done and it said it 's done. And then Nora picked that up again. And it went 19 times back and forth. So the problem, there was no distinction between user space messages, which is where I would write the chat messages, or Nora is talking to me, which is like standard input and standard output in your terminal, and system space messages, like my job has stopped running. It is now done, right? So in a in an operating system, you can check the state of a process and see if it's running separately from the output that comes on your console on the command line itself. Those are two different things. They live in different places in memory. The third one I won't go through, but basically it's a similar problem. It's a process table that was missing. There was no real there was no equivalent of an operating system running processes table. So what we did to try and fix this is a couple of notes about how our architecture works. What we did to fix some of these things is we separated the console equivalent. It's all voice operated in our prototype that we've made, but we separated that short, fast, interrupt driven loop of voice communication from a supervisor that understands the goals and jobs that are running and so on. And we created this shared memory construct we call a blackboard between the two of them that they can both use to interact. So think about this as a single shared memory construct where system space and user space can talk to each other. In an operating system, this is the equivalent of message queues that send interrupts and system signals like SIG HUP and whatever back and forth between between programs. So Nora, our voice agent, drives the live workspace and then hands jobs off through the supervisor to Cloud Code or whatever to actually work on things, but can understand the status of them. So she can talk to me, she can check the status of the system, but those two things are separate loops that happen with independence. I already talked about this. They coordinate through one blackboard where goals and world state and worker state and transcripts and all kinds of things can be hashed out and discussed and ultimately elevated. There's also scoped there's scopes in that blackboard about who has access to what. So an agent can have access to things that the human doesn't have access to or vice versa. They can ask for elevated privileges, kind of the equivalent of sudo or something like that in an operating system. So this is a very important slide. What I want to talk about here is I want to talk about how do we abstract some of these concepts up to the right level. So if you take a the the column on the left is a chat thread. Think of that almost like a single terminal window in an old operating system construct. And it has things like a lifetime. It has children. What are children? Children are like spawned jobs. So new agentic tasks that it kicks off. How are those tracked today in a chat window? So if you use I don't know your name, sir, but in the front you probably use the ChatGPT. If you're using the ChatGPT and it kicks off a sub agent job, you only know that because you read it in the chat. There's no other way to see that. That's the canonical record of the fact that has happened. So we're changing that. So if you look at the children row, we're saying actually we have goals and processes that are stored in their own table at an operating system level. The goals are the entity we're organized around. The agents are trying to define those goals. And whether an agent had to kick off a sub agent job and create a child and call fork and all this kind of stuff, that information doesn't just live in the chat. It lives in this new table that's the kind of the equivalent of an operating system process table, but it's at a higher level of abstraction. It's like a goal and agent table. Each thing, whether it's accounting for resources that have been used, managing interruptions, managing restarts, like the restoring the context of something after a restart, all of those things are analogized from the single user kind of operating system mode to the multi user operating and then to the AI agent level. So an LLM that is stuck looks almost exactly like an LLM that is working to the rest of the system. There's not much visibility. Now how do you know if a process is like a program is stuck, a regular program on your computer? Because a stuck program and a running program also look really similar to the computer, right? How do you know the difference? One way you know is that stuck program is maybe waiting on the result of a system call, or maybe it hasn't made any system calls in a very long time, or maybe its state in the process table has changed to zombie, or various things like that are signals that you can use to see that it is in a stuck state, right? If it has an exception, that exception is thrown and it's clotted. The operating system can see there was an exception inside that process. We have very little of that mechanism reproduced now for agentic jobs. The Claude harness and the ChatGPT harness do some of it because they have to. They have to be able to see like sometimes you get a little red message it says your thing timed out or something, try it again. So they're trying to do some of that. But what we're arguing here is we need a much more general solution to that problem. So you need to meter progress because you can't really prove it. And this goes beyond just whether the process is stuck, but also how close is it to the goal. Is it stuck looping? Is it making progress toward the goal? Is it incorrectly assessing that it has hit the goal? Is it waiting on some resource that's not available? How close is it to the goal? So if I tell my thing, go through every photo on my computer, let's say I'm using Muse, that new Facebook thing, I say go through every photo on my computer, and if it's the wrong resolution change it, and if it's sideways rotate it so the people are right side up, and then dedup them all. Yeah, how do I know if that job is done yet, right? How do I know if it's progressing even? So there's all sorts of things that we need to detect. We need to detect churning where it's stuck in a loop doing the same thing over and over. We need to detect things that are stalled. We need to detect things that are waiting on an external resource, etc. So we have to do all of those things and that's all stuff that has to be done in this new kind of AI kernel layer. So, here's kind of a big part of my argument here. We need to start treating tools like system calls, basically, and we need to start treating authority as a capability that's in the operating system layer. So, elevated privileges, for example, like calling sudo or asking for something are need to be handled at an operating system level the same way they are for regular programs. Tool calls need "
+}</script>
+	
+<meta name="build" content="2157bbdec24b">
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script>_later(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-CQ2KV6LK8G';document.head.appendChild(s)})</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-CQ2KV6LK8G');
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-17496979257');
+</script>
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	.theme-bg-primary {
+		background: #26986A;
+	}
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+	}
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.9); color: var(--brand); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html">
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	<div id="home" class="hero-block">
+		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+			<div class="carousel-inner">
+				
+				<div class="carousel-item tinted active" style="background:url('../photos/warsaw-2026-0.webp?v=e7bc118ba4') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-1.webp?v=0993223286') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-2.webp?v=e04c1b7e27') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-3.webp?v=63d0964d8f') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-4.webp?v=4371561b53') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-5.webp?v=d44df1b370') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-6.webp?v=c3f09a6f0a') no-repeat center; background-size: cover;"></div>
+				
+			</div>
+
+		</div>
+		<div class="container">
+			<div class="hero-text-block text-center" style="max-width: 100%;">
+				<h1 class="logo retro mb-4"><img src="/assets/LLMday Sticker.webp?v=6d2a29fc6a" alt="LLMday" style="height: 200px;"></h1>
+				
+				<h2 class="text-white mb-3">Large Language Models, Agents & AI Systems</h2>
+				<h3 class="text-white"><i class="far fa-calendar-alt me-2"></i>October 1, 2026 <i class="fas fa-map-marker-alt mx-2"></i>San Francisco, California, US</h3>
+				<div class="hero-cta hero-cta-row">
+					
+					<ul class="social-list list-inline" style="margin:0;">
+						<li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+						<li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+						<li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+					</ul>
+					
+					<a class="btn btn-secondary btn-lg cta-right" href="https://www.youtube.com/playlist?list=PLMBD7KQZMfRM" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
+					
+			    </div>
+				
+			</div><!--//hero-text-block-->
+		</div><!--//container-->
+
+	</div><!--//hero-block-->
+	
+
+	<div class="stats-block theme-bg-primary text-white py-4 text-center">
+		<div class="container">
+			<div class="row">
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Day</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						
+						
+						<div class="number">26</div>
+						<div class="unit">Speakers</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">2</div>
+						<div class="unit">Tracks</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">110</div>
+						<div class="unit">Attendees</div>
+					</div><!--//item-->
+				</div><!--//col-->
+			</div>
+		</div><!--//container-->
+	</div><!--//stats-block-->
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+<section id="speakers-section" class="speakers-section section spk-glass">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  <div class="container">
+    <h1 class="section-heading talk-title text-center mb-4">Your Agent Needs a Kernel, Not a Better Prompt</h1>
+    <p class="talk-line aeo-hidden">Talk by Andrew Barkett (Miriel AI) at LLMday San Francisco 2026 Q4, October 1, 2026, San Francisco.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Andrew Barkett.webp?v=f2d9394ab0" class="card-img-top rounded-0" alt="Andrew Barkett"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/andrew-barkett-9147473/" aria-label="Andrew Barkett on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Andrew Barkett</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Miriel AI</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=0" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:00</a> I'm Andy. Nice to meet you all. Trying to go fast here to keep us on time. And I know exactly two people in the audience. One is Luke and one somewhere back there. So thank you. This is a new talk. I hope it's interesting and I welcome your feedback on it when we get to the end here. I should finish with ample time remaining for questions. The the talk is I hope very topical. There's a lot of news stories right now about agents breaking out of their containers and doing things they're not supposed to do and how do we stop ourselves from overspending and using a bajillion tokens. And what I'm going to talk about here sounds abstract, but I hope to make it very concrete and make it relevant to those kinds of problems that people are dealing with today. So my argument here is that we are accidentally reinventing operating systems and what we need to do is think about what a sort of an operating system kernel looks like in an agentic work world. And that's the topic here.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=54" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:54</a> And I'm going to make the argument that security and budgets and interrupts and so on are actually all useful analogies for what we need to do and that we can solve them with kind of an AI operating system layer. Here's the four steps of the arguments. Agents grew out of chat windows that got smarter and smarter. And that's cool, but that was a weird place to start and it's led to some sort of weird architectures. Along the way, they picked up operating system shaped problems, if that makes sense. And so concurrency and scheduling and memory paging and all this kind of stuff are kind of analogous problems and I'm going to go into that a little more. And I'm going to then make the argument that the solution for all of those things is really the same layer. It's they're all different forms of the same problem. Something outside the agent has to be able to constrain it. And I'll explain how all of these things fit into that framework. I'm going to then say that something is essentially a kernel.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=113" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:53</a> And I'm going to show you just a little bit about what ours looks like, but the point of this is really it's we're not really not going to talk about ours much. It's more general. Okay. So, five chapters of OS history just to frame this a little bit. In the bottom here in black, you have the kind of OS era. So, this is what's happening in the '80s as operating systems are being upgraded substantially all the way through to the 2020s over on kind of the the far right edge. But, you have a synchronous thread. So, you remember you used the first time you used the ChatGPT? The first time you used the ChatGPT, you write one question, you wait, and you get one answer. There's no interrupting, there's no multiple agents, there's nothing. It's evolved a little bit from there, and what it's evolved to from there is an agentic question or job can spawn subprocesses or subagents. We can interrupt it. There's a few things like that, and all of those things are done by the harness. So, the Claude app or the Codex app or the ChatGPT app is providing those kinds of capabilities right now to the extent that you can interrupt something or manage what it has access to, those that happen in the harness.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=180" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:00</a> But, think about the fork function in the Linux kernel or in the Unix kernel. Fork is the function that says you have a job, and now that job needs to spawn a whole another program, right? That function is really important, and it governs a lot of how operating systems work, and we haven't come up with a good pattern for how that works that makes sense in the AI agent world. So, who decides when your job should stop? If you say, make my presentation better, when does it stop? When does the ChatGPT stop? It either goes forever, and I've had that a few times, that kind of problem. It goes until it decides arbitrarily that it thinks it has reached a good stopping point.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=225" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:45</a> Or it goes until the harness constrains it and says you've hit your token limit for the day or for the week or something like that. So, there's a few ways that it can stop. Who remembers when the window fills up or the process dies? Nobody outside the model and the harness really have any awareness of that. They remember. Who knows what's actually been done? The only real record of what's been done is the message history, the chat itself. Now, that's changing a little. So, Claude has some accounting now outside of the chat, but not a lot. So, we're basically saying almost every check here is really up to the model or to the human. And I'm basically making the argument those are both the wrong places for a lot of these kinds of constraints. There's a new layer that's missing that should be neither the model nor the human, but should be a supervisory layer that has certain awareness of things that's agent agnostic, so it cares about whether or not certain resources are being exhausted. Think about the GPU.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=283" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:43</a> Who's in charge of whether the GPU is being overused? Nobody, right? So, the model tries to use it as hard as it can for whatever job it's doing. It doesn't even really understand there is a GPU. It's just running on it. The harness goes, ah, you're running the tokens maybe, and that's its limiting factor. But what if you were like simultaneously watching a movie in another window and it starts dragging because the GPU is too busy? What is monitoring or arbitrating that const that a set of mutually exclusive constraints right now? Your operating system is, but it doesn't really understand what the agentic jobs are doing, so it can't do that at the right layer. That's another way of framing the same problem. Agents now have basically every classic OS problem.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=326" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:26</a> Concurrency. How do you handle many agents working at the same time and them sharing information with each other? Scheduling. How do you decide which one should run next? Which one should run first? Which one should run last? Scarce memory. So, not only do you have context window memory that is scarce, you can only have so much that goes into each turn of the LLM, but you have main memory that could also be scarce and these agentic jobs wanting to use it for things. Oops. Shared state. When you read about OpenAI solving math problems with the GPT, you know that they're not running it in the ChatGPT. They're running it in a custom harness that has these long-running goals and certain coordination mechanisms that have been custom made for math problem solve, right? It's the same model, but with a little bit different harness.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=374" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:14</a> That's important because these problems like shared state about which claims have been verified and which claims are true and which ones need more follow up and stuff like that, there's not good primitives for that in the chat GPT app. So the chat GPT or a Claude or LM Studio or whatever doesn't have a good model for saying I've started 50 sub agents and they're all working on things and five of them have claims that have been verified and those five claims are now going to be elevated to some special place and the other 45 claims are going to be treated different. There's no mechanism for that in Claude. You have to create a mechanism for that every time you want to do something. Protection, this is a huge one. How does an agent get elevated privileges? So right now you either run it in mode where Claude asks you 58,000 times and you can't run the job overnight because it's going to prompt you every two minutes or you run it in a cloud environment. This is what we do. Run it in the cloud environment, give it access to everything and then have treat the whole environment as dirty and unsafe because you don't know what it's done, but at least it can go fast. But those aren't great solutions to this problem, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=435" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:15</a> Then finally accounting. It's very hard beyond simple token counting, it's very hard to tell what's happened. How many times the tool has been called, which data has been retrieved from an external source, which jobs fulfilled which goals and overrode another one or changed a goal or changed another agent's results. There's not really good accounting of any of that except what's in the conversation history, which is limited. So Nvidia is working on this. They just released on Monday their new agent sort of shell framework that says how do you constrain an agent and have external security rules. There's something called open shell. We've been early testers of it with them and giving them feedback on it or what not. There's something called open shell that sort of says look you have an agent running and you need to draw a boundary around it and have that boundary have rules that are defined externally and then enforced on the agent. So Nvidia is working on some stuff related to this. None of my ideas here are really new. These are all problems that people know about.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=489" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:09</a> Budgets, obviously, everybody's thinking about this problem. How many tokens am I using and how many am I allocating to different sorts of tasks and whatnot? Interruption, people are working on this too in a different way. So if you think about real-time models, real-time models try to handle interruption. An interruption essentially is the the human saying like, stop what you're doing and tell me something else. Do any of you, just by show of hands, any of you use like the ChatGPT in the car? Like you talk to it in the voice mode? One in the back, two in the back. I do it and it sucks. First of all, it's a worse model that's not as smart. And second, it it's not very good at handling interruptions. So you interrupt it and then 5 seconds later it kind of stops and it's like, oh sorry, what were you saying? And then I'm like, no, I already started talking again. It's just not very good at it.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=535" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:55</a> So Thinking Machines, which is a company that spun out of a bunch of OpenAI people who left, they're supposedly working on a better version of this, but I haven't seen it yet. But for now, I treat this problem as simply like not handled well in the world. Governance, so policy. If you're putting your policy sentences into the prompt, so I'll give you an example of what I mean. Maybe our policy is we never show a social security number unredacted. If you're writing that into the prompt, that's not a strong guarantee that it will be followed and there's all sorts of problems. When that conversation gets compacted, when it gets too long, who knows if that sentence survives the compaction and is remembered later on. So that's not a sufficient solution to that problem of like policy enforcement.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=583" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:43</a> Here's some real examples from our own systems. We have a tool, it's a live operating system shell that you talk to. It's called Nora. And I asked Nora, I said, Nora, make me we have a live video feed or an image or something. And I said, Nora, make me a joystick that I can use to control the live video pan tilt zoom functionality. So Nora is our operating system and it kicks off an agent job. I think it used Claude. And it made a little control and then it puts the UI controls right back into its own interface. And so now I'm working a little joystick. And I start using it. It's working. And then it disappears. And then she makes a new one. And I'm like, okay, okay, fine. She changed it. Cool, whatever. Here's a joystick. And I start using it. And it doesn't work. And then it disappears again. And another one comes back. And what the hell's going on? So I went and debugged it later. She made the joystick 12 times. She started 12 agents over and over again to create the same UI control. Why? One problem is that she couldn't tell that it was working.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=637" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:37</a> So one agent finished and said, I built the control, but she couldn't tell if it worked. Another agent was trying to use it, and it wasn't wired up. It couldn't see the output of the button that was put into the UI. So she's sitting there thinking like, I don't know if this is right. Now our Nora tool has its own screenshot tool. So she's actually taking screenshots of the screen, trying to figure out whether I can use the control that she has made and screwing up over and over again. The real missing piece there is analogous to something the kernel does. It's observable IO. The kernel allows you to observe IO. Say, who has the socket? What is open? Is there data waiting in a buffer to be picked up by the other side? Is there anything flowing through it? Is there some process file or something that's been opened, closed, deleted, whatever?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=687" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:27</a> That thing, or an error message that goes into some queue somewhere or whatever, can be the feedback there that was missing in this agentic framework. Another one. We had another scenario where Nora told me 19 times that the app was active and ready. And this was because she couldn't tell the difference between the messages in our chat and the actual status of the system. So she kept reporting back in the chat, is it done? And the other agent's like, yes, it's done. And then she was like, okay, it looks like the job is done. I'm going to report that it's done and said it's done. And then the other agent picked it up and said, I see that it 's done and it said it 's done. And then Nora picked that up again. And it went 19 times back and forth. So the problem, there was no distinction between user space messages, which is where I would write the chat messages, or Nora is talking to me, which is like standard input and standard output in your terminal, and system space messages, like my job has stopped running. It is now done, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=743" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:23</a> So in a in an operating system, you can check the state of a process and see if it's running separately from the output that comes on your console on the command line itself. Those are two different things. They live in different places in memory. The third one I won't go through, but basically it's a similar problem. It's a process table that was missing. There was no real there was no equivalent of an operating system running processes table. So what we did to try and fix this is a couple of notes about how our architecture works. What we did to fix some of these things is we separated the console equivalent. It's all voice operated in our prototype that we've made, but we separated that short, fast, interrupt driven loop of voice communication from a supervisor that understands the goals and jobs that are running and so on. And we created this shared memory construct we call a blackboard between the two of them that they can both use to interact.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=796" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:16</a> So think about this as a single shared memory construct where system space and user space can talk to each other. In an operating system, this is the equivalent of message queues that send interrupts and system signals like SIG HUP and whatever back and forth between between programs. So Nora, our voice agent, drives the live workspace and then hands jobs off through the supervisor to Cloud Code or whatever to actually work on things, but can understand the status of them. So she can talk to me, she can check the status of the system, but those two things are separate loops that happen with independence. I already talked about this. They coordinate through one blackboard where goals and world state and worker state and transcripts and all kinds of things can be hashed out and discussed and ultimately elevated.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=846" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:06</a> There's also scoped there's scopes in that blackboard about who has access to what. So an agent can have access to things that the human doesn't have access to or vice versa. They can ask for elevated privileges, kind of the equivalent of sudo or something like that in an operating system. So this is a very important slide. What I want to talk about here is I want to talk about how do we abstract some of these concepts up to the right level. So if you take a the the column on the left is a chat thread. Think of that almost like a single terminal window in an old operating system construct. And it has things like a lifetime. It has children. What are children? Children are like spawned jobs. So new agentic tasks that it kicks off.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=891" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:51</a> How are those tracked today in a chat window? So if you use I don't know your name, sir, but in the front you probably use the ChatGPT. If you're using the ChatGPT and it kicks off a sub agent job, you only know that because you read it in the chat. There's no other way to see that. That's the canonical record of the fact that has happened. So we're changing that. So if you look at the children row, we're saying actually we have goals and processes that are stored in their own table at an operating system level. The goals are the entity we're organized around. The agents are trying to define those goals. And whether an agent had to kick off a sub agent job and create a child and call fork and all this kind of stuff, that information doesn't just live in the chat. It lives in this new table that's the kind of the equivalent of an operating system process table, but it's at a higher level of abstraction. It's like a goal and agent table.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=947" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:47</a> Each thing, whether it's accounting for resources that have been used, managing interruptions, managing restarts, like the restoring the context of something after a restart, all of those things are analogized from the single user kind of operating system mode to the multi user operating and then to the AI agent level. So an LLM that is stuck looks almost exactly like an LLM that is working to the rest of the system. There's not much visibility. Now how do you know if a process is like a program is stuck, a regular program on your computer? Because a stuck program and a running program also look really similar to the computer, right? How do you know the difference? One way you know is that stuck program is maybe waiting on the result of a system call, or maybe it hasn't made any system calls in a very long time, or maybe its state in the process table has changed to zombie, or various things like that are signals that you can use to see that it is in a stuck state, right? If it has an exception, that exception is thrown and it's clotted. The operating system can see there was an exception inside that process.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=1014" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:54</a> We have very little of that mechanism reproduced now for agentic jobs. The Claude harness and the ChatGPT harness do some of it because they have to. They have to be able to see like sometimes you get a little red message it says your thing timed out or something, try it again. So they're trying to do some of that. But what we're arguing here is we need a much more general solution to that problem. So you need to meter progress because you can't really prove it. And this goes beyond just whether the process is stuck, but also how close is it to the goal. Is it stuck looping? Is it making progress toward the goal? Is it incorrectly assessing that it has hit the goal? Is it waiting on some resource that's not available? How close is it to the goal? So if I tell my thing, go through every photo on my computer, let's say I'm using Muse, that new Facebook thing, I say go through every photo on my computer, and if it's the wrong resolution change it, and if it's sideways rotate it so the people are right side up, and then dedup them all.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=1072" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:52</a> Yeah, how do I know if that job is done yet, right? How do I know if it's progressing even? So there's all sorts of things that we need to detect. We need to detect churning where it's stuck in a loop doing the same thing over and over. We need to detect things that are stalled. We need to detect things that are waiting on an external resource, etc. So we have to do all of those things and that's all stuff that has to be done in this new kind of AI kernel layer. So, here's kind of a big part of my argument here. We need to start treating tools like system calls, basically, and we need to start treating authority as a capability that's in the operating system layer. So, elevated privileges, for example, like calling sudo or asking for something are need to be handled at an operating system level the same way they are for regular programs.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=1124" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:44</a> Tool calls need to be treated like system calls. So, if we go to retrieve something from a data store and that's a tool that the LLM calls to retrieve this from the database, we need to track that much the way we track system calls. We need to schedule it the way we schedule system calls, and we need to enforce constraints like U limit and C limit would be in a Linux operating system or Unix operating system and similar. A generated button is a great example of this. If you generate a button in a UI and show it to the user, that button is a delegation of authority and privilege from the system to the button. So now, when someone clicks the button, it's giving them access to call some function that's behind that button.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=1169" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:29</a> So right now, if an LLM does that, that's not tracked anywhere. The LLM creates this button in a program, you run the program, only the operating system understands maybe that there's a running program. But we actually need to know more than that. We need to know the agent created a capability. It put it behind a button, and then that button was called, and we need to know like who clicked on it and when it was clicked on and record all of those sorts of things exactly as if it had been a system call. We need to treat the context window more like RAM. We need to have mechanisms for sharing and injecting things. We need to have protections. We need to have paging. So if I go back and resume working on a similar topic, we should auto reload relevant pages into the context window or have a second tier cache that intelligently swaps them in and out. We need to not rely on this sort of simplistic compaction algorithm which nobody really knows what it's doing. You don't know what's left after the compaction. You don't know if it really worked. There's all sorts of problems with the compaction model.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=1230" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:30</a> We need that context to essentially page itself. So as there's a goal and there's things that are relevant to that goal, we need those things to be tied together and understand you agent, you're picking up goal number five. When you pick up goal number five, here's the stuff in memory that you probably need to access, control that and make it automatic, make it faster. And then ultimately even within that memory or file system, so a file system, let's think a file system or a database system has rules, like upsert is different from append or insert. So the database enforces a lot of those rules. And if you run two different programs and one of them wants to modify a file or something, it has to get the lock for that file and have permission to write to the file. And when the file is modified is tracked.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=1275" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:15</a> When you do the same thing for shared memory used between agents for something like goals, right? We need to be able to lock and unlock and control who has access and track access to it and so on. Your system prompt is like a really bad page table that somebody wrote by hand that tries to say, here's the things you should probably care about when you're doing this kind of job and I hope I guessed right for you, right? It's a very bad way of solving that problem. So we're saying you need to rebuild these primitives one layer up. Promises, budgets, not really attention, lifeboat like safe mode, approvals. These are all concepts in a normal operating system. We need a new layer of that operating system. We're calling an AI kernel that produces the equivalent kind of API for agentic jobs.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=1326" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:06</a> 30 years of Linux shows us how this is going. I won't bore you with this history, but you can certainly read more about it. So data is now addressed by meaning. UI is spawned by goal, not by running process. The process makes the call when you want to interact with some external thing. The person and the goals that they're doing are another unit that can be managed. Today's agent frameworks are the MS-DOS level of this operating system analogy. A very simple thing. Remember MS-DOS tries to take over your whole computer. You have no idea if control alt delete is even going to work in this program and if it does you don't know what state you're going to be left in. That's the state we're in now when you run agent jobs.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=1371" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:51</a> Here's five questions I'll leave you with for your own agent. What happens when someone talks to it while it's working? This is equivalent in the operating system to how does it handle interrupts, right? Does every piece of goal state have exactly one writer? Can two different people overwrite the goal? Two different agents? How does it tell being stuck from being busy? When it tries something it shouldn't, what outside arbiter says no? This is a very important point I want to leave you with. If the agent regulates its own budget and the attempt to stay within the budget is part of the agent's prompt, that's not a budget. That's a suggestion. A budget is external decision making authority imposed on some agent doing the work. That's an actual budget, right? Whether it's deterministic or non-deterministic signals, whether it's keyboard input or you've run out of RAM or disk space or you've exceeded your quota for something or that you've violated a policy, those things externally need to be imposed on the agentic job from outside.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/YfGmf9jQy6I?t=1439" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:59</a> After a crash does it still know what it was trying to do? So agents decide what they'd like to do. This AI kernel that we're talking about decides what's actually allowed or how they actually do these things and that's our talk. I meant to go a little faster but hopefully we still have a couple minutes for questions if people have questions.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <p><p>The thesis is that once an agent must remain responsive while doing long-running work, it stops being a chatbot and starts resembling an operating system. I’d show an architecture we’ve built at Miriel that separates real-time dialogue from deliberative work, with durable goals, a shared blackboard, system-call-like tool boundaries, and a scheduler that distinguishes progress, blocking, and runaway loops.
+It would be a practical technical talk, grounded in working software and actual failure modes, but aimed at giving application developers a different mental model for how serious agents should be built.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <p><p>Andy Barkett is the Founder and CEO of Miriel, bringing over 20 years of engineering and technology leadership across AI, databases, robotics, and consumer tech.
+Previously, Andy worked on site reliability and search quality at Google and served as Director of Production Engineering at Facebook, where he led infrastructure, scalability, and performance for all major product lines. His executive background also includes serving as the first Chief Technology Officer for the Republican National Committee and leading technology strategy for Jeb Bush’s 2016 presidential campaign. In addition, he has served as CTO at Korbit, spearheading applied AI and big data implementations.
+Andy holds a B.A. in Political Economy from UC Berkeley and an MBA from UC Davis. He is an active angel investor, startup advisor, guest lecturer across computer science and business at UC Berkeley and UC Davis, and an advisor for UC Berkeley’s Political Economy program.</p></p>
+              </div>
+              
+
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/YfGmf9jQy6I?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/YfGmf9jQy6I/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/YfGmf9jQy6I" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup and tickets</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://reliaburger.com/" target="_blank"><img src="../sponsors/reliaburger.webp?v=6b7d053a1c" style="--trim:7%" alt="Reliaburger"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US" checked><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU"><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="Under $1K"><span>Under $1K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$1K-5K"><span>$1K-5K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$5K-10K"><span>$5K-10K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$10K-25K"><span>$10K-25K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$25K+"><span>$25K+</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2dae7a; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #e73830; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: underline; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer py-5 theme-bg-primary">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        <div class="py-4 text-center">
+            <img src="/anim/b291564dd59f.webp?v=e63f5c9e00" alt="LLMday Llama" style="height:400px;" loading="lazy" decoding="async">
+        </div>
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=66c966f305"></script>
+<script defer src="/assets/js/community.js?v=225c4aa3b8" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

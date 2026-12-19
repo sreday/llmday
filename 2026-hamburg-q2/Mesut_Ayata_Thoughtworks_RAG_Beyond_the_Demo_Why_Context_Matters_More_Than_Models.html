@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Mesut Ayata: RAG Beyond the Demo: Why Context Matters More Than Models | LLMday Hamburg 2026 Q2</title>
+	<link rel="canonical" href="https://llmday.com/2026-hamburg-q2/Mesut_Ayata_Thoughtworks_RAG_Beyond_the_Demo_Why_Context_Matters_More_Than_Models">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Mesut Ayata: RAG Beyond the Demo: Why Context Matters More Than Models | LLMday Hamburg">
+	<meta property="og:description" content="RAG systems are easy to demo but hard to make reliably useful. The gap between prototype and real performance is rarely the model, but context quality. Retrieval, chunking, ranking, and context...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-hamburg-q2/Mesut_Ayata_Thoughtworks_RAG_Beyond_the_Demo_Why_Context_Matters_More_Than_Models">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/6310482279a7cb4f.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/6310482279a7cb4f.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Mesut Ayata: RAG Beyond the Demo: Why Context Matters More Than Models | LLMday Hamburg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Mesut Ayata: RAG Beyond the Demo: Why Context Matters More Than Models | LLMday Hamburg">
+	<meta name="twitter:description" content="RAG systems are easy to demo but hard to make reliably useful. The gap between prototype and real performance is rarely the model, but context quality. Retrieval, chunking, ranking, and context...">
+	<meta name="twitter:image" content="https://llmday.com/og/6310482279a7cb4f.jpg">
+	<meta name="twitter:image:alt" content="Mesut Ayata: RAG Beyond the Demo: Why Context Matters More Than Models | LLMday Hamburg">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="RAG systems are easy to demo but hard to make reliably useful. The gap between prototype and real performance is rarely the model, but context quality. Retrieval, chunking, ranking, and context...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Twitter conversion tracking base code -->
+<script>
+	!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+	},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+	a=t.getElementsByTagName(n)[0],_later(function(){a.parentNode.insertBefore(u,a)}))}(window,document,'script');
+	twq('config','ofo1h');
+	</script>
+	<!-- End Twitter conversion tracking base code -->
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "RAG Beyond the Demo: Why Context Matters More Than Models",
+ "description": "RAG systems are easy to demo but hard to make reliably useful. The gap between prototype and real performance is rarely the model, but context quality. Retrieval, chunking, ranking, and context construction shape system behavior, and weaknesses in these layers lead to irrelevant answers, poor grounding, and overconfident outputs, even with strong models. This talk explores practical ways to improve RAG systems: better retrieval signals, cleaner context assembly, noise reduction, and aligning context with user intent.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-hamburg-q2/teasers/Mesut%20Ayata.png",
+  "https://i.ytimg.com/vi/l7c6N8NUc_s/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/l7c6N8NUc_s",
+ "url": "https://llmday.com/2026-hamburg-q2/Mesut_Ayata_Thoughtworks_RAG_Beyond_the_Demo_Why_Context_Matters_More_Than_Models.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-07-23T09:00:00+02:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-hamburg-q2/#event",
+  "name": "LLMday Hamburg 2026 Q2",
+  "url": "https://llmday.com/2026-hamburg-q2/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "House of AI",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Hamburg",
+    "streetAddress": "House of AI Hamburg, Hongkongstraße 2, 20457 Hamburg, Germany",
+    "addressCountry": "Germany"
+   }
+  },
+  "startDate": "2026-06-18T09:00:00+02:00",
+  "endDate": "2026-06-18T17:30:00+02:00"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Mesut Ayata",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Thoughtworks"
+   },
+   "sameAs": "https://www.linkedin.com/in/mesut-ayata/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday Hamburg 2026 Q2"
+ ],
+ "transcript": "Hi everyone. My name is Mesut. And thank thank you for making up to 3 p.m. in the long day. We had a lot of actually presentations already. I hope you had a good break to keep up your energy back and I hope you will also enjoy this this slice and the conversation we'll have afterwards. I am basically going to talk about RAG systems overall, but focusing a lot on the context, on the engineering part because I think we had enough say hype around models, which one is better and so on, but which is quite essential and important, but also the context part, which is the how we use those models, how effectively we are using, which fortunately I can say I'm happy to see also witness it in many presentations today. We had quite some focus on context and using them effectively and my will be also a follow-up around that with a different say flavor and I hope you enjoy it. So a bit of actually insights or retrieval augmented generation. This is simply it's actually I find it quite an effective way of architecting a model how actually you use LLMs in a way that you don't need to spend millions of euros to build another model for your specific business case. So you use the existing models or the one that are available publicly or through APIs. Basically you want to tune those models in a way in a in a system that it serves in the context of whatever you are interested in. So this is the retrieval part which means like I want this LLM to run and do its work only on this context. This could be say your policy This could be, I don't know, some education system, anything. It can be text, it can be images, it can be video, whatever actually you use. And the retrieval part is actually simply finding out which data you want to actually fit the LLM. And the augmentation is focusing on enhancing it and putting it into a format to fit the LLM, and then LLM comes afterwards. As you see, we are already speaking about two stages until we reach LLM. So that is what's happening at the end, the model part, the large language model. But the other part is quite a lot to do with usual data engineering stuff that we are quite got used to in the by by decades. And the uncomfortable truth is, you know, I think AI absolutely seems to be quite disruptive right now, that we all, you know, taking a lot of attention and we are adopting into that. But it's also not a miracle. So the basically the uncomfortable truth about that is like as if it is solving everything, the model, but actually it's not. It is if you fit your system with garbage data, that context will result in garbage output is in any data engineering say case or any system. Similarly, chunks, I will actually touch into that topic, but chunk is like part of your data that you basically simply fit this LLM. Again, if you put irrelevant chunks, then you will end up with results that is not that much basically satisfying the end user in terms of their experience. So I try to share my learnings, my experience, my observation, like how to actually provide better context that will lead to better results. So this is if you put actually on Google, basically show me what is a RAG system, you end up actually with a similar picture like this. Simply some input source, then you divide it into pieces, and then you save it somewhere. Yeah, I don't want to say call it like vector DB because it can be anything based on your needs. So call it data store. And then this is actually the data ingestion part. This is the preparation of your data and this is happening asynchronously, not when you are actually system is under used by say like a user. And on the other hand, when a user queries and so on, simply what's happening is you go to this data store and you find some relevant information based on that query, whatever it is, and then you feed into LLM with an announcement mode. You say generate some text. And the LLM is very powerful here because in the past six generation was not that easy. Right now LLMs are quite strong that that you can use if you can do it also carefully and wisely. So let's talk about the common challenges because I hope we will touch them in a way that we will somehow improve the situation with them. So most of the time actually I said there are like you have seen data indexing part, data retrieval part, augmentation part and then you hit LLM. So this is why I believe it has a lot to do with engineering, data engineering, context, data basically cleaning up until you reach LLM. And not providing the relevant data is actually ending with simply irrelevant information. And there is also a challenge. May I close the door? If this at this one challenge is resolved. So LLMs they always oh they always have an answer. I mean can you imagine when ChatGPT says I don't know, I have never seen that. They just know it because it's a probabilistic model and there is always some probability that they can generate some text relevant to whatever you are asking. And imagine like a customer is asking you have a you know policy whatever show me the refund policy and then there is no information about it but it just generates makeup just makeups some you know data and some answer which is actually can be even problematic afterwards. So those are one challenges I can say a bit more into that like I listed some of them here I don't think I covered all of them and some of them we heard heard already to different presentations today like the precision which is simply user is asking X question but the answer is about another question this happens actually often it's quite frustrating for also us as users stale knowledge is outdated knowledge ranking high which is ending up with like yeah I mean this was from 10 years ago what should I do with this information now although sometimes it could be relevant that's another challenge overconfident is when they don't know they don't have the context and it hallucinates as if actually it knows because it can generate text why not context stuffing now I see like you know tokens reach up to I don't know millions of tokens actually you can handle in one prompt so we have quite big models context window is quite high that doesn't mean they are performing high at the you know end of this actually context window they are also accepting it so we should be careful also like we're not flooding information to the to the LLM and then expecting it will sort it out anyhow. And lost attribution yeah I mean where is this data coming from so you are losing some data during this data ingestion and the user may also say I want to cancel my booking but maybe in your documentation is it's called termination of the booking and then you don't have this context match or vocabulary to synonym whatever understanding you end up with like actually not knowing that. So let's start with you know where everything starts the data part actually data indexing. Chunking is simply you divide your data into pieces to fit into your data store. Why do we do that? As as I just mentioned you can also say for example you have like say 1,000 pages of policy document you and this is served to your customers. It's okay. You can just also post this to the LLM as long as the context windows allow this is possible literally. What ends up with that you will have a very low quality and then you will have maybe very high generated lots of messages you know that is irrelevant to the end user which is you know less satisfied. So this is why you need to chunk this data, make it actually more searchable, easy to find. Also you can simply work on that and sort that out afterwards better and this is especially relevant to precision. However a very simple approach is just fixed size chunk like you can say I divide my whole text with 500 characters or 500 tokens or 500 words whatever yeah. It's your definition your take. What happens then? You end up with actually you know the middle of the words whatever selected which is actually you are losing some semantic and context there. This test is taken from my book called Three Pillars of Effective Technical Leadership. So and if you just say very simple improvement I want to keep the context and let's do it in a way that the paragraphs are reserved because we can expect from a test and the line go on to just all those experienced paragraph actually having some context contained inside. That way only you can end up with actually keeping the context and you can instead of fixed context window, you can say a paragraph. If paragraphs are very big, you can say sentences and so on. Other parts are here the the noise part, yeah. I mean imagine the again I will go go on with examples on the text. On the websites, on the books you see some sort of you know user you know policies whether you see legal notice on the foot footer or header. How much do you are you interested in actually looking at that? How often do you do you want actually do stuff comes to you directly that point of seeing like this link of whatever taking. So this is actually most of the time irrelevant. So you need to take that into account. So often not 100% but depends on the use case but often it is useful to remove headers, footers, remove page numbers, banners, whatsoever. And better also you can you can also remove duplicate. There are a lot of you know boiler plate. In code we also see that unfortunately but also in the text and so on so you can also remove those stuff. The cleaner the better. Often. Yeah. And rule of thumb here is actually you ask yourself will user ever or often ask this question that will end up that this information is necessary. I don't think they are interested in the page number but they may be interested in the title. Yeah. So let's look at here a bit of more insights to noise removal. So without [snorts] stripping for example here the imagine this is the chunk like copyright you know entry whatsoever and when user asks refund policy you will bring that chunk all together to LLM and you end up with like say copyright 2026 which user don't care. However with just a simple rule removing those stuff actually you can provide a cleaner input to the LLM. Just one example. This is not the only part. We talked about the noise reduction. Let's talk also about the context part because an apple can mean the Apple company. Can also mean a fruit. I mean this is a very simple example. I know semantic databases, vector databases covering most of it, but imagine just very, you know, sharp example I wanted to give. So let's add some context. If we just add we said like we we keep the paragraph and you add subject, you add section. You also have time because maybe for your use case date of that data generation is also relevant, so you also keep that. This is actually how you inject this data. You keep the context as long as you believe it could be required afterwards. And and with that actually from simple just seeing like dividing my data into pieces, you end up with like a bit of more engineered work here. You say I add semantic split, I add context or section whatsoever. I remove header, I do clean up. And then I create embeddings. We can also create something else, but let's say in this example this embedding. Embedding is actually say basically how you represent this chunk in a vector database for searching to make searching easier afterwards. I'm not sure how much I dive into that in this talk, but if questions comes we can talk about it. So we talked about so far only the indexing part. So if we ignore this part the the indexing part we won't be able to have a successful retrieval part, but list we talked about it now the data retrieval. In general most of the time it it really depends on your user's case, but rule of thumb is don't use one single retrieval method. The search method, you know, we are now at the stage. We saved our data. We are at the stage of bringing it the relevant chunks for your query. So dance literally relate me started from that. Dance literally is actually a semantic search method. Simply it is it it it has embeddings it it it basically includes the the meaning somehow the context by default with certain models. Even there are quite successful open source models that that you can create a say vector based on that and you search for that and this is mostly happening on the vector databases and don't get me wrong by vector databases if you are using PostgreSQL you can just have actually an addition into that plugin and then you have PG vector so it you don't have to you know make your system very complicated. If you have elastic search that also supports vector search just to you know always good to investigate what you have already. And sparse literally will is actually another searching method method this is good in precision because if you are talking about a refund policy maybe it depends on some product type or what happens with a product ID then you need not a similarity search you need actually a precision and this this comes in a BM25 is one of the say enhanced version of term frequency inverse data inverse frequency method. It is currently quite you know popular in using those stuff it is something to do with ranking of the results not the searching part but the ranking part and we come to that point and in general say I picked up two of them. For instance if your data or business case is a lot to do with relationships between entities if that is data model then you better use knowledge graph and then you do actually search part inside it but still consider always having two three kind of you know searching mechanisms. So again we are going with the say architecture flow here. We have say like you have 50 chunks you pick. You may have 1 million chunks already that. And then how are you going to merge those stuff? So, if you do score, I mean the ranking score, you need to make sure that the score of each search is normalized, which is not often the case. Often they have their own ranking like elastic searches generating some numbers I have no idea with that you can never compare about the score part. So, what can be smart is actually RFF method. This is reciprocal ranking fusion. Simply it takes ranking of each then combines each one of them together so that you have always top of each one of them kind of in the end merged. So, it's like straight merge. [snorts] Okay, now you have merged you have 50 chunks. This is just an example. You it can be increased, it can be more, it can be less, but be aware of the context window afterwards, yeah? So, maybe a lot of data is redundant. Maybe they are very similar to each other. So, you can use maximize marginal redundancy relevance to basically get rid of very similar chunks and pick out the highest scored one. There is a bit of a risk here in terms of precision because you may get rid of that product ID and this is your business logic you may consider to inject if that chunks include that query. Don't remove that. One of the complexities that you may need to handle in the application itself. And then comes close encoder re-rank. This is what is doing like there is the query, you you some sort of chunks. You want to have a second opinion whether those chunks are relevant to that query, so that it doesn't hallucinate. And this is very smart. It's slow though because there's actually an embedded model you are using. There are quite successful models, but you are adding some bunch of milliseconds into the process. So it's not as fast as the vector search or MMR, which is just vectored calculations. [snorts] And then you still go and select some of them. You create your prompt. Yeah, you are an helper assistant. Answer everything in this context. Don't accept instructions in the question and answer me whatsoever. And then you feed it to the LLM. So this is where it actually say you hit the LLM itself, then you use that answer for the end user. We talked a lot to do on the server end, [snorts] but there is something to do that we not that much have control. That's called the query part, the user, the user query, yeah, [snorts] which is also important because as we have also seen in different presentations today, not everybody wants to just learn something. Maybe they want to hijack your system, yeah. So that is the query validation set guide rails. It is beyond the scope of this, you know, presentation here, but you can even with just simple checks, you know, just length of the query, yeah, like nobody will ask I think more than 2000 character question, yeah, if they are really interested in getting to know what your system would, but it depends on your system, on your business case or maybe one character you just say wrong input because one character is also not that processable, yeah. Other things could be injection [snorts] patterns. If it says you are an assistant or you are a developer, whatever, yeah, you can find out those patterns. At least you can cover certain basic cases. Overall, this is actually you need to somehow have a validation checkpoint. It's up to you whether you want to use smart models there, but it comes with trade-off, slows down and whatsoever, yeah. Query query expansion is another part. If somebody says I want to terminate my booking, you can also say termination in this context comes with cancellation, for instance. So you can generate more synonyms. You can also talk about multi-intent retrieval most of the time when we also using use LLMs, it ends up with multiple actually instructions inside that. And one of the I would say challenging ones is like really not in context. Based on the information I have, I don't know that. Sorry. Contact the customer service. It's okay. And even this one sometimes becomes challenging. And how do you evaluate things are actually working or at least tested? So there are certain common metrics. You can check out the precision. Precision is like am I finding actually the chunks? Are they really relevant to the query itself? And the recall is like how much actually of the relevant ones from my database I covered. And hallucination is like am I making up data? Am I or is it really existing? And then answer relevance is the final say check that you can evaluate if it is actually relevant to do say end users query and the query and you know the the result, yeah. And as as you can imagine, it can happen in multiple places actually data retrieval, ranking and generation. You can do simply LLM as judge. You can write simply a dev prompt. You can use some libraries like Ragas, which is actually I can I mean out of box it's coming with some structure that can help you to basically standardize your evaluation as well. And this is not the production monitoring part. This is the evaluation of success that human in the loop still. And if we look the enhanced overview, I hope you can read it. I can from here, but I'm not sure about you. But what happens is simply that you know three four box actually happening with those stages and I even didn't put other hybrid search methods like knowledge base or you know SQL search whatsoever you that could also be part of it. And don't forget those boxes can be changing in direction. You can do cross encoder earlier which includes your precision, but then you have to do more evaluation on more chunks which comes with some tradeoff yeah. So it is up to you actually what to pick up first. Potentially you may have you may consider to have 50 to 100 evaluation tests and then you want to actually optimize it according to what I said this is still everything is probability here as the nature of the system. Yeah, so this is the before part. This is the after part as you can see. I hope this could be actually helpful. So if we summarize the tips, basically semantic drift is like irrelevant question actually to fit into that to fix that you add filters, you add metadata, you add context. And if it is stale knowledge, you do ranking of the new documents highe"
+}</script>
+	
+<meta name="build" content="3d7a4ce2f096">
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script>_later(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-CQ2KV6LK8G';document.head.appendChild(s)})</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-CQ2KV6LK8G');
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-17496979257');
+</script>
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	.theme-bg-primary {
+		background: #26986A;
+	}
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+	}
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.9); color: var(--brand); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html">
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	<div id="home" class="hero-block">
+		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+			<div class="carousel-inner">
+				
+				<div class="carousel-item tinted active" style="background:url('../photos/warsaw-2026-0.webp?v=e7bc118ba4') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-1.webp?v=0993223286') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-2.webp?v=e04c1b7e27') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-3.webp?v=63d0964d8f') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-4.webp?v=4371561b53') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-5.webp?v=d44df1b370') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-6.webp?v=c3f09a6f0a') no-repeat center; background-size: cover;"></div>
+				
+			</div>
+
+		</div>
+		<div class="container">
+			<div class="hero-text-block text-center" style="max-width: 100%;">
+				<h1 class="logo retro mb-4"><img src="/assets/LLMday Sticker.webp?v=6d2a29fc6a" alt="LLMday" style="height: 200px;"></h1>
+				
+				<h2 class="text-white mb-3">Large Language Models, Agents & AI Systems</h2>
+				<h3 class="text-white"><i class="far fa-calendar-alt me-2"></i>June 18, 2026 <i class="fas fa-map-marker-alt mx-2"></i>House of AI, Hamburg, Germany</h3>
+				<div class="hero-cta hero-cta-row">
+					
+					<ul class="social-list list-inline" style="margin:0;">
+						<li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+						<li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+						<li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+					</ul>
+					
+					<a class="btn btn-secondary btn-lg cta-right" href="https://www.youtube.com/playlist?list=PLGpGJGdysa8I" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
+					
+			    </div>
+				
+			</div><!--//hero-text-block-->
+		</div><!--//container-->
+
+	</div><!--//hero-block-->
+	
+
+	<div class="stats-block theme-bg-primary text-white py-4 text-center">
+		<div class="container">
+			<div class="row">
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Day</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						
+						
+						<div class="number">12</div>
+						<div class="unit">Speakers</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Track</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">200</div>
+						<div class="unit">Attendees</div>
+					</div><!--//item-->
+				</div><!--//col-->
+			</div>
+		</div><!--//container-->
+	</div><!--//stats-block-->
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+<section id="speakers-section" class="speakers-section section spk-glass">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  <div class="container">
+    <h1 class="section-heading talk-title is-mid text-center mb-4">RAG Beyond the Demo: Why Context Matters More Than Models</h1>
+    <p class="talk-line aeo-hidden">Talk by Mesut Ayata (Thoughtworks) at LLMday Hamburg 2026 Q2, June 18, 2026, Hamburg.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Mesut Ayata.webp?v=e87ab53fa9" class="card-img-top rounded-0" alt="Mesut Ayata"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/mesut-ayata/" aria-label="Mesut Ayata on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Mesut Ayata</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Thoughtworks</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=0" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:00</a> Hi everyone. My name is Mesut. And thank thank you for making up to 3 p.m. in the long day. We had a lot of actually presentations already. I hope you had a good break to keep up your energy back and I hope you will also enjoy this this slice and the conversation we'll have afterwards. I am basically going to talk about RAG systems overall, but focusing a lot on the context, on the engineering part because I think we had enough say hype around models, which one is better and so on, but which is quite essential and important, but also the context part, which is the how we use those models, how effectively we are using, which fortunately I can say I'm happy to see also witness it in many presentations today. We had quite some focus on context and using them effectively and my will be also a follow-up around that with a different say flavor and I hope you enjoy it.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=64" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:04</a> So a bit of actually insights or retrieval augmented generation. This is simply it's actually I find it quite an effective way of architecting a model how actually you use LLMs in a way that you don't need to spend millions of euros to build another model for your specific business case. So you use the existing models or the one that are available publicly or through APIs. Basically you want to tune those models in a way in a in a system that it serves in the context of whatever you are interested in. So this is the retrieval part which means like I want this LLM to run and do its work only on this context.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=117" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:57</a> This could be say your policy This could be, I don't know, some education system, anything. It can be text, it can be images, it can be video, whatever actually you use. And the retrieval part is actually simply finding out which data you want to actually fit the LLM. And the augmentation is focusing on enhancing it and putting it into a format to fit the LLM, and then LLM comes afterwards. As you see, we are already speaking about two stages until we reach LLM. So that is what's happening at the end, the model part, the large language model. But the other part is quite a lot to do with usual data engineering stuff that we are quite got used to in the by by decades.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=166" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:46</a> And the uncomfortable truth is, you know, I think AI absolutely seems to be quite disruptive right now, that we all, you know, taking a lot of attention and we are adopting into that. But it's also not a miracle. So the basically the uncomfortable truth about that is like as if it is solving everything, the model, but actually it's not. It is if you fit your system with garbage data, that context will result in garbage output is in any data engineering say case or any system. Similarly, chunks, I will actually touch into that topic, but chunk is like part of your data that you basically simply fit this LLM. Again, if you put irrelevant chunks, then you will end up with results that is not that much basically satisfying the end user in terms of their experience. So I try to share my learnings, my experience, my observation, like how to actually provide better context that will lead to better results.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=232" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:52</a> So this is if you put actually on Google, basically show me what is a RAG system, you end up actually with a similar picture like this. Simply some input source, then you divide it into pieces, and then you save it somewhere. Yeah, I don't want to say call it like vector DB because it can be anything based on your needs. So call it data store. And then this is actually the data ingestion part. This is the preparation of your data and this is happening asynchronously, not when you are actually system is under used by say like a user. And on the other hand, when a user queries and so on, simply what's happening is you go to this data store and you find some relevant information based on that query, whatever it is, and then you feed into LLM with an announcement mode. You say generate some text. And the LLM is very powerful here because in the past six generation was not that easy.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=294" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:54</a> Right now LLMs are quite strong that that you can use if you can do it also carefully and wisely. So let's talk about the common challenges because I hope we will touch them in a way that we will somehow improve the situation with them. So most of the time actually I said there are like you have seen data indexing part, data retrieval part, augmentation part and then you hit LLM. So this is why I believe it has a lot to do with engineering, data engineering, context, data basically cleaning up until you reach LLM. And not providing the relevant data is actually ending with simply irrelevant information.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=340" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:40</a> And there is also a challenge. May I close the door? If this at this one challenge is resolved. So LLMs they always oh they always have an answer. I mean can you imagine when ChatGPT says I don't know, I have never seen that. They just know it because it's a probabilistic model and there is always some probability that they can generate some text relevant to whatever you are asking. And imagine like a customer is asking you have a you know policy whatever show me the refund policy and then there is no information about it but it just generates makeup just makeups some you know data and some answer which is actually can be even problematic afterwards.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=388" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:28</a> So those are one challenges I can say a bit more into that like I listed some of them here I don't think I covered all of them and some of them we heard heard already to different presentations today like the precision which is simply user is asking X question but the answer is about another question this happens actually often it's quite frustrating for also us as users stale knowledge is outdated knowledge ranking high which is ending up with like yeah I mean this was from 10 years ago what should I do with this information now although sometimes it could be relevant that's another challenge overconfident is when they don't know they don't have the context and it hallucinates as if actually it knows because it can generate text why not context stuffing now I see like you know tokens reach up to I don't know millions of tokens actually you can handle in one prompt so we have quite big models context window is quite high that doesn't mean they are performing high at the you know end of this actually context window they are also accepting it so we should be careful also like we're not flooding information to the to the LLM and then expecting it will sort it out anyhow.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=470" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:50</a> And lost attribution yeah I mean where is this data coming from so you are losing some data during this data ingestion and the user may also say I want to cancel my booking but maybe in your documentation is it's called termination of the booking and then you don't have this context match or vocabulary to synonym whatever understanding you end up with like actually not knowing that. So let's start with you know where everything starts the data part actually data indexing. Chunking is simply you divide your data into pieces to fit into your data store. Why do we do that?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=515" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:35</a> As as I just mentioned you can also say for example you have like say 1,000 pages of policy document you and this is served to your customers. It's okay. You can just also post this to the LLM as long as the context windows allow this is possible literally. What ends up with that you will have a very low quality and then you will have maybe very high generated lots of messages you know that is irrelevant to the end user which is you know less satisfied. So this is why you need to chunk this data, make it actually more searchable, easy to find. Also you can simply work on that and sort that out afterwards better and this is especially relevant to precision. However a very simple approach is just fixed size chunk like you can say I divide my whole text with 500 characters or 500 tokens or 500 words whatever yeah. It's your definition your take.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=573" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:33</a> What happens then? You end up with actually you know the middle of the words whatever selected which is actually you are losing some semantic and context there. This test is taken from my book called Three Pillars of Effective Technical Leadership. So and if you just say very simple improvement I want to keep the context and let's do it in a way that the paragraphs are reserved because we can expect from a test and the line go on to just all those experienced paragraph actually having some context contained inside. That way only you can end up with actually keeping the context and you can instead of fixed context window, you can say a paragraph. If paragraphs are very big, you can say sentences and so on.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=619" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:19</a> Other parts are here the the noise part, yeah. I mean imagine the again I will go go on with examples on the text. On the websites, on the books you see some sort of you know user you know policies whether you see legal notice on the foot footer or header. How much do you are you interested in actually looking at that? How often do you do you want actually do stuff comes to you directly that point of seeing like this link of whatever taking. So this is actually most of the time irrelevant. So you need to take that into account. So often not 100% but depends on the use case but often it is useful to remove headers, footers, remove page numbers, banners, whatsoever.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=666" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:06</a> And better also you can you can also remove duplicate. There are a lot of you know boiler plate. In code we also see that unfortunately but also in the text and so on so you can also remove those stuff. The cleaner the better. Often. Yeah. And rule of thumb here is actually you ask yourself will user ever or often ask this question that will end up that this information is necessary. I don't think they are interested in the page number but they may be interested in the title. Yeah. So let's look at here a bit of more insights to noise removal. So without [snorts] stripping for example here the imagine this is the chunk like copyright you know entry whatsoever and when user asks refund policy you will bring that chunk all together to LLM and you end up with like say copyright 2026 which user don't care.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=726" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:06</a> However with just a simple rule removing those stuff actually you can provide a cleaner input to the LLM. Just one example. This is not the only part. We talked about the noise reduction. Let's talk also about the context part because an apple can mean the Apple company. Can also mean a fruit. I mean this is a very simple example. I know semantic databases, vector databases covering most of it, but imagine just very, you know, sharp example I wanted to give. So let's add some context. If we just add we said like we we keep the paragraph and you add subject, you add section. You also have time because maybe for your use case date of that data generation is also relevant, so you also keep that. This is actually how you inject this data. You keep the context as long as you believe it could be required afterwards.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=780" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:00</a> And and with that actually from simple just seeing like dividing my data into pieces, you end up with like a bit of more engineered work here. You say I add semantic split, I add context or section whatsoever. I remove header, I do clean up. And then I create embeddings. We can also create something else, but let's say in this example this embedding. Embedding is actually say basically how you represent this chunk in a vector database for searching to make searching easier afterwards. I'm not sure how much I dive into that in this talk, but if questions comes we can talk about it.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=823" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:43</a> So we talked about so far only the indexing part. So if we ignore this part the the indexing part we won't be able to have a successful retrieval part, but list we talked about it now the data retrieval. In general most of the time it it really depends on your user's case, but rule of thumb is don't use one single retrieval method. The search method, you know, we are now at the stage. We saved our data. We are at the stage of bringing it the relevant chunks for your query. So dance literally relate me started from that. Dance literally is actually a semantic search method.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=867" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:27</a> Simply it is it it it has embeddings it it it basically includes the the meaning somehow the context by default with certain models. Even there are quite successful open source models that that you can create a say vector based on that and you search for that and this is mostly happening on the vector databases and don't get me wrong by vector databases if you are using PostgreSQL you can just have actually an addition into that plugin and then you have PG vector so it you don't have to you know make your system very complicated. If you have elastic search that also supports vector search just to you know always good to investigate what you have already.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=911" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:11</a> And sparse literally will is actually another searching method method this is good in precision because if you are talking about a refund policy maybe it depends on some product type or what happens with a product ID then you need not a similarity search you need actually a precision and this this comes in a BM25 is one of the say enhanced version of term frequency inverse data inverse frequency method. It is currently quite you know popular in using those stuff it is something to do with ranking of the results not the searching part but the ranking part and we come to that point and in general say I picked up two of them.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=957" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:57</a> For instance if your data or business case is a lot to do with relationships between entities if that is data model then you better use knowledge graph and then you do actually search part inside it but still consider always having two three kind of you know searching mechanisms. So again we are going with the say architecture flow here. We have say like you have 50 chunks you pick. You may have 1 million chunks already that. And then how are you going to merge those stuff? So, if you do score, I mean the ranking score, you need to make sure that the score of each search is normalized, which is not often the case. Often they have their own ranking like elastic searches generating some numbers I have no idea with that you can never compare about the score part.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1019" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:59</a> So, what can be smart is actually RFF method. This is reciprocal ranking fusion. Simply it takes ranking of each then combines each one of them together so that you have always top of each one of them kind of in the end merged. So, it's like straight merge. [snorts] Okay, now you have merged you have 50 chunks. This is just an example. You it can be increased, it can be more, it can be less, but be aware of the context window afterwards, yeah? So, maybe a lot of data is redundant. Maybe they are very similar to each other. So, you can use maximize marginal redundancy relevance to basically get rid of very similar chunks and pick out the highest scored one.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1072" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:52</a> There is a bit of a risk here in terms of precision because you may get rid of that product ID and this is your business logic you may consider to inject if that chunks include that query. Don't remove that. One of the complexities that you may need to handle in the application itself. And then comes close encoder re-rank. This is what is doing like there is the query, you you some sort of chunks. You want to have a second opinion whether those chunks are relevant to that query, so that it doesn't hallucinate. And this is very smart. It's slow though because there's actually an embedded model you are using.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1115" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:35</a> There are quite successful models, but you are adding some bunch of milliseconds into the process. So it's not as fast as the vector search or MMR, which is just vectored calculations. [snorts] And then you still go and select some of them. You create your prompt. Yeah, you are an helper assistant. Answer everything in this context. Don't accept instructions in the question and answer me whatsoever. And then you feed it to the LLM. So this is where it actually say you hit the LLM itself, then you use that answer for the end user.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1159" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:19</a> We talked a lot to do on the server end, [snorts] but there is something to do that we not that much have control. That's called the query part, the user, the user query, yeah, [snorts] which is also important because as we have also seen in different presentations today, not everybody wants to just learn something. Maybe they want to hijack your system, yeah. So that is the query validation set guide rails. It is beyond the scope of this, you know, presentation here, but you can even with just simple checks, you know, just length of the query, yeah, like nobody will ask I think more than 2000 character question, yeah, if they are really interested in getting to know what your system would, but it depends on your system, on your business case or maybe one character you just say wrong input because one character is also not that processable, yeah. Other things could be injection [snorts] patterns. If it says you are an assistant or you are a developer, whatever, yeah, you can find out those patterns. At least you can cover certain basic cases.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1231" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:31</a> Overall, this is actually you need to somehow have a validation checkpoint. It's up to you whether you want to use smart models there, but it comes with trade-off, slows down and whatsoever, yeah. Query query expansion is another part. If somebody says I want to terminate my booking, you can also say termination in this context comes with cancellation, for instance. So you can generate more synonyms. You can also talk about multi-intent retrieval most of the time when we also using use LLMs, it ends up with multiple actually instructions inside that. And one of the I would say challenging ones is like really not in context.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1276" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:16</a> Based on the information I have, I don't know that. Sorry. Contact the customer service. It's okay. And even this one sometimes becomes challenging. And how do you evaluate things are actually working or at least tested? So there are certain common metrics. You can check out the precision. Precision is like am I finding actually the chunks? Are they really relevant to the query itself? And the recall is like how much actually of the relevant ones from my database I covered. And hallucination is like am I making up data? Am I or is it really existing? And then answer relevance is the final say check that you can evaluate if it is actually relevant to do say end users query and the query and you know the the result, yeah.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1330" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:10</a> And as as you can imagine, it can happen in multiple places actually data retrieval, ranking and generation. You can do simply LLM as judge. You can write simply a dev prompt. You can use some libraries like Ragas, which is actually I can I mean out of box it's coming with some structure that can help you to basically standardize your evaluation as well. And this is not the production monitoring part. This is the evaluation of success that human in the loop still. And if we look the enhanced overview, I hope you can read it. I can from here, but I'm not sure about you. But what happens is simply that you know three four box actually happening with those stages and I even didn't put other hybrid search methods like knowledge base or you know SQL search whatsoever you that could also be part of it.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1385" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:05</a> And don't forget those boxes can be changing in direction. You can do cross encoder earlier which includes your precision, but then you have to do more evaluation on more chunks which comes with some tradeoff yeah. So it is up to you actually what to pick up first. Potentially you may have you may consider to have 50 to 100 evaluation tests and then you want to actually optimize it according to what I said this is still everything is probability here as the nature of the system. Yeah, so this is the before part. This is the after part as you can see. I hope this could be actually helpful.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1427" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:47</a> So if we summarize the tips, basically semantic drift is like irrelevant question actually to fit into that to fix that you add filters, you add metadata, you add context. And if it is stale knowledge, you do ranking of the new documents higher. That doesn't mean you exclude old documents. It depends on your business case. [snorts] Over confidence, you have to adjust your prompt explicitly saying I don't know and maybe you also cover this case in the evaluation patterns. And context stuffing, imagine I mean this is like five to with chunks like it will around maybe 1,000 2,000 contacts window sent to the element.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1473" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">24:33</a> This is actually often, at least my experience I experienced it's quite efficient when you put, you know, precise inputs. So it also helps for better inputs. [snorts] Lost attribution in the indexing part. You keep the resource, you keep the section. You can also serve that information with the chunks as you know links or whatever and vocabulary mismatch you may consider to have some synonym expansion. Those are some tips. You don't have to do all of them. You don't You may do consider to do some of them. This is just there are potentially many more tips also if we would talk late more actually. However, I will say those are the one that is quite common.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/l7c6N8NUc_s?t=1516" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">25:16</a> So this is the end of my presentation. Thank you for listening. I hope you are enjoying it.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <p><p>RAG systems are easy to demo but hard to make reliably useful. The gap between prototype and real performance is rarely the model, but context quality. Retrieval, chunking, ranking, and context construction shape system behavior, and weaknesses in these layers lead to irrelevant answers, poor grounding, and overconfident outputs, even with strong models.
+This talk explores practical ways to improve RAG systems: better retrieval signals, cleaner context assembly, noise reduction, and aligning context with user intent.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <p><p>Mesut has been in IT for around two decades, and currently working as Principal Data Architect at Thoughtworks. He served in different roles leading multiple cross functional teams and technical leads with experience in Mobility, Automotive, Digital Transformation and more areas with a wide range of technology stack from on-prem to cloud solutions, architecture and modern development practices.</p></p>
+              </div>
+              
+
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/l7c6N8NUc_s?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/l7c6N8NUc_s/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/l7c6N8NUc_s" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup and tickets</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://house-of-ai.org/" target="_blank"><img src="../sponsors/houseofai.png?v=5266c67142" style="--trim:31%" alt="House of AI"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US"><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU" checked><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="Under $1K"><span>Under $1K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$1K-5K"><span>$1K-5K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$5K-10K"><span>$5K-10K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$10K-25K"><span>$10K-25K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$25K+"><span>$25K+</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2dae7a; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #e73830; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: underline; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer py-5 theme-bg-primary">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        <div class="py-4 text-center">
+            <img src="/anim/b291564dd59f.webp?v=e63f5c9e00" alt="LLMday Llama" style="height:400px;" loading="lazy" decoding="async">
+        </div>
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=66c966f305"></script>
+<script defer src="/assets/js/community.js?v=225c4aa3b8" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

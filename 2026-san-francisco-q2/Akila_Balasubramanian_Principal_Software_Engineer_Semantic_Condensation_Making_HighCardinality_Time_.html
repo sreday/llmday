@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Akila Balasubramanian: Semantic Condensation: Making High-Cardinality Time Series Usable for LLM-Driven Observability | LLMday San Francisco 2026 Q2</title>
+	<link rel="canonical" href="https://llmday.com/2026-san-francisco-q2/Akila_Balasubramanian_Principal_Software_Engineer_Semantic_Condensation_Making_HighCardinality_Time_">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Akila Balasubramanian: Semantic Condensation: Making High-Cardinality Time Series Usable for LLM-Driven Observability | LLMday San Francisco">
+	<meta property="og:description" content="Modern observability platforms produce massive volumes of high-cardinality time series data across thousands of entities, creating a poor fit for large language models. When raw telemetry is passed...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-san-francisco-q2/Akila_Balasubramanian_Principal_Software_Engineer_Semantic_Condensation_Making_HighCardinality_Time_">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/9c83bfe2fbef3971.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/9c83bfe2fbef3971.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Akila Balasubramanian: Semantic Condensation: Making High-Cardinality Time Series Usable for LLM-Driven Observability | LLMday San Francisco">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Akila Balasubramanian: Semantic Condensation: Making High-Cardinality Time Series Usable for LLM-Driven Observability | LLMday San Francisco">
+	<meta name="twitter:description" content="Modern observability platforms produce massive volumes of high-cardinality time series data across thousands of entities, creating a poor fit for large language models. When raw telemetry is passed...">
+	<meta name="twitter:image" content="https://llmday.com/og/9c83bfe2fbef3971.jpg">
+	<meta name="twitter:image:alt" content="Akila Balasubramanian: Semantic Condensation: Making High-Cardinality Time Series Usable for LLM-Driven Observability | LLMday San Francisco">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Modern observability platforms produce massive volumes of high-cardinality time series data across thousands of entities, creating a poor fit for large language models. When raw telemetry is passed...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Twitter conversion tracking base code -->
+<script>
+	!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+	},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+	a=t.getElementsByTagName(n)[0],_later(function(){a.parentNode.insertBefore(u,a)}))}(window,document,'script');
+	twq('config','ofo1h');
+	</script>
+	<!-- End Twitter conversion tracking base code -->
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Semantic Condensation: Making High-Cardinality Time Series Usable for LLM-Driven Observability",
+ "description": "Modern observability platforms produce massive volumes of high-cardinality time series data across thousands of entities, creating a poor fit for large language models. When raw telemetry is passed directly into an LLM, the result is often excessive token consumption, loss of critical signals through truncation, and inconsistent analytical outputs that reduce troubleshooting reliability. This session introduces Semantic Condensation, a token-aware transformation layer that converts large-scale telemetry into structured, semantically coherent summaries designed for LLM consumption. The approach combines vectorized statistical pre-analysis, multi-signal importance scoring, adaptive token-budget tiering, and behavior-aware trend classification to preserve anomalies, change points, and operational patterns while minimizing representation cost. Rather than relying on traditional downsampling or aggregation alone, Semantic Condensation is designed specifically for LLM interpretability and semantic consistency. It helps ensure that summaries remain internally coherent, scales to thousands of time series under strict latency constraints, reduces token footprint by orders of magnitude, and improves downstream troubleshooting accuracy by as much as 25 percentage points in evaluated scenarios. Attendees will leave with practical strategies for building LLM-aligned telemetry pipelines, reducing contradictory outputs, and enabling scalable, production-grade AI observability assistants. More broadly, this talk presents a new abstraction layer for observability: semantically consistent, token-efficient representations that make reliable LLM-driven troubleshooting possible.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-san-francisco-q2/teasers/Akila%20Balasubramanian.png",
+  "https://i.ytimg.com/vi/ezHbfAXOnJw/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/ezHbfAXOnJw",
+ "url": "https://llmday.com/2026-san-francisco-q2/Akila_Balasubramanian_Principal_Software_Engineer_Semantic_Condensation_Making_HighCardinality_Time_.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-05-21T09:00:00+08:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-san-francisco-q2/#event",
+  "name": "LLMday San Francisco 2026 Q2",
+  "url": "https://llmday.com/2026-san-francisco-q2/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "Harness.io HQ",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "San Francisco",
+    "streetAddress": "55 Stockton St, San Francisco, CA 94108, USA",
+    "addressCountry": "United States"
+   }
+  },
+  "startDate": "2026-04-16T09:00:00+08:00",
+  "endDate": "2026-04-16"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Akila Balasubramanian",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Principal Software Engineer"
+   },
+   "sameAs": "https://www.linkedin.com/in/akilabalas/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday San Francisco 2026 Q2"
+ ],
+ "transcript": "Hi everyone. My name is Vahina Balasubramanian, and I am a principal engineer on a team applying large language models on real production systems. As I was uh applying more and more LLMs to my day-to-day job, there is one thing that I realized pretty quickly. Sending more data into the LLM does not necessarily mean that you will get the best outcomes. And in fact, it does the opposite. If you feed the LLM with more and more data, as you approach your context limits, or as you end up diluting your signals, you might get unhelpful responses. So, that led me to take a step back and ask a different question. The question is not how to get a good response from the LLM, but how to improve the data that I'm feeding into the LLM, which will in turn improve the outcomes. So, that's what this talk is going to be about. And if you think about it, we have a lot of noisy and high-volume data that we operate on a daily basis. And just directly sending this raw telemetry into the LLM is not going to be helpful. So, with that context, let's dive right in. So, I'm going to be using observability for my case study, but I want to make one thing very clear. This problem that I'm about to talk about is not specific to the observability domain. It is every system that basically deals with large, noisy, and highly unstructured, high-cardinality type data is going to be running into this problem. That could include large documents, your rag pipelines, or your analytics pipelines, or like any logs that you're dealing with on a day-to-day basis. If you think about observability specifically, in modern distributed systems, there are thousands of entities that are emitting metrics, logs, and traces on a continuous basis. And these entities range anywhere from your services to your containers to endpoints and so on. Now, if this raw telemetry, high cardinality signal, our time series data is directly fed into your LLM, it's definitely going to be a very challenging problem and you might run into three potential issues. The first one is token overload. All of us know that LLMs have a fixed token budget. All of this real data never And one thing you'll end up doing is truncating your data, which results in signal loss because you might end up truncating stuff and like anomalies and change points that are key to identifying the root cause of your problem. And that eventually results in inconsistent outputs. So, it is largely dependent on whether a data point made it into the LLM or not. If it does, your outputs are great. If it does not, your outputs are meaningless. So, let's look at how this actually works in a production environment. Here, I've run an example of a bunch of time series data that were emitted from real systems. On the left-hand side, you can see that we have some latency numbers from multiple services. We have restart signals from pods and also error rates from services. And this is like a truncated version from about 2,000 plus time series data emitted by a real production environment. And this is in fact a small slice of data that only represents the last 10 minutes. As a human, when you take a look at this data set, it's pretty obvious that the latency for service B has jumped from 100 milliseconds to well over a second. And during this time window, there is also been an increase in the error rate. And you also see associated pod restarts going on. So, it's very obvious that something is not right. But when this information is given to the LLM, it says that there was no dominant anomaly detected. This is because the attention is distributed across all the signals. It's not because the LLM is not able to reason, but it's not able to identify the right signals to reason on. So now the question becomes not if the LLM is giving you the right answer, but if the LLM was provided the right signals to do reasoning on. So going back in this example, we see that it actually missed. If you look at the right-hand side, it actually says the root cause is unclear with very low confidence, and it completely missed the actual spike with service B. It missed the restart restart signals with part D. They completely downplay the anomalies, and it spread the attention across signals. So this is a very small example, but if you were to take a step back and look at the whole production system, the scale is going to be nuts. You're You will ideally have thousands of entities, which include services, pods, containers, and endpoints emitting all of your metrics, traces, and logs. And on a continuous the state of these systems are changing with time. So if you take all of this raw telemetry information and feed it into the LLM, you're going to run out of context pretty quickly. And the cardinality is super high. You not only have a lot of entities, but you have a lot of dimensions that the LLM has to sift through and figure out what the anomalies and change points are. And if you think about it, in a real production system, things are changing by the minute. So what a snapshot of a system 2 minutes ago is very different from the snapshot that you're observing right now. So you have a lot of data, have a lot of signals, which are continuously changing, and you're required to press it in a way that the LLM is trying to understand. This can be a very hard problem and then like I said before, it's not about the LLM's ability to reason, but it's about the LLM's ability It's about our ability to pass the right signals to the LLM to allow it to reason in an effective manner. So, the key takeaway here is raw data. It's not just observable data but any noisy high cardinality data is inherently not LLM ready. And we should stop feeding data into the LLM's and instead take a step back and think about reshaping this data to allow the LLM to reason better. That brings me to semantic condensation. What is semantic condensation? Semantic condensation is a token aware transformation layer that basically accepts high cardinality time series data and converts it into short summaries that can fit into the LLM's context. It serves as a bridge between raw numerical data that LLM's could inherently find difficult to process and converts it into a format that is digestible and more easy to reason on. So, what this gives you is a bunch of things. One is token awareness. The actual important data set is being optimized in a way that interesting signals are surfaced easily and they're limited to the context window of the LLM. Second, semantic coherence. This condensation is done in a way where we are able to preserve the signals and also the relationship between the signals. So, all of this is not done in isolation but in correlation with other signals in place which are available in the data set. And finally, operational fidelity. It retains just enough detail to pinpoint the root cause of the issue. So, how does this work in practice? This is semantic condensation is a multi-stage pipeline and what we're doing at every step is to make sure that the noise is removed but the meaning is also preserved. So, a raw time series in this example that we saw before is fed into this pipeline and it operates in four stages. In the first step, a pre-analysis is done and the goal here is to do basic statistical analysis. This could include finding interesting anomalies, change points, what your mean is, what your variance means, identifying patterns and sequences and correlation. And once this pre-analysis is done, it gets passed on to the next step, which is important scoring. In this case, in the first step, we have condensed the data into interesting signals. But now we need to tell the LLM what is important and what matters. And this is done by scoring policies in the individual time series. And there are several parameters that get taken into account. Once the scoring is done, the next step is an adaptive token budget hearing. If you think about it, LLMs have a limited context. So, what we do differently here is we treat tokens as a budget that gets allocated deliberately. And the goal here is high information signals get more space in the context and low signals are not completely truncated but they have just enough context to present the full picture to the LLM. And finally, the last step is trend classification. Once all of these numerical patterns are identified, we translate them into a language that LLMs can understand better. LLMs can reason over semantic descriptions better than non-viable data. So, what we do is convert this into semantic labels, and there you go. This raw time series gets processed and converted to a semantic digest, and this is what gets fed into the LLM for summarization. So, the goal here is to strip out the noise at each stage and preserve operational semantics in a manner that makes reasoning more effective and reliable. So, let's look at each key idea that has been talked about here. The first one is The first takeaway here is if you know that a specific quantitation can be done deterministically, then do not use the LLM for it was the first key takeaway. So, if you think about it, LLMs can operate with numbers, but when you feed like raw telemetry data, we are inherently telling the LLM to do all of this processing, which includes anomaly detection, change point detection, and pattern matching, trend analysis, and then summarize it all in a single step. That is a lot of work, and the problem only becomes worse if your size of the data increases. And for a domain like observability, where things are continuously changing and data gets emitted by systems every minute, this is a very hard problem to solve. So, in this step, the key takeaway is we do all of the computation outside of the LLM, and by the time the LLM gets to see the data, everything has been processed, all the anomaly has been pre-flagged, and that also helps to improve the latency and the determinism of this approach. The next key idea is to guide the attention of the LLM. LLMs inherently do not know what to focus on. If you provide a lot of data, it's going to spread its attention across everything, but that's not what we want here. We want the LLMs to know what to focus on, and we want the LLM to to able to use this information to make that decision. So, here when we score these signals, we score them based on anomaly severity, based on rate of change, cross signal correlation. The key thing here is each of these signals are not scored in isolation, but they are scored in relation with other signals and other anomalies that were discovered during the live incident. And finally, we also take entity criticality into account, like how important is a specific entity which will cause the signal to be scored higher. And once the scoring is compute computed jointly for all signals, this becomes a great space to process that raw data and only elevate things that really matter. The next key idea is adaptive token budget theory. So, once we have figured out what the scores are, we need to be able to fit that information in a limited context window that the LLM has. And all of us know that LLMs are constrained by windows, context windows. So, we have to do the best that we can to surface as much information as possible and operate under this constraint. So, this is done by taking a tiered approach. Let's say I have about 100,000 signals coming out of the previous step and each of this has been scored based on importance. In this section, what we do is we take a tiered approach. There are three tiers in the mix. The first tier is the detail tier. So, high important signals land in this tier and the goal is to make these signals as descriptive as possible. Things clearly that are interesting things going on here and we want the LLM to be aware of this information. The second tier is the compressed tier. It is not as detailed as the first tier and it provides a more compact representation, but it still preserves key inflection points. The third tier is the minimal tier. So, instead of blindly truncating things that don't matter, we move them to the third tier, which is the minimal tier, and the goal here is to keep very minimal summaries that do not consume the budget. So, this allows us to capture the full state of the system and represent it in a format that does not reduce the that does not lose the meaning, but at the same time eliminates the noise. The last key idea is to translate this into a format that allows the LLM to reason better. LLMs are better at reasoning with semantic descriptions rather than numerical patterns. If I give a numerical pattern to the LLM, I'm inherently asking the LLM to figure out all of the correlation and then tell me the final outcome. But instead, if I'm able to translate these numerical patterns coming out of the previous steps into a semantic label that allows the LLM to understand this because that's what it's trained to do. So, these semantic label examples of these semantic labels could be stable behavior or anomalous spikes or even a recovery pattern. Like you could have a time series where things were going wrong, but suddenly you see an improvement. Like you could have a high CPU utilization and suddenly you could see a drop, and that signal indicates a recovery pattern. Or it could be like a degraded performance where things were performing very well, but now you see an increase in memory usage or CPU for example. So, this way you're not just sending the numerical data, but you're able to map them into semantic labels that the LLMs are trained to reason out better on. So, at this point, the natural question to ask is what gets preserved over and what gets compressed because we could have these important signals, but how do we decide what is important? So the key thing here is to keep spikes, dips, and distribution shifts because these are interesting clients that is that I'm going to tell you what is wrong with your observability system. The second thing to preserve is change points. These change points tell you when something started to go wrong and they are very key to determine the root cause of a problem. And the third to preserve the third thing to preserve are operational patterns. These operational patterns tell you the full picture and they are at this point you're just looking at the full story of when something happened, why it happened, and you're not just focused on point in time isolated events. So this allows you to get a full picture while also making sure that all of the noise is eliminated. So let's look at the previous example that we referred to. On the left side, we have the same familiar time series that we looked at and we can see the LLM output. On the right, at the top, we see the same information that sent earlier but this time it is looking better because it has been condensed using semantic condensation. This is the semantic digest which approximately takes about 4,500 tokens which is so much better than sending hundreds of thousands of tokens generated from raw telemetry. In this particular digest, it's very easy to see the signals very clearly. The latency spike on service B is obvious. The error rate increase is also obvious and it's able to correlate this increase in latency and error rates with pod restarts. For the global observations indicate that there is a primary anomaly in service B and when this information is passed to the LLM, the output clearly states that the root cause is service B degradation and the confidence is really high. Now when you compare this with the previous output that we received, because the LLM had to do this uh processing on its own, the attention was distributed across all the signals, and the LLM could not clearly identify the root cause. So, at this point, a natural question to ask is, why not use the existing traditional approaches? Why use semantic condensation? Traditional approaches like downsampling, aggregation, raw truncation exist, but they don't necessarily exist for the purposes of removing noise while preserving meaning in a way that allows the LLM to reason, and that's the key difference here. Now, if you look at downsampling, for example, it definitely reduces the volume, but it discards all of the short-lived spikes. And for a domain like observability, these short-lived spikes are going to be critical to determine the root cause of an incident. And moving on to aggregation, aggregation generally smooths your data, but the bad thing is, it obscures or flattens your variance. And at the end of the day, you lose the temporal structure of the data. Raw truncation is great for reducing the context window, but you could end up pushing critical events out of the LLM's view. So, the LLM can only act on what it can see, and if it's not able to see important data points, it's not able to give you that output. Semantic condensation takes a different approach. It is designed for LLM reasoning, and not for dashboards. It is able to preserve anomalies, change points, patterns, and transitions. And it maintains a coherent operational narrative. We are not looking at signals in isolation, but we are looking at signals correlating them with each other. So, the goal here is not just to mindlessly compress, but it is to compress in a manner that makes reasoning more easy and reliable. In terms of testing this out, I tried this approach with about thousands of time series data in a real production environment. And one thing I could clearly see, and I was also trying to test it based on three factors. First is scale, efficiency, and accuracy. In terms of scale, this approach was able to handle thousands of concurrent time series in a real production environment, which is very promising. In terms of efficiency, there was an order of magnitude reduction in the tokens as opposed to sending raw telemetry directly to the LLM. So, this also helps to reduce the costs that we And the third is accuracy gain. I saw at least 25% points increase in the troubleshooting accuracy. In the old approach, the LLM was struggling to pinpoint the root cause, but with this semantic digest in the mix, the accuracy of the root cause greatly improved. Now, when we take a step back and we look at the problem, we can actually design an LLM-ready telemetry pipeline. And there are four key things to take into consideration here. First, precompute a digest. Semantic conversation does not necessarily have to happen at query time, because that could increase your performance latency. And this could happen at ingest, which helps to keep your latency budgets in control. Second, score contextually. Important score, like I mentioned before, is not generated in isolation. It is done in the context of the current incident. Third, tier dynamically. Let's token budget be not be fixed. It definitely depends on the context window available to you and the nature of the model that you're using. And fourth, validate coherence. Before passing this digest to the LLM, I was able to ensure that this input is inherently coherent, because only when the input is coherent, the output from the LLM is going to be reliable. So, taking a step back, this helps us build a new abstraction layer for observability. Semantic condensation is not just a compression step, but it is a purpose-built semantic interface between your data systems and your reason systems. They provide semantic consistency, which means like all of the data the data itself is inherently coherent. It is able to preserve the key signals in a way where the noise is cut down, but it also helps to keep the LLM's reasoning ability intact by surfacing important signals in the output. The second thing is token efficiency. We get an order of magnitude reduction in the token, and we don't lose out on important information. And this is designed for real production systems and not just research benchmarks. So, if I had to give you some takeaways to take back to your team, first is raw telemetry. "
+}</script>
+	
+<meta name="build" content="dac9b0d8e1de">
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script>_later(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-CQ2KV6LK8G';document.head.appendChild(s)})</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-CQ2KV6LK8G');
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-17496979257');
+</script>
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	.theme-bg-primary {
+		background: #26986A;
+	}
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+	}
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.9); color: var(--brand); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html">
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	<div id="home" class="hero-block">
+		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+			<div class="carousel-inner">
+				
+				<div class="carousel-item tinted active" style="background:url('../photos/warsaw-2026-0.webp?v=e7bc118ba4') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-1.webp?v=0993223286') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-2.webp?v=e04c1b7e27') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-3.webp?v=63d0964d8f') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-4.webp?v=4371561b53') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-5.webp?v=d44df1b370') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-6.webp?v=c3f09a6f0a') no-repeat center; background-size: cover;"></div>
+				
+			</div>
+
+		</div>
+		<div class="container">
+			<div class="hero-text-block text-center" style="max-width: 100%;">
+				<h1 class="logo retro mb-4"><img src="/assets/LLMday Sticker.webp?v=6d2a29fc6a" alt="LLMday" style="height: 200px;"></h1>
+				
+				<h2 class="text-white mb-3">Large Language Models, Agents & AI Systems</h2>
+				<h3 class="text-white"><i class="far fa-calendar-alt me-2"></i>April 16, 2026 <i class="fas fa-map-marker-alt mx-2"></i>Harness, San Francisco, United States</h3>
+				<div class="hero-cta hero-cta-row">
+					
+					<ul class="social-list list-inline" style="margin:0;">
+						<li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+						<li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+						<li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+					</ul>
+					
+					<a class="btn btn-secondary btn-lg cta-right" href="https://www.youtube.com/playlist?list=PLZxJmhybxtbc" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
+					
+			    </div>
+				
+			</div><!--//hero-text-block-->
+		</div><!--//container-->
+
+	</div><!--//hero-block-->
+	
+
+	<div class="stats-block theme-bg-primary text-white py-4 text-center">
+		<div class="container">
+			<div class="row">
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Day</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						
+						
+						<div class="number">28</div>
+						<div class="unit">Speakers</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">2</div>
+						<div class="unit">Tracks</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">130</div>
+						<div class="unit">Attendees</div>
+					</div><!--//item-->
+				</div><!--//col-->
+			</div>
+		</div><!--//container-->
+	</div><!--//stats-block-->
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+<section id="speakers-section" class="speakers-section section spk-glass">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  <div class="container">
+    <h1 class="section-heading talk-title is-long text-center mb-4">Semantic Condensation: Making High-Cardinality Time Series Usable for LLM-Driven Observability</h1>
+    <p class="talk-line aeo-hidden">Talk by Akila Balasubramanian (Principal Software Engineer) at LLMday San Francisco 2026 Q2, April 16, 2026, San Francisco.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Akila Balasubramanian.webp?v=96f595423c" class="card-img-top rounded-0" alt="Akila Balasubramanian"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/akilabalas/" aria-label="Akila Balasubramanian on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Akila Balasubramanian</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Principal Software Engineer</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=0" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:00</a> Hi everyone. My name is Vahina Balasubramanian, and I am a principal engineer on a team applying large language models on real production systems. As I was uh applying more and more LLMs to my day-to-day job, there is one thing that I realized pretty quickly. Sending more data into the LLM does not necessarily mean that you will get the best outcomes. And in fact, it does the opposite. If you feed the LLM with more and more data, as you approach your context limits, or as you end up diluting your signals, you might get unhelpful responses. So, that led me to take a step back and ask a different question.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=42" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:42</a> The question is not how to get a good response from the LLM, but how to improve the data that I'm feeding into the LLM, which will in turn improve the outcomes. So, that's what this talk is going to be about. And if you think about it, we have a lot of noisy and high-volume data that we operate on a daily basis. And just directly sending this raw telemetry into the LLM is not going to be helpful. So, with that context, let's dive right in. So, I'm going to be using observability for my case study, but I want to make one thing very clear. This problem that I'm about to talk about is not specific to the observability domain. It is every system that basically deals with large, noisy, and highly unstructured, high-cardinality type data is going to be running into this problem. That could include large documents, your rag pipelines, or your analytics pipelines, or like any logs that you're dealing with on a day-to-day basis.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=103" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:43</a> If you think about observability specifically, in modern distributed systems, there are thousands of entities that are emitting metrics, logs, and traces on a continuous basis. And these entities range anywhere from your services to your containers to endpoints and so on. Now, if this raw telemetry, high cardinality signal, our time series data is directly fed into your LLM, it's definitely going to be a very challenging problem and you might run into three potential issues. The first one is token overload. All of us know that LLMs have a fixed token budget. All of this real data never And one thing you'll end up doing is truncating your data, which results in signal loss because you might end up truncating stuff and like anomalies and change points that are key to identifying the root cause of your problem. And that eventually results in inconsistent outputs. So, it is largely dependent on whether a data point made it into the LLM or not. If it does, your outputs are great. If it does not, your outputs are meaningless.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=174" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:54</a> So, let's look at how this actually works in a production environment. Here, I've run an example of a bunch of time series data that were emitted from real systems. On the left-hand side, you can see that we have some latency numbers from multiple services. We have restart signals from pods and also error rates from services. And this is like a truncated version from about 2,000 plus time series data emitted by a real production environment. And this is in fact a small slice of data that only represents the last 10 minutes. As a human, when you take a look at this data set, it's pretty obvious that the latency for service B has jumped from 100 milliseconds to well over a second.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=218" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:38</a> And during this time window, there is also been an increase in the error rate. And you also see associated pod restarts going on. So, it's very obvious that something is not right. But when this information is given to the LLM, it says that there was no dominant anomaly detected. This is because the attention is distributed across all the signals. It's not because the LLM is not able to reason, but it's not able to identify the right signals to reason on. So now the question becomes not if the LLM is giving you the right answer, but if the LLM was provided the right signals to do reasoning on. So going back in this example, we see that it actually missed. If you look at the right-hand side, it actually says the root cause is unclear with very low confidence, and it completely missed the actual spike with service B. It missed the restart restart signals with part D.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=274" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:34</a> They completely downplay the anomalies, and it spread the attention across signals. So this is a very small example, but if you were to take a step back and look at the whole production system, the scale is going to be nuts. You're You will ideally have thousands of entities, which include services, pods, containers, and endpoints emitting all of your metrics, traces, and logs. And on a continuous the state of these systems are changing with time. So if you take all of this raw telemetry information and feed it into the LLM, you're going to run out of context pretty quickly. And the cardinality is super high. You not only have a lot of entities, but you have a lot of dimensions that the LLM has to sift through and figure out what the anomalies and change points are.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=325" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:25</a> And if you think about it, in a real production system, things are changing by the minute. So what a snapshot of a system 2 minutes ago is very different from the snapshot that you're observing right now. So you have a lot of data, have a lot of signals, which are continuously changing, and you're required to press it in a way that the LLM is trying to understand. This can be a very hard problem and then like I said before, it's not about the LLM's ability to reason, but it's about the LLM's ability It's about our ability to pass the right signals to the LLM to allow it to reason in an effective manner. So, the key takeaway here is raw data.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=368" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:08</a> It's not just observable data but any noisy high cardinality data is inherently not LLM ready. And we should stop feeding data into the LLM's and instead take a step back and think about reshaping this data to allow the LLM to reason better. That brings me to semantic condensation. What is semantic condensation? Semantic condensation is a token aware transformation layer that basically accepts high cardinality time series data and converts it into short summaries that can fit into the LLM's context. It serves as a bridge between raw numerical data that LLM's could inherently find difficult to process and converts it into a format that is digestible and more easy to reason on.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=422" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:02</a> So, what this gives you is a bunch of things. One is token awareness. The actual important data set is being optimized in a way that interesting signals are surfaced easily and they're limited to the context window of the LLM. Second, semantic coherence. This condensation is done in a way where we are able to preserve the signals and also the relationship between the signals. So, all of this is not done in isolation but in correlation with other signals in place which are available in the data set. And finally, operational fidelity. It retains just enough detail to pinpoint the root cause of the issue. So, how does this work in practice?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=466" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:46</a> This is semantic condensation is a multi-stage pipeline and what we're doing at every step is to make sure that the noise is removed but the meaning is also preserved. So, a raw time series in this example that we saw before is fed into this pipeline and it operates in four stages. In the first step, a pre-analysis is done and the goal here is to do basic statistical analysis. This could include finding interesting anomalies, change points, what your mean is, what your variance means, identifying patterns and sequences and correlation. And once this pre-analysis is done, it gets passed on to the next step, which is important scoring.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=509" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:29</a> In this case, in the first step, we have condensed the data into interesting signals. But now we need to tell the LLM what is important and what matters. And this is done by scoring policies in the individual time series. And there are several parameters that get taken into account. Once the scoring is done, the next step is an adaptive token budget hearing. If you think about it, LLMs have a limited context. So, what we do differently here is we treat tokens as a budget that gets allocated deliberately. And the goal here is high information signals get more space in the context and low signals are not completely truncated but they have just enough context to present the full picture to the LLM.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=558" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:18</a> And finally, the last step is trend classification. Once all of these numerical patterns are identified, we translate them into a language that LLMs can understand better. LLMs can reason over semantic descriptions better than non-viable data. So, what we do is convert this into semantic labels, and there you go. This raw time series gets processed and converted to a semantic digest, and this is what gets fed into the LLM for summarization. So, the goal here is to strip out the noise at each stage and preserve operational semantics in a manner that makes reasoning more effective and reliable. So, let's look at each key idea that has been talked about here.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=604" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:04</a> The first one is The first takeaway here is if you know that a specific quantitation can be done deterministically, then do not use the LLM for it was the first key takeaway. So, if you think about it, LLMs can operate with numbers, but when you feed like raw telemetry data, we are inherently telling the LLM to do all of this processing, which includes anomaly detection, change point detection, and pattern matching, trend analysis, and then summarize it all in a single step. That is a lot of work, and the problem only becomes worse if your size of the data increases. And for a domain like observability, where things are continuously changing and data gets emitted by systems every minute, this is a very hard problem to solve.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=651" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:51</a> So, in this step, the key takeaway is we do all of the computation outside of the LLM, and by the time the LLM gets to see the data, everything has been processed, all the anomaly has been pre-flagged, and that also helps to improve the latency and the determinism of this approach. The next key idea is to guide the attention of the LLM. LLMs inherently do not know what to focus on. If you provide a lot of data, it's going to spread its attention across everything, but that's not what we want here. We want the LLMs to know what to focus on, and we want the LLM to to able to use this information to make that decision.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=693" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:33</a> So, here when we score these signals, we score them based on anomaly severity, based on rate of change, cross signal correlation. The key thing here is each of these signals are not scored in isolation, but they are scored in relation with other signals and other anomalies that were discovered during the live incident. And finally, we also take entity criticality into account, like how important is a specific entity which will cause the signal to be scored higher. And once the scoring is compute computed jointly for all signals, this becomes a great space to process that raw data and only elevate things that really matter. The next key idea is adaptive token budget theory.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=738" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:18</a> So, once we have figured out what the scores are, we need to be able to fit that information in a limited context window that the LLM has. And all of us know that LLMs are constrained by windows, context windows. So, we have to do the best that we can to surface as much information as possible and operate under this constraint. So, this is done by taking a tiered approach. Let's say I have about 100,000 signals coming out of the previous step and each of this has been scored based on importance. In this section, what we do is we take a tiered approach. There are three tiers in the mix. The first tier is the detail tier. So, high important signals land in this tier and the goal is to make these signals as descriptive as possible. Things clearly that are interesting things going on here and we want the LLM to be aware of this information.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=792" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:12</a> The second tier is the compressed tier. It is not as detailed as the first tier and it provides a more compact representation, but it still preserves key inflection points. The third tier is the minimal tier. So, instead of blindly truncating things that don't matter, we move them to the third tier, which is the minimal tier, and the goal here is to keep very minimal summaries that do not consume the budget. So, this allows us to capture the full state of the system and represent it in a format that does not reduce the that does not lose the meaning, but at the same time eliminates the noise. The last key idea is to translate this into a format that allows the LLM to reason better.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=840" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:00</a> LLMs are better at reasoning with semantic descriptions rather than numerical patterns. If I give a numerical pattern to the LLM, I'm inherently asking the LLM to figure out all of the correlation and then tell me the final outcome. But instead, if I'm able to translate these numerical patterns coming out of the previous steps into a semantic label that allows the LLM to understand this because that's what it's trained to do. So, these semantic label examples of these semantic labels could be stable behavior or anomalous spikes or even a recovery pattern. Like you could have a time series where things were going wrong, but suddenly you see an improvement. Like you could have a high CPU utilization and suddenly you could see a drop, and that signal indicates a recovery pattern. Or it could be like a degraded performance where things were performing very well, but now you see an increase in memory usage or CPU for example.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=897" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:57</a> So, this way you're not just sending the numerical data, but you're able to map them into semantic labels that the LLMs are trained to reason out better on. So, at this point, the natural question to ask is what gets preserved over and what gets compressed because we could have these important signals, but how do we decide what is important? So the key thing here is to keep spikes, dips, and distribution shifts because these are interesting clients that is that I'm going to tell you what is wrong with your observability system. The second thing to preserve is change points. These change points tell you when something started to go wrong and they are very key to determine the root cause of a problem.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=945" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:45</a> And the third to preserve the third thing to preserve are operational patterns. These operational patterns tell you the full picture and they are at this point you're just looking at the full story of when something happened, why it happened, and you're not just focused on point in time isolated events. So this allows you to get a full picture while also making sure that all of the noise is eliminated. So let's look at the previous example that we referred to. On the left side, we have the same familiar time series that we looked at and we can see the LLM output. On the right, at the top, we see the same information that sent earlier but this time it is looking better because it has been condensed using semantic condensation. This is the semantic digest which approximately takes about 4,500 tokens which is so much better than sending hundreds of thousands of tokens generated from raw telemetry.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=1004" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:44</a> In this particular digest, it's very easy to see the signals very clearly. The latency spike on service B is obvious. The error rate increase is also obvious and it's able to correlate this increase in latency and error rates with pod restarts. For the global observations indicate that there is a primary anomaly in service B and when this information is passed to the LLM, the output clearly states that the root cause is service B degradation and the confidence is really high. Now when you compare this with the previous output that we received, because the LLM had to do this uh processing on its own, the attention was distributed across all the signals, and the LLM could not clearly identify the root cause.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=1051" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:31</a> So, at this point, a natural question to ask is, why not use the existing traditional approaches? Why use semantic condensation? Traditional approaches like downsampling, aggregation, raw truncation exist, but they don't necessarily exist for the purposes of removing noise while preserving meaning in a way that allows the LLM to reason, and that's the key difference here. Now, if you look at downsampling, for example, it definitely reduces the volume, but it discards all of the short-lived spikes. And for a domain like observability, these short-lived spikes are going to be critical to determine the root cause of an incident. And moving on to aggregation, aggregation generally smooths your data, but the bad thing is, it obscures or flattens your variance. And at the end of the day, you lose the temporal structure of the data.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=1103" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:23</a> Raw truncation is great for reducing the context window, but you could end up pushing critical events out of the LLM's view. So, the LLM can only act on what it can see, and if it's not able to see important data points, it's not able to give you that output. Semantic condensation takes a different approach. It is designed for LLM reasoning, and not for dashboards. It is able to preserve anomalies, change points, patterns, and transitions. And it maintains a coherent operational narrative. We are not looking at signals in isolation, but we are looking at signals correlating them with each other. So, the goal here is not just to mindlessly compress, but it is to compress in a manner that makes reasoning more easy and reliable.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=1152" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:12</a> In terms of testing this out, I tried this approach with about thousands of time series data in a real production environment. And one thing I could clearly see, and I was also trying to test it based on three factors. First is scale, efficiency, and accuracy. In terms of scale, this approach was able to handle thousands of concurrent time series in a real production environment, which is very promising. In terms of efficiency, there was an order of magnitude reduction in the tokens as opposed to sending raw telemetry directly to the LLM. So, this also helps to reduce the costs that we And the third is accuracy gain. I saw at least 25% points increase in the troubleshooting accuracy. In the old approach, the LLM was struggling to pinpoint the root cause, but with this semantic digest in the mix, the accuracy of the root cause greatly improved.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=1207" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:07</a> Now, when we take a step back and we look at the problem, we can actually design an LLM-ready telemetry pipeline. And there are four key things to take into consideration here. First, precompute a digest. Semantic conversation does not necessarily have to happen at query time, because that could increase your performance latency. And this could happen at ingest, which helps to keep your latency budgets in control. Second, score contextually. Important score, like I mentioned before, is not generated in isolation. It is done in the context of the current incident. Third, tier dynamically. Let's token budget be not be fixed. It definitely depends on the context window available to you and the nature of the model that you're using.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=1257" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:57</a> And fourth, validate coherence. Before passing this digest to the LLM, I was able to ensure that this input is inherently coherent, because only when the input is coherent, the output from the LLM is going to be reliable. So, taking a step back, this helps us build a new abstraction layer for observability. Semantic condensation is not just a compression step, but it is a purpose-built semantic interface between your data systems and your reason systems. They provide semantic consistency, which means like all of the data the data itself is inherently coherent. It is able to preserve the key signals in a way where the noise is cut down, but it also helps to keep the LLM's reasoning ability intact by surfacing important signals in the output.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=1308" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:48</a> The second thing is token efficiency. We get an order of magnitude reduction in the token, and we don't lose out on important information. And this is designed for real production systems and not just research benchmarks. So, if I had to give you some takeaways to take back to your team, first is raw telemetry. In fact, not just raw telemetry, but any noisy, unstructured, high-volume data is not inherently LLM ready. You need to apply some sort of transformation before you send it to the LLM, and semantic coherence beats any normal compression strategy out there because you're not just focused on cutting down the noise or the tokens, but you're doing it in a way that helps to allow the LLM to reason better.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=1358" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:38</a> And importance scoring is the key factor over here because that gets to decide what the LLM sees and what it gets a minor context about. This goes back to the three tiers that we saw. In the detail tier, the signals had a lot of structure in them and a lot of details for the LLM to take a look at. The compressed tier had a more compact representation, and the minimal tier had minimal summaries, but just enough context to allow the LLM to reason better. And this helps to build a new interface layer between your data systems and your reasoning systems. So, if there's one thing that I would like to leave you with in this talk, LLMs don't always fail cuz they can't reason better. They fail because we don't pass the right signals to them to reason on.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/ezHbfAXOnJw?t=1408" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:28</a> So, when you take a step back and you fix your input, you also fix your outcome. Thank you.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <p><p>Modern observability platforms produce massive volumes of high-cardinality time series data across thousands of entities, creating a poor fit for large language models. When raw telemetry is passed directly into an LLM, the result is often excessive token consumption, loss of critical signals through truncation, and inconsistent analytical outputs that reduce troubleshooting reliability. This session introduces Semantic Condensation, a token-aware transformation layer that converts large-scale telemetry into structured, semantically coherent summaries designed for LLM consumption. The approach combines vectorized statistical pre-analysis, multi-signal importance scoring, adaptive token-budget tiering, and behavior-aware trend classification to preserve anomalies, change points, and operational patterns while minimizing representation cost. Rather than relying on traditional downsampling or aggregation alone, Semantic Condensation is designed specifically for LLM interpretability and semantic consistency. It helps ensure that summaries remain internally coherent, scales to thousands of time series under strict latency constraints, reduces token footprint by orders of magnitude, and improves downstream troubleshooting accuracy by as much as 25 percentage points in evaluated scenarios. Attendees will leave with practical strategies for building LLM-aligned telemetry pipelines, reducing contradictory outputs, and enabling scalable, production-grade AI observability assistants. More broadly, this talk presents a new abstraction layer for observability: semantically consistent, token-efficient representations that make reliable LLM-driven troubleshooting possible.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <p><p>Akila Balasubramanian is a Principal Software Engineer and technical leader specializing in AI-powered observability, agentic AI systems, intelligent troubleshooting, and digital experience monitoring. She has a strong track record of transforming complex, ambiguous problems into scalable platform capabilities that drive measurable business impact. At Splunk (a Cisco company), Akila leads AI-driven observability initiatives, including the development of agentic AI assistants for automated root cause analysis across distributed systems. Her work has significantly improved incident resolution efficiency, reducing resolution time by ~61% through evidence-based troubleshooting workflows. She has also driven innovation in Real User Monitoring (RUM), Session Replay, and telemetry analytics, enabling deep, actionable insights into system performance and user experience at scale. Her expertise spans distributed systems, telemetry pipelines, and applied AI, with hands-on experience in Python, JavaScript/TypeScript, Java, GraphQL, and AWS. She is recognized for leading cross-functional execution across engineering, product, and UX, delivering enterprise-grade, scalable, and high-reliability systems. Previously, at Edelman Financial Engines, she led development of unified client platforms, modernized frontend architectures, and built scalable API ecosystems. Her earlier work includes mobile application development, experimentation platforms, and collaborative SaaS systems across fintech and enterprise domains. Akila is an inventor with multiple patents in session data visualization, telemetry analytics, and AI-driven code generation. She holds a Master’s degree in Computer Science from the University of Illinois at Chicago and a Bachelor’s degree in Information Technology from PSG College of Technology, India.</p></p>
+              </div>
+              
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Slides</h5>
+                <a class="btn btn-primary" href="slides/Akila_Balasubramanian_Principal_Software_Engineer_Semantic_Condensation_Making_HighCardinality_Time_.pdf?v=0e2f97efe5" download="Akila Balasubramanian - LLMday San Francisco 2026 Q2.pdf">Download slides</a>
+              </div>
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/ezHbfAXOnJw?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/ezHbfAXOnJw/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/ezHbfAXOnJw" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup and tickets</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://cribl.io/" target="_blank"><img src="../sponsors/cribl.webp?v=1074b8074f" style="--trim:34%" alt="Cribl"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://github.com/petterjuan/agentic-reliability-framework" target="_blank"><img src="../sponsors/arf.webp?v=562894e215" style="--trim:34%" alt="ARF"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://ksug.ai/?ref=sre" target="_blank"><img src="../sponsors/ksug.ai.webp?v=33e0d40f65" style="--trim:29%" alt="KSUG.AI"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.packtpub.com/en-gb" target="_blank"><img src="../sponsors/packt.webp?v=db391e501b" style="--trim:38%" alt="Packt"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://aifrontiersforum.org/" target="_blank"><img src="../sponsors/AIFRONTIERS.webp?v=3e36b58e3b" style="--trim:20%" alt="AI Frontiers"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US" checked><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU"><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="Under $1K"><span>Under $1K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$1K-5K"><span>$1K-5K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$5K-10K"><span>$5K-10K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$10K-25K"><span>$10K-25K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$25K+"><span>$25K+</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2dae7a; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #e73830; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: underline; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer py-5 theme-bg-primary">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        <div class="py-4 text-center">
+            <img src="/anim/b291564dd59f.webp?v=e63f5c9e00" alt="LLMday Llama" style="height:400px;" loading="lazy" decoding="async">
+        </div>
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=66c966f305"></script>
+<script defer src="/assets/js/community.js?v=225c4aa3b8" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

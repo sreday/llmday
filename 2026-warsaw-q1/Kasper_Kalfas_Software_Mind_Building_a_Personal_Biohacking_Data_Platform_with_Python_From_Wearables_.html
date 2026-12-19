@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Kasper Kalfas: Building a Personal Biohacking Data Platform with Python: From Wearables to AI Insights | LLMday Warsaw 2026 Q1</title>
+	<link rel="canonical" href="https://llmday.com/2026-warsaw-q1/Kasper_Kalfas_Software_Mind_Building_a_Personal_Biohacking_Data_Platform_with_Python_From_Wearables_">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Kasper Kalfas: Building a Personal Biohacking Data Platform with Python: From Wearables to AI Insights | LLMday Warsaw">
+	<meta property="og:description" content="Build your own biohacking data platform with Python! From ingesting wearable metrics (sleep, stress, workouts) to transforming data with Pandas &amp; PySpark, and finally using BI/AI to “talk with your...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-warsaw-q1/Kasper_Kalfas_Software_Mind_Building_a_Personal_Biohacking_Data_Platform_with_Python_From_Wearables_">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/9dcc684ef00db78c.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/9dcc684ef00db78c.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Kasper Kalfas: Building a Personal Biohacking Data Platform with Python: From Wearables to AI Insights | LLMday Warsaw">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Kasper Kalfas: Building a Personal Biohacking Data Platform with Python: From Wearables to AI Insights | LLMday Warsaw">
+	<meta name="twitter:description" content="Build your own biohacking data platform with Python! From ingesting wearable metrics (sleep, stress, workouts) to transforming data with Pandas &amp; PySpark, and finally using BI/AI to “talk with your...">
+	<meta name="twitter:image" content="https://llmday.com/og/9dcc684ef00db78c.jpg">
+	<meta name="twitter:image:alt" content="Kasper Kalfas: Building a Personal Biohacking Data Platform with Python: From Wearables to AI Insights | LLMday Warsaw">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Build your own biohacking data platform with Python! From ingesting wearable metrics (sleep, stress, workouts) to transforming data with Pandas & PySpark, and finally using BI/AI to “talk with your...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Twitter conversion tracking base code -->
+<script>
+	!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+	},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+	a=t.getElementsByTagName(n)[0],_later(function(){a.parentNode.insertBefore(u,a)}))}(window,document,'script');
+	twq('config','ofo1h');
+	</script>
+	<!-- End Twitter conversion tracking base code -->
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Building a Personal Biohacking Data Platform with Python: From Wearables to AI Insights",
+ "description": "Build your own biohacking data platform with Python! From ingesting wearable metrics (sleep, stress, workouts) to transforming data with Pandas & PySpark, and finally using BI/AI to “talk with your data” and uncover personal health insights.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-warsaw-q1/teasers/Kasper%20Kalfas.png",
+  "https://i.ytimg.com/vi/6BB5vChiqMM/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/6BB5vChiqMM",
+ "url": "https://llmday.com/2026-warsaw-q1/Kasper_Kalfas_Software_Mind_Building_a_Personal_Biohacking_Data_Platform_with_Python_From_Wearables_.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-03-19T09:00:00+01:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-warsaw-q1/#event",
+  "name": "LLMday Warsaw 2026 Q1",
+  "url": "https://llmday.com/2026-warsaw-q1/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "CIC Warsaw",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Warsaw",
+    "streetAddress": "CIC Warsaw, Chmielna 73, 00-801 Warszawa, Poland",
+    "addressCountry": "Poland"
+   }
+  },
+  "startDate": "2026-02-12T09:00:00+01:00",
+  "endDate": "2026-02-12T16:00:00+01:00"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Kasper Kalfas",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Software Mind"
+   },
+   "sameAs": "https://www.linkedin.com/in/kasper-kalfas/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday Warsaw 2026 Q1"
+ ],
+ "transcript": "I'm glad to be here. Thank you for having me here LLM days. So today I will tell you about how to build personal biohacking data platform. But you know I like telling the stories. So here there will be two stories. One story about me and my biohacking transformation and second story there will be about how to build a data platform. So stay in tune and maybe we can learn something together. Beautiful. First of all, who is a biohacker? Biohacker is a person who use technology to improve their health. Yes, these people use some kind of the wearable technology. They sleep well. They carry about the nutrition and the supplements and also they schedule their eating. So they eat almost the same time during the day. as there is some smart def definition they use data technology and lifestyle experiments to enhance health and performance. So, who I am? I'm not the professional biohacker. I'm not the I'm not a gym guy. Last time I was one week ago in the gym, but who I am, I'm Casper Kalas. I'm love singing karaoke and traveling especially to Italy and trying to be I work in the software mind company from Kraco and I'm trying to be smart so I put the data into the cloud hoping it makes me healthier and guess what it helped me. So first of all when you want to build the data platform you need to set up your business aim. My business aim it was use cloud-based data to improve my health. So it was my statement. So I started to use comfortable gel, blue blue light protection glasses, eating some supplements, reading some books. Then I invested into smartwatch that measure my heart rate, stress, sleep quality and blood oxygenation. Then I wrote some special script that collect the data that screen time from my during the day how much spend I in front of the laptop and my iPhone and also I invested into smart scale that measure my body weight BMI water mass fat mass and something like that. Then I started to use technology. So I invested into application and install it on my smartphone. First is my fitness pal. It is a application that collect data what you eat. So for example you you took the photo of the fruits and it transfer about how much sugar that contains that food, how much water contains that food, how that nutrition ingredients contains that food. It's really good because it help you with the food tracking and also you can set your goals. Simply you take you took a photo of your meal and it transferred to the data. Secondly, water matter. So thanks that application I realize how less water I drink during the day. So I try to every time write into application how much water I drink during the day. I trying to drink right now more than two two and a half liters of the water. And also it is really good because for example tea or milk has a less percentage of the water than pure water. Yes. And awesome thing is like you can add your drink like for example I put the compot during the summer so it was easy to absorb it. Then I use a application to like integrator. Yes. So my first integrator it was a integrator for the integrator for the Xiaomi watch and Apple health. So it's a really good integrator that collects all the data from the all devices and applications. And then technology came and new ideas came. So I did the data ingestion. So to export data from the to export data from the Apple health. I use this application health auto exporter. You you can take the data like a daily batch every day and save it in the cloud. You can save it in the JSON the JSON CS file. I use Google Drive for that for this and it's Yes, it's they said that this is a private they said it about it. Yes. And then as I said I wrote the special Python script that every day collects from my laptop and from my iPhone data how much time I spend in front of the computer and how much time I spend with the special application like for the work or for the social media or something like that. So this is a libraries that I took that data the it is on the on my laptop. So I run it every day as a chrome run. This is my first data ingestion diagram. So as you see there is my applications and the devices my Mac MacBook and then I save it into the disk in the Google. Okay. So I did the data ingestion. I set up my business aim. Now it's time for the technology. From the business perspective, we have a six types of the data. First is a master data. So it's like a golden record. So thanks of that. Imagine the company we have a lot of systems and we need to have the golden record the single source of true. So this is the single source of truth. So this is like our products, our clients. So the name for that is a master data. Thanks for photo. Then we have a referral data. Referral data is like so for example countries something that never change. Yes. Like countries, like postal code, streets, something like that. So this is the referral data. Then we have analytic data. So warehouses something to for example fit our uh machine learning models. Then we have a transaction data. So like this is a you know bank like when you send the money to the order. So it's all the transactions in our system metadata data about data but this is really short description. It's is like for example who created that source when created that source. is like the description about that about that data really really important right now in the modern day with the AI and unstructured data photos PDF some kind of the videos so unstructured data in my case I tried to use analytical data so I would like to build big data solution so right now this is like this accord I think this is from 2024 before. So I hope today is 2026. So this is much much more sources in the internet that you can build big data with it. Also Azure give us more this thing like datab bricks, Azure data factory, Cosmos DB, PowerBI but choosing right technology is really really important because you see you have something really small bug this really beautiful small bug that is somewhere in the world and when you starting doing your software or something like that you digging digging digging you are more and more excited but your bug is there. Yes. And it cause some kind of the issue when you are working. Yes. And when you have a technical technical dep it's it's really crucial to think about the good technology about the technology that has a big community that is easy to find some kind of the people who understand that or ask somebody for help. So I decided to be build data lakehouse. For that I tried to use datab bricks. This is a platform for the building the lakeouses. So in the past there was a warehouses. Right now we have a data lakeous and so it means we have a warehouse and also unstructured datas like photos or something like that in the cloud. It's yeah it's in the cloud. So datab bricks give us is a is a built on the top of the cloud. AWS, Azure, GCP. Then we have a delta lake. So it gives us the meta data. It give us also the transaction. Unity catalog give us the governance of that. So we can easily govern it and on the top of that we can use the special features like BI analytics, machine learning, data streaming, data engineering, jobs and warehousing data. So, so we have also our tables and for sure you are familiar with this. This is the architecture of the of the medallion architecture. You have a row data. So, it's unclear data with the schema. You have the silver data. So, it's like normalized data with a better quality. And then we have a business level data. So, it's simple concept. And then we can provide our business business value really important. Yes. Because in it we live for the business in my opinion. Yeah. And this is implementation in the job implementation in the datab bricks. Pretty simple it seems. Yeah. Yes. Something to mention. We have on the left side we have a bronze layer. So it's like a some tables but silver layer it's like a battlefield. Yes. We can we can do a lot of we a lot of try a lot of experiment. Yes. A lot of solutions to find the best to best something to deliver to our gold layer and gold layer is a nicely nicely data that we can use for the PowerBI reporting for the data science optimalize. Yes. It's hard to achieve really beautiful gold layer but for this reason for this project I achieve it. So I will show you this. So next is a data architecture. So it's a place where the architects goes and design the data platforms in architecture. So it's simple. You remember that left side it was a data ingestion and on the right side we can see the bronze, silver and gold aggregation. and my genie. This is a LLM model that transfer natural language into the SQL. Now is the best part the part part for the coding data engineering. For the data engineering, I use this simple schema. I always go with that. So extraction. So how to extract data and I put the ticks. For example, this this this I need to do this task this task and then I can just write it and I try to code it. Then transformation what I want to do with the transformation with that data and what I want to do with the load of that data. I just like 85% of my project I train to go through it. So yeah it's good practice. So first step in the data second step in the data engineering is a data discovery. So we have a raw data. So imagine it is my JSON that I call that I took from my Google drive and then I will try to build something with that. So I would like to build bronze layer. I need to drink and notice and put it in my application. Yeah. Sorry for that. I talking a lot. Okay. analysis of my raw data then coding validation a build data with the schema so it it is my bronze layer it looks like on the diagram so it's only four tables remember remember it then silver I do the data cleaning some kind of the correctness enrichment of that data so after that I build something like that right now we can see the like for example activity metric so it's like the port which which I done during the day. Then sleep metrics, wellness summary. Then we have a this is a time a time screen metric. So in front of the computer and the stress metrics. So it's nicely cleaned. We can see more shapes with that data and thanks of that we can build something like a uh star schema. So we have a fact and a dimension. So something happened and then we put the around that dimensions. So it was my really nice good gold layer. So as you see this is a fact. My fact is a day and this day has a dimension around that. So it's like a stress dimension, screen time dimension, screen time category. It's like what I saw in the internet. Yes. Sleep, nutrition, body composition and activity. And now the best part. show the business value. So I'm here trying to announce my picture. Yes, I'm this guy here. I try to use talk talk to my data in the datab bricks. Datab bricks unlock the power of my gold layer. So fast query zero data domains zero SQL knowledge requirement. So the concept is talk to my data uh data AI genie and thanks of that you need to just only put that metadata JSON or something like that about how to like it is like you tell this LM about your data and then explain me the data set first first first thing first showcase is it's just explaining my data. Okay. So I tried to use to do some kind of my health analysis. So this is my prompt that I asked and right now I would like to show you. So you can ask about your activity, stress level, nutrition, productivity, water, and average sleep. So let's test those guys. And first of all, show me average stress level by month. You will see my progress there. Yeah, you know, I was really stressful that that time. There's one guy from my company. He can he can he can confirm that right now I'm here I reduce my stress so I'm happy it's the same sorry this is about the sugar intake so we can see about the sugar lay Yeah. And this is explained that I sleep better longer when I eat less sugar than Yes. I sleep longer average longer when I eat less sugar than than more. Yes. So obviously reduce eating the sugar. It is about the sugar right now. So it is about the correlation with the drinking water during the day and falling asleeps asleep. So it's easier to fall asleep when I drink more water, more than 2 liters of the water. And what's more, yes you can. You can build AI agent on the top of that. First of all, you need to you need to you need to do some kind of the supervisor of that. So it can like for example govern or orchestrate your your question. One question can go to the Genie agent. Second go to the agent with the LLM. Yes. So so as I said set up your Genie space, connect your tables and something like that. You need to set up the genie space. Then you can create your agent like supervise agent. Then genie worker and then other workers. Yes. And gen and supervisor again should should govern that. Then you can wire them together with the lang chain. Lchain is a part of the of the mosaic framework in the datab bricks. So in the datab bricks you can do a lot of magic with this with those agent. Okay. So I would like to summarize with you how to build the data platform because I show I show you my medical data, my biohacking data. Yes. But the main reason is to build the data platform because I really believe and we in software mind really believes that okay data first AI second because you need to have a good clean data good understandable data with the meta data to build real AI. AI that gives you power, that gives you money, not for example reduce number of the employees in your company because there is no there is no way. Yes, this is like for example we would like to build something beautiful, something that gives you money, energy and AI that helps. So data is a first step. So you need to understand first of all business aim. So you need to understand the systems in your company. You need to understand the aim of that what why you building something solution with the data then do some kind of the data ingestion choose proper technology design platform for that do data engineering and provide the business value and you know one engineer from the open AI said that the LLM and and something like that it's like the it's like the you know it's like the big box with the data. Yes, when you when you can inter interact with that and I really agree with that. And my final thought, you remember that I uploaded data in the cloud hoping it would make me healthier. And yes, it helped me because right now I drink more water. No late work. Yeah, no late work. Everybody knows that here. And I pay attention what I eat. So I try to avoid the sugar sugar because I sleep less with the sugar. And thank you guys for having me here, for listening me here. You can find my beautiful company software mind. Look for this logo. It's the best logo in the world. It's me. You can find me here in the internet. Claus Casper for English speakers. Mafia Danic for the Polish speakers and it's my LinkedIn so please scan me. >> Thank you. >> All right. Any questions? Yes. >> Questions? >> But about the questions about the grilling time. >> Hi, thank you very much. I see that it helps because you are super energetic person >> basically. I have a question about the cost. Can you tell us a little bit how much does it cost to run this? >> Yeah, actually actually it's less than $5 during the month. >> So it's it's not a big cost of that >> when we talking about the application because one application is paid is like it's like $7 per per month. So So it's like 12 $13 per month because with the applications Yes. and and you know you can also extend with the you know better devices or something like that but monthly is like less than $15 per per month so it's not a big deal for that for for the jobs for everything for the for the storage and something like that the best thing also you can do it for free because I use it the cloud for that but datab bricks offer the free free free workspace free workspace that you can run it for a free as a as a you No, as a normal person, not the company, but as a normal person for the testing, you can use it for free. So you can reduce the cost of the cloud. So it will cost less than $7 per month for you for the application. Everything is obvious. >> I think it is. So thank you very much."
+}</script>
+	
+<meta name="build" content="1cdabb5f9c42">
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script>_later(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-CQ2KV6LK8G';document.head.appendChild(s)})</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-CQ2KV6LK8G');
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-17496979257');
+</script>
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	.theme-bg-primary {
+		background: #26986A;
+	}
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+	}
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.9); color: var(--brand); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html">
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	<div id="home" class="hero-block">
+		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+			<div class="carousel-inner">
+				
+				<div class="carousel-item tinted active" style="background:url('../photos/warsaw-2026-0.webp?v=e7bc118ba4') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-1.webp?v=0993223286') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-2.webp?v=e04c1b7e27') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-3.webp?v=63d0964d8f') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-4.webp?v=4371561b53') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-5.webp?v=d44df1b370') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-6.webp?v=c3f09a6f0a') no-repeat center; background-size: cover;"></div>
+				
+			</div>
+
+		</div>
+		<div class="container">
+			<div class="hero-text-block text-center" style="max-width: 100%;">
+				<h1 class="logo retro mb-4"><img src="/assets/LLMday Sticker.webp?v=6d2a29fc6a" alt="LLMday" style="height: 200px;"></h1>
+				
+				<h2 class="text-white mb-3">Large Language Models, Agents & AI Systems</h2>
+				<h3 class="text-white"><i class="far fa-calendar-alt me-2"></i>February 12, 2026 <i class="fas fa-map-marker-alt mx-2"></i>CIC Warsaw, Poland</h3>
+				<div class="hero-cta hero-cta-row">
+					
+					<ul class="social-list list-inline" style="margin:0;">
+						<li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+						<li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+						<li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+					</ul>
+					
+					<a class="btn btn-secondary btn-lg cta-right" href="https://www.youtube.com/playlist?list=PLABWk6YlOnWmcsTPJ9wTDtLbx99Y6RT5L" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
+					
+			    </div>
+				
+			</div><!--//hero-text-block-->
+		</div><!--//container-->
+
+	</div><!--//hero-block-->
+	
+
+	<div class="stats-block theme-bg-primary text-white py-4 text-center">
+		<div class="container">
+			<div class="row">
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Day</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						
+						
+						<div class="number">29</div>
+						<div class="unit">Speakers</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">2</div>
+						<div class="unit">Tracks</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">150+</div>
+						<div class="unit">Attendees</div>
+					</div><!--//item-->
+				</div><!--//col-->
+			</div>
+		</div><!--//container-->
+	</div><!--//stats-block-->
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+<section id="speakers-section" class="speakers-section section spk-glass">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  <div class="container">
+    <h1 class="section-heading talk-title is-mid text-center mb-4">Building a Personal Biohacking Data Platform with Python: From Wearables to AI Insights</h1>
+    <p class="talk-line aeo-hidden">Talk by Kasper Kalfas (Software Mind) at LLMday Warsaw 2026 Q1, February 12, 2026, Warsaw.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Kasper Kalfas.webp?v=f16b7b8c32" class="card-img-top rounded-0" alt="Kasper Kalfas"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/kasper-kalfas/" aria-label="Kasper Kalfas on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Kasper Kalfas</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Software Mind</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=0" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:00</a> I'm glad to be here. Thank you for having me here LLM days. So today I will tell you about how to build personal biohacking data platform. But you know I like telling the stories. So here there will be two stories. One story about me and my biohacking transformation and second story there will be about how to build a data platform. So stay in tune and maybe we can learn something together. Beautiful. First of all, who is a biohacker? Biohacker is a person who use technology to improve their health. Yes, these people use some kind of the wearable technology. They sleep well. They carry about the nutrition and the supplements and also they schedule their eating. So they eat almost the same time during the day. as there is some smart def definition they use data technology and lifestyle experiments to enhance health and performance.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=65" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:05</a> So, who I am? I'm not the professional biohacker. I'm not the I'm not a gym guy. Last time I was one week ago in the gym, but who I am, I'm Casper Kalas. I'm love singing karaoke and traveling especially to Italy and trying to be I work in the software mind company from Kraco and I'm trying to be smart so I put the data into the cloud hoping it makes me healthier and guess what it helped me. So first of all when you want to build the data platform you need to set up your business aim.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=118" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:58</a> My business aim it was use cloud-based data to improve my health. So it was my statement. So I started to use comfortable gel, blue blue light protection glasses, eating some supplements, reading some books. Then I invested into smartwatch that measure my heart rate, stress, sleep quality and blood oxygenation. Then I wrote some special script that collect the data that screen time from my during the day how much spend I in front of the laptop and my iPhone and also I invested into smart scale that measure my body weight BMI water mass fat mass and something like that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=170" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:50</a> Then I started to use technology. So I invested into application and install it on my smartphone. First is my fitness pal. It is a application that collect data what you eat. So for example you you took the photo of the fruits and it transfer about how much sugar that contains that food, how much water contains that food, how that nutrition ingredients contains that food. It's really good because it help you with the food tracking and also you can set your goals. Simply you take you took a photo of your meal and it transferred to the data.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=216" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:36</a> Secondly, water matter. So thanks that application I realize how less water I drink during the day. So I try to every time write into application how much water I drink during the day. I trying to drink right now more than two two and a half liters of the water. And also it is really good because for example tea or milk has a less percentage of the water than pure water. Yes. And awesome thing is like you can add your drink like for example I put the compot during the summer so it was easy to absorb it. Then I use a application to like integrator. Yes. So my first integrator it was a integrator for the integrator for the Xiaomi watch and Apple health.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=268" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:28</a> So it's a really good integrator that collects all the data from the all devices and applications. And then technology came and new ideas came. So I did the data ingestion. So to export data from the to export data from the Apple health. I use this application health auto exporter. You you can take the data like a daily batch every day and save it in the cloud. You can save it in the JSON the JSON CS file. I use Google Drive for that for this and it's Yes, it's they said that this is a private they said it about it. Yes. And then as I said I wrote the special Python script that every day collects from my laptop and from my iPhone data how much time I spend in front of the computer and how much time I spend with the special application like for the work or for the social media or something like that. So this is a libraries that I took that data the it is on the on my laptop. So I run it every day as a chrome run.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=346" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:46</a> This is my first data ingestion diagram. So as you see there is my applications and the devices my Mac MacBook and then I save it into the disk in the Google. Okay. So I did the data ingestion. I set up my business aim. Now it's time for the technology. From the business perspective, we have a six types of the data. First is a master data. So it's like a golden record. So thanks of that. Imagine the company we have a lot of systems and we need to have the golden record the single source of true. So this is the single source of truth. So this is like our products, our clients. So the name for that is a master data.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=398" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:38</a> Thanks for photo. Then we have a referral data. Referral data is like so for example countries something that never change. Yes. Like countries, like postal code, streets, something like that. So this is the referral data. Then we have analytic data. So warehouses something to for example fit our uh machine learning models. Then we have a transaction data. So like this is a you know bank like when you send the money to the order. So it's all the transactions in our system metadata data about data but this is really short description. It's is like for example who created that source when created that source. is like the description about that about that data really really important right now in the modern day with the AI and unstructured data photos PDF some kind of the videos so unstructured data in my case I tried to use analytical data so I would like to build big data solution so right now this is like this accord I think this is from 2024 before.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=472" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:52</a> So I hope today is 2026. So this is much much more sources in the internet that you can build big data with it. Also Azure give us more this thing like datab bricks, Azure data factory, Cosmos DB, PowerBI but choosing right technology is really really important because you see you have something really small bug this really beautiful small bug that is somewhere in the world and when you starting doing your software or something like that you digging digging digging you are more and more excited but your bug is there. Yes. And it cause some kind of the issue when you are working. Yes. And when you have a technical technical dep it's it's really crucial to think about the good technology about the technology that has a big community that is easy to find some kind of the people who understand that or ask somebody for help.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=538" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:58</a> So I decided to be build data lakehouse. For that I tried to use datab bricks. This is a platform for the building the lakeouses. So in the past there was a warehouses. Right now we have a data lakeous and so it means we have a warehouse and also unstructured datas like photos or something like that in the cloud. It's yeah it's in the cloud. So datab bricks give us is a is a built on the top of the cloud. AWS, Azure, GCP. Then we have a delta lake. So it gives us the meta data. It give us also the transaction. Unity catalog give us the governance of that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=582" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:42</a> So we can easily govern it and on the top of that we can use the special features like BI analytics, machine learning, data streaming, data engineering, jobs and warehousing data. So, so we have also our tables and for sure you are familiar with this. This is the architecture of the of the medallion architecture. You have a row data. So, it's unclear data with the schema. You have the silver data. So, it's like normalized data with a better quality. And then we have a business level data. So, it's simple concept. And then we can provide our business business value really important. Yes.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=625" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:25</a> Because in it we live for the business in my opinion. Yeah. And this is implementation in the job implementation in the datab bricks. Pretty simple it seems. Yeah. Yes. Something to mention. We have on the left side we have a bronze layer. So it's like a some tables but silver layer it's like a battlefield. Yes. We can we can do a lot of we a lot of try a lot of experiment. Yes. A lot of solutions to find the best to best something to deliver to our gold layer and gold layer is a nicely nicely data that we can use for the PowerBI reporting for the data science optimalize. Yes. It's hard to achieve really beautiful gold layer but for this reason for this project I achieve it. So I will show you this.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=681" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:21</a> So next is a data architecture. So it's a place where the architects goes and design the data platforms in architecture. So it's simple. You remember that left side it was a data ingestion and on the right side we can see the bronze, silver and gold aggregation. and my genie. This is a LLM model that transfer natural language into the SQL. Now is the best part the part part for the coding data engineering. For the data engineering, I use this simple schema. I always go with that. So extraction. So how to extract data and I put the ticks. For example, this this this I need to do this task this task and then I can just write it and I try to code it. Then transformation what I want to do with the transformation with that data and what I want to do with the load of that data. I just like 85% of my project I train to go through it.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=747" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:27</a> So yeah it's good practice. So first step in the data second step in the data engineering is a data discovery. So we have a raw data. So imagine it is my JSON that I call that I took from my Google drive and then I will try to build something with that. So I would like to build bronze layer. I need to drink and notice and put it in my application. Yeah. Sorry for that. I talking a lot. Okay. analysis of my raw data then coding validation a build data with the schema so it it is my bronze layer it looks like on the diagram so it's only four tables remember remember it then silver I do the data cleaning some kind of the correctness enrichment of that data so after that I build something like that right now we can see the like for example activity metric so it's like the port which which I done during the day. Then sleep metrics, wellness summary. Then we have a this is a time a time screen metric.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=822" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:42</a> So in front of the computer and the stress metrics. So it's nicely cleaned. We can see more shapes with that data and thanks of that we can build something like a uh star schema. So we have a fact and a dimension. So something happened and then we put the around that dimensions. So it was my really nice good gold layer. So as you see this is a fact. My fact is a day and this day has a dimension around that. So it's like a stress dimension, screen time dimension, screen time category. It's like what I saw in the internet. Yes. Sleep, nutrition, body composition and activity.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=868" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:28</a> And now the best part. show the business value. So I'm here trying to announce my picture. Yes, I'm this guy here. I try to use talk talk to my data in the datab bricks. Datab bricks unlock the power of my gold layer. So fast query zero data domains zero SQL knowledge requirement. So the concept is talk to my data uh data AI genie and thanks of that you need to just only put that metadata JSON or something like that about how to like it is like you tell this LM about your data and then explain me the data set first first first thing first showcase is it's just explaining my data.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=935" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:35</a> Okay. So I tried to use to do some kind of my health analysis. So this is my prompt that I asked and right now I would like to show you. So you can ask about your activity, stress level, nutrition, productivity, water, and average sleep. So let's test those guys. And first of all, show me average stress level by month. You will see my progress there. Yeah, you know, I was really stressful that that time. There's one guy from my company. He can he can he can confirm that right now I'm here I reduce my stress so I'm happy it's the same sorry this is about the sugar intake so we can see about the sugar lay Yeah. And this is explained that I sleep</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=1030" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:10</a> better longer when I eat less sugar than Yes. I sleep longer average longer when I eat less sugar than than more. Yes. So obviously reduce eating the sugar. It is about the sugar right now. So it is about the correlation with the drinking water during the day and falling asleeps asleep. So it's easier to fall asleep when I drink more water, more than 2 liters of the water.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=1074" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:54</a> And what's more, yes you can. You can build AI agent on the top of that. First of all, you need to you need to you need to do some kind of the supervisor of that. So it can like for example govern or orchestrate your your question. One question can go to the Genie agent. Second go to the agent with the LLM. Yes. So so as I said set up your Genie space, connect your tables and something like that. You need to set up the genie space. Then you can create your agent like supervise agent. Then genie worker and then other workers.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=1117" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:37</a> Yes. And gen and supervisor again should should govern that. Then you can wire them together with the lang chain. Lchain is a part of the of the mosaic framework in the datab bricks. So in the datab bricks you can do a lot of magic with this with those agent. Okay. So I would like to summarize with you how to build the data platform because I show I show you my medical data, my biohacking data. Yes. But the main reason is to build the data platform because I really believe and we in software mind really believes that okay data first AI second because you need to have a good clean data good understandable data with the meta data to build real AI. AI that gives you power, that gives you money, not for example reduce number of the employees in your company because there is no there is no way.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=1181" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:41</a> Yes, this is like for example we would like to build something beautiful, something that gives you money, energy and AI that helps. So data is a first step. So you need to understand first of all business aim. So you need to understand the systems in your company. You need to understand the aim of that what why you building something solution with the data then do some kind of the data ingestion choose proper technology design platform for that do data engineering and provide the business value and you know one engineer from the open AI said that the LLM and and something like that it's like the it's like the you know it's like the big box with the data.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=1230" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:30</a> Yes, when you when you can inter interact with that and I really agree with that. And my final thought, you remember that I uploaded data in the cloud hoping it would make me healthier. And yes, it helped me because right now I drink more water. No late work. Yeah, no late work. Everybody knows that here. And I pay attention what I eat. So I try to avoid the sugar sugar because I sleep less with the sugar. And thank you guys for having me here, for listening me here. You can find my beautiful company software mind. Look for this logo. It's the best logo in the world.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=1280" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:20</a> It's me. You can find me here in the internet. Claus Casper for English speakers. Mafia Danic for the Polish speakers and it's my LinkedIn so please scan me. &gt;&gt; Thank you. &gt;&gt; All right. Any questions? Yes. &gt;&gt; Questions? &gt;&gt; But about the questions about the grilling time. &gt;&gt; Hi, thank you very much. I see that it helps because you are super energetic person &gt;&gt; basically. I have a question about the cost. Can you tell us a little bit how much does it cost to run this?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=1323" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:03</a> &gt;&gt; Yeah, actually actually it's less than $5 during the month. &gt;&gt; So it's it's not a big cost of that &gt;&gt; when we talking about the application because one application is paid is like it's like $7 per per month. So So it's like 12 $13 per month because with the applications Yes. and and you know you can also extend with the you know better devices or something like that but monthly is like less than $15 per per month so it's not a big deal for that for for the jobs for everything for the for the storage and something like that the best thing also you can do it for free because I use it the cloud for that but datab bricks offer the free free free workspace free workspace that you can run it for a free as a as a you No, as a normal person, not the company, but as a normal person for the testing, you can use it for free. So you can reduce the cost of the cloud. So it will cost less than $7 per month for you for the application.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/6BB5vChiqMM?t=1388" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:08</a> Everything is obvious. &gt;&gt; I think it is. So thank you very much.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <p><p>Build your own biohacking data platform with Python! From ingesting wearable metrics (sleep, stress, workouts) to transforming data with Pandas &amp; PySpark, and finally using BI/AI to “talk with your data” and uncover personal health insights.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <p><p>Kasper Kalfas is a Cloud Data Architect at Software Mind with over a decade of experience designing and delivering modern data and AI platforms in the cloud. He has worked across industries, helping organizations build scalable solutions with Python, PySpark, and cloud-native tools.</p></p>
+              </div>
+              
+
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/6BB5vChiqMM?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/6BB5vChiqMM/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/6BB5vChiqMM" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup and tickets</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://monday.com/" target="_blank"><img src="../sponsors/monday.webp?v=4fea2d5a09" style="--trim:25%" alt="Monday.com"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://quesma.com/" target="_blank"><img src="../sponsors/quesma.webp?v=f48384cceb" style="--trim:34%" alt="Quesma"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://posthog.com/ai" target="_blank"><img src="../sponsors/posthog.webp?v=39a9491f28" style="--trim:20%" alt="PostHog"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://filmforum.pl/en/filmforum-x-llmday-creativity-education-in-the-age-of-ai/" target="_blank"><img src="../sponsors/filmforum.webp?v=70283153d7" style="--trim:18%" alt="Filmforum"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://posthog.com/ai" target="_blank"><img src="../sponsors/uhub.png?v=9fa62d92aa" style="--trim:37%" alt="Uhub"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US"><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU" checked><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="Under $1K"><span>Under $1K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$1K-5K"><span>$1K-5K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$5K-10K"><span>$5K-10K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$10K-25K"><span>$10K-25K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$25K+"><span>$25K+</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2dae7a; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #e73830; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: underline; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer py-5 theme-bg-primary">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        <div class="py-4 text-center">
+            <img src="/anim/b291564dd59f.webp?v=e63f5c9e00" alt="LLMday Llama" style="height:400px;" loading="lazy" decoding="async">
+        </div>
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=66c966f305"></script>
+<script defer src="/assets/js/community.js?v=225c4aa3b8" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

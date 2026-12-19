@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Leila Anderson: Evaluation Without Ground Truth: Lessons from Expert Disagreement | LLMday Austin 2026 Q4</title>
+	<link rel="canonical" href="https://llmday.com/2026-austin-q4/Leila_Anderson_Upheal_Evaluation_Without_Ground_Truth_Lessons_from_Expert_Disagreement">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Leila Anderson: Evaluation Without Ground Truth: Lessons from Expert Disagreement | LLMday Austin">
+	<meta property="og:description" content="Most LLM evaluation assumes a gold answer exists to score against. A large and growing share of production work, however, doesn&#x27;t have one: contract review, clinical documentation, incident...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-austin-q4/Leila_Anderson_Upheal_Evaluation_Without_Ground_Truth_Lessons_from_Expert_Disagreement">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/e4dbdce92441b9f2.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/e4dbdce92441b9f2.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Leila Anderson: Evaluation Without Ground Truth: Lessons from Expert Disagreement | LLMday Austin">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Leila Anderson: Evaluation Without Ground Truth: Lessons from Expert Disagreement | LLMday Austin">
+	<meta name="twitter:description" content="Most LLM evaluation assumes a gold answer exists to score against. A large and growing share of production work, however, doesn&#x27;t have one: contract review, clinical documentation, incident...">
+	<meta name="twitter:image" content="https://llmday.com/og/e4dbdce92441b9f2.jpg">
+	<meta name="twitter:image:alt" content="Leila Anderson: Evaluation Without Ground Truth: Lessons from Expert Disagreement | LLMday Austin">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Most LLM evaluation assumes a gold answer exists to score against. A large and growing share of production work, however, doesn't have one: contract review, clinical documentation, incident...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Twitter conversion tracking base code -->
+<script>
+	!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+	},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+	a=t.getElementsByTagName(n)[0],_later(function(){a.parentNode.insertBefore(u,a)}))}(window,document,'script');
+	twq('config','ofo1h');
+	</script>
+	<!-- End Twitter conversion tracking base code -->
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Evaluation Without Ground Truth: Lessons from Expert Disagreement",
+ "description": "Most LLM evaluation assumes a gold answer exists to score against. A large and growing share of production work, however, doesn't have one: contract review, clinical documentation, incident summaries, moderation calls, research synthesis — any task where correctness is a matter of expert judgment, and where two qualified experts given the same input produce different outputs that are both defensible. If you score that as if a single right answer existed, you collapse the errors that matter — a fabricated fact, a dropped material detail — into the same number as the ones that don't, like structure, emphasis, and phrasing. This talk is about building evaluation for those systems, where the ground truth isn't a fixed key but a distribution of expert opinion, and where disagreement is built into the problem rather than a symptom of bad labeling. It unpacks three moves that improve accuracy and trustworthiness: treating inter-rater reliability among your experts as the ceiling on any eval you can build, using expert corrections as a live quality signal instead of a static gold set, and separating \"genuinely wrong\" from \"differently right\" so the score tracks the failures you actually care about.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-austin-q4/teasers/Leila%20Anderson.png",
+  "https://i.ytimg.com/vi/Q9unPaj5nsQ/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/Q9unPaj5nsQ",
+ "url": "https://llmday.com/2026-austin-q4/Leila_Anderson_Upheal_Evaluation_Without_Ground_Truth_Lessons_from_Expert_Disagreement.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-11-18T09:00:00-05:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-austin-q4/#event",
+  "name": "LLMday Austin 2026 Q4",
+  "url": "https://llmday.com/2026-austin-q4/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "The Sunset Room",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Austin",
+    "streetAddress": "The Sunset Room, 310 E 3rd St, Austin, TX 78701, USA",
+    "addressCountry": "United States"
+   }
+  },
+  "startDate": "2026-10-14T08:30:00-05:00",
+  "endDate": "2026-10-14T18:00:00-05:00"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Leila Anderson",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Upheal"
+   },
+   "sameAs": "https://www.linkedin.com/in/leilaanderson/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday Austin 2026 Q4"
+ ],
+ "transcript": "My name is Leila Anderson. I'm a senior clinical AI product manager at Upheal, which is a uh AI native electronic health record company for behavioral health professionals. And I'm here today to talk about the fact that I'm an expert in my field, and my colleague, who's a psych nurse practitioner, is also an expert in her field. And sometimes we think that the other one is wrong. I don't always think she knows what she's talking about, and she doesn't always think I know what I'm talking about. And the problem is when we are evaluating an LLM for use in our product, which is obviously fairly high stakes, right? We're doing AI notes for behavioral health professionals, it's actually pretty important for us to know which one of us is right. And the problem is usually the answer is yes, we're both right. Because I'm a marriage and family therapist, which means that a lot of my theory of a case, my theory of what makes human behavior pathological is largely based in systems. I believe that pathological behavior forms and is maintained by relational systems, by groups of people, the way that groups of people interact with each other. And I'm pretty attached to that. I've been doing this for a long time. And she is coming more from a medical model, right? She's a psych nurse practitioner. Her background is nursing. She's looking mostly at at the organic, right? She's looking at what makes behavior pathological in terms of what's happening to someone's serotonin levels. Are they on their meds? Have they been taking their meds? If they're not taking their meds, why aren't they taking their meds? Are they sleeping enough? And she's not wrong, and I'm not wrong, but the the notes that we would write based on one particular interaction with a client are going to look pretty different, right? In a lot of cases, we are tasked for our company with figuring out is this AI system doing a good job at writing a clinical note? And sometimes we agree. Sometimes there are very clear error failure modes where we're like this was fabricated. Obviously, we can't have something fabricated. But sometimes she's like, I think this was a bad judgment call. I think this was an overreach. And I think no, I think that's supported because I think there's enough in the case, enough in the transcript that this could realistically be inferred and a clinician's going to want it inferred because it's likely what's going through that clinician's mind. And I'm saying this is someone who has a more similar license type to that clinician. Maybe I'm more right. Maybe she's more right. Creates real challenges when we are going through I don't know if any of you guys use Prodigy, but we use Prodigy to do annotations on these data sets. And often the engineers come back to us and they're like, y'all's evaluations didn't line up. We don't know what to do with this. This isn't cool. We don't We can't deploy an LLM to judge evaluation next to your expert evals because your expert evals aren't the same. And that's concerning, right? And then there are times when she and I will both go through the same data set and we'll be annotating things. And both of us will mark. We're like, we actually think We usually go based on several different metrics, obviously. We'll look at something like faithfulness. Was this note faithful to the transcript that we just read? And sometimes our answer is not super faithful. We're going to give it an AA 82%. And then our LLM is judge metric, which is in some ways like AI is really good at recognizing patterns. The AI looks at it and is like, nope, did great, 98 %. And what does that mean, right? When we have an LLM that's this killed it when every single one of our LLMs We're running it against four different LLM models and every single one says this killed it, but me and this other person with more than a decade of clinical experience each with combined decades of clinical experience, we're both looking at this going, I don't really think this nailed it. What do we do with that? So by default, we're looking at our input, our model output, our gold answer. We're trying to understand like how far does this particular model differ from what an expert would say should be documented in this case, not just in my particular circle of this, which is mental health, but in a lot of different places, right? When we're talking about something like contract review, are we talking about just was every aspect of this technically correct? Are we talking about did this capture the spirit of what ought to be captured in a contract like this? And those are a few different things and we're measuring a few different things. A case that I like to talk about, this may seem a little bit sensationalist, but once I was walking with a client when I was just I was working in a treatment center for mental health clients who were more acute. They had more serious symptoms. And I had a client who was suicidal and she was chronically suicidal and every single day she would come to my office and say I just want to die. And she never had a plan to actually do it, but it just was constant. And I couldn't figure out how do I change the system. And I kept doing all the textbook white things. I would assess for it and I would safety plan and I would make sure we had staff members on call to support her and everything I could do. None of it was making any difference. And then finally one day I decided not really decided. I'm not sure that I actually thought through this well, but finally I was like, dude, you got to cut this out. We're not doing this anymore. We've got to figure out something different. And that was the day that something changed for her. And she later actually mailed me something. She mailed me a rock that she'd written cut that out on. And I was like the moment things changed for her. The point is any LLM in the entire world is going to read through that transcript and say that was a terrible call, right? That was the wrong thing to do because in general you shouldn't be cussing at suicidal clients. And most experts are also going to look at that and say that was probably a bad call. You probably shouldn't be doing that. The point is there are a certain number of experts who would look at the details of a case like that, largely experts with my background where systemic factors are overweighted relative to individual moments who might say if you have a system that's resisting change when every standard thing you do to create change is not working, sometimes you have to disrupt the system enough to bring in a change that persists. That's part of a theoretical model, the cybernetic model of change that marriage and family therapy heavily relies on. In general, that that choice, that decision would be rated as a bad decision, but it was actually a decision that made the difference. This is obviously a separate thing. We're talking in that case about LLM evaluation of a behavior and not LLM evaluation of documentation. But when we're talking about any of these more complex events, there's always room for risk and does the LLM understand not just the details of what's happening, but also the intent of what's happening in the same way that an expert might? And when a system is that complicated, how much is depending on the expert's individual interpretation or background of those events? And so things like clinical documentation, but also moderation calls, research synthesis, incident summaries, contract review, two experts can disagree on these things and still be doing a good job. With LLM evaluation, in a lot of cases we're looking for major failures are things like fabricated facts, dropping a key detail, wrong risk call. I spend a lot of time trying to figure out how do I get an LLM to appropriately assess risk? Cuz again, back to this client, she was telling me every single day, I just want to die, but it was never escalating. It was never getting worse, which means that my risk call based on this entire history was I don't think she needs to imminently be hospitalized, but an LLM looking at a single session might say this person needs to go to the hospital. Two different calls, two different decisions. That is an actual failure. Acceptable variation would be different structure, different emphasis, different wording. My response to that client, you need to cut that out, probably different from what my psych NP colleague would have done. More likely in her case, let's reevaluate medications. She probably would jump to hospitalization sooner than I would. We have different approaches and those are acceptable variations in how you ethically deal with a client who's stuck in a a cycle of chronic suicidality. So, ideally, you have multiple experts and a best case scenario we would all be able to just call on 10,000 experts or something and you could actually you could really evaluate all that data, you could get their opinions to coalesce around a pretty well-defined usable zone. But even then, there's going to be not just a single right answer. We're not mapping this against here is the perfect way to do this. We're mapping it against here's the range of acceptable answers and we need to figure out a way to actually do that in a thoughtful way based on our particular context. So, if we have a an incident report here, we're talking about a an incident that happens, you've got a deployment causing elevated errors for three enterprise customers. It's a big deal, everyone's concerned. You're looking at evaluation of the reports. You might have multiple different ways of that evaluation taking place and many of them are going to be fine. There are many different ways to describe that same incident. So, the words like root cause is still unknown, fundamentally similar to cause under investigation, right? No data loss reported, no data loss. Those are slightly different. There is some nuance there, especially on the word reported, but mostly it's just the same kind of variation as you're going to see between two different engineers who are both good at writing an incident report. Those are acceptable variations. I'm getting the same information, I'm getting the information I need versus over here in B, we've got a cache invalidation bug caused elevated errors after the deploy, which means I am now reporting a root cause versus saying no root cause has been discovered. The LLM is over inferring. Team rolled back a change and confirmed no customer data was lost, which again is different, right? Because our reference over here says no data loss reported and that's a different thing from confirming no data was lost. And if I end up logging that and keeping it, assuming that particular piece is ground truth, then I might risk then a week later those enterprise customers coming back and saying, hey, we just realized this data actually was lost and I've got something that says no data was lost. That's the kind of thing that loses trust in those relationships. So what I would argue is that expert agreement has to be measured before model agreement. So before we're even evaluating does this expert evaluation line up with what the model is saying, we have to consider how far apart are any two given experts in this field. Me and my psych and P colleague, how much do we disagree? If there were five of us, what's the total range of disagreement if you give us these documents? Let's understand that first so we know how wide is the range. Something like a contract review. Like if you get a bunch of lawyers together and you're like, is this contract airtight enough? You're probably going to have a narrower band of disagreement. Versus if you're talking about something like a behavioral health note, if you're working in healthcare, generally speaking, the more humans you have in the mix, the less deterministic something's going to be. If your model is trying to adhere to a narrower band than the band that exists within expert human raters, you're always going to run into accuracy problems that are disguised by a system that feels really cohesive and feels like it is reliable, consistent. Problem is that humans are not always reliable and consistent and again, that's not necessarily pathological within human raters. So we shouldn't be asking so much, did it match? We should be asking, what kind of difference is this? Is it a difference that is that's high risk? What are the risks of this kind of difference? What are the risks of flattening that difference? What do we lose in our expert evaluations and our model determinations when we decide that we're not going to allow a wide enough band of disagreement within model output. There's a big difference between a different format, a different emphasis, and dropping a key detail or inventing a detail. So another piece of this that I find really interesting and important is the value of expert corrections. So when you have experts reviewing something, you've got your LLM output, you've got experts reviewing it, the experts come back and say this should be different, this piece should be corrected. Are we actually logging those corrections in such a way that we can taxonomize them? Are we noting are these formatting differences or are these content differences? If they're content differences, what kind of content differences? And can we understand there's a cluster of my colleague always changes these things, but I always change these things, and what does that mean? Do we have ways that we can optimize our processes based on specifically what kinds of errors are being corrected? And then can we put that back into a feedback loop where we're not necessarily trying to remove the correction process get to the point where there are no more errors. We're constantly using this as input for our next round of optimizations because we understand that corrections can be part of the process when we're actually thoughtful about our corrections. Now in general, when I've done annotations in the past, a lot of the process is basically just like I rate something, right? I say this is a seven out of 10, not enough detail. And the system doesn't ask me how would you correct it? If you were rewriting this, how would you rewrite it? And if it did, and if that information were logged and categorized, it could actually form much more beneficial feedback and we wouldn't just end up with this spread of what do we do with the fact that Leila thought the completeness was a 7.2 on this note, but Shannon thought it was 9.5. What do we do with that? Ask us both to correct it. Ask us both to make it the gold standard and then log the difference, right? We're looking at the diff between what I do and what she does to figure out, is this significant and in what way? And in some cases, thinking again about my particular context, but also whatever context you're in, this also gives us important information for how we can customize these things for our users. Because a user with my professional background is probably going to be a lot more excited about the way that I do things versus a user with her professional background. We can tailor these things much more accurately when we actually log which expert is saying what and what does that look like. So, the unit of measurement should not be finding the answer. It should be finding a way to review decisions more systematically. So, we have real inputs, get our output, we have a reviewer reviewing by, we understand it, we classify our corrections, we update our eval registry, and we keep this process going in a more consistent, cohesive way so that we're not pretending like approaching a single gold standard is even the goal. So, this is probably pretty self-explanatory to a lot of you. I'm not sure what all what backgrounds you're coming from, but generally speaking, if we're summarizing something like an incident report for a follow-up team, the most serious miss you're going to have is something like leaving out the added window altogether. You don't even have this information. That's obviously a pretty serious miss. Most of the time, whatever your prompting looks like, that kind of thing is not going to happen. Every once in a while, it might. I've been tinkering with some of the like smaller open source models recently, and it's actually some of them are concerning. Fabrications, also very serious, will kill trust pretty quickly. Something like a weak summary just kind of makes it too vague to route. What am I even going to do with this? This summary is really weak. Or I think about I was in a meeting this morning like a process meeting with our team, and a lot of the output that we were getting from I think the most recent Claude model, not to like bash Claude, but was just really just wordy and convoluted, right? Which is ideal. It's not great. Or we're wasting time reading through 18 paragraphs of a podspeak. It's not wrong exactly, but it makes it really hard for us to actually take data and make it actionable. If something is differently right though, if I prefer bullet points, but instead it's a timeline or vice versa, and I know what an incident report should look like and you know what an incident report should look like, doesn't make sense to penalize one over the other or do we just accept this is within acceptable range and take it? Different failure modes need to be understood separately, categorized separately so that when we have all of this data, we can understand whether our system for correcting these error modes is actually working or whether we have correction decay. I often [clears throat] have to deal with the fallout from just models changing on a regular basis, models being deprecated, models changing, that kind of thing. And so when we're going through the process of trying to correct and improve and change the way that we approach L1 model evaluation, the only way we can really understand whether or not things are getting better is to understand whether or not just that top line number that I think this model is a 7.5 out of 10, whether that's changing, but whether the specific categories are changing. Did we go from this being a dropped fact completely or into this being a fabrication and have it hidden under that number 7.5 like maybe we did? I often will get feedback from users who again, they're all therapists, right? And therapists are like kind of intense people. I don't know if you guys know this about therapists, but everything feels really high stakes when you're dealing with human lives. And so when you've got a therapist who's using a product like this, they will often come in and say, this is terrible. The last three notes I've done have all been terrible. And then the detail they're actually pointing at is I don't want this sentence to start with this word. And it's okay, I understand you feel like you're an expert therapist. I feel like I'm pretty good therapist and a pretty good documenter. That's not a failure mode that I'm not worried about. And so I'm looking at something like our progress note quality rating. And we have this goal, this dream of getting it as close to 5.0 as possible. And normally it hangs out in the fours because perfectionists, I don't know, challenging. But often we'll have people who will rate a note a one out of five on the basis of I want this sentence to start with the word client. I'm not that worried about the failure mode, but that means that I can't like that number that that note rating is almost meaningless to me because the same note rating, that same one out of five could apply to a situation where an LLM just completely invented a risk level. And that's a problem. Am I categorizing these things in a way that lets me actually make those corrections appropriately, ethically, all those pieces? Commonly we'll fall into traps like over fitting to one reviewer. It is easy when you have someone who's [clears throat] very good at reviewing, very q"
+}</script>
+	
+<meta name="build" content="cc1a30c716ad">
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script>_later(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-CQ2KV6LK8G';document.head.appendChild(s)})</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-CQ2KV6LK8G');
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-17496979257');
+</script>
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	.theme-bg-primary {
+		background: #26986A;
+	}
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+	}
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.9); color: var(--brand); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html">
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	<div id="home" class="hero-block">
+		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+			<div class="carousel-inner">
+				
+				<div class="carousel-item tinted active" style="background:url('../photos/warsaw-2026-0.webp?v=e7bc118ba4') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-1.webp?v=0993223286') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-2.webp?v=e04c1b7e27') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-3.webp?v=63d0964d8f') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-4.webp?v=4371561b53') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-5.webp?v=d44df1b370') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-6.webp?v=c3f09a6f0a') no-repeat center; background-size: cover;"></div>
+				
+			</div>
+
+		</div>
+		<div class="container">
+			<div class="hero-text-block text-center" style="max-width: 100%;">
+				<h1 class="logo retro mb-4"><img src="/assets/LLMday Sticker.webp?v=6d2a29fc6a" alt="LLMday" style="height: 200px;"></h1>
+				
+				<h2 class="text-white mb-3">Large Language Models, Agents & AI Systems</h2>
+				<h3 class="text-white"><i class="far fa-calendar-alt me-2"></i>October 14, 2026 <i class="fas fa-map-marker-alt mx-2"></i>The Sunset Room, Austin, Texas, USA</h3>
+				<div class="hero-cta hero-cta-row">
+					
+					<ul class="social-list list-inline" style="margin:0;">
+						<li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+						<li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+						<li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+					</ul>
+					
+					<a class="btn btn-secondary btn-lg cta-right" href="https://www.youtube.com/playlist?list=PLFmUNKwrT9Uc" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
+					
+			    </div>
+				
+			</div><!--//hero-text-block-->
+		</div><!--//container-->
+
+	</div><!--//hero-block-->
+	
+
+	<div class="stats-block theme-bg-primary text-white py-4 text-center">
+		<div class="container">
+			<div class="row">
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Day</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						
+						
+						<div class="number">11</div>
+						<div class="unit">Speakers</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Track</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">60</div>
+						<div class="unit">Attendees</div>
+					</div><!--//item-->
+				</div><!--//col-->
+			</div>
+		</div><!--//container-->
+	</div><!--//stats-block-->
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+<section id="speakers-section" class="speakers-section section spk-glass">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  <div class="container">
+    <h1 class="section-heading talk-title is-mid text-center mb-4">Evaluation Without Ground Truth: Lessons from Expert Disagreement</h1>
+    <p class="talk-line aeo-hidden">Talk by Leila Anderson (Upheal) at LLMday Austin 2026 Q4, October 14, 2026, Austin.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Leila Anderson.webp?v=398a4f6f21" class="card-img-top rounded-0" alt="Leila Anderson"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/leilaanderson/" aria-label="Leila Anderson on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Leila Anderson</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Upheal</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=0" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:00</a> My name is Leila Anderson. I'm a senior clinical AI product manager at Upheal, which is a uh AI native electronic health record company for behavioral health professionals. And I'm here today to talk about the fact that I'm an expert in my field, and my colleague, who's a psych nurse practitioner, is also an expert in her field. And sometimes we think that the other one is wrong. I don't always think she knows what she's talking about, and she doesn't always think I know what I'm talking about. And the problem is when we are evaluating an LLM for use in our product, which is obviously fairly high stakes, right? We're doing AI notes for behavioral health professionals, it's actually pretty important for us to know which one of us is right. And the problem is usually the answer is yes, we're both right.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=48" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:48</a> Because I'm a marriage and family therapist, which means that a lot of my theory of a case, my theory of what makes human behavior pathological is largely based in systems. I believe that pathological behavior forms and is maintained by relational systems, by groups of people, the way that groups of people interact with each other. And I'm pretty attached to that. I've been doing this for a long time. And she is coming more from a medical model, right? She's a psych nurse practitioner. Her background is nursing. She's looking mostly at at the organic, right? She's looking at what makes behavior pathological in terms of what's happening to someone's serotonin levels. Are they on their meds? Have they been taking their meds? If they're not taking their meds, why aren't they taking their meds? Are they sleeping enough?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=90" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:30</a> And she's not wrong, and I'm not wrong, but the the notes that we would write based on one particular interaction with a client are going to look pretty different, right? In a lot of cases, we are tasked for our company with figuring out is this AI system doing a good job at writing a clinical note? And sometimes we agree. Sometimes there are very clear error failure modes where we're like this was fabricated. Obviously, we can't have something fabricated. But sometimes she's like, I think this was a bad judgment call. I think this was an overreach. And I think no, I think that's supported because I think there's enough in the case, enough in the transcript that this could realistically be inferred and a clinician's going to want it inferred because it's likely what's going through that clinician's mind. And I'm saying this is someone who has a more similar license type to that clinician. Maybe I'm more right.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=143" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:23</a> Maybe she's more right. Creates real challenges when we are going through I don't know if any of you guys use Prodigy, but we use Prodigy to do annotations on these data sets. And often the engineers come back to us and they're like, y'all's evaluations didn't line up. We don't know what to do with this. This isn't cool. We don't We can't deploy an LLM to judge evaluation next to your expert evals because your expert evals aren't the same. And that's concerning, right? And then there are times when she and I will both go through the same data set and we'll be annotating things. And both of us will mark. We're like, we actually think We usually go based on several different metrics, obviously. We'll look at something like faithfulness. Was this note faithful to the transcript that we just read?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=184" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:04</a> And sometimes our answer is not super faithful. We're going to give it an AA 82%. And then our LLM is judge metric, which is in some ways like AI is really good at recognizing patterns. The AI looks at it and is like, nope, did great, 98 %. And what does that mean, right? When we have an LLM that's this killed it when every single one of our LLMs We're running it against four different LLM models and every single one says this killed it, but me and this other person with more than a decade of clinical experience each with combined decades of clinical experience, we're both looking at this going, I don't really think this nailed it. What do we do with that? So by default, we're looking at our input, our model output, our gold answer. We're trying to understand like how far does this particular model differ from what an expert would say should be documented in this case, not just in my particular circle of this, which is mental health, but in a lot of different places, right? When we're talking about something like contract review, are we talking about just was every aspect of this technically correct? Are we talking about did this capture the spirit of what ought to be captured in a contract like this? And those are a few different things and we're measuring a few different things.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=263" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:23</a> A case that I like to talk about, this may seem a little bit sensationalist, but once I was walking with a client when I was just I was working in a treatment center for mental health clients who were more acute. They had more serious symptoms. And I had a client who was suicidal and she was chronically suicidal and every single day she would come to my office and say I just want to die. And she never had a plan to actually do it, but it just was constant. And I couldn't figure out how do I change the system. And I kept doing all the textbook white things. I would assess for it and I would safety plan and I would make sure we had staff members on call to support her and everything I could do. None of it was making any difference. And then finally one day I decided not really decided. I'm not sure that I actually thought through this well, but finally I was like, dude, you got to cut this out. We're not doing this anymore. We've got to figure out something different. And that was the day that something changed for her. And she later actually mailed me something.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=318" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:18</a> She mailed me a rock that she'd written cut that out on. And I was like the moment things changed for her. The point is any LLM in the entire world is going to read through that transcript and say that was a terrible call, right? That was the wrong thing to do because in general you shouldn't be cussing at suicidal clients. And most experts are also going to look at that and say that was probably a bad call. You probably shouldn't be doing that. The point is there are a certain number of experts who would look at the details of a case like that, largely experts with my background where systemic factors are overweighted relative to individual moments who might say if you have a system that's resisting change when every standard thing you do to create change is not working, sometimes you have to disrupt the system enough to bring in a change that persists. That's part of a theoretical model, the cybernetic model of change that marriage and family therapy heavily relies on.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=380" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:20</a> In general, that that choice, that decision would be rated as a bad decision, but it was actually a decision that made the difference. This is obviously a separate thing. We're talking in that case about LLM evaluation of a behavior and not LLM evaluation of documentation. But when we're talking about any of these more complex events, there's always room for risk and does the LLM understand not just the details of what's happening, but also the intent of what's happening in the same way that an expert might? And when a system is that complicated, how much is depending on the expert's individual interpretation or background of those events? And so things like clinical documentation, but also moderation calls, research synthesis, incident summaries, contract review, two experts can disagree on these things and still be doing a good job.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=426" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:06</a> With LLM evaluation, in a lot of cases we're looking for major failures are things like fabricated facts, dropping a key detail, wrong risk call. I spend a lot of time trying to figure out how do I get an LLM to appropriately assess risk? Cuz again, back to this client, she was telling me every single day, I just want to die, but it was never escalating. It was never getting worse, which means that my risk call based on this entire history was I don't think she needs to imminently be hospitalized, but an LLM looking at a single session might say this person needs to go to the hospital. Two different calls, two different decisions. That is an actual failure. Acceptable variation would be different structure, different emphasis, different wording. My response to that client, you need to cut that out, probably different from what my psych NP colleague would have done. More likely in her case, let's reevaluate medications. She probably would jump to hospitalization sooner than I would. We have different approaches and those are acceptable variations in how you ethically deal with a client who's stuck in a a cycle of chronic suicidality.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=491" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:11</a> So, ideally, you have multiple experts and a best case scenario we would all be able to just call on 10,000 experts or something and you could actually you could really evaluate all that data, you could get their opinions to coalesce around a pretty well-defined usable zone. But even then, there's going to be not just a single right answer. We're not mapping this against here is the perfect way to do this. We're mapping it against here's the range of acceptable answers and we need to figure out a way to actually do that in a thoughtful way based on our particular context. So, if we have a an incident report here, we're talking about a an incident that happens, you've got a deployment causing elevated errors for three enterprise customers. It's a big deal, everyone's concerned.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=537" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:57</a> You're looking at evaluation of the reports. You might have multiple different ways of that evaluation taking place and many of them are going to be fine. There are many different ways to describe that same incident. So, the words like root cause is still unknown, fundamentally similar to cause under investigation, right? No data loss reported, no data loss. Those are slightly different. There is some nuance there, especially on the word reported, but mostly it's just the same kind of variation as you're going to see between two different engineers who are both good at writing an incident report. Those are acceptable variations. I'm getting the same information, I'm getting the information I need versus over here in B, we've got a cache invalidation bug caused elevated errors after the deploy, which means I am now reporting a root cause versus saying no root cause has been discovered. The LLM is over inferring.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=596" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:56</a> Team rolled back a change and confirmed no customer data was lost, which again is different, right? Because our reference over here says no data loss reported and that's a different thing from confirming no data was lost. And if I end up logging that and keeping it, assuming that particular piece is ground truth, then I might risk then a week later those enterprise customers coming back and saying, hey, we just realized this data actually was lost and I've got something that says no data was lost. That's the kind of thing that loses trust in those relationships. So what I would argue is that expert agreement has to be measured before model agreement. So before we're even evaluating does this expert evaluation line up with what the model is saying, we have to consider how far apart are any two given experts in this field.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=647" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:47</a> Me and my psych and P colleague, how much do we disagree? If there were five of us, what's the total range of disagreement if you give us these documents? Let's understand that first so we know how wide is the range. Something like a contract review. Like if you get a bunch of lawyers together and you're like, is this contract airtight enough? You're probably going to have a narrower band of disagreement. Versus if you're talking about something like a behavioral health note, if you're working in healthcare, generally speaking, the more humans you have in the mix, the less deterministic something's going to be. If your model is trying to adhere to a narrower band than the band that exists within expert human raters, you're always going to run into accuracy problems that are disguised by a system that feels really cohesive and feels like it is reliable, consistent.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=705" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:45</a> Problem is that humans are not always reliable and consistent and again, that's not necessarily pathological within human raters. So we shouldn't be asking so much, did it match? We should be asking, what kind of difference is this? Is it a difference that is that's high risk? What are the risks of this kind of difference? What are the risks of flattening that difference? What do we lose in our expert evaluations and our model determinations when we decide that we're not going to allow a wide enough band of disagreement within model output. There's a big difference between a different format, a different emphasis, and dropping a key detail or inventing a detail.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=750" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:30</a> So another piece of this that I find really interesting and important is the value of expert corrections. So when you have experts reviewing something, you've got your LLM output, you've got experts reviewing it, the experts come back and say this should be different, this piece should be corrected. Are we actually logging those corrections in such a way that we can taxonomize them? Are we noting are these formatting differences or are these content differences? If they're content differences, what kind of content differences? And can we understand there's a cluster of my colleague always changes these things, but I always change these things, and what does that mean? Do we have ways that we can optimize our processes based on specifically what kinds of errors are being corrected? And then can we put that back into a feedback loop where we're not necessarily trying to remove the correction process get to the point where there are no more errors.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=805" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:25</a> We're constantly using this as input for our next round of optimizations because we understand that corrections can be part of the process when we're actually thoughtful about our corrections. Now in general, when I've done annotations in the past, a lot of the process is basically just like I rate something, right? I say this is a seven out of 10, not enough detail. And the system doesn't ask me how would you correct it? If you were rewriting this, how would you rewrite it? And if it did, and if that information were logged and categorized, it could actually form much more beneficial feedback and we wouldn't just end up with this spread of what do we do with the fact that Leila thought the completeness was a 7.2 on this note, but Shannon thought it was 9.5. What do we do with that? Ask us both to correct it.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=848" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:08</a> Ask us both to make it the gold standard and then log the difference, right? We're looking at the diff between what I do and what she does to figure out, is this significant and in what way? And in some cases, thinking again about my particular context, but also whatever context you're in, this also gives us important information for how we can customize these things for our users. Because a user with my professional background is probably going to be a lot more excited about the way that I do things versus a user with her professional background. We can tailor these things much more accurately when we actually log which expert is saying what and what does that look like. So, the unit of measurement should not be finding the answer.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=891" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:51</a> It should be finding a way to review decisions more systematically. So, we have real inputs, get our output, we have a reviewer reviewing by, we understand it, we classify our corrections, we update our eval registry, and we keep this process going in a more consistent, cohesive way so that we're not pretending like approaching a single gold standard is even the goal. So, this is probably pretty self-explanatory to a lot of you. I'm not sure what all what backgrounds you're coming from, but generally speaking, if we're summarizing something like an incident report for a follow-up team, the most serious miss you're going to have is something like leaving out the added window altogether. You don't even have this information. That's obviously a pretty serious miss. Most of the time, whatever your prompting looks like, that kind of thing is not going to happen.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=945" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:45</a> Every once in a while, it might. I've been tinkering with some of the like smaller open source models recently, and it's actually some of them are concerning. Fabrications, also very serious, will kill trust pretty quickly. Something like a weak summary just kind of makes it too vague to route. What am I even going to do with this? This summary is really weak. Or I think about I was in a meeting this morning like a process meeting with our team, and a lot of the output that we were getting from I think the most recent Claude model, not to like bash Claude, but was just really just wordy and convoluted, right? Which is ideal. It's not great. Or we're wasting time reading through 18 paragraphs of a podspeak. It's not wrong exactly, but it makes it really hard for us to actually take data and make it actionable.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=989" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:29</a> If something is differently right though, if I prefer bullet points, but instead it's a timeline or vice versa, and I know what an incident report should look like and you know what an incident report should look like, doesn't make sense to penalize one over the other or do we just accept this is within acceptable range and take it? Different failure modes need to be understood separately, categorized separately so that when we have all of this data, we can understand whether our system for correcting these error modes is actually working or whether we have correction decay. I often [clears throat] have to deal with the fallout from just models changing on a regular basis, models being deprecated, models changing, that kind of thing. And so when we're going through the process of trying to correct and improve and change the way that we approach L1 model evaluation, the only way we can really understand whether or not things are getting better is to understand whether or not just that top line number that I think this model is a 7.5 out of 10, whether that's changing, but whether the specific categories are changing.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=1063" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:43</a> Did we go from this being a dropped fact completely or into this being a fabrication and have it hidden under that number 7.5 like maybe we did? I often will get feedback from users who again, they're all therapists, right? And therapists are like kind of intense people. I don't know if you guys know this about therapists, but everything feels really high stakes when you're dealing with human lives. And so when you've got a therapist who's using a product like this, they will often come in and say, this is terrible. The last three notes I've done have all been terrible. And then the detail they're actually pointing at is I don't want this sentence to start with this word. And it's okay, I understand you feel like you're an expert therapist. I feel like I'm pretty good therapist and a pretty good documenter.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=1106" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:26</a> That's not a failure mode that I'm not worried about. And so I'm looking at something like our progress note quality rating. And we have this goal, this dream of getting it as close to 5.0 as possible. And normally it hangs out in the fours because perfectionists, I don't know, challenging. But often we'll have people who will rate a note a one out of five on the basis of I want this sentence to start with the word client. I'm not that worried about the failure mode, but that means that I can't like that number that that note rating is almost meaningless to me because the same note rating, that same one out of five could apply to a situation where an LLM just completely invented a risk level. And that's a problem. Am I categorizing these things in a way that lets me actually make those corrections appropriately, ethically, all those pieces?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=1152" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:12</a> Commonly we'll fall into traps like over fitting to one reviewer. It is easy when you have someone who's [clears throat] very good at reviewing, very quick at reviewing, just ends up being the person who that gets delegated to the most often for everything to fit to that person and then for everyone to accept their theory of the world in terms of this is good and this is bad. And the reality is having that creative disagreement on a team is only beneficial, especially if you do if you accept these people genuinely have good reasons for this. This is not someone who just likes giving things bad ratings just because they can actually point to this is risky for our user base because of this thing. Mixing severity with taste, people will have really strong opinions about things. Like people who love this needs to start with the word client. Cool, you probably have good reasons, but it's mostly a taste thing. We're not going to mix those things up in terms of like over correcting. I'm not going to go in and rewrite an entire prompt because one person has a preference about what word a sentence starts with.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=1208" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:08</a> Treating rewrites as labels, freezing the gold set, all of these things cause us problems when we try to get too rigid about the way that we're evaluating these ideas, these models. Having that flexibility as much as it feels tempting to want to just be able to say, this is the way things are, that typically doesn't work the more humans we have involved in the system. On a practical level, I always advise like define what's truly unacceptable to you before we think about like what's best, what's the gold standard. There are things especially in in clinical documentation and contract writing and review work that are always going to be unacceptable. Specific categories that are always going to be highest risk. And those things should be much more heavily weighted if we're talking about how do we evaluate the intensity of our response to a particular failure mode.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=1260" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:00</a> Those unacceptable things that are also high risk if you think about a rate of a matrix of how serious is this and how prevalent is it. Those are your axes. The things that are the most serious and the most prevalent need to be prioritized. Then the things that are the most serious but not prevalent. Then the things that are highly prevalent but not serious. And then the things that are neither prevalent nor serious. Measuring expert agreement on real cases. So don't let everything become just like vignettes and mock data. Like actually getting things that are as complicated as possible so you can understand, do I really know what's going on here? Am I catching real edge cases? Am I evaluating whether or not this LLM is able to respond appropriately to the complexity of real life or am I just looking at whether the LLM can respond appropriately to what my brain thinks is the complexity of real life, which honestly like I've got a pretty good imagination but not as good as some of the crazy things I've seen out there.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=1310" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:50</a> Create correction categories by severity. Keep acceptable variants as variants. So explicitly recognizing that some things are just allowed to be variation that's natural, that's not pathologized. And then turning recurring corrections into regression tests. So understanding that corrections that are made are not in themselves a failure. Corrections are information and the information can be fed back into our testing process, our evaluation process. We need to be able to reliably detect our most costly failures. And then accept that a certain amount of variation, as long as we're evaluating against a range, can actually be beneficial. So, that is pretty close to all the time we have. I guess the one other thing I would say, I think that the the challenge of this approach sometimes or the concern about this approach is that it could be confused for accepting a lack of rigor, the idea that you could have a variety of range because there will be in some cases a situation where maybe me and Shannon disagree because I missed the detail because there are human failure modes also in this.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=1380" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:00</a> And so I think when you are doing this, think it is important to make sure that you have strong processes for for cross-checking. If you're talking about something that's high stakes, like if you're questioning like why are why is my rating and Shannon's rating so far apart today, make us go back and redo it in two days. Make us reread the transcript, make us double-check it. This doesn't have to be a lack of rigor and I think under under best case scenario, it's not at all a lack of rigor. I think it's a can be actually more rigorous. But I think that is the risk, is that you might not you might not catch that there are times when human disagreement is because humans also can be inattentive. I describe working with LLM sometimes to users as think about an LLM like an ADHD seven-year-old. I have one of those at home, so it's an easy analogy.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=1425" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:45</a> The instructions that are going to be most privileged, most prioritized are going to be the ones that are at the very top, the ones that are the most clearly stated, the ones that are the most laid out. And if you put too many in a row, something's going to get ignored. The reality is that's true for a lot of our brains. LLMs actually have a lot in common with the way that we ourselves think. And if you tell me eight different things to do and you put the most boring ones on top, I'm not going to do them. I'll do a couple of them. And so I think with a lot of this stuff, our processes are only as good as the models we're using, our processes are only as good as the human brains we're employing. And so finding ways just like with an LLM, when you're dealing with human experts, we're not always great at it either. So finding ways to chunk that information effectively and finding ways to make sure that we're privileging again that top line like most important information. If there's a suicide evaluation next to a preference about what a word starts with, make sure that suicide evaluation gets bumped to the top. This is what's most important. This is what has to be done right.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Q9unPaj5nsQ?t=1478" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">24:38</a> And then everything else like different failure modes are not necessarily equal. Now I believe that is my time.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <p><p>Most LLM evaluation assumes a gold answer exists to score against. A large and growing share of production work, however, doesn't have one: contract review, clinical documentation, incident summaries, moderation calls, research synthesis — any task where correctness is a matter of expert judgment, and where two qualified experts given the same input produce different outputs that are both defensible. If you score that as if a single right answer existed, you collapse the errors that matter — a fabricated fact, a dropped material detail — into the same number as the ones that don't, like structure, emphasis, and phrasing.
+This talk is about building evaluation for those systems, where the ground truth isn't a fixed key but a distribution of expert opinion, and where disagreement is built into the problem rather than a symptom of bad labeling. It unpacks three moves that improve accuracy and trustworthiness: treating inter-rater reliability among your experts as the ceiling on any eval you can build, using expert corrections as a live quality signal instead of a static gold set, and separating "genuinely wrong" from "differently right" so the score tracks the failures you actually care about.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <p><p>Leila Anderson is a Senior Clinical AI Product Manager at Upheal, where she builds and evaluates the LLM systems behind clinical documentation for behavioral health. She's also a licensed marriage and family therapist (LMFT-S) with nearly a decade of clinical experience, which puts her on both sides of the eval problem this talk is about: the expert whose judgment the model is trying to match, and the person on the hook for deciding whether it did. Alongside her work at Upheal she runs a private psychotherapy practice and serves as an expert witness in clinical cases — two more roles where being the arbiter of a contested-but-defensible judgment is the whole job.</p></p>
+              </div>
+              
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Slides</h5>
+                <a class="btn btn-primary" href="slides/Leila_Anderson_Upheal_Evaluation_Without_Ground_Truth_Lessons_from_Expert_Disagreement.pdf?v=81fcc56411" download="Leila Anderson - LLMday Austin 2026 Q4.pdf">Download slides</a>
+              </div>
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/Q9unPaj5nsQ?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/Q9unPaj5nsQ/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/Q9unPaj5nsQ" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup and tickets</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://reliaburger.com/" target="_blank"><img src="../sponsors/reliaburger.webp?v=6b7d053a1c" style="--trim:7%" alt="Reliaburger"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show/" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://devitjobs.com/jobs/Machine-Learning/all/all" target="_blank"><img src="../sponsors/DevIT-usa.webp?v=0ab237b83a" style="--trim:25%" alt="DevIT"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://ksug.ai/?ref=sre" target="_blank"><img src="../sponsors/ksug.ai.webp?v=33e0d40f65" style="--trim:29%" alt="KSUG.AI"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US" checked><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU"><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="Under $1K"><span>Under $1K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$1K-5K"><span>$1K-5K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$5K-10K"><span>$5K-10K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$10K-25K"><span>$10K-25K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$25K+"><span>$25K+</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2dae7a; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #e73830; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: underline; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer py-5 theme-bg-primary">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        <div class="py-4 text-center">
+            <img src="/anim/b291564dd59f.webp?v=e63f5c9e00" alt="LLMday Llama" style="height:400px;" loading="lazy" decoding="async">
+        </div>
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=66c966f305"></script>
+<script defer src="/assets/js/community.js?v=225c4aa3b8" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

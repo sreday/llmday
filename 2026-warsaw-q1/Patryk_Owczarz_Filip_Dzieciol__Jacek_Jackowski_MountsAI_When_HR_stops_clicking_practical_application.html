@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Patryk Owczarz, Filip Dzieciol & Jacek Jackowski: When HR stops clicking: practical applications of GenAI | LLMday Warsaw 2026 Q1</title>
+	<link rel="canonical" href="https://llmday.com/2026-warsaw-q1/Patryk_Owczarz_Filip_Dzieciol__Jacek_Jackowski_MountsAI_When_HR_stops_clicking_practical_application">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Patryk Owczarz, Filip Dzieciol &amp; Jacek Jackowski: When HR stops clicking: practical applications of GenAI | LLMday Warsaw">
+	<meta property="og:description" content="Virtually every department of an enterprise nowadays can be empowered by AI, we have been asked by our customer to do that for human resources. In this talk we will describe a few pain points HR...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-warsaw-q1/Patryk_Owczarz_Filip_Dzieciol__Jacek_Jackowski_MountsAI_When_HR_stops_clicking_practical_application">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/ef824078e51de385.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/ef824078e51de385.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Patryk Owczarz, Filip Dzieciol &amp; Jacek Jackowski: When HR stops clicking: practical applications of GenAI | LLMday Warsaw">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Patryk Owczarz, Filip Dzieciol &amp; Jacek Jackowski: When HR stops clicking: practical applications of GenAI | LLMday Warsaw">
+	<meta name="twitter:description" content="Virtually every department of an enterprise nowadays can be empowered by AI, we have been asked by our customer to do that for human resources. In this talk we will describe a few pain points HR...">
+	<meta name="twitter:image" content="https://llmday.com/og/ef824078e51de385.jpg">
+	<meta name="twitter:image:alt" content="Patryk Owczarz, Filip Dzieciol &amp; Jacek Jackowski: When HR stops clicking: practical applications of GenAI | LLMday Warsaw">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Virtually every department of an enterprise nowadays can be empowered by AI, we have been asked by our customer to do that for human resources. In this talk we will describe a few pain points HR...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Twitter conversion tracking base code -->
+<script>
+	!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+	},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+	a=t.getElementsByTagName(n)[0],_later(function(){a.parentNode.insertBefore(u,a)}))}(window,document,'script');
+	twq('config','ofo1h');
+	</script>
+	<!-- End Twitter conversion tracking base code -->
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "When HR stops clicking: practical applications of GenAI",
+ "description": "Virtually every department of an enterprise nowadays can be empowered by AI, we have been asked by our customer to do that for human resources. In this talk we will describe a few pain points HR specialists face in their work, use cases for generative AI technologies emerging from those and some insights about hosting models on a company's private infrastructure. This is going to be a project's post-mortem during which we will explain what solutions we have built for automating and improving particular HR processes, what GenAI models powered those solutions and how we managed to fit it all on 4 GPUs.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-warsaw-q1/teasers/Patryk%20Owczarz%2C%20Filip%20Dzieciol%20%26%20Jacek%20Jackowski.png",
+  "https://i.ytimg.com/vi/kbU6lLQ01So/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/kbU6lLQ01So",
+ "url": "https://llmday.com/2026-warsaw-q1/Patryk_Owczarz_Filip_Dzieciol__Jacek_Jackowski_MountsAI_When_HR_stops_clicking_practical_application.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-03-19T09:00:00+01:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-warsaw-q1/#event",
+  "name": "LLMday Warsaw 2026 Q1",
+  "url": "https://llmday.com/2026-warsaw-q1/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "CIC Warsaw",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Warsaw",
+    "streetAddress": "CIC Warsaw, Chmielna 73, 00-801 Warszawa, Poland",
+    "addressCountry": "Poland"
+   }
+  },
+  "startDate": "2026-02-12T09:00:00+01:00",
+  "endDate": "2026-02-12T16:00:00+01:00"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Patryk Owczarz",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Mounts.AI"
+   },
+   "sameAs": "https://www.linkedin.com/in/pexo/"
+  },
+  {
+   "@type": "Person",
+   "name": "Filip Dzieciol",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Mounts.AI"
+   }
+  },
+  {
+   "@type": "Person",
+   "name": "Jacek Jackowski",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Mounts.AI"
+   }
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday Warsaw 2026 Q1"
+ ],
+ "transcript": "Okay. So, hello everyone. Good afternoon. Thanks that you are join in our path for this for this HR presentation and use cases that we implemented in last year. To be honest with you, it's a bit harder to be on this part of stage than in this full audience as you can see. So, let's go. So first of all I have as guilty pleasure to told you a bit more about who is standing behind these two implementations we won't talk about. So together with my friends we represent the mount AI the new brand that was launched in last year in January. We are an autoutic house and try to be a part of this AI wave in Warso that is happening right now. So especially as you can see on my left side my wonderful colleagues the Patrick and Philip will told you more about about both perspectives or our use cases. So the business part and more deeper in this technical one we choose especially especially this two use cases because it's more interesting because we use this LLM in some other point of view. It's not from technical point of view big deal but we wanted to show you and talk a bit more about the impact and the possibilities on on premise implementation of this HR because we we have a pleasure and could use our hosted services the server excuse me to to this use case. So thank you that you are joining here and gentlemen so stage is yours and please tell us a bit more and my product placement part is over. So for you let's start. >> All right. So hi all we'll start with some product placement which is already done. So we are good here. So p point point number two is two use cases. So we'd like to present what what was the problem? What was the customer expecting from us? because it was also kind of fun and how did we approach on the on the solution on the technical side and what was the final result of that and finally we'd like to tell something more about the challenges we we went through and the infrastructure we used of course this may be also more more technical stuff you may waiting for and finally lessons learned so this is the all the worst parts that we discovered through our past year all right so Let's start with first use case. First use case was very it was our starter with the customer. So it was very interesting to understand how do they operate and the fun thing was that they asked to to perform some kind of digitization of the documents. So there was like the employee data employee information thousands of pages per single per single employee maybe hundreds not not thousands but there was like a thousand plus for something. So let's start with what did business expect right? So it was about HR of course as we know they wanted to have all the documents digitalized. So they had to scan all of them manually and then place into our system for the categorization and for for splitting for understanding which document relies to to which category and in the end we had to have a single PDF right with dozens of of pages with different documents. So let's say it was a CV plus his history plus information about his his crimes and anything else. It was everything. I think it was in a single PDF right so we had to split it which was yeah one one of the worst parts actually Patrick will tell something more about this and in the end it had to be stored properly right so this like a let's say simple case for digitalization but in the end the AI or or genai or our our models helped pretty pretty a lot here so let's get into the solution >> yes hello everyone so when talking about the solution to the problem that we are trying to solve for the customer. So as Philip just explained, we were tasked with putting some paper documents into the cloud or not cloud but the storage of our customer and the general idea was that they have a lot of paperwork and they scanned it kind of semi-automatically. Let's say that was a manual process but the result was one enormous PDF file with some missing pages, some blank pages, some rotated scans. generally speaking real world nerdy data and we needed to prepare something custom for them because they were not satisfied with the solutions that are out in the market. They wanted something for themselves and maybe the more surprising or the better the more fun part to work on this project actually was the fact that we got to work on the custom infrastructure. So we got a dedicated hardware server. We set up some stuff for ourselves and we utilized this primarily instead of third party suppliers. The general idea was the that no personal data is leaving the company of course as this is kind of sensitive you know use case. Okay. So let's talk about the architecture itself. The simplicity is the king as it usually is with a software architecture in general. So whenever we can start with something simple and going to get the job done we we'd rather do that simply because less code you know less bugs less issue less stuff to maintain okay we have two main sections we have the external providers that we needed to use after all for a specific feature that I'm going to explain later and we used open AI API for this in particular and this is the the only external dependency that we have this is the only point of contact where the data from the customer is kind of leaving the the company itself and flying into the internet and internally we have the the most basic architecture I I guess you can imagine whenever a solution has any front end kind of front end. So we have the web UI and REST API which is the AB absolutely industry standard I guess for all of those and as we had the internal infrastructure as I mentioned on our own hardware we have AMA that is going to be hosting our large language models there's very little you know data flow per se because we just accept the PDF file which is enormous but we we accept it on the front end because the users are providing it themselves and then we just forward it to back end where we do the processing using the both and um API. All right. And how does the process look like after the automation or like during the automation step by step? So okay, maybe first we have the user and they just provide the file, we parse it back. That's exactly what I just explained. And then the step one is to validate the file itself as is the usual use case whenever we work with real world data. Some files may be missing pages. Some files may be invalid format. and some maybe actually you know targeted attacks or something with malware injected so we validate the file in whenever way we need to ensure that it's safe to proceed then we split it to single pages straightforward we read all the text I'll explain later how we do that but spoiler it's it's OCR obviously then we discard the empty pages because those are of no use for us and we start with some fun stuff finally so we extract the PII which is personally identifi identifiable able information. So basically all the names, social security numbers, phone numbers, email addresses, anything you name it that may lead to know that's the sensitive data the customers want to protect in general. So we extract it. Why do we extract it instead of just sensoring with it which is the the next part we extract it first? because then we need to inject it back because the the customer in the end expects the text of the document to be provided to them intact but in the interim whenever we process it needs to be censored. Um then we define the document ranges. What does that mean? So as I explained we have a gigantic PDF file with like hundred of documents inside and they they are different length generally speaking. Some are single page some are like 20 pages long and we don't know which is which. So this is a particular element of this solution that reads the text from all the files and tries to generally guess if this is part of another document or if this is a new new document. And this way we actually just define where the documents begin and end on the main file. Then we combine the documents that we found into their separate PDF files and we do the classification of those. So we had a list of all the documents that are kind of available plus the unknown type provided from our customer and after we have combined them we have the text available we put the PII back so the text is full and intact we categorize them yes and we append the metadata so most of this like what kind of employees mentioned in the document whenever the document was timestamped so what you know what dates are appearing in there all the text that we found and the similar issues the both in the metadata the user could find the extracted text intact and the second text that's been censored. So they they were able to verify first if the sensoring was sufficient for their liking generally speaking to to ensure that it's safe enough for them to run it in production. Yes. And the last stage is obviously just packing the results and returning it to the customers. So in which of those cases we could use the Gen AI which is the the main topic of the day today, right? It's LM day after all. So the LMS were used in all of those stages. In those stages, we managed to use the local models using the the amma. So whatever's open source and and cool that fit here. And for this particular use case, unfortunately, we needed to use the open AI. So that was the the source of the issue with the external dependencies. And those are the models that we used for those particular use cases. So for reading, we used the the quen for the OCR part. It's pretty common nowadays to use LLM as OCR. Then for extraction and sensoring of PII steps we used the GMA freeze. A brief mention those models may not be state-of-the-art at this moment. The use case that we tried to solve was a year ago I think. So they they may be a little outdated and especially O3 I guess. Yes. Definition of documents ranges happen to be the the toughest for the system to grasp. Hence we needed to use the O3 here. Some reasoning models to to reason about the documents themselves. And then for categorization, we used the the largest llama that we could fit because it turned out to be pretty difficult. We could not build a custom classifier unfortunately due to no data set. So we we went with this instead. And what were the results that we managed to achieve? Well, previously they needed to scan all those docu documents, split the PDFs themselves manually and then they needed to extract the or like type back the text, extract the date stamps, everything else manually. It could have taken a day to some poor office clerk who had to do it manually and instead we took a thousand page long documents split into multiple documents in around 45 minutes causing the the customer to need no more manual labor except for the you know physically scanning the the PDF files and then sending them through the system. Yes, we also promised the full anonymity of the data that's being processed by a third party which in this case is open AI simply because we have the API extraction sensoring steps and the accuracy of classification turned out to be satisfying as well. What was the second use case Philip? >> Yeah, ju just to note that the the 45 minutes was a big relief actually because we were just hoping that the models are fast enough. So fortunately it was our I think the we didn't get any any SLAs for that but we were aiming to have it below one hour. So it was like a a acceptable result for the business. So we are we are quite happy about this one. So it was taken it was productionalized. So the customers are happily using this one and going into the next one. So this was the first one and actually for the same customer but different department. So let's say the the specificity of the customer was completely different from from department from to department. So it was also quite a quite an interesting challenge that we were talking even with the same people but they were having completely different characters and and objectives. Right. So second part is that we wanted to support their initial initial screening for the for the for their job ads. So they were posting some some job ads and while receiving the the CVs they had to review all the CVs and decide with which one to move into the first step right so this is the process where we could try to automate it with with like supporting them not not really replacing but making things quicker right so the performance was our main goal so what what was the specification here because the process previously was completely manual right so this let's old old days or even even current days HR where they need to go through 300 CVs and take like 30 or 50 which are anyhow matching right because sometimes so we we just send CV because why not right so this like very very quick lowh hanging fruit and we had to get the result which consisted of the of the PDF which was a summary for given candidate and information if is a good if he's a potential good match for this offer. Right? So this this was like the very very quick win we could achieve and it was from the from the techn technological or the LM part it was not not very hard task because it's it's summarization overall right but from the technical side on the what what was going on on the on the requirements how did they change the requirements very often it was it was very challenging so I think this is firstly on the on the solution part it was it was a bit challenging and on the business side it was very challenge challenging I think so yeah Patrick will again discuss the solution the technical part >> yes all right so we have new use case we have new solution but we have the same architecture you may recognize this graph from elsewhere it's flawless at this point but we managed again it it's useful because it's very simple but we managed to to make it simpler actually by getting rid of the open AI why because in this use case we just didn't need any reasoning models or anything that was large enough too large actually to host on our infrastructure. So we just used everything out of the box. So hopefully that's simpler. But unfortunately we needed storage this time. So so again we have we have some additional moving parts as you know know in the previous example there was no persistence. So we we didn't actually need to store the data. We just process it and then we return it back. So it was stateless. But now we needed to store it as well. The bonus here is that it's internal infrastructure only. So obviously there's no need for any data to to leak elsewhere. So there's also no need for sensoring and taking care of the data privacy as everything is processed internally. All right. And the use cases that we had that there were plenty. So I won't really dive into all of those as I wasted way too much time on the previous example unfortunately. But long story short so we have the HR representative who has you know a pack of CVs lying around and multiple job offers. We need to provide them with some interface to to manage all the job offers, all the candidate CVs, extract the reports, analyze stuff and stuff like that like that. So the web UI was bigger part. We needed to take care of some UX and the UI issues. So it was simpler for the people to use it especially those who are not really technologically advanced and the API integrated with MongoDB. time this was the the database which was mostly for the elasticity and simplicity as the performance was not really a key in this particular case that output wasn't high all right and how did the process look like I'll explained on the one job offer and and set of candidates but it was the same obviously for for different sets so we started with the offer analysis whenever the HR representative would update upload the job offer we started the the analysis on the different paths so we needed to analyze what exactly the skills are that are being looked for in this particular case. Obviously, when we are recruiting for a, you know, developer position, we need some development skills when it's another HR representative, we need some or soft skills and and stuff like that. We did the same for the required education or certifications if they were in there and some additional analyszis for nice to have quantities and qualities of the candidates. That was the the first step before we even touched the candidates. So whenever the job offer was applied all this process was run in separate pipeline and then we started for the future reference and the process for the candidates was very similar. So we looked for the same qualities as in the job offers. So whenever we we took you know skills hard and soft skills from the job offer description we also needed to do the same from the candidates obviously because that's the very much the basis of how does the process of recruiting people look like. We did the same for the education, certifications, the additional qualities and there was one bonus touch that the customer was looking for and it's like the the career trajectory and how fast they were progressing from one position to another the examples of leadership and similar things. So that's something that we were looking for in the candidates as well and the basis of those was were obviously the candidate CV obviously and the second part was the recruiters notes which were provided from the recruitment company. They were also actually very crucial very often more often than not that they wanted to pay more attention to the notes than to the CVS themselves. And the next step was the cross reference analysis of those. So this is how it looked like all in all but generally speaking it was multiple stages of the pipelines but long story short we we took the skills required. We took the skills that the candidate has we cross referenced them. We did some analyszis in the in the room for the springs that they have and the gaps that they're missing and another risk factors like they switched position I know a year ago for example and they already stayed at their like senior level and based on those we composed the final report which was the result that the customer was looking for. Fun fact here there was also at the beginning the requirement for the audio. So we were already thinking about some whisperer or adding the local audio to text model etc. And when when we were done with this the requirement just disappeared. So >> as it usually goes with business all right and what we have we achieved with those proposed solutions. Well the general answer is we don't really know unfortunately we weren't allowed to measure it directly. So whenever it was implemented we didn't get the numbers from preview before and after. So for the most of the part if you were looking for like you know it's 75% reduction of time for recruiters or something to generate the reports generate the reports I don't have such numbers but generally speaking the feedback was it's helpful and it speeds stuff up so this is what we're basing it off I think that's pretty much it what I can say it was it's not so difficult use case there's just more venues to explore but it allowed us to explore more interesting part of the talk probably which is the infrastructure on which we got the local to run but because I I think every one of us integrated like open AI API and maybe run you know free billion model locally or something but not everyone got to play with large hosting locally and well we did that was the hardware that we got to use that was for Nvidia cell40s and two terabytes of RAM which today is like $10 billion probably the range of the mobile models that we used range from like 3 billion to 70 billion with mixed quantization dependingly on the use case. Whatever we needed, it suited us. And the results on this hardware we achieved was like 217 tokens per second generated for 8 billion models and around 50 tokens per second for the largest ones that we managed to run and tha"
+}</script>
+	
+<meta name="build" content="a3405ff517f1">
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script>_later(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-CQ2KV6LK8G';document.head.appendChild(s)})</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-CQ2KV6LK8G');
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-17496979257');
+</script>
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	.theme-bg-primary {
+		background: #26986A;
+	}
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+	}
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.9); color: var(--brand); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html">
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	<div id="home" class="hero-block">
+		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+			<div class="carousel-inner">
+				
+				<div class="carousel-item tinted active" style="background:url('../photos/warsaw-2026-0.webp?v=e7bc118ba4') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-1.webp?v=0993223286') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-2.webp?v=e04c1b7e27') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-3.webp?v=63d0964d8f') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-4.webp?v=4371561b53') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-5.webp?v=d44df1b370') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-6.webp?v=c3f09a6f0a') no-repeat center; background-size: cover;"></div>
+				
+			</div>
+
+		</div>
+		<div class="container">
+			<div class="hero-text-block text-center" style="max-width: 100%;">
+				<h1 class="logo retro mb-4"><img src="/assets/LLMday Sticker.webp?v=6d2a29fc6a" alt="LLMday" style="height: 200px;"></h1>
+				
+				<h2 class="text-white mb-3">Large Language Models, Agents & AI Systems</h2>
+				<h3 class="text-white"><i class="far fa-calendar-alt me-2"></i>February 12, 2026 <i class="fas fa-map-marker-alt mx-2"></i>CIC Warsaw, Poland</h3>
+				<div class="hero-cta hero-cta-row">
+					
+					<ul class="social-list list-inline" style="margin:0;">
+						<li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+						<li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+						<li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+					</ul>
+					
+					<a class="btn btn-secondary btn-lg cta-right" href="https://www.youtube.com/playlist?list=PLABWk6YlOnWmcsTPJ9wTDtLbx99Y6RT5L" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
+					
+			    </div>
+				
+			</div><!--//hero-text-block-->
+		</div><!--//container-->
+
+	</div><!--//hero-block-->
+	
+
+	<div class="stats-block theme-bg-primary text-white py-4 text-center">
+		<div class="container">
+			<div class="row">
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Day</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						
+						
+						<div class="number">29</div>
+						<div class="unit">Speakers</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">2</div>
+						<div class="unit">Tracks</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">150+</div>
+						<div class="unit">Attendees</div>
+					</div><!--//item-->
+				</div><!--//col-->
+			</div>
+		</div><!--//container-->
+	</div><!--//stats-block-->
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+<section id="speakers-section" class="speakers-section section spk-glass">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  <div class="container">
+    <h1 class="section-heading talk-title is-mid text-center mb-4">When HR stops clicking: practical applications of GenAI</h1>
+    <p class="talk-line aeo-hidden">Talk by Patryk Owczarz, Filip Dzieciol & Jacek Jackowski (Mounts.AI) at LLMday Warsaw 2026 Q1, February 12, 2026, Warsaw.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Patryk Owczarz, Filip Dzieciol & Jacek Jackowski.webp?v=ab8ca9fe5a" class="card-img-top rounded-0" alt="Patryk Owczarz, Filip Dzieciol & Jacek Jackowski"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/pexo/" aria-label="Patryk Owczarz, Filip Dzieciol & Jacek Jackowski on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Patryk Owczarz, Filip Dzieciol & Jacek Jackowski</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Mounts.AI</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=5" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:05</a> Okay. So, hello everyone. Good afternoon. Thanks that you are join in our path for this for this HR presentation and use cases that we implemented in last year. To be honest with you, it's a bit harder to be on this part of stage than in this full audience as you can see. So, let's go. So first of all I have as guilty pleasure to told you a bit more about who is standing behind these two implementations we won't talk about. So together with my friends we represent the mount AI the new brand that was launched in last year in January. We are an autoutic house and try to be a part of this AI wave in Warso that is happening right now. So especially as you can see on my left side my wonderful colleagues the Patrick and Philip will told you more about about both perspectives or our use cases. So the business part and more deeper in this technical one we choose especially especially this two use cases because it's more interesting because we use this LLM in some other point of view.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=87" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:27</a> It's not from technical point of view big deal but we wanted to show you and talk a bit more about the impact and the possibilities on on premise implementation of this HR because we we have a pleasure and could use our hosted services the server excuse me to to this use case. So thank you that you are joining here and gentlemen so stage is yours and please tell us a bit more and my product placement part is over. So for you let's start. &gt;&gt; All right. So hi all we'll start with some product placement which is already done. So we are good here. So p point point number two is two use cases. So we'd like to present what what was the problem? What was the customer expecting from us? because it was also kind of fun and how did we approach on the on the solution on the technical side and what was the final result of that and finally we'd like to tell something more about the challenges we we went through and the infrastructure we used of course this may be also more more technical stuff you may waiting for and finally lessons learned so this is the all the worst parts that we discovered through our past year all right so Let's start with first use case. First use case was very it was our starter with the customer. So it was very interesting to understand how do they operate and the fun thing was that they asked to to perform some kind of</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=181" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:01</a> digitization of the documents. So there was like the employee data employee information thousands of pages per single per single employee maybe hundreds not not thousands but there was like a thousand plus for something. So let's start with what did business expect right? So it was about HR of course as we know they wanted to have all the documents digitalized. So they had to scan all of them manually and then place into our system for the categorization and for for splitting for understanding which document relies to to which category and in the end we had to have a single PDF right with dozens of of pages with different documents. So let's say it was a CV plus his history plus information about his his crimes and anything else. It was everything. I think it was in a single PDF right so we had to split it which was yeah one one of the worst parts actually Patrick will tell something more about this and in the end it had to be stored properly right so this like a let's say simple case for digitalization but in the end the AI or or genai or our our models helped pretty pretty a lot here so let's get into the solution &gt;&gt; yes hello everyone so when talking about the solution to the problem that we are trying to solve for the customer. So as Philip just explained, we were tasked with putting some paper documents into</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=274" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:34</a> the cloud or not cloud but the storage of our customer and the general idea was that they have a lot of paperwork and they scanned it kind of semi-automatically. Let's say that was a manual process but the result was one enormous PDF file with some missing pages, some blank pages, some rotated scans. generally speaking real world nerdy data and we needed to prepare something custom for them because they were not satisfied with the solutions that are out in the market. They wanted something for themselves and maybe the more surprising or the better the more fun part to work on this project actually was the fact that we got to work on the custom infrastructure. So we got a dedicated hardware server. We set up some stuff for ourselves and we utilized this primarily instead of third party suppliers. The general idea was the that no personal data is leaving the company of course as this is kind of sensitive you know use case. Okay. So let's talk about the architecture itself. The simplicity is the king as it usually is with a software architecture in general. So whenever we can start with something simple and going to get the job done we we'd rather do that simply because less code you know less bugs less issue less stuff to maintain okay we have two main sections we have the external providers that we needed to use after all for a specific feature that I'm going to explain later and we used open AI API for this in particular and this is the the only external dependency that we have this is the only point of contact where the data from the customer is kind of leaving the the</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=367" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:07</a> company itself and flying into the internet and internally we have the the most basic architecture I I guess you can imagine whenever a solution has any front end kind of front end. So we have the web UI and REST API which is the AB absolutely industry standard I guess for all of those and as we had the internal infrastructure as I mentioned on our own hardware we have AMA that is going to be hosting our large language models there's very little you know data flow per se because we just accept the PDF file which is enormous but we we accept it on the front end because the users are providing it themselves and then we just forward it to back end where we do the processing using the both and um API.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=412" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:52</a> All right. And how does the process look like after the automation or like during the automation step by step? So okay, maybe first we have the user and they just provide the file, we parse it back. That's exactly what I just explained. And then the step one is to validate the file itself as is the usual use case whenever we work with real world data. Some files may be missing pages. Some files may be invalid format. and some maybe actually you know targeted attacks or something with malware injected so we validate the file in whenever way we need to ensure that it's safe to proceed then we split it to single pages straightforward we read all the text I'll explain later how we do that but spoiler it's it's OCR obviously then we discard the empty pages because those are of no use for us and we start with some fun stuff finally so we extract the PII which is personally identifi identifiable able information.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=467" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:47</a> So basically all the names, social security numbers, phone numbers, email addresses, anything you name it that may lead to know that's the sensitive data the customers want to protect in general. So we extract it. Why do we extract it instead of just sensoring with it which is the the next part we extract it first? because then we need to inject it back because the the customer in the end expects the text of the document to be provided to them intact but in the interim whenever we process it needs to be censored. Um then we define the document ranges. What does that mean? So as I explained we have a gigantic PDF file with like hundred of documents inside and they they are different length generally speaking. Some are single page some are like 20 pages long and we don't know which is which. So this is a particular element of this solution that reads the text from all the files and tries to generally guess if this is part of another document or if this is a new new document. And this way we actually just define where the documents begin and end on the main file. Then we combine the documents that we found into their separate PDF files and we do the classification of those. So we had a list of all the documents that are kind of available plus the unknown type provided from our customer and after we have combined them we have the text available we put the PII back so the text is full and intact we categorize them yes and we append the metadata so most of this like what kind of employees mentioned in the document whenever the document was timestamped so what you</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=561" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:21</a> know what dates are appearing in there all the text that we found and the similar issues the both in the metadata the user could find the extracted text intact and the second text that's been censored. So they they were able to verify first if the sensoring was sufficient for their liking generally speaking to to ensure that it's safe enough for them to run it in production. Yes. And the last stage is obviously just packing the results and returning it to the customers. So in which of those cases we could use the Gen AI which is the the main topic of the day today, right? It's LM day after all. So the LMS were used in all of those stages. In those stages, we managed to use the local models using the the amma. So whatever's open source and and cool that fit here. And for this particular use case, unfortunately, we needed to use the open AI. So that was the the source of the issue with the external dependencies. And those are the models that we used for those particular use cases. So for reading, we used the the quen for the OCR part. It's pretty common nowadays to use LLM as OCR. Then for extraction and sensoring of PII steps we used the GMA freeze. A brief mention those models may not be state-of-the-art at this moment. The use case that we tried to solve was a year ago I think. So they they may be a little outdated and especially O3 I guess. Yes. Definition of documents ranges happen to be the the toughest for the system to grasp. Hence we needed to use the O3 here. Some reasoning models to to reason about the documents themselves. And then for categorization, we used the the largest llama that we could fit because it turned out to be pretty difficult. We could not build a</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=654" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:54</a> custom classifier unfortunately due to no data set. So we we went with this instead. And what were the results that we managed to achieve? Well, previously they needed to scan all those docu documents, split the PDFs themselves manually and then they needed to extract the or like type back the text, extract the date stamps, everything else manually. It could have taken a day to some poor office clerk who had to do it manually and instead we took a thousand page long documents split into multiple documents in around 45 minutes causing the the customer to need no more manual labor except for the you know physically scanning the the PDF files and then sending them through the system. Yes, we also promised the full anonymity of the data that's being processed by a third party which in this case is open AI simply because we have the API extraction sensoring steps and the accuracy of classification turned out to be satisfying as well.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=710" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:50</a> What was the second use case Philip? &gt;&gt; Yeah, ju just to note that the the 45 minutes was a big relief actually because we were just hoping that the models are fast enough. So fortunately it was our I think the we didn't get any any SLAs for that but we were aiming to have it below one hour. So it was like a a acceptable result for the business. So we are we are quite happy about this one. So it was taken it was productionalized. So the customers are happily using this one and going into the next one. So this was the first one and actually for the same customer but different department. So let's say the the specificity of the customer was completely different from from department from to department. So it was also quite a quite an interesting challenge that we were talking even with the same people but they were having completely different characters and and objectives. Right. So second part is that we wanted to support their initial initial screening for the for the for their job ads. So they were posting some some job ads and while receiving the the CVs they had to review all the CVs and decide with which one to move into the first step right so this is the process where we could try to automate it with with like supporting them not not really replacing but making things quicker right so the performance was our main goal so what what was the specification here because the process previously was completely manual right so this let's old old days or even even current days</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=805" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:25</a> HR where they need to go through 300 CVs and take like 30 or 50 which are anyhow matching right because sometimes so we we just send CV because why not right so this like very very quick lowh hanging fruit and we had to get the result which consisted of the of the PDF which was a summary for given candidate and information if is a good if he's a potential good match for this offer. Right? So this this was like the very very quick win we could achieve and it was from the from the techn technological or the LM part it was not not very hard task because it's it's summarization overall right but from the technical side on the what what was going on on the on the requirements how did they change the requirements very often it was it was very challenging so I think this is firstly on the on the solution part it was it was a bit challenging and on the business side it was very challenge challenging I think so yeah Patrick will again discuss the solution the technical part &gt;&gt; yes all right so we have new use case we have new solution but we have the same architecture you may recognize this graph from elsewhere it's flawless at this point but we managed again it it's useful because it's very simple but we managed to to make it simpler actually by getting rid of the open AI why because in this use case we just didn't need any reasoning models or anything that was large enough too large actually to host on our infrastructure. So we</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=897" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:57</a> just used everything out of the box. So hopefully that's simpler. But unfortunately we needed storage this time. So so again we have we have some additional moving parts as you know know in the previous example there was no persistence. So we we didn't actually need to store the data. We just process it and then we return it back. So it was stateless. But now we needed to store it as well. The bonus here is that it's internal infrastructure only. So obviously there's no need for any data to to leak elsewhere. So there's also no need for sensoring and taking care of the data privacy as everything is processed internally. All right. And the use cases that we had that there were plenty. So I won't really dive into all of those as I wasted way too much time on the previous example unfortunately. But long story short so we have the HR representative who has you know a pack of CVs lying around and multiple job offers. We need to provide them with some interface to to manage all the job offers, all the candidate CVs, extract the reports, analyze stuff and stuff like that like that. So the web UI was bigger part. We needed to take care of some UX and the UI issues. So it was simpler for the people to use it especially those who are not really technologically advanced and the API integrated with MongoDB.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=970" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:10</a> time this was the the database which was mostly for the elasticity and simplicity as the performance was not really a key in this particular case that output wasn't high all right and how did the process look like I'll explained on the one job offer and and set of candidates but it was the same obviously for for different sets so we started with the offer analysis whenever the HR representative would update upload the job offer we started the the analysis on the different paths so we needed to analyze what exactly the skills are that are being looked for in this particular case. Obviously, when we are recruiting for a, you know, developer position, we need some development skills when it's another HR representative, we need some or soft skills and and stuff like that. We did the same for the required education or certifications if they were in there and some additional analyszis for nice to have quantities and qualities of the candidates. That was the the first step before we even touched the candidates.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=1025" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:05</a> So whenever the job offer was applied all this process was run in separate pipeline and then we started for the future reference and the process for the candidates was very similar. So we looked for the same qualities as in the job offers. So whenever we we took you know skills hard and soft skills from the job offer description we also needed to do the same from the candidates obviously because that's the very much the basis of how does the process of recruiting people look like. We did the same for the education, certifications, the additional qualities and there was one bonus touch that the customer was looking for and it's like the the career trajectory and how fast they were progressing from one position to another the examples of leadership and similar things. So that's something that we were looking for in the candidates as well and the basis of those was were obviously the candidate CV obviously and the second part was the recruiters notes which were provided from the recruitment company. They were also actually very crucial very often more often than not that they wanted to pay more attention to the notes than to the CVS themselves.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=1088" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:08</a> And the next step was the cross reference analysis of those. So this is how it looked like all in all but generally speaking it was multiple stages of the pipelines but long story short we we took the skills required. We took the skills that the candidate has we cross referenced them. We did some analyszis in the in the room for the springs that they have and the gaps that they're missing and another risk factors like they switched position I know a year ago for example and they already stayed at their like senior level and based on those we composed the final report which was the result that the customer was looking for. Fun fact here there was also at the beginning the requirement for the audio. So we were already thinking about some whisperer or adding the local audio to text model etc. And when when we were done with this the requirement just disappeared.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=1136" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:56</a> So &gt;&gt; as it usually goes with business all right and what we have we achieved with those proposed solutions. Well the general answer is we don't really know unfortunately we weren't allowed to measure it directly. So whenever it was implemented we didn't get the numbers from preview before and after. So for the most of the part if you were looking for like you know it's 75% reduction of time for recruiters or something to generate the reports generate the reports I don't have such numbers but generally speaking the feedback was it's helpful and it speeds stuff up so this is what we're basing it off I think that's pretty much it what I can say it was it's not so difficult use case there's just more venues to explore but it allowed us to explore more interesting part of the talk probably which is the infrastructure on which we got the local to run but because I I think every one of us integrated like open AI API and maybe run you know free billion model locally or something but not everyone got to play with large hosting locally and well we did that was the hardware that we got to use that was for Nvidia cell40s and two terabytes of RAM which today is like $10 billion probably the range of the mobile models that we used range from like 3 billion to 70 billion with mixed quantization dependingly on the use case. Whatever we needed, it suited us.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=1223" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:23</a> And the results on this hardware we achieved was like 217 tokens per second generated for 8 billion models and around 50 tokens per second for the largest ones that we managed to run and that was sufficient for the most of the benefits that we got and about the benefits maybe Philip will share some light on that. &gt;&gt; So quick notes regarding the benefits. So first of all the infrastructure gives us the predictable performance and budgeting right. So this is very important for the businesses to be able to estimate the the usage for the AI and of course if they buy the proper machine or they lease the machine uh they can they can calculate the cost right if they are using tokens this is completely unpredictable they can pay $1,000 per year they can pay they can pay 10 $10 million. So it's you you never know and of course the privacy was very important because it's one of the core requirements for any of such processes that it has to be local right so it was very very important from the customer perspective and also that's why they gave us the the access to the machine so finally of course high up front cost this is definitely con for the for the infrastructure but again in a year or two it it pays off managing infrastructure is also very very hard not Not many people are well taught on the on the maintaining infrastructure because this is a very specialized domain usually. So we also had to learn the hard way some things right. Scaling of course is also something that not not many projects are going into the the</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=1315" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:55</a> scaling part. right here of course we we had to prepare for that and with with the scaling with the issues of scaling we also had to face the downgraded performance with time right because we cannot just scale the the machine so closing notes I have 20 seconds so just just one one very important thing not every customer is major enough for the AI solutions we are always trying to figure out if the AI solution is fine or is is well enough for the for our customer But it it triggers many discussions. It's very hard. So we also at the beginning always need to make sure that we understand the case and we can work with the customer around this. And if they are not very happy about this then maybe the project doesn't make sense yet.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=1361" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:41</a> Maybe in a year or two right here we did it. Right? So thank you. Questions time. Hi. Oh, sorry. Thank you for the presentation. And my question is like I'm very biased because I'm a software engineer and you mentioned that local models in demand. How many customers are ready to pay for this infrastructure? For me, it's same discussion as cloud versus own hardware. So like do you have answer for that?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=1404" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:24</a> &gt;&gt; I may not have a good answer but I have some answer. So what I can see or what we can see is that the organizations moved from onrem on-prem to cloud like 15 years ago 10 years ago maybe five and now due to privacy due to like awareness and the and the global nature of the IT of these days the organizations are moving back to on-prem because they want to have a privacy they want to control everything that's going on right so I think more and more customers are getting these on-prem solutions. I'm not sure how many, but I think most organizations have some kind of I I say about medium to large organizations that they they have some kind of machine where the GPUs can be installed or they may have budget for that one. So I think it's it's increasing right now and I'm not sure how how what is the percentage of of of the customers but I would say that at least 50% of the customers may may want to have the the on-prem version right due to due to even even privacy if I can I get the tip here because it was my part our customer get additional funding from European Union to buy this infrastructure so it was easy step in this in this Any questions?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/kbU6lLQ01So?t=1490" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">24:50</a> &gt;&gt; Okay, guess we're good. Thank you. If you have any further questions, feel feel free to ping us or or chat with us. We we'll be somewhere around here. Thank you.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <p><p>Virtually every department of an enterprise nowadays can be empowered by AI, we have been asked by our customer to do that for human resources. In this talk we will describe a few pain points HR specialists face in their work, use cases for generative AI technologies emerging from those and some insights about hosting models on a company's private infrastructure. This is going to be a project's post-mortem during which we will explain what solutions we have built for automating and improving particular HR processes, what GenAI models powered those solutions and how we managed to fit it all on 4 GPUs. </p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <p><p><strong><a href="https://www.linkedin.com/in/pexo/">Patryk Owczarz</a></strong>
+AI Solutions Architect at Mounts.AI and an accomplished senior software engineer doing whatever he can to force computers to do his bidding. His experience covers software architecture, game development, data science, machine learning, education, business consulting, and R&amp;D. He is fueled by his natural, deep curiosity and a need for tackling complex technological challenges.</p>
+<p><strong><a href="https://www.linkedin.com/in/filip-dzieciol/">Filip Dzięcioł</a></strong>
+Data &amp; AI Architect and Leader, lifelong learner, passionate about supporting and enabling, as well as driving impactful initiatives. His main IT wheelhouse is the socio-technical side of the architectures, and DevOps ways of working. Currently Co-Owner of Mounts.AI, Data Engineering Tech Lead at Billennium, active member of DAMA Poland and an Academic Instructor in MLOps and GenAI at the Polish-Japanese Academy of Information Technology.</p>
+<p><strong><a href="https://www.linkedin.com/in/jacek-m-jackowski/">Jacek Jackowski</a></strong>
+AI Developer with a business background. He possesses a unique combination of technical, academic, and business experience. In recent years, he has been developing his skills in technical roles, mainly implementing applications based on language models, RAG architecture, and Multi-agent systems. For the past four years, he has been combining technology with a business-oriented approach, leveraging knowledge acquired in the financial and real estate industries, which allows him to easily understand both the issues at hand and the needs of end users.</p></p>
+              </div>
+              
+
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/kbU6lLQ01So?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/kbU6lLQ01So/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/kbU6lLQ01So" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup and tickets</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://monday.com/" target="_blank"><img src="../sponsors/monday.webp?v=4fea2d5a09" style="--trim:25%" alt="Monday.com"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://quesma.com/" target="_blank"><img src="../sponsors/quesma.webp?v=f48384cceb" style="--trim:34%" alt="Quesma"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://posthog.com/ai" target="_blank"><img src="../sponsors/posthog.webp?v=39a9491f28" style="--trim:20%" alt="PostHog"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://filmforum.pl/en/filmforum-x-llmday-creativity-education-in-the-age-of-ai/" target="_blank"><img src="../sponsors/filmforum.webp?v=70283153d7" style="--trim:18%" alt="Filmforum"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://posthog.com/ai" target="_blank"><img src="../sponsors/uhub.png?v=9fa62d92aa" style="--trim:37%" alt="Uhub"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US"><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU" checked><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="Under $1K"><span>Under $1K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$1K-5K"><span>$1K-5K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$5K-10K"><span>$5K-10K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$10K-25K"><span>$10K-25K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$25K+"><span>$25K+</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2dae7a; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #e73830; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: underline; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer py-5 theme-bg-primary">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        <div class="py-4 text-center">
+            <img src="/anim/b291564dd59f.webp?v=e63f5c9e00" alt="LLMday Llama" style="height:400px;" loading="lazy" decoding="async">
+        </div>
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=66c966f305"></script>
+<script defer src="/assets/js/community.js?v=225c4aa3b8" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

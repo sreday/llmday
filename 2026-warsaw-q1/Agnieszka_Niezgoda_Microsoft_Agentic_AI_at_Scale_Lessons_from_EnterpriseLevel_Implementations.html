@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Agnieszka Niezgoda: Agentic AI at Scale: Lessons from Enterprise-Level Implementations | LLMday Warsaw 2026 Q1</title>
+	<link rel="canonical" href="https://llmday.com/2026-warsaw-q1/Agnieszka_Niezgoda_Microsoft_Agentic_AI_at_Scale_Lessons_from_EnterpriseLevel_Implementations">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Agnieszka Niezgoda: Agentic AI at Scale: Lessons from Enterprise-Level Implementations | LLMday Warsaw">
+	<meta property="og:description" content="While AI agents have moved past the initial hype cycle, achieving efficient, production-ready implementation can remain a significant hurdle for organizations. Recent industry data, including studies...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-warsaw-q1/Agnieszka_Niezgoda_Microsoft_Agentic_AI_at_Scale_Lessons_from_EnterpriseLevel_Implementations">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/00b089bdd91cf031.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/00b089bdd91cf031.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Agnieszka Niezgoda: Agentic AI at Scale: Lessons from Enterprise-Level Implementations | LLMday Warsaw">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Agnieszka Niezgoda: Agentic AI at Scale: Lessons from Enterprise-Level Implementations | LLMday Warsaw">
+	<meta name="twitter:description" content="While AI agents have moved past the initial hype cycle, achieving efficient, production-ready implementation can remain a significant hurdle for organizations. Recent industry data, including studies...">
+	<meta name="twitter:image" content="https://llmday.com/og/00b089bdd91cf031.jpg">
+	<meta name="twitter:image:alt" content="Agnieszka Niezgoda: Agentic AI at Scale: Lessons from Enterprise-Level Implementations | LLMday Warsaw">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="While AI agents have moved past the initial hype cycle, achieving efficient, production-ready implementation can remain a significant hurdle for organizations. Recent industry data, including studies...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Twitter conversion tracking base code -->
+<script>
+	!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+	},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+	a=t.getElementsByTagName(n)[0],_later(function(){a.parentNode.insertBefore(u,a)}))}(window,document,'script');
+	twq('config','ofo1h');
+	</script>
+	<!-- End Twitter conversion tracking base code -->
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Agentic AI at Scale: Lessons from Enterprise-Level Implementations",
+ "description": "While AI agents have moved past the initial hype cycle, achieving efficient, production-ready implementation can remain a significant hurdle for organizations. Recent industry data, including studies from MIT Sloan, confirms that, indicating that a substantial majority of enterprise AI initiatives fail to deliver positive ROI. In this session, we dive into the practical realities of deploying agentic systems within the context of largest enterprises. We will move beyond the theory to discuss real-world challenges and their proven remedies, among others architectural governance (defining the boundaries and responsibilities of autonomous agents) and security & compliance (implementing safeguards and data privacy in agentic workflows). From a technology perspective, the session will focus on Microsoft Foundry, the Microsoft Agent Framework, LangChain, and Azure platform services. This talk is tailored for solution architects, developers, product managers, and project managers seeking to deepen their understanding of the critical success factors in enterprise AI initiatives.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-warsaw-q1/teasers/Agnieszka%20Niezgoda.png",
+  "https://i.ytimg.com/vi/g4mT12Sqz8U/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/g4mT12Sqz8U",
+ "url": "https://llmday.com/2026-warsaw-q1/Agnieszka_Niezgoda_Microsoft_Agentic_AI_at_Scale_Lessons_from_EnterpriseLevel_Implementations.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-03-19T09:00:00+01:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-warsaw-q1/#event",
+  "name": "LLMday Warsaw 2026 Q1",
+  "url": "https://llmday.com/2026-warsaw-q1/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "CIC Warsaw",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Warsaw",
+    "streetAddress": "CIC Warsaw, Chmielna 73, 00-801 Warszawa, Poland",
+    "addressCountry": "Poland"
+   }
+  },
+  "startDate": "2026-02-12T09:00:00+01:00",
+  "endDate": "2026-02-12T16:00:00+01:00"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Agnieszka Niezgoda",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Microsoft"
+   },
+   "sameAs": "https://www.linkedin.com/in/agnieszka-niezgoda/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday Warsaw 2026 Q1"
+ ],
+ "transcript": "Hi everyone, great to have you here and thanks for for being here. My name is Agneshot and I will be talking about agents doing agents on Azure basically. But before I start, I wanted to ask you just to get a sense of who you are. Who of you has already coded an agent? Okay. And who of you has already coded an agent using the Azure stack? Okay, thank you. My role at Microsoft is a technical one, but I work with customers. I I work with the biggest Polish enterprises and I help them to implement agents, but also other tools, other solutions based on Azure and especially with focus on AI and to some extent data. I've been doing a lot of such projects and I've observed some some typical challenges for example that the companies are encountering. That's why I wanted to focus on that during this presentation. I I think a common way of doing agents or doing LLM projects in general looks like this. So at the beginning we have some business aspects of course. So we need to have a good use case for agents. Then we think about the the whole agentic workflow or the process that the agents will be working according to and then we are specifying how how it should work, what the termination strategy should be, how should we define the agents and at the end we also decide for example what approach we should take. So should we go no code, low code or the pro code way? Right? And let me just touch upon some of them. If you have any questions, I will be happy to address them at at the end or I think after this session, we also have a poll. We we have a lunch break. So I will be happy to to discuss it with you. Of course, just one or two very general slides about agents just to understand what we are talking about here. An agent is an LLM. An LLM that can answer question but but it's an LLM that normally also has access to tools. So it can do something for you. It can find some information for you in some data repository. It can connect to the internet to to search for something. It can connect to your forecasting model. It can create a record in the ERP system. So you have some input. It's normally your prompt, although although not that's not always the case. The agent uses some tools to produce some output that you expected to produce. So, let me show you a short demo. This is an app that I've created to show how agents can automate processes. And I imagine that I'm working in bookkeeping in accounting and I receive a lot of invoices every day and I have to make sense of them. So I have to check them with my ERP system if they are correct or not and then I have to input them, record them into our ERP system. So this is as you see a super simple user interface and I also created a mockup ERP and you you see it now. So you have various invoices here. I've created it just to show what the agent can do with it. So you have different invoices here with different lines and you can edit them here because that's what I expect my agent to do in a second. Yeah. And here you have also like purchase numbers. I will be expecting the agent to add a new invoice that just came in here. So the only thing that I will be doing here I meaning Agneska is adding this invoice and clicking start transformation or something similar. Yeah process invoice and afterwards the agent takes over. It has access to to the browser and it should check everything on its own. So I'm not doing the rest. I'm not I didn't click here. I just observed what my agent was doing. It opened the the browser and it will check whether the the contract associated with the invoice that I added to it. It reflects what is in this invoice. Basically, if the invoice makes sense in the context of the contract. So it took some data already from the ERP system and now it is throwing it is adding the invoice to to my ERP. It extracted information from the invoice to add it here to the user interface of my ERP. It's quite chatty. the remark that it's it's adding it's quite long. So, let me just speed it up a bit. So, you you get the extracted data from the invoice, the information extracted from your ARP analysis whether the rules that I defined for all my invoices were met. And you also see that a new record was created in my ERP system actually in order to prove that the agent make a screenshot which is here. So you see that one complete business process can be automated using this using computer using agents. But if we if we are thinking about the the process of creating of implementing such agents then there are a few points that we should focus on that we should keep in our heads and I I frequently come across the situation that customers would like to create agents that follow the rules very very to the word meaning they do exactly the same thing every time and in such situations the the question frequently can be posed should we be using the agentic approach at all. Another thing that I frequently come across is the question yeah but what if my agent commits an error? Agents LLMs commit errors. We can limit we can reduce the probability the risk that that they will. However, normally some risk will always exist because it exists if we are working with humans, right? Let me show you another example how you can reduce this risk. This is a simple translation app. It simply translates text. You give it some text. You define the languages you want to translate from and to, and you should get a final translation here. Let me speed it up again a bit. But what it does? Yeah, we got our translation but we also got a whole process behind that. So first this translation initial was created then another agent took over. It reflected upon the translation. It corrected the mistakes from the first translation and then the final translation was created in in this way. Right? In this way, we can improve the quality of our applications. And of course, in this case, I showed the whole process. So, the three versions of the translation just to show you how it works behind the curtain. But normally, when using the app, users wouldn't see that. They would just wait a few seconds longer for the whole process to run and they will get the best possible answer. Let me show you one more thing how you could test your apps and I was here for the previous session and it was very interesting. It's related also to what I will be showing now. This is just a simple app I created and it doesn't play a role in this demo. It's it's only here to show you what I will be testing. So, it's an app, a chatbot that has access to Polish public authorities documents and it should find tax interpretations which are most similar to what I'm searching for, right? It's using the AA website if you know it. So, let's imagine we want to test that in the app that I've created. I will need some information to to input. I mean, which API are we hitting? Are we targeting here? So I'm showing you here that I've copied that. Then I've created a few tests test cases. The query, so the question that should be posed to my agents. Then the context, so the document base, the text base based on which the interpretation the the answer should be returned and then the ground truth. So the the perfect answer. In this case, I simply copied this. So it's the same but normally it wouldn't be right just to speed fix app and then in this app I'm I get results for groundedness is the response grounded in the documents that we wanted it to be grounded in relevance is the response relevant but you can also create your own metrics your own results here for example GDPR rodo what is the risk that the response response contains the data which is GDPR relevant. So and in this way by conducting this test automatically 100 times 10,000 times you can find out in what percentage of the tests the answer will contain data that you don't want it to contain or the quality of the response will be lower than you would like it to be. Um, and remember that you don't always have to create agents from scratch. Sometimes when using Azure, you can use agents that are already inherent that are are already incorporated into some Azure services for example into Azure AI search. So there is a quite new functionality there which is called agentic retrieval and which creates agents behind the scenes for you and they analyze the query. They find these passages this text which are most relevant for the query and they return it. They merge it together and return it. We tested it of course before we launched the new functionality and the improvement that this functionality offers is really high especially for those questions for example users questions in cases of chat bots and voice bots which are a bit more complex. For example, a user asks how much does product A costs and what are your opening times? So the classic rack would have issues answering this question because these are like two questions actually. But this functionality makes it easier to these questions to to address without creating a more complex process behind your app. Okay, let's move on. the the first thing when thinking about creating an agentic process is well to to think about the process how so how should it develop what would be the steps and I feel that it's good to do this thinking about the current process the human process only then we can think about optimizing it maybe some steps aren't relevant in the automated process for example maybe there's some inefficiency in the process but if still know what it what the process looks like now. It's a good starting point and frequently when talking about agent AI there people make a distinction between workflows and real agents. Although in my opinion we should be more careful here because there are a lot of steps between workflows. So a more deterministic process and completely autonomous agents. For example, this is a process, a diagram created in a langraph where you see a simple process for cost center. So let's imagine that we have a call center sorry not cost center and plenty of emails come in and we want to first categorize them. So is it a businessoriented question or is it a technical question? We want to analyze the sentiment of the email because if the customer for example is very upset then maybe we want to forward the email to a human instead of an agent. And based on based on this two categorizations you can then decide which agent these are all agents should take the question. Each of these agents have their own knowledge. So they have access to their own documents which are different for example for commercial questions and technical questions and they have access to different tools for example this one can connect to the internet to our website to check what we've published there right they can also use different models for example this handle general agent is probably a quite easy one I mean the tasks that it performs shouldn't be super complex so we don't need a more complex and therefore more expensive model here. So when thinking about agenting processes, it's good to imagine this path. No matter how much autonomy we want to give to each of the agents. Sometimes you want to do it differently. So you want to have an agent which plays the role of a manager and which then assigns the tasks to individuals. So you don't have a stable path anymore. Instead, you want the manager to to decide. And frankly, this is probably most more interesting than the previous one, the previous way of doing agents. But most companies want to go this way. They want to have more control. And it also makes sense for the for most of the use cases to go this track. But just to show you how this could work, this is a short app that has been created to show how a manager can coordinate a teams to find you, for example, something to buy. So I asked it to to find me a a nice piece of clothing on Amazon com and it starts coordinating the orchestrator with web server and with another agent which is also here beneath that and the one clicks on Amazon com on and different subpages and orchestrator says yeah that's that's the correct way of doing that or no go back and at the end they come to the conclusion. Yeah, we've performed the tasks and here you have your your code, right? So, we don't have a clear path. We don't define it at the beginning. So, they can behave differently if they encounter some problem. For example, if Amazon coms to the user to login or something similar, if Amazon com changes the layout, etc. On the other hand, it consumes more tokens and normally also more time because they have to think about the whole process. Okay, let's go on. So when it comes to Microsoft stack, there are several good ways of doing agents. We have copilots. Copilots are tools that you simply use. You don't have to code anything. Normally you can custom it a bit, but not too much. Then you have Copilo Studio which is our local solution and then we have Azure AI that that's what I've been specializing in and this presentation also focuses on but remember that the previous ones also exist. So for example, if it comes to a researcher, you want to produce 20 page long research paper on something, you can use something that already exists. It's called Microsoft 365 copilot researcher. You give it a topic, it researches for five minutes and it returns an answer. Or you could go the low code copilot studio way, right? or the way I did it here, I created an app to research the stock market for me. So I created around five different agents. One of them analyzes the the momentum, the current situation of the stock of some company. The other analyzes the the value, meaning price to equity, etc. and they all connect then and produce a report for me to decide whether I want to invest in some company or or not really. So depending on what you are looking for, what results you want to receive, you can select one of the two true UIs, no code, low code or pro code. or here one of the most typical ideas companies have if they want to implement agents is to use them for the chat with your data purpose. So every company would like to have a place where they want to ask questions like why did our sales decrease last month and and get a reasonable answer and it's possible to do it so many ways for example here this is Microsoft fabric there is a functionality called data agent there you can use it directly within fabric but I also created a user interface because the functionality is accessible via an API. So I created this this app and I can ask it questions and receive answer which is based on our data. Um so to sum up this part a bit it frequently makes sense to think about big organizations as two-tier organizations. On the one hand, it makes sense to give people some good productivity tool for them to be able to translate things quickly to create marketing campaigns, some training materials etc. And frequently this role is played by Microsoft 365 copilot. But on the other hand, frequently we we see this central IT efforts to implement solutions which are relevant from the point of view of the whole organization or at least a few teams, right? And then we are going the proc code way because low code has all the advantages and disadvantages related to it. Meaning Copilot Studio is great for very standard use cases, but if you want to implement something very customizable, well, that that's simply not the solution for that, right? Go the Azure way. Yeah, precisely. Microsoft Foundry, the previous name Azure Foundry, is a great solution when it comes to especially securing the governability of your solution, the testability, observability of your solution. It has been developing a lot in the last two years and it has been given more and more functionalities linked to testing, tracing and similar. Let me show you what it looks like. So that's the foundry and here you have the model catalog. Currently we have over 11,000 different models which are available here. So you can of course use the classic models GPT GPT 5 GPT 52 but you also have access to clot for example to the newest clot models. You have also access to BIC and open source models that that's that's not an issue. So on the one hand you have all the admin here or all the models and you can see how much capacity you still can use. On the other hand you can also test it here. Let's speed it up a bit again. You can of course test also the the production of videos and of images. Oh, >> you can fine-tune your models here. This was also mentioned in in several other sessions. So when it comes to finetuning, there are two challenges mostly. lack of good data or how to create a good quality data and compute power. It normally takes a lot compute power and here you can do it in this managed way. So the infrastructure is created for you and you just pay for the number of tokens that you trained on. Yeah, tracing monitoring just very shortly. And of course you have the content filters here. That's important. So you can decide what is blocked, what the prompts that are sent to your model cannot contain and how to react to that and what the answers also shouldn't contain. When it comes to this safety aspects, Fundry does offer a lot. So you have a lot of quality evaluators but also evaluators for example related to agents. Testing agents has always been complex because well even if you define the process well it can go so many different ways and it's difficult to to find out whether the the path that the the test went for example was correct or not. But in the meantime we already have some good ideas how to do that. And one is for example tool call accuracy. So where are the correct correct tools used in this specific flow in this specific task right? A cool thing about Microsoft Fundry one that I personally love is that you can host your your langraph models your langraph apps there. So I'm a huge fan of Langraph. I create a lot of apps in that and you don't have to create them any specific way in order to host them on on Azure. You just create them and then host them. We have scripts for that and it gives you several things. The first thing is the quick testing. So it's here you see I I've tested it on on Fundry. Then it gives you governance and observability tracing. you can conduct all the tests that I've just mentioned and then you can integrate your langraph and Microsoft agent framework agents very easily with the rest of Microsoft stack. So for example with Microsoft 365 copilot what I'm showing here but also teams it's really a few clicks if you have your admin rights and it should work for your whole organization or just for several groups for example from your organization. Okay I see that we have to finish in a second. So let me just share with you a few slates very quickly. This is a typical road to your agents on Azure. So at the center you have your Microsoft Foundry governability observability but you also have a lot of other Azure services. And then one important service to think about if you are launching an enterpriseg grade solution is appa management which plays a role of a load balancer which where you can create policies to restrict access for example to some of your endpoints. Okay, let me skip that. Okay. So, I think I have to be done. So, I'm done. And thank you very much. And if you have any questions, I I will be happy to address them. >> Yeah. So, first of all, you did like five demos in one presentation. That has to be some kind of a record. And so, thank you for that. It was It was great. And getting to my question in one of your demos you mentioned that the agent is very chatty and from my experience if you have a lot of output a lot of content from an agent many times people just don't go through it don't read it fully and internet even have a name for it work slop which is like a lot of content but not a lot of value in a content what would be your approach to ensure the most value in the content of the output agent >> it "
+}</script>
+	
+<meta name="build" content="0aeec810fc1c">
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script>_later(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-CQ2KV6LK8G';document.head.appendChild(s)})</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-CQ2KV6LK8G');
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-17496979257');
+</script>
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	.theme-bg-primary {
+		background: #26986A;
+	}
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+	}
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.9); color: var(--brand); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html">
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	<div id="home" class="hero-block">
+		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+			<div class="carousel-inner">
+				
+				<div class="carousel-item tinted active" style="background:url('../photos/warsaw-2026-0.webp?v=e7bc118ba4') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-1.webp?v=0993223286') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-2.webp?v=e04c1b7e27') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-3.webp?v=63d0964d8f') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-4.webp?v=4371561b53') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-5.webp?v=d44df1b370') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-6.webp?v=c3f09a6f0a') no-repeat center; background-size: cover;"></div>
+				
+			</div>
+
+		</div>
+		<div class="container">
+			<div class="hero-text-block text-center" style="max-width: 100%;">
+				<h1 class="logo retro mb-4"><img src="/assets/LLMday Sticker.webp?v=6d2a29fc6a" alt="LLMday" style="height: 200px;"></h1>
+				
+				<h2 class="text-white mb-3">Large Language Models, Agents & AI Systems</h2>
+				<h3 class="text-white"><i class="far fa-calendar-alt me-2"></i>February 12, 2026 <i class="fas fa-map-marker-alt mx-2"></i>CIC Warsaw, Poland</h3>
+				<div class="hero-cta hero-cta-row">
+					
+					<ul class="social-list list-inline" style="margin:0;">
+						<li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+						<li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+						<li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+					</ul>
+					
+					<a class="btn btn-secondary btn-lg cta-right" href="https://www.youtube.com/playlist?list=PLABWk6YlOnWmcsTPJ9wTDtLbx99Y6RT5L" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
+					
+			    </div>
+				
+			</div><!--//hero-text-block-->
+		</div><!--//container-->
+
+	</div><!--//hero-block-->
+	
+
+	<div class="stats-block theme-bg-primary text-white py-4 text-center">
+		<div class="container">
+			<div class="row">
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Day</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						
+						
+						<div class="number">29</div>
+						<div class="unit">Speakers</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">2</div>
+						<div class="unit">Tracks</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">150+</div>
+						<div class="unit">Attendees</div>
+					</div><!--//item-->
+				</div><!--//col-->
+			</div>
+		</div><!--//container-->
+	</div><!--//stats-block-->
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+<section id="speakers-section" class="speakers-section section spk-glass">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  <div class="container">
+    <h1 class="section-heading talk-title is-mid text-center mb-4">Agentic AI at Scale: Lessons from Enterprise-Level Implementations</h1>
+    <p class="talk-line aeo-hidden">Talk by Agnieszka Niezgoda (Microsoft) at LLMday Warsaw 2026 Q1, February 12, 2026, Warsaw.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Agnieszka Niezgoda.webp?v=d00aa95175" class="card-img-top rounded-0" alt="Agnieszka Niezgoda"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/agnieszka-niezgoda/" aria-label="Agnieszka Niezgoda on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Agnieszka Niezgoda</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Microsoft</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=4" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:04</a> Hi everyone, great to have you here and thanks for for being here. My name is Agneshot and I will be talking about agents doing agents on Azure basically. But before I start, I wanted to ask you just to get a sense of who you are. Who of you has already coded an agent? Okay. And who of you has already coded an agent using the Azure stack? Okay, thank you. My role at Microsoft is a technical one, but I work with customers. I I work with the biggest Polish enterprises and I help them to implement agents, but also other tools, other solutions based on Azure and especially with focus on AI and to some extent data. I've been doing a lot of such projects and I've observed some some typical challenges for example that the companies are encountering. That's why I wanted to focus on that during this presentation. I I think a common way of doing agents or doing LLM projects in general looks like this. So at the beginning we have some business aspects of course. So we need to have a good use case for agents. Then we think about the the whole agentic workflow or the process that the agents will be working according to and then we are specifying how how it should work, what</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=99" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:39</a> the termination strategy should be, how should we define the agents and at the end we also decide for example what approach we should take. So should we go no code, low code or the pro code way? Right? And let me just touch upon some of them. If you have any questions, I will be happy to address them at at the end or I think after this session, we also have a poll. We we have a lunch break. So I will be happy to to discuss it with you. Of course, just one or two very general slides about agents just to understand what we are talking about here. An agent is an LLM. An LLM that can answer question but but it's an LLM that normally also has access to tools. So it can do something for you. It can find some information for you in some data repository. It can connect to the internet to to search for something. It can connect to your forecasting model. It can create a record in the ERP system. So you have some input. It's normally your prompt, although although not that's not always the case.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=171" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:51</a> The agent uses some tools to produce some output that you expected to produce. So, let me show you a short demo. This is an app that I've created to show how agents can automate processes. And I imagine that I'm working in bookkeeping in accounting and I receive a lot of invoices every day and I have to make sense of them. So I have to check them with my ERP system if they are correct or not and then I have to input them, record them into our ERP system. So this is as you see a super simple user interface and I also created a mockup ERP and you you see it now. So you have various invoices here. I've created it just to show what the agent can do with it.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=229" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:49</a> So you have different invoices here with different lines and you can edit them here because that's what I expect my agent to do in a second. Yeah. And here you have also like purchase numbers. I will be expecting the agent to add a new invoice that just came in here. So the only thing that I will be doing here I meaning Agneska is adding this invoice and clicking start transformation or something similar. Yeah process invoice and afterwards the agent takes over. It has access to to the browser and it should check everything on its own. So I'm not doing the rest. I'm not I didn't click here. I just observed what my agent was doing.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=285" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:45</a> It opened the the browser and it will check whether the the contract associated with the invoice that I added to it. It reflects what is in this invoice. Basically, if the invoice makes sense in the context of the contract. So it took some data already from the ERP system and now it is throwing it is adding the invoice to to my ERP. It extracted information from the invoice to add it here to the user interface of my ERP.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=332" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:32</a> It's quite chatty. the remark that it's it's adding it's quite long. So, let me just speed it up a bit. So, you you get the extracted data from the invoice, the information extracted from your ARP analysis whether the rules that I defined for all my invoices were met. And you also see that a new record was created in my ERP system actually in order to prove that the agent make a screenshot which is here. So you see that one complete business process can be automated using this using computer using agents.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=381" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:21</a> But if we if we are thinking about the the process of creating of implementing such agents then there are a few points that we should focus on that we should keep in our heads and I I frequently come across the situation that customers would like to create agents that follow the rules very very to the word meaning they do exactly the same thing every time and in such situations the the question frequently can be posed should we be using the agentic approach at all. Another thing that I frequently come across is the question yeah but what if my agent commits an error? Agents LLMs commit errors. We can limit we can reduce the probability the risk that that they will. However, normally some risk will always exist because it exists if we are working with humans, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=443" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:23</a> Let me show you another example how you can reduce this risk. This is a simple translation app. It simply translates text. You give it some text. You define the languages you want to translate from and to, and you should get a final translation here. Let me speed it up again a bit. But what it does? Yeah, we got our translation but we also got a whole process behind that. So first this translation initial was created then another agent took over. It reflected upon the translation. It corrected the mistakes from the first translation and then the final translation was created in in this way.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=491" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:11</a> Right? In this way, we can improve the quality of our applications. And of course, in this case, I showed the whole process. So, the three versions of the translation just to show you how it works behind the curtain. But normally, when using the app, users wouldn't see that. They would just wait a few seconds longer for the whole process to run and they will get the best possible answer. Let me show you one more thing how you could test your apps and I was here for the previous session and it was very interesting. It's related also to what I will be showing now. This is just a simple app I created and it doesn't play a role in this demo. It's it's only here to show you what I will be testing.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=542" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:02</a> So, it's an app, a chatbot that has access to Polish public authorities documents and it should find tax interpretations which are most similar to what I'm searching for, right? It's using the AA website if you know it. So, let's imagine we want to test that in the app that I've created. I will need some information to to input. I mean, which API are we hitting? Are we targeting here? So I'm showing you here that I've copied that. Then I've created a few tests test cases. The query, so the question that should be posed to my agents. Then the context, so the document base, the text base based on which the interpretation the the answer should be returned and then the ground truth. So the the perfect answer. In this case, I simply copied this. So it's the same but normally it wouldn't be right just to speed fix app and then in this app I'm I get results for groundedness is the response grounded in the documents that we wanted it to be grounded in relevance is the response relevant but you can also create your own metrics your own results here for example GDPR rodo what is the risk that the response response contains the data which is GDPR relevant.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=635" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:35</a> So and in this way by conducting this test automatically 100 times 10,000 times you can find out in what percentage of the tests the answer will contain data that you don't want it to contain or the quality of the response will be lower than you would like it to be. Um, and remember that you don't always have to create agents from scratch. Sometimes when using Azure, you can use agents that are already inherent that are are already incorporated into some Azure services for example into Azure AI search. So there is a quite new functionality there which is called agentic retrieval and which creates agents behind the scenes for you and they analyze the query. They find these passages this text which are most relevant for the query and they return it. They merge it together and return it.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=701" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:41</a> We tested it of course before we launched the new functionality and the improvement that this functionality offers is really high especially for those questions for example users questions in cases of chat bots and voice bots which are a bit more complex. For example, a user asks how much does product A costs and what are your opening times? So the classic rack would have issues answering this question because these are like two questions actually. But this functionality makes it easier to these questions to to address without creating a more complex process behind your app.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=748" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:28</a> Okay, let's move on. the the first thing when thinking about creating an agentic process is well to to think about the process how so how should it develop what would be the steps and I feel that it's good to do this thinking about the current process the human process only then we can think about optimizing it maybe some steps aren't relevant in the automated process for example maybe there's some inefficiency in the process but if still know what it what the process looks like now. It's a good starting point and frequently when talking about agent AI there people make a distinction between workflows and real agents. Although in my opinion we should be more careful here because there are a lot of steps between workflows. So a more deterministic process and completely autonomous agents.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=813" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:33</a> For example, this is a process, a diagram created in a langraph where you see a simple process for cost center. So let's imagine that we have a call center sorry not cost center and plenty of emails come in and we want to first categorize them. So is it a businessoriented question or is it a technical question? We want to analyze the sentiment of the email because if the customer for example is very upset then maybe we want to forward the email to a human instead of an agent. And based on based on this two categorizations you can then decide which agent these are all agents should take the question.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=858" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:18</a> Each of these agents have their own knowledge. So they have access to their own documents which are different for example for commercial questions and technical questions and they have access to different tools for example this one can connect to the internet to our website to check what we've published there right they can also use different models for example this handle general agent is probably a quite easy one I mean the tasks that it performs shouldn't be super complex so we don't need a more complex and therefore more expensive model here. So when thinking about agenting processes, it's good to imagine this path. No matter how much autonomy we want to give to each of the agents.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=909" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:09</a> Sometimes you want to do it differently. So you want to have an agent which plays the role of a manager and which then assigns the tasks to individuals. So you don't have a stable path anymore. Instead, you want the manager to to decide. And frankly, this is probably most more interesting than the previous one, the previous way of doing agents. But most companies want to go this way. They want to have more control. And it also makes sense for the for most of the use cases to go this track. But just to show you how this could work, this is a short app that has been created to show how a manager can coordinate a teams to find you, for example, something to buy. So I asked it to to find me a a nice piece of clothing on Amazon com and it starts coordinating the orchestrator with web server and with another agent which is also here beneath that and the one clicks on Amazon com on and different subpages and orchestrator says yeah that's that's the correct way of doing that or no go back and at the end they come to the conclusion. Yeah, we've performed the tasks and here you have your your code, right? So, we don't have a clear path. We don't define it at the</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1000" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:40</a> beginning. So, they can behave differently if they encounter some problem. For example, if Amazon coms to the user to login or something similar, if Amazon com changes the layout, etc. On the other hand, it consumes more tokens and normally also more time because they have to think about the whole process. Okay, let's go on. So when it comes to Microsoft stack, there are several good ways of doing agents. We have copilots. Copilots are tools that you simply use. You don't have to code anything.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1042" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:22</a> Normally you can custom it a bit, but not too much. Then you have Copilo Studio which is our local solution and then we have Azure AI that that's what I've been specializing in and this presentation also focuses on but remember that the previous ones also exist. So for example, if it comes to a researcher, you want to produce 20 page long research paper on something, you can use something that already exists. It's called Microsoft 365 copilot researcher. You give it a topic, it researches for five minutes and it returns an answer. Or you could go the low code copilot studio way, right? or the way I did it here, I created an app to research the stock market for me. So I created around five different agents. One of them analyzes the the momentum, the current situation of the stock of some company.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1099" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:19</a> The other analyzes the the value, meaning price to equity, etc. and they all connect then and produce a report for me to decide whether I want to invest in some company or or not really. So depending on what you are looking for, what results you want to receive, you can select one of the two true UIs, no code, low code or pro code. or here one of the most typical ideas companies have if they want to implement agents is to use them for the chat with your data purpose. So every company would like to have a place where they want to ask questions like why did our sales decrease last month and and get a reasonable answer and it's possible to do it so many ways for example here this is Microsoft fabric there is a functionality called data agent there you can use it directly within fabric but I also created a user interface because the functionality is accessible via an API. So I created this this app and I can ask it questions and receive answer which is based on our data.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1179" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:39</a> Um so to sum up this part a bit it frequently makes sense to think about big organizations as two-tier organizations. On the one hand, it makes sense to give people some good productivity tool for them to be able to translate things quickly to create marketing campaigns, some training materials etc. And frequently this role is played by Microsoft 365 copilot. But on the other hand, frequently we we see this central IT efforts to implement solutions which are relevant from the point of view of the whole organization or at least a few teams, right? And then we are going the proc code way because low code has all the advantages and disadvantages related to it. Meaning Copilot Studio is great for very standard use cases, but if you want to implement something very customizable, well, that that's simply not the solution for that, right? Go the Azure way.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1249" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:49</a> Yeah, precisely. Microsoft Foundry, the previous name Azure Foundry, is a great solution when it comes to especially securing the governability of your solution, the testability, observability of your solution. It has been developing a lot in the last two years and it has been given more and more functionalities linked to testing, tracing and similar. Let me show you what it looks like. So that's the foundry and here you have the model catalog. Currently we have over 11,000 different models which are available here. So you can of course use the classic models GPT GPT 5 GPT 52 but you also have access to clot for example to the newest clot models. You have also access to BIC and open source models that that's that's not an issue. So on the one hand you have all the admin here or all the models and you can see how much capacity you still can use. On the other hand you can also test it here.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1326" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:06</a> Let's speed it up a bit again. You can of course test also the the production of videos and of images. Oh, &gt;&gt; you can fine-tune your models here. This was also mentioned in in several other sessions. So when it comes to finetuning, there are two challenges mostly. lack of good data or how to create a good quality data and compute power. It normally takes a lot compute power and here you can do it in this managed way. So the infrastructure is created for you and you just pay for the number of tokens that you trained on.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1379" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:59</a> Yeah, tracing monitoring just very shortly. And of course you have the content filters here. That's important. So you can decide what is blocked, what the prompts that are sent to your model cannot contain and how to react to that and what the answers also shouldn't contain. When it comes to this safety aspects, Fundry does offer a lot. So you have a lot of quality evaluators but also evaluators for example related to agents. Testing agents has always been complex because well even if you define the process well it can go so many different ways and it's difficult to to find out whether the the path that the the test went for example was correct or not. But in the meantime we already have some good ideas how to do that. And one is for example tool call accuracy. So where are the correct correct tools used in this specific flow in this specific task right? A cool thing about Microsoft Fundry one that I personally love is that you can host your your langraph models your langraph apps there. So I'm a huge fan of Langraph. I create a lot of apps in that and you don't have to create them any specific way in order to</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1474" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">24:34</a> host them on on Azure. You just create them and then host them. We have scripts for that and it gives you several things. The first thing is the quick testing. So it's here you see I I've tested it on on Fundry. Then it gives you governance and observability tracing. you can conduct all the tests that I've just mentioned and then you can integrate your langraph and Microsoft agent framework agents very easily with the rest of Microsoft stack. So for example with Microsoft 365 copilot what I'm showing here but also teams it's really a few clicks if you have your admin rights and it should work for your whole organization or just for several groups for example from your organization.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1528" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">25:28</a> Okay I see that we have to finish in a second. So let me just share with you a few slates very quickly. This is a typical road to your agents on Azure. So at the center you have your Microsoft Foundry governability observability but you also have a lot of other Azure services. And then one important service to think about if you are launching an enterpriseg grade solution is appa management which plays a role of a load balancer which where you can create policies to restrict access for example to some of your endpoints. Okay, let me skip that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1578" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">26:18</a> Okay. So, I think I have to be done. So, I'm done. And thank you very much. And if you have any questions, I I will be happy to address them. &gt;&gt; Yeah. So, first of all, you did like five demos in one presentation. That has to be some kind of a record. And so, thank you for that. It was It was great. And getting to my question in one of your demos you mentioned that the agent is very chatty and from my experience if you have a lot of output a lot of content from an agent many times people just don't go through it don't read it fully and internet even have a name for it work slop which is like a lot of content but not a lot of value in a content what would be your approach to ensure the most value in the content of the output agent &gt;&gt; it depends on context, right? In this case, I simply didn't ask it to limit its response to, for example, I don't know, 20 tokens or or characters. So, it didn't know what rules it should stick to. But if I did, and also I could have changed also the max tokens parameter, then it would have been briefer in its answer. So, I I don't see this as problematic. And if it's if I had done that and the agent still wouldn't be obedient enough then I would simply create an additional step like a tester</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1672" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">27:52</a> a checker and it would check whether the the output from the first agent can be made better. &gt;&gt; Any more questions? Thank you for the presentation. I really liked it. I wanted to ask you about what's more difficult from your perspective like building an agent or building the knowledge for agent like you showed an example of an agent like researching the the database of tax rings and well this system it's mostly plain text. So I wonder like how how much engineering was needed on your side to get this knowledge useful for the for the agent like building some some knowledge graph or something like that and what's what's usually from your experience is is harder and requires more time &gt;&gt; I think the quality of data is frequently a challenge when it comes to enterprisegrade projects at the same time frequently we can start with for example just part of the whole data repository that we want to have in our solution and go from here and what I really love is that AI frequently helps in cleaning up the data right so for example in this case of the the input were PDFs so yeah it's</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1765" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">29:25</a> it's text but it's not just the text and the PDFs had to be read and some information had to be extracted And there are several ways to do that. You could use document intelligence which is a good tool for that. You can also create your own model in order to extract just the the very info that you need. But you could also leverage LLMs for that and and I think this data preparation step is extremely important. So we have to think about which information will be needed by the agent. Frequently it's even information that is not given to you like directly in in your documents right for example I've done a lot of projects with banks and sometimes our customers want to have a search machine for all the documentation so all the loans credits etc. And we should always add information whether the document is valid or not valid anymore or the valid from the valid tool. But still customers if they search through this information through this documents want to have access also to this documentation which is not valid anymore. For example, somebody took a mortgage 20 years ago. So the information the document is not valid anymore because no new customers are offered the same mortgage but old customers should have access to it. So it adds a lot of complexity and it requires a lot of planning. Yeah, I</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1860" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">31:00</a> agree with you. &gt;&gt; So I guess we can thank you again and &gt;&gt; oh one more question. Sorry, &gt;&gt; I didn't see you. Sorry. &gt;&gt; Thank you so much. Oh, yeah. Thank you so much. Yes. So, my question is, how do you go about making decisions about how many agents to use? Because for one of your use cases, you used five agents that each had individual tasks when it would also be possible to have one agent that has access to all of those tools. So, I was wondering like what like what are you thinking about when making those decisions for how many agents to use? Um, normally you should strive for as few agents as possible but not fewer.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1907" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">31:47</a> Meaning that if you want if you think about having just one agent that does three different things then it probably it's not the best idea. It will become confus confused and it won't work that well. So I would stick to one agent means one role. We should also give it some examples. So a few shot approach. My my colleague before talked about it's better to have one agent too many than one agent too few. Also I remember these projects like two years ago when the strength for LLMs just started and for example the definition of every agent which we didn't call agent back then yet was very long. So it was like sometimes 3,000 tokens just to define how an agent should behave, right? And currently we tend more to go for simplicity.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/g4mT12Sqz8U?t=1968" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">32:48</a> And if this one huge agent can be divided into three different ones with very clear task and row, it's even better. The probability that the result will be what we are searching for is much higher than than before. I guess that's it. We're heading into the lunch break at 1:30. We're coming back. So, thank you</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <p><p>While AI agents have moved past the initial hype cycle, achieving efficient, production-ready implementation can remain a significant hurdle for organizations. Recent industry data, including studies from MIT Sloan, confirms that, indicating that a substantial majority of enterprise AI initiatives fail to deliver positive ROI.</p>
+<p>In this session, we dive into the practical realities of deploying agentic systems within the context of largest enterprises. We will move beyond the theory to discuss real-world challenges and their proven remedies, among others architectural governance (defining the boundaries and responsibilities of autonomous agents) and security &amp; compliance (implementing safeguards and data privacy in agentic workflows).</p>
+<p>From a technology perspective, the session will focus on Microsoft Foundry, the Microsoft Agent Framework, LangChain, and Azure platform services.</p>
+<p>This talk is tailored for solution architects, developers, product managers, and project managers seeking to deepen their understanding of the critical success factors in enterprise AI initiatives.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <p><p>Agnieszka Niezgoda, PhD, Data &amp; AI Tech Lead and Senior Cloud Architect at Microsoft, where she serves as a strategic advisor for global enterprise customers. With 15 years of international experience, Agnieszka bridges the gap between software development and deep AI/ML expertise. She has architected over 200 AI-driven solutions. She is also a lecturer in Advanced AI and a frequent speaker at major conferences.</p></p>
+              </div>
+              
+
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/g4mT12Sqz8U?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/g4mT12Sqz8U/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/g4mT12Sqz8U" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup and tickets</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://monday.com/" target="_blank"><img src="../sponsors/monday.webp?v=4fea2d5a09" style="--trim:25%" alt="Monday.com"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://quesma.com/" target="_blank"><img src="../sponsors/quesma.webp?v=f48384cceb" style="--trim:34%" alt="Quesma"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://posthog.com/ai" target="_blank"><img src="../sponsors/posthog.webp?v=39a9491f28" style="--trim:20%" alt="PostHog"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://filmforum.pl/en/filmforum-x-llmday-creativity-education-in-the-age-of-ai/" target="_blank"><img src="../sponsors/filmforum.webp?v=70283153d7" style="--trim:18%" alt="Filmforum"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://posthog.com/ai" target="_blank"><img src="../sponsors/uhub.png?v=9fa62d92aa" style="--trim:37%" alt="Uhub"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US"><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU" checked><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="Under $1K"><span>Under $1K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$1K-5K"><span>$1K-5K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$5K-10K"><span>$5K-10K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$10K-25K"><span>$10K-25K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$25K+"><span>$25K+</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2dae7a; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #e73830; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: underline; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer py-5 theme-bg-primary">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        <div class="py-4 text-center">
+            <img src="/anim/b291564dd59f.webp?v=e63f5c9e00" alt="LLMday Llama" style="height:400px;" loading="lazy" decoding="async">
+        </div>
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=66c966f305"></script>
+<script defer src="/assets/js/community.js?v=225c4aa3b8" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Vishal Alhat: Stop Building Agent Frameworks: Lessons from 12 Strands Deployments in Production | LLMday Bangalore 2026 Q2</title>
+	<link rel="canonical" href="https://llmday.com/2026-bangalore-q2/Vishal_Alhat_AWS_Stop_Building_Agent_Frameworks_Lessons_from_12_Strands_Deployments_in_Production">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Vishal Alhat: Stop Building Agent Frameworks: Lessons from 12 Strands Deployments in Production | LLMday Bangalore">
+	<meta property="og:description" content="Every team I&#x27;ve worked with this year started the same way: someone watched a Cursor demo on a Tuesday, and by Friday they were three weeks into building their own agent framework. By month two, they...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-bangalore-q2/Vishal_Alhat_AWS_Stop_Building_Agent_Frameworks_Lessons_from_12_Strands_Deployments_in_Production">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/ed09356770af1994.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/ed09356770af1994.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Vishal Alhat: Stop Building Agent Frameworks: Lessons from 12 Strands Deployments in Production | LLMday Bangalore">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Vishal Alhat: Stop Building Agent Frameworks: Lessons from 12 Strands Deployments in Production | LLMday Bangalore">
+	<meta name="twitter:description" content="Every team I&#x27;ve worked with this year started the same way: someone watched a Cursor demo on a Tuesday, and by Friday they were three weeks into building their own agent framework. By month two, they...">
+	<meta name="twitter:image" content="https://llmday.com/og/ed09356770af1994.jpg">
+	<meta name="twitter:image:alt" content="Vishal Alhat: Stop Building Agent Frameworks: Lessons from 12 Strands Deployments in Production | LLMday Bangalore">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Every team I've worked with this year started the same way: someone watched a Cursor demo on a Tuesday, and by Friday they were three weeks into building their own agent framework. By month two, they...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Twitter conversion tracking base code -->
+<script>
+	!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+	},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+	a=t.getElementsByTagName(n)[0],_later(function(){a.parentNode.insertBefore(u,a)}))}(window,document,'script');
+	twq('config','ofo1h');
+	</script>
+	<!-- End Twitter conversion tracking base code -->
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Stop Building Agent Frameworks: Lessons from 12 Strands Deployments in Production",
+ "description": "Every team I've worked with this year started the same way: someone watched a Cursor demo on a Tuesday, and by Friday they were three weeks into building their own agent framework. By month two, they had a half-finished tool router, a custom retry loop, a memory abstraction nobody understood, and a production incident. I'm an AWS Developer Advocate, and over the last year I've sat with 12 teams shipping agentic systems on Bedrock — from a fintech doing fraud triage to a healthcare team summarizing clinical notes. The teams that shipped on time had one thing in common: they stopped building framework-shaped things and started writing boring, debuggable Python around the Strands SDK. This talk is the contrarian version of \"how to build agents.\" I'll walk through the seven framework anti-patterns I keep seeing (the Tool Registry, the Custom Memory Layer, the Orchestration DSL, and four more), show the production incidents each one caused, and then live-code a multi-tool agent using Strands in under 10 minutes — the same agent two of those 12 teams ended up with after they deleted their framework. You'll leave with: a checklist for spotting \"framework drift\" in your own codebase, a working Strands agent on GitHub you can fork tonight, and an opinionated answer to \"should we build this in LangGraph or Strands or just plain Python?\" No slides about the future of AI. No \"agentic transformation.\" Just code, war stories, and the diff between what teams thought they needed and what actually shipped.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-bangalore-q2/teasers/Vishal%20Alhat.png",
+  "https://i.ytimg.com/vi/tPlgmHbzgMM/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/tPlgmHbzgMM",
+ "url": "https://llmday.com/2026-bangalore-q2/Vishal_Alhat_AWS_Stop_Building_Agent_Frameworks_Lessons_from_12_Strands_Deployments_in_Production.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-07-24T09:00:00+05:30",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-bangalore-q2/#event",
+  "name": "LLMday Bangalore 2026 Q2",
+  "url": "https://llmday.com/2026-bangalore-q2/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "Harness.io R&D Labs",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Bangalore",
+    "streetAddress": "Harness.io R&D Labs, Urban Vault, Garden Layout, Sector 2, HSR Layout, Bengaluru, Karnataka 560102, India",
+    "addressCountry": "India"
+   }
+  },
+  "startDate": "2026-06-19T14:00:00+05:30",
+  "endDate": "2026-06-19T18:30:00+05:30"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Vishal Alhat",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "AWS"
+   },
+   "sameAs": "https://www.linkedin.com/in/vishalalhat"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday Bangalore 2026 Q2"
+ ],
+ "transcript": "Hello everyone. Welcome back and I can see many of the faces over here, familiar people over here. So thanks for joining. If you can see on my screen, what I'm saying is stop building agent frameworks and when I talk about this, I mean the I mean it because might be you're surprised with by reading this, but these are the hard learned lessons that I have seen after working with the teams, multiple teams who are going to who are building their application and who are going to be deploy their applications on production. So we are going to see how many of the people could succeed actually from starting with building their applications using the frameworks and how they were how they changed their strategies. Okay. So before starting that, let me quickly introduce myself. My name is Vishal Alert. I am working with AWS as a developer advocate and I have worked with multiple teams to ship their agentic applications or systems on Amazon Bedrock. I have worked with many of the clients and customers who are working in healthcare, fintech, e-commerce, insurance and SAS to build production ready applications, not just the demos or POCs. Okay. And I have worked previously as a developer developing the backend applications, DevOps engineer to secure the pipelines that are in the production. And then nowadays I'm working as a developer advocate. Okay. So let's see what we are going to cover today. So how many of the people have actually built their framework for the agentic applications? Have any has anyone tried building their frameworks or any tools for agentic applications in agentic systems? You have tried that? Good. So when you think about building a agentic application, what you think is let's start building that with a framework or a tool so that we can create routers, we can connect multiple agents and do the systems at the connectivity of the systems. That's how we start working on it. Okay. And how does that start? Someone from you or from your team with some YouTube video, some tutorial or somewhere on the cursor demo or some AI agentic AI demo that says that it it shows entire framework and you are really fascinated with the framework that they have built and you think we should start building that kind of framework and then this happens on Tuesday you watch a demo and Wednesday you start thinking that we should build our own framework own agent framework. You go back to your team explain them what you have seen in that particular video, right? And then you start building it. Your team is agreed on whatever you have sold to them and they are really ready to build the application that particular framework for your application, okay? And on Thursday all of the team is very excited about the things that you have told about this agent framework, okay? They start building it. They start coding the system they start wipe coding spread driven development for your application and they design entire framework they design their entire custom tool and by the Thursday you have a PR ready for your framework. Right? Has that happened to you anywhere with anyone like just a web application or any kind of website that you have built you have just started with the framework you have built some custom tool it happens with everyone, okay? And all everything goes good and your custom tool plugin that you have started you you build that and it works good. Okay? And then after that when you are actually trying to deploy the thing you can see that it is not actually possible. Or there is caveat explain you are trying to build it and then on Friday you feel that all entire your team has worked it was just three days but it was three weeks of time that they have spent three weeks of hardware that hard work that they had done and now there is no way to turn back on that things. So in order to avoid those things we are going to see how we can avoid this kind of drifts. Okay. So once we saw in the previous screen that this kind of deployment they did that on Friday and they deployed that particular framework on their systems and what happened after a couple of months they were just trying to evaluate their development and they were trying to evaluate what they have done through the framework and they see that whatever the tool that they had developed it is not complete. It is half finished tool router that they are trying to use to connect their agents, okay? And then it's 60% if you want to add additional tools to it it won't be it won't be able to help you so you'll need to spend more hours to do that, okay? And then maybe custom retry loops that someone have from your team had built if that particular tool fails and then no one no one knew if that works or not. Has it happened to you? Because it's not like you might have created a retry loops for particular use cases but those retry loops won't work for all of the failure cases. So there is no turn back for this and then memory abstraction that nobody understands consider I was your teammate developing all this tool and system and I chose similar to what Jones said about Indonesia I chose to go on a vacation on Indonesia. I was the only person in the team who knew what have memory abstraction I have implemented in this agentic tool. I chose to go on vacation nobody knows what I have done in this memory abstraction abstraction what implementation I have done what was logic I had written. So in that case team goes into the loop finding out the solutions trying out multiple ways to find it tries to do suspect driven development debugging and all those things and that's where they land into their first production incident. Anyone has faced any of the production incidents any like development DevOps has anyone worked 2:00 a.m. in the night? I can see few of the people, right? I'm a hardcore DevOps guy, so I have done this multiple times in my life, multiple times. I remember many of the times I had to work with the developer teams, with the customers to fix the issues at 3:00 a.m. in the night. And when we are in this agentic era, we think that we should not spend much time and it should be seamless when it comes to the agents, okay? Let me show you what were the 12 teams that I worked with. I'm going to just share a few of the examples over there. First one was Fintech where there was a fraud triage agent in Fintech industry to detect the frauds in finances that are happening, okay? So that was one of the agents. In healthcare, there were clinical notes. Team was trying to match the clinical notes for prediction of their diseases. Third one was e-commerce where there was application or agent that will help to improve their returns flow, order returns. You might have seen on Amazon or Flipkart order returns and how they can automate that by using agents. And next one was the insurance where it was using claims processing. That particular agent was being used for the claim processing in faster ways. And then there were a few other tools that were developed using Amazon Bedrock. And there these were total 12 production deployments. Okay, now let's talk about all of those 12 use cases that we have seen what they had actually built and what they should have actually done, okay? So we are going to see few of the anti-patterns over here. First one is the tool registry. Everyone thinks that we should have multiple tools and then let's create our own tool registry and then we can simply plug them into our application or any of the agentic application that we are developing. We think that we should have own MCP servers, we should have own observability tools and we'll we create a dynamic tool record registry for that. And we try to discover those tools on the go, okay? Is it true or not? We try to we have seen this multiple many of the applications will try to just plug in into the systems and create some registration hoop to connect with those agents and run on their with multiple models. And then what are the incidents that might happen in the first fintech fintech industry that we have seen? There might be possibility that it is selecting a fraud agent where you don't need to find select that particular agents. There might be a scenario where in fintech you just have some miscalculations. But in that case it was it might not be a fraud, right? So in that case you it is getting different tools being selected or there causing inconsistency in the detections. Let's move to the second one that is Morse carrier because it silently fails, okay? The second one is the custom memory layer where many of the organizations who are working on the agentic AI try to build their memory layer or abstraction layer using vector DB and summarization logic for their prompts and there is some sliding window into that, right? And you might have seen this in your ChatGPT or any of the chat applications where it will try to store that particular prompt into a particular memory, right? And then you might have seen that sometimes it fails silently without any error. You won't see any error on the screen. Similar to that in of the agentic applications you when you build that you will see this kind of memory issues where it doesn't have any context at particular level because all the memory disappears and all the information is over there because you are implicitly managing those things. And then in the healthcare industry actually what happened was they lost a critical patient information and their allergies during their treatment and then the when when the doctor issued some of the medications to that patient a pharmacist actually caught that because pharmacist had records of previous medicines that were given to that patient and he caught that and he told that this is a missing flag you are missed particular allergies for that patient and that's why you should avoid that. So this was something that agent should have caught but it was due to the missing memory layer in this particular framework or tool it could not process that particular data okay. Okay and third one is something that I like or it's my favorite because I have seen this practically with many of the applications right. We write custom YAMLs for many of the applications we write particular code logics and we write orchestratable DSLs for all of the agents that we are creating right and in those agents we just create some DSL files that we cannot debug right because those files are running over there and there are no breakpoints we cannot add those breakpoints into the YAML that we are writing and we can just add some print statements but we can directly cannot directly debug those DSLs over here. So what happens takes couple of days or three days to debug what happened actually in your system and it will take and it will take few of the like it will take long time to do that and how you can simply fix this is with a Python control flow we are going to see a actual code and I'm going to share with the repository of this that will be helpful for you to understand how you can write that debuggable PDB so that you can write it in a better way. And these are a few of the other anti-patterns where those are we are not going to see this today but those are related to the prompt template engine where you might find over abstracted prompt management in your application. There might be universal agent based class and the obstruction that you are doing that might go wrong the evolution framework where you are doing the PyTest that are not written in a well structured way and last one is multi-model router where you doing some premature optimization for your tools. Okay, once you fix all those issues and you are good to go with your application removing this framework kind of thing and you are trying to do those things what you are actually shipping when you are building your agent or your tool. Maybe a boring debuggable Python. What I mean boring? I would say I'll go back to my development era of 10 years ago and I was actually writing a boring code and still I was enjoying it. Nowadays when we are in era of agentic applications and we are not actually writing the code is being generated by some application or agentic IDEs or any of the agentic applications in that case those might be really good but those might not be the perfect, right? What it shipped was boring debuggable Python. It you could go and debug that. It was not simply a DSL that we saw in the previous slide and then the statement they stopped building framework shaped things. We have seen those 12 customers and I'm going to show that how they fix that as well in the further slides. They stopped creating the framework. They they started actually creating that with the SDK using a debuggable Python code, okay? So there is no DSL, no registry that we have seen in the previous screen and we just stands SDK and Python you can create that code and that should be very easily readable for by any of the developers and that can be debuggable by PDB testable with Pytest and that can be deployed with any standard CI/CD pipelines as well. So when I talk with the boring this boring means I can sleep in the night. I don't have to wake up 2:00 a.m. in the morning to fix that issues. Okay? Let's move to the next slide and how we can build stands SDK in just 10 minutes, how we can build the tools with stands SDK just in 10 minutes. Okay, over here this is very short tool that we are code that we can refer to. You can just expand that, but I have some sample code GitHub repositories that you can refer to. I'm going to show you at the last slide. You can see the entire code, but these are few of the things you can just import the strands library, add some decorator functions to it, add call your agent and give the prompt that whatever prompt that you want to pass to your agent and the request along with that that simply with the few lines of code. If you are really writing a complex application as well, that won't exceed more than 500 lines if you are following this particular approach, okay? So the architecture that we saw for the earlier teams, it was like out of 12 teams that I have worked together, two of the teams were really using long code writing to create their applications and frameworks and now when they are using this kind of approach, they literally had to delete long lines of their frameworks and just fit them into the strand frameworks to make it faster, okay? Okay, so this is the slide and you can take your camera off and check a screenshot of this or photo of this because this is going to be really important to spot the drifts between your framework and your application. This is checklist I would say. First one is are you writing the code that routes between the tools? If you need external connectivity or external routers for your application, you are not doing that correctly. Then second one is can your developers understand your agent in 30 minutes? Your code should be short and simple when you're writing your agents, right? It should be easily understandable for any of the developers working in your team. Even if you're not in that team, if you're on vacations, it should be easily understood by any of the team members. And is your code debuggable for your agents? Can you set breakpoint in your orchestration logic when if you want to debug that? And if you are creating a tool or a framework, is it really less than 500 lines? So that it is easy to develop, easy to debug and easy to code as well. And then are you building for hypothetical future agents or not? That is one of the important things. You need to make sure that you are thinking about just not about the agents that you have right now in the market, but think about connectivity or if you are consider you are building a application that is multi-agent and you are easy you are thinking to connect those applications in multiple way. Consider application that processes banking data and it has images, text, financials and maybe some statistical data as well and you are using multiple tools to process that kind of data and you are easily able to connect that. So any other questions on this checklist? Any other any questions? I hope you have understood this and one of my favorites or I would say important over here is setting the breakpoints orchestration logic because when you are defining the DSLs or when you are orchestrating your agents, you need to make sure that in basically in multi-agent pipelines you need to make sure that it is easy to debug and you can easily find out the issues when it goes into the production. Make sure you are focusing more on this. And one more slide before we are closing for the today. These are few of the things that you are going to take home today whenever you are creating framework create a framework drift checklist that I have shown you in the previous slide. It should be your day one when you are developing your application. That's why I started my flow with the Tuesday because I just wanted to do that. Oh, sorry, it stopped. But on Monday when you are checking that on Tuesday you don't have to face about or you don't have to think about starting with the framework development. You'll start with the checklist and you can easily develop tools with the points that we have discussed. Okay? And next one we have seen those three anti-patterns that you can really use and develop the your agents. You can make sure that you are implementing the debuggable DSLs in your application so your Python code, if you're using strands agents, your Python code should be easily debuggable debuggable with that with that particular code logic, okay? And whenever you are implementing those things, make sure that when your agent is being built, every agent should have a better connectivity. If you see about the framework and think in a way where it has a memory layer for the abstraction, any of the your team members who are going to develop those things, it should they should be easily able to understand what you have coded. If you are doing those in a long framework way, it's not pretty sure that everyone will understand what you have written, what was your memory abstraction logic in that case. So when you are using that with the strands SDK or any of the SDKs that you are using, it will be much easier to abstract that memory layer from your business logic and understand those concepts, okay? I think that was all for today. I am running out of power actually, but yeah, if you have any questions, feel free to reach out to me. I'll share my slides with them and you can just connect me on LinkedIn. My name is Vishal. Feel free to ask any questions if you have and thank you. Thanks for your time."
+}</script>
+	
+<meta name="build" content="15b6d1bdd15d">
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script>_later(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-CQ2KV6LK8G';document.head.appendChild(s)})</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-CQ2KV6LK8G');
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-17496979257');
+</script>
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	.theme-bg-primary {
+		background: #26986A;
+	}
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+	}
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.9); color: var(--brand); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html">
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	<div id="home" class="hero-block">
+		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+			<div class="carousel-inner">
+				
+				<div class="carousel-item tinted active" style="background:url('../photos/warsaw-2026-0.webp?v=e7bc118ba4') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-1.webp?v=0993223286') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-2.webp?v=e04c1b7e27') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-3.webp?v=63d0964d8f') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-4.webp?v=4371561b53') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-5.webp?v=d44df1b370') no-repeat center; background-size: cover;"></div>
+				
+				<div class="carousel-item tinted " style="background:url('../photos/warsaw-2026-6.webp?v=c3f09a6f0a') no-repeat center; background-size: cover;"></div>
+				
+			</div>
+
+		</div>
+		<div class="container">
+			<div class="hero-text-block text-center" style="max-width: 100%;">
+				<h1 class="logo retro mb-4"><img src="/assets/LLMday Sticker.webp?v=6d2a29fc6a" alt="LLMday" style="height: 200px;"></h1>
+				
+				<h2 class="text-white mb-3">Large Language Models, Agents & AI Systems</h2>
+				<h3 class="text-white"><i class="far fa-calendar-alt me-2"></i>June 19, 2026 <i class="fas fa-map-marker-alt mx-2"></i>Harness, Bangalore, India</h3>
+				<div class="hero-cta hero-cta-row">
+					
+					<ul class="social-list list-inline" style="margin:0;">
+						<li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+						<li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+						<li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+					</ul>
+					
+					<a class="btn btn-secondary btn-lg cta-right" href="https://www.youtube.com/playlist?list=PLMYxMpPsmJIA" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
+					
+			    </div>
+				
+			</div><!--//hero-text-block-->
+		</div><!--//container-->
+
+	</div><!--//hero-block-->
+	
+
+	<div class="stats-block theme-bg-primary text-white py-4 text-center">
+		<div class="container">
+			<div class="row">
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Day</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						
+						
+						<div class="number">8</div>
+						<div class="unit">Speakers</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">1</div>
+						<div class="unit">Track</div>
+					</div><!--//item-->
+				</div><!--//col-->
+				<div class="col-6 col-md-3">
+					<div class="item">
+						<div class="number">230</div>
+						<div class="unit">Attendees</div>
+					</div><!--//item-->
+				</div><!--//col-->
+			</div>
+		</div><!--//container-->
+	</div><!--//stats-block-->
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+<section id="speakers-section" class="speakers-section section spk-glass">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  <div class="container">
+    <h1 class="section-heading talk-title is-mid text-center mb-4">Stop Building Agent Frameworks: Lessons from 12 Strands Deployments in Production</h1>
+    <p class="talk-line aeo-hidden">Talk by Vishal Alhat (AWS) at LLMday Bangalore 2026 Q2, June 19, 2026, Bangalore.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Vishal Alhat.webp?v=da2d939130" class="card-img-top rounded-0" alt="Vishal Alhat"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/vishalalhat" aria-label="Vishal Alhat on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Vishal Alhat</h5>
+            <div class="card-text mb-3">
+              <div class="meta">AWS</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=1" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:01</a> Hello everyone. Welcome back and I can see many of the faces over here, familiar people over here. So thanks for joining. If you can see on my screen, what I'm saying is stop building agent frameworks and when I talk about this, I mean the I mean it because might be you're surprised with by reading this, but these are the hard learned lessons that I have seen after working with the teams, multiple teams who are going to who are building their application and who are going to be deploy their applications on production. So we are going to see how many of the people could succeed actually from starting with building their applications using the frameworks and how they were how they changed their strategies. Okay. So before starting that, let me quickly introduce myself. My name is Vishal Alert. I am working with AWS as a developer advocate and I have worked with multiple teams to ship their agentic applications or systems on Amazon Bedrock.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=55" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:55</a> I have worked with many of the clients and customers who are working in healthcare, fintech, e-commerce, insurance and SAS to build production ready applications, not just the demos or POCs. Okay. And I have worked previously as a developer developing the backend applications, DevOps engineer to secure the pipelines that are in the production. And then nowadays I'm working as a developer advocate. Okay. So let's see what we are going to cover today. So how many of the people have actually built their framework for the agentic applications? Have any has anyone tried building their frameworks or any tools for agentic applications in agentic systems? You have tried that?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=97" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:37</a> Good. So when you think about building a agentic application, what you think is let's start building that with a framework or a tool so that we can create routers, we can connect multiple agents and do the systems at the connectivity of the systems. That's how we start working on it. Okay. And how does that start? Someone from you or from your team with some YouTube video, some tutorial or somewhere on the cursor demo or some AI agentic AI demo that says that it it shows entire framework and you are really fascinated with the framework that they have built and you think we should start building that kind of framework and then this happens on Tuesday you watch a demo and Wednesday you start thinking that we should build our own framework own agent framework.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=147" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:27</a> You go back to your team explain them what you have seen in that particular video, right? And then you start building it. Your team is agreed on whatever you have sold to them and they are really ready to build the application that particular framework for your application, okay? And on Thursday all of the team is very excited about the things that you have told about this agent framework, okay? They start building it. They start coding the system they start wipe coding spread driven development for your application and they design entire framework they design their entire custom tool and by the Thursday you have a PR ready for your framework. Right? Has that happened to you anywhere with anyone like just a web application or any kind of website that you have built you have just started with the framework you have built some custom tool it happens with everyone, okay? And all everything goes good and your custom tool plugin that you have started you you build that and it works good.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=206" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:26</a> Okay? And then after that when you are actually trying to deploy the thing you can see that it is not actually possible. Or there is caveat explain you are trying to build it and then on Friday you feel that all entire your team has worked it was just three days but it was three weeks of time that they have spent three weeks of hardware that hard work that they had done and now there is no way to turn back on that things. So in order to avoid those things we are going to see how we can avoid this kind of drifts. Okay. So once we saw in the previous screen that this kind of deployment they did that on Friday and they deployed that particular framework on their systems and what happened after a couple of months they were just trying to evaluate their development and they were trying to evaluate what they have done through the framework and they see that whatever the tool that they had developed it is not complete. It is half finished tool router that they are trying to use to connect their agents, okay? And then it's 60% if you want to add additional tools to it it won't be it won't be able to help you so you'll need to spend more hours to do that, okay? And then maybe custom retry loops that someone have from your team had built if that particular tool fails and then no one no one knew if that works or not.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=296" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:56</a> Has it happened to you? Because it's not like you might have created a retry loops for particular use cases but those retry loops won't work for all of the failure cases. So there is no turn back for this and then memory abstraction that nobody understands consider I was your teammate developing all this tool and system and I chose similar to what Jones said about Indonesia I chose to go on a vacation on Indonesia. I was the only person in the team who knew what have memory abstraction I have implemented in this agentic tool. I chose to go on vacation nobody knows what I have done in this memory abstraction abstraction what implementation I have done what was logic I had written. So in that case team goes into the loop finding out the solutions trying out multiple ways to find it tries to do suspect driven development debugging and all those things and that's where they land into their first production incident.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=359" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:59</a> Anyone has faced any of the production incidents any like development DevOps has anyone worked 2:00 a.m. in the night? I can see few of the people, right? I'm a hardcore DevOps guy, so I have done this multiple times in my life, multiple times. I remember many of the times I had to work with the developer teams, with the customers to fix the issues at 3:00 a.m. in the night. And when we are in this agentic era, we think that we should not spend much time and it should be seamless when it comes to the agents, okay? Let me show you what were the 12 teams that I worked with. I'm going to just share a few of the examples over there. First one was Fintech where there was a fraud triage agent in Fintech industry to detect the frauds in finances that are happening, okay? So that was one of the agents. In healthcare, there were clinical notes. Team was trying to match the clinical notes for prediction of their diseases. Third one was e-commerce where there was application or agent that will help to improve their returns flow, order returns. You might have seen on Amazon or Flipkart order returns and how they can automate that by using agents.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=432" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:12</a> And next one was the insurance where it was using claims processing. That particular agent was being used for the claim processing in faster ways. And then there were a few other tools that were developed using Amazon Bedrock. And there these were total 12 production deployments. Okay, now let's talk about all of those 12 use cases that we have seen what they had actually built and what they should have actually done, okay? So we are going to see few of the anti-patterns over here. First one is the tool registry. Everyone thinks that we should have multiple tools and then let's create our own tool registry and then we can simply plug them into our application or any of the agentic application that we are developing. We think that we should have own MCP servers, we should have own observability tools and we'll we create a dynamic tool record registry for that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=482" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:02</a> And we try to discover those tools on the go, okay? Is it true or not? We try to we have seen this multiple many of the applications will try to just plug in into the systems and create some registration hoop to connect with those agents and run on their with multiple models. And then what are the incidents that might happen in the first fintech fintech industry that we have seen? There might be possibility that it is selecting a fraud agent where you don't need to find select that particular agents. There might be a scenario where in fintech you just have some miscalculations. But in that case it was it might not be a fraud, right? So in that case you it is getting different tools being selected or there causing inconsistency in the detections.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=531" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:51</a> Let's move to the second one that is Morse carrier because it silently fails, okay? The second one is the custom memory layer where many of the organizations who are working on the agentic AI try to build their memory layer or abstraction layer using vector DB and summarization logic for their prompts and there is some sliding window into that, right? And you might have seen this in your ChatGPT or any of the chat applications where it will try to store that particular prompt into a particular memory, right? And then you might have seen that sometimes it fails silently without any error. You won't see any error on the screen. Similar to that in of the agentic applications you when you build that you will see this kind of memory issues where it doesn't have any context at particular level because all the memory disappears and all the information is over there because you are implicitly managing those things. And then in the healthcare industry actually what happened was they lost a critical patient information and their allergies during their treatment and then the when when the doctor issued some of the medications to that patient a pharmacist actually caught that because pharmacist had records of previous medicines that were given to that patient and he caught that and he told that this is a missing flag you are missed particular allergies for that patient and that's why you should avoid that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=623" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:23</a> So this was something that agent should have caught but it was due to the missing memory layer in this particular framework or tool it could not process that particular data okay. Okay and third one is something that I like or it's my favorite because I have seen this practically with many of the applications right. We write custom YAMLs for many of the applications we write particular code logics and we write orchestratable DSLs for all of the agents that we are creating right and in those agents we just create some DSL files that we cannot debug right because those files are running over there and there are no breakpoints we cannot add those breakpoints into the YAML that we are writing and we can just add some print statements but we can directly cannot directly debug those DSLs over here. So what happens takes couple of days or three days to debug what happened actually in your system and it will take and it will take few of the like it will take long time to do that and how you can simply fix this is with a Python control flow we are going to see a actual code and I'm going to share with the repository of this that will be helpful for you to understand how you can write that debuggable PDB so that you can write it in a better way.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=703" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:43</a> And these are a few of the other anti-patterns where those are we are not going to see this today but those are related to the prompt template engine where you might find over abstracted prompt management in your application. There might be universal agent based class and the obstruction that you are doing that might go wrong the evolution framework where you are doing the PyTest that are not written in a well structured way and last one is multi-model router where you doing some premature optimization for your tools. Okay, once you fix all those issues and you are good to go with your application removing this framework kind of thing and you are trying to do those things what you are actually shipping when you are building your agent or your tool.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=750" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:30</a> Maybe a boring debuggable Python. What I mean boring? I would say I'll go back to my development era of 10 years ago and I was actually writing a boring code and still I was enjoying it. Nowadays when we are in era of agentic applications and we are not actually writing the code is being generated by some application or agentic IDEs or any of the agentic applications in that case those might be really good but those might not be the perfect, right? What it shipped was boring debuggable Python. It you could go and debug that. It was not simply a DSL that we saw in the previous slide and then the statement they stopped building framework shaped things. We have seen those 12 customers and I'm going to show that how they fix that as well in the further slides.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=799" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:19</a> They stopped creating the framework. They they started actually creating that with the SDK using a debuggable Python code, okay? So there is no DSL, no registry that we have seen in the previous screen and we just stands SDK and Python you can create that code and that should be very easily readable for by any of the developers and that can be debuggable by PDB testable with Pytest and that can be deployed with any standard CI/CD pipelines as well. So when I talk with the boring this boring means I can sleep in the night. I don't have to wake up 2:00 a.m. in the morning to fix that issues. Okay?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=842" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:02</a> Let's move to the next slide and how we can build stands SDK in just 10 minutes, how we can build the tools with stands SDK just in 10 minutes. Okay, over here this is very short tool that we are code that we can refer to. You can just expand that, but I have some sample code GitHub repositories that you can refer to. I'm going to show you at the last slide. You can see the entire code, but these are few of the things you can just import the strands library, add some decorator functions to it, add call your agent and give the prompt that whatever prompt that you want to pass to your agent and the request along with that that simply with the few lines of code. If you are really writing a complex application as well, that won't exceed more than 500 lines if you are following this particular approach, okay?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=889" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:49</a> So the architecture that we saw for the earlier teams, it was like out of 12 teams that I have worked together, two of the teams were really using long code writing to create their applications and frameworks and now when they are using this kind of approach, they literally had to delete long lines of their frameworks and just fit them into the strand frameworks to make it faster, okay? Okay, so this is the slide and you can take your camera off and check a screenshot of this or photo of this because this is going to be really important to spot the drifts between your framework and your application. This is checklist I would say. First one is are you writing the code that routes between the tools? If you need external connectivity or external routers for your application, you are not doing that correctly. Then second one is can your developers understand your agent in 30 minutes? Your code should be short and simple when you're writing your agents, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=948" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:48</a> It should be easily understandable for any of the developers working in your team. Even if you're not in that team, if you're on vacations, it should be easily understood by any of the team members. And is your code debuggable for your agents? Can you set breakpoint in your orchestration logic when if you want to debug that? And if you are creating a tool or a framework, is it really less than 500 lines? So that it is easy to develop, easy to debug and easy to code as well. And then are you building for hypothetical future agents or not? That is one of the important things. You need to make sure that you are thinking about just not about the agents that you have right now in the market, but think about connectivity or if you are consider you are building a application that is multi-agent and you are easy you are thinking to connect those applications in multiple way. Consider application that processes banking data and it has images, text, financials and maybe some statistical data as well and you are using multiple tools to process that kind of data and you are easily able to connect that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=1022" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:02</a> So any other questions on this checklist? Any other any questions? I hope you have understood this and one of my favorites or I would say important over here is setting the breakpoints orchestration logic because when you are defining the DSLs or when you are orchestrating your agents, you need to make sure that in basically in multi-agent pipelines you need to make sure that it is easy to debug and you can easily find out the issues when it goes into the production. Make sure you are focusing more on this. And one more slide before we are closing for the today. These are few of the things that you are going to take home today whenever you are creating framework create a framework drift checklist that I have shown you in the previous slide.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=1065" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:45</a> It should be your day one when you are developing your application. That's why I started my flow with the Tuesday because I just wanted to do that. Oh, sorry, it stopped. But on Monday when you are checking that on Tuesday you don't have to face about or you don't have to think about starting with the framework development. You'll start with the checklist and you can easily develop tools with the points that we have discussed. Okay? And next one we have seen those three anti-patterns that you can really use and develop the your agents. You can make sure that you are implementing the debuggable DSLs in your application so your Python code, if you're using strands agents, your Python code should be easily debuggable debuggable with that with that particular code logic, okay?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=1109" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:29</a> And whenever you are implementing those things, make sure that when your agent is being built, every agent should have a better connectivity. If you see about the framework and think in a way where it has a memory layer for the abstraction, any of the your team members who are going to develop those things, it should they should be easily able to understand what you have coded. If you are doing those in a long framework way, it's not pretty sure that everyone will understand what you have written, what was your memory abstraction logic in that case. So when you are using that with the strands SDK or any of the SDKs that you are using, it will be much easier to abstract that memory layer from your business logic and understand those concepts, okay?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/tPlgmHbzgMM?t=1159" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:19</a> I think that was all for today. I am running out of power actually, but yeah, if you have any questions, feel free to reach out to me. I'll share my slides with them and you can just connect me on LinkedIn. My name is Vishal. Feel free to ask any questions if you have and thank you. Thanks for your time.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <p><p>Every team I've worked with this year started the same way: someone watched a Cursor demo on a Tuesday, and by Friday they were three weeks into building their own agent framework. By month two, they had a half-finished tool router, a custom retry loop, a memory abstraction nobody understood, and a production incident. I'm an AWS Developer Advocate, and over the last year I've sat with 12 teams shipping agentic systems on Bedrock — from a fintech doing fraud triage to a healthcare team summarizing clinical notes. The teams that shipped on time had one thing in common: they stopped building framework-shaped things and started writing boring, debuggable Python around the Strands SDK. This talk is the contrarian version of "how to build agents." I'll walk through the seven framework anti-patterns I keep seeing (the Tool Registry, the Custom Memory Layer, the Orchestration DSL, and four more), show the production incidents each one caused, and then live-code a multi-tool agent using Strands in under 10 minutes — the same agent two of those 12 teams ended up with after they deleted their framework. You'll leave with: a checklist for spotting "framework drift" in your own codebase, a working Strands agent on GitHub you can fork tonight, and an opinionated answer to "should we build this in LangGraph or Strands or just plain Python?" No slides about the future of AI. No "agentic transformation." Just code, war stories, and the diff between what teams thought they needed and what actually shipped.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <p><p>Vishal Alhat is a Developer Advocate at AWS, a former AWS Hero, and a HashiCorp Ambassador based in Bengaluru. Over 11 years he's worn most of the hats engineers care about — backend, platform, SRE, security — and now spends his days helping developers ship agentic AI on Bedrock without setting their on-call rotation on fire. He's mentored 5,000+ developers, picked up a Community Builder of the Year award along the way, and has a soft spot for the boring middle of the stack: observability, evals, IaC, and the unglamorous work that keeps production quiet at 3 AM. He writes technical blogs and posts mostly-useful things on social platforms. Recent Talks: AWS re:Invent, AWS Summit India, KCD Sri Lanka, AWS UG Hong Kong meetup.</p></p>
+              </div>
+              
+
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/tPlgmHbzgMM?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/tPlgmHbzgMM/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/tPlgmHbzgMM" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup and tickets</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US"><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU"><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA" checked><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="Under $1K"><span>Under $1K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$1K-5K"><span>$1K-5K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$5K-10K"><span>$5K-10K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$10K-25K"><span>$10K-25K</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="$25K+"><span>$25K+</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2dae7a; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #e73830; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: underline; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer py-5 theme-bg-primary">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        <div class="py-4 text-center">
+            <img src="/anim/b291564dd59f.webp?v=e63f5c9e00" alt="LLMday Llama" style="height:400px;" loading="lazy" decoding="async">
+        </div>
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=66c966f305"></script>
+<script defer src="/assets/js/community.js?v=225c4aa3b8" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>
