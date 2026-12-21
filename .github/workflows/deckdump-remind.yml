@@ -14,6 +14,10 @@ name: Deck dump reminder
 on:
   schedule:
     - cron: '5 * * * *'
+  # Snap (scan.sreday.com) starts a run this way when GitHub's own cron is late. It carries no inputs, so the run
+  # behaves like a scheduled one. A repository event needs only the key Snort already has for this repo.
+  repository_dispatch:
+    types: [deckdump-remind]
   workflow_dispatch:
     inputs:
       event:
