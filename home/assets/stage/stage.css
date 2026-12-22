@@ -24,7 +24,8 @@
 .hx-terminal{--d:1.4;--b:.024;--t:10.3s;--a:1.55;--x:-32.8;--y:42.5;--h:.2157;--rx:2.3deg;--ry:19.5deg}
 .hx-chart{--d:.5;--b:-.024;--t:9.2s;--a:1.5;--x:34.4;--y:52;--h:.148;--rx:2.3deg;--ry:-21.8deg}
 .hx-ring{--d:.95;--b:.024;--t:8.5s;--a:1;--x:38;--y:75;--h:.1;--ry:-17.2deg}
-.hx-bar{--d:.5;--b:-.024;--t:9.2s;--a:6;--x:35.6;--y:67;--h:.04;--ry:-17.2deg} /* LLMday has a usage bar instead of the ring; it moves with the chart above it */
+.hx-bar{--d:.95;--b:.024;--t:8.5s;--a:6;--x:37.6;--y:18.4;--h:.04;--ry:-17.2deg} /* LLMday has a usage bar instead of the ring. It stands top right, across from the pill, and moves by itself: under the chart the two looked stitched together */
+:where([data-brand=llmday]) .hx-right{--y:34}:where([data-brand=llmday]) .hx-chart{--x:35.6;--y:58} /* so there the other two on the right stand lower (:where: the rules for small screens below still win) */
 .hx-pill{--d:1.4;--b:-.024;--t:8s;--a:3.9;--x:-37.1;--y:17.2;--h:.0365;--ry:14.3deg}
 .hx-alert{position:absolute;left:0;top:0;width:var(--sw);height:calc(var(--sw)*.91);margin:calc(var(--sw)*-.455) 0 0 calc(var(--sw)*-.5);visibility:hidden;pointer-events:none}
 .hx-alert.on{visibility:visible}
