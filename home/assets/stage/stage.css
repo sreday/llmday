@@ -75,8 +75,8 @@
 /* a phone held sideways: a lower header in the wide arrangement, clear of the menu bar and the chat bubble */
 @media (max-height:560px) and (min-width:641px){.hero-block.hx{--hh:520px;--pu:min(82vw,max(549px,min(62vw,610px)));--ly:35.9;--lh:.61}.hx-pill{--y:20.5}.hx-left,.hx-mark{--x:-41.3}.hx-right{--y:26}.hx-chart{--x:32;--y:48}.hx-ring{--x:39;--y:22.5}.hx-bar{--x:39.6;--y:20.5;--h:.038}}
 @media (max-height:560px) and (min-width:992px){.hero-block.hx{--ly:37.2}}
-/* EVENT PAGES (data-city): six things from the event's city, .hx-c0 to .hx-c5, instead of the tools; two lines of words: the place, and the date under it. From 992 px up the header is lower, so that the numbers and the three buttons are on the first screen too; below that the chat bubble would sit on the last button, so the header fills
-   the screen as on the home page. .hx-low: talk pages, where the talk is what people came for. The place has the same size on all events, --cap, and is smaller only where it would be wider than --room
+/* EVENT PAGES (data-city): six things from the event's city, .hx-c0 to .hx-c5, instead of the tools; two lines of words: the place, and the date under it. The header fills the first screen at every width, as on the home page
+   (Marek 2026-12-22), the numbers come after it. .hx-low: talk pages have a lower one, because the talk is what people came for. The place has the same size on all events, --cap, and is smaller only where it would be wider than --room
    (between the pieces beside it); --e1 and --e2 are its width in em on one line and on two, from the template. It breaks only where it must, after the venue: a long one (.hx-long) on phones, and where one line would be small (--two: how big it is then). */
 .hx-c0{--d:1.1;--b:.026;--t:10.3s;--a:1;--x:-29.5;--y:48;--h:.25}
 .hx-c1{--d:1.4;--b:-.026;--t:9.2s;--a:1;--x:-38;--y:77;--h:.19}
@@ -89,17 +89,32 @@
 [data-city] .hx-sub{font-size:clamp(22px,2.08vw,30px)}
 .hx-c2,.hx-c4{--py:max(calc(var(--y)*var(--hh)/100),calc(var(--s)*.5 + 72px + var(--hh)*.05))} /* never under the menu bar */
 .hero-block.hx[data-city]{--cap:clamp(26px,min(2.7vw,calc(var(--hh)*.0735)),54px);--room:61vw;--f:min(var(--cap),max(calc(var(--room)/var(--e1,14)),min(var(--two,0px),calc(var(--room)/var(--e2,9)))));--pu:min(82vw,max(calc(var(--hh)*1.056),min(66vw,calc(var(--hh)*1.5 - 130px))));--ly:42.8;--lh:.63}
-@media (min-width:992px) and (min-height:560.02px){
-  .hero-block.hx[data-city]{--hh:max(calc(100vh - 181px),560px)}
-  @supports (height:1svh){.hero-block.hx[data-city]{--hh:max(calc(100svh - 181px),560px)}}
-}
 .hero-block.hx.hx-low[data-city]{--hh:560px}
-/* narrower than 992 px and not tall: the header is as tall as the window or taller, so the lower right piece stays above the chat bubble, and the pieces follow the window's height */
+/* the wide arrangement: the header is exactly as tall as the window, so the date is always on the first screen. Logo and words in the middle, the pieces as big as on the home page; the lower
+   right one stays above the chat bubble and off the edge of the window */
+@media (min-width:700px) and (min-height:560.02px) and (min-aspect-ratio:1101/1000){
+  .hero-block.hx[data-city]:not(.hx-low){--hh:100vh}
+  @supports (height:1svh){.hero-block.hx[data-city]:not(.hx-low){--hh:max(100svh,560px)}}
+}
+@media (min-width:992px) and (min-height:560.02px) and (min-aspect-ratio:1101/1000){
+  .hero-block.hx[data-city]:not(.hx-low){--ly:44;--lh:.65;--room:60vw;--pu:min(82vw,max(calc(var(--hh)*1.056),min(66vw,calc(var(--hh)*1.28))))}
+  .hx[data-city]:not(.hx-low) .hx-sub{font-size:clamp(22px,max(min(2.08vw,30px),min(1.9vw,calc(var(--hh)*.0515))),38px)} /* on big screens the date grows with the place */
+  .hx:not(.hx-low) .hx-c0{--x:-30}
+  .hx:not(.hx-low) .hx-c1{--x:-38.7}
+  .hx:not(.hx-low) .hx-c3{--x:31;--y:50}
+  .hx:not(.hx-low) .hx-c5{--y:77;--px:min(calc(var(--x)*1%),calc(50vw - var(--s)*.5 - 30px));--py:min(calc(var(--y)*var(--hh)/100),calc(100vh - 91px - var(--hh)*.043 - var(--s)*.5))}
+}
+/* a low window has no room for three pieces above the chat bubble: the lower right one stands beside it */
+@media (min-width:992px) and (min-height:560.02px) and (max-height:700px) and (min-aspect-ratio:1101/1000){
+  .hx:not(.hx-low) .hx-c3{--x:30.5;--y:52}
+  .hx:not(.hx-low) .hx-c5{--px:min(calc(var(--x)*1%),calc(50vw - 108px - var(--s)*.5));--py:calc(var(--hh)*.82)}
+}
+/* narrower than 992 px and not tall: less room beside the words, the pieces follow the window's height; the lower right one stays above the chat bubble here too */
 @media (min-width:700px) and (max-width:991.98px) and (min-height:560.02px) and (min-aspect-ratio:1101/1000){
   .hero-block.hx[data-city]{--room:52vw;--two:24px}
-  .hx[data-city]:not(.hx-low){--pu:min(82vw,max(72vw,90vh))}
+  .hx[data-city]:not(.hx-low){--pu:min(82vw,max(72vw,90vh),108vh)}
   .hx-c1{--x:-39.2}
-  .hx:not(.hx-low) .hx-c3{--y:44.6}
+  .hx:not(.hx-low) .hx-c3{--y:47.6}
   .hx-c5{--x:39.8;--py:min(calc(var(--y)*var(--hh)/100),calc(100vh - 91px - var(--hh)*.043 - var(--s)*.5))}
 }
 @media (max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10){
@@ -155,8 +170,8 @@
 @media (max-width:991.98px){.hxb{--n:max(clamp(23px,7.2vw,27px),min(5.2vw,46px));--r:38px}.hxb-bar{flex-direction:column;justify-content:center;gap:16px;padding:20px clamp(12px,2.6vw,28px)}.hxb-nums,.hxb-go{width:100%;max-width:640px}.hxb-go{gap:clamp(6px,1.2vw,10px)}.hxb-b{flex:1 1 0;height:clamp(44px,6.2vw,50px);padding:0 8px;font-size:14px}}
 @media (min-width:768px) and (max-width:991.98px){.hxb-b{font-size:16px}}
 @media (max-width:640px){.hx-l{display:none}.hx-s{display:inline}}
-/* event pages: from 992 px up the header leaves 181 px at the foot of the first screen, the bar stands in the middle of them, and ends before the chat bubble */
-@media (min-width:992px){.hxb-event{--w:1296px;box-sizing:border-box;min-height:181px;padding:0 100px;display:flex;align-items:center}}
+/* talk pages: from 992 px up the bar stands in the middle of 181 px under the lower header, and ends before the chat bubble */
+@media (min-width:992px){.hxb-top .hxb-event{--w:1296px;box-sizing:border-box;min-height:181px;padding:0 100px;display:flex;align-items:center}}
 /* talk pages: the bar comes before the title, and a jump to the talk ("Read more") lands on the title, with the bar just out of sight above it */
 .hxb-top.section{padding-top:0}.hxb+.container{padding-top:58px;scroll-margin-top:60px}@media (min-width:768px){.hxb+.container{padding-top:74px}}
 @media (min-width:992px){.hxb+.container{padding-top:34px;scroll-margin-top:100px}}
