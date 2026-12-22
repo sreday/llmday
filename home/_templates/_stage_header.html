@@ -1,4 +1,4 @@
-{# Header "on stage" of the home page (Marek 2026-12-22): the logo, six floating pieces, a punchline (the next one on every refresh) and the topics.
+{# Header "on stage" of the home page (Marek 2026-12-22): the logo, six floating pieces, the punchlines (fifteen, a new one every five seconds) and the topics.
    What is written here is a complete header: text and flat pictures, placed by assets/stage/stage.css. assets/stage/stage.js brings it to life afterwards, in 3D
    where the visitor's device copes with it. Everyone without 3D: data-3d="off"; pictures that do not move: data-3d="still". To look at one version:
    ?header=3d, ?header=flat, ?header=still. Back to the photo header: take the index.html branch out of _base.html (header, buttons, style, script). #}
@@ -6,12 +6,12 @@
 	<div class="hx-stage">
 		<img class="hx-p hx-left" src="assets/stage/home/left.webp" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-right" src="assets/stage/home/right.webp" alt="" width="320" height="320" loading="eager">
 		<img class="hx-p hx-logo" src="assets/stage/home/logo.webp" alt="LLMday" width="1200" height="1200" loading="eager" fetchpriority="high">
-		<img class="hx-p hx-terminal hx-card" src="assets/stage/home/terminal.webp" alt="" width="651" height="420" loading="eager"><img class="hx-p hx-chart hx-card" src="assets/stage/home/chart.webp" alt="" width="510" height="340" loading="eager"><img class="hx-p hx-ring hx-card" src="assets/stage/home/ring.webp" alt="" width="240" height="240" loading="eager"><img class="hx-p hx-pill hx-card" src="assets/stage/home/pill.webp" alt="" width="390" height="100" loading="eager">
+		<img class="hx-p hx-terminal hx-card" src="assets/stage/home/terminal.webp" alt="" width="651" height="420" loading="eager"><img class="hx-p hx-chart hx-card" src="assets/stage/home/chart.webp" alt="" width="510" height="340" loading="eager"><img class="hx-p hx-bar hx-card" src="assets/stage/home/bar.webp" alt="" width="600" height="100" loading="eager"><img class="hx-p hx-pill hx-card" src="assets/stage/home/pill.webp" alt="" width="390" height="100" loading="eager">
 	</div>
 	<div class="hx-copy">
 		<p class="hx-eyebrow">In-person conferences</p>
-		<h1 class="hx-h1"><span class="visually-hidden">LLMday, Large Language Model conferences: </span><span id="punch" data-lines="Human in the loop.|Vibes are not evals.|Tokens well spent.|Make no mistake.|You’re absolutely right.">Human in the loop.</span></h1>
-		<script>/* the next punchline on every refresh, set before anything is painted */(function(){var p=document.getElementById("punch"),l=p.getAttribute("data-lines").split("|"),n;try{n=sessionStorage.getItem("hx-line")}catch(e){}n=n?(+n+1)%l.length:Math.floor(Date.now()/1e3)%l.length;p.textContent=l[n];try{sessionStorage.setItem("hx-line",n)}catch(e){}})()</script>
+		<h1 class="hx-h1"><span class="visually-hidden">LLMday, Large Language Model conferences: </span><span id="punch" data-lines="Human in the loop.|RAG is dead. Again.|Vibes are not evals.|Almost valid JSON.|Thought for 4 minutes.|You’re absolutely right.|Strawberry has 3 r’s.|Fits in VRAM. Barely.|Make no mistake.|112 tool calls later.|Trained on the test set.|Deterministic. Ish.|Tokens well spent.|The judge hallucinated.|It demos well.">Human in the loop.</span></h1>
+		<script>/* a visit starts with the next punchline, set before anything is painted; stage.js changes them every five seconds */(function(){var p=document.getElementById("punch"),l=p.getAttribute("data-lines").split("|"),n;try{n=sessionStorage.getItem("hx-line")}catch(e){}n=n?(+n+1)%l.length:Math.floor(Date.now()/1e3)%l.length;p.textContent=l[n];try{sessionStorage.setItem("hx-line",n)}catch(e){}})()</script>
 		<p class="hx-sub">Building with LLMs, Agents &amp; Harnesses</p>
 	</div>
 </div><!--//hero-block-->

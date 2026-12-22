@@ -1,12 +1,26 @@
 /* The header "on stage" of the home page and of the event pages (data-city: six things from the event's city): decides how much this device gets. The pictures already on the page are the header; this file can only add to them.
    3D (data-mode="3d"): devices that cope with it. Flat (data-mode="flat", data-why says why): any doubt or any error; the pictures float, follow the
-   mouse, and the terminal, chart and ring on them are live. Still pictures: "less motion", data saver, very old browsers, or if that fails too.
+   mouse, and the terminal, chart and meter on them are live. Still pictures: "less motion", data saver, very old browsers, or if that fails too.
    For everyone: data-3d="off" on the header = no 3D, data-3d="still" = only the pictures. To look at one version: ?header=3d, ?header=flat, ?header=still */
 (function () {
   "use strict";
   var hero = document.getElementById("home"), files = document.getElementById("hx-files"), KEY = "hx";
   if (!hero || !files || !hero.classList.contains("hx")) return;
   var want = (location.search.match(/[?&]header=(flat|3d|still)\b/) || [])[1], net = navigator.connection || {}, was;
+  // the punchlines of the home page take turns, one every five seconds (they stand in data-lines, all on one line at one size, so nothing around them moves). Not with "less motion", and not while nobody sees them
+  (function () {
+    var p = document.getElementById("punch"), all = p ? (p.getAttribute("data-lines") || "").split("|") : [], n = p ? all.indexOf(p.textContent) : 0, seen = true, less = matchMedia("(prefers-reduced-motion: reduce)");
+    if (all.length < 2) return;
+    function put() { p.textContent = all[n]; try { sessionStorage.setItem("hx-line", n); } catch (e) {} }
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(p);
+    setInterval(function () {
+      if (!seen || document.hidden || less.matches) return;
+      n = (n + 1) % all.length; if (!p.animate) return put();
+      p.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-.2em)" }], { duration: 220, easing: "ease-in", fill: "forwards" }).onfinish = function () {
+        this.cancel(); put(); p.animate([{ opacity: 0, transform: "translateY(.24em)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+      };
+    }, 5000);
+  })();
   function flat(why) {
     hero.setAttribute("data-mode", "flat"); hero.setAttribute("data-why", why);
     var weak = /graphics chip|webgl2/.test(why); if (weak) slow = 13; else wake();   // no graphics chip: the pieces stay where they are, only what is on them moves

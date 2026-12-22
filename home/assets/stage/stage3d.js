@@ -65,7 +65,7 @@ export const POSE = {
   network:    { box: 2.9, rx: 0.16, ry: 0.5, rz: 0, far: 30, mx: [0.12, 0.43], my: [0.6, 0.41], mz: [0.05, 0.31], bob: [-1, 0.72], depth: 1.4 },
   containers: { box: 3.6, rx: 0.36, ry: -0.62, rz: 0, far: 30, mx: [0.1, 0.5], my: [0.3, 0.37], mz: [0.05, 0.3], bob: [1, 0.66], depth: 0.95 },
   layers:     { box: 2.9, rx: 0.52, ry: 0.785, rz: 0, far: 30, mx: [0.1, 0.4], my: [0.5, 0.33], mz: [0.04, 0.31], bob: [-1, 0.72], depth: 1.4 },
-  terminal:   { rx: -0.04, ry: 0.34, bob: [1, 0.61], depth: 1.4 }, chart: { rx: -0.04, ry: -0.38, bob: [-1, 0.68], depth: 0.5 }, ring: { rx: 0, ry: -0.3, bob: [1, 0.74], depth: 0.95 }, pill: { rx: 0, ry: 0.25, bob: [-1, 0.79], depth: 1.4 },
+  terminal:   { rx: -0.04, ry: 0.34, bob: [1, 0.61], depth: 1.4 }, chart: { rx: -0.04, ry: -0.38, bob: [-1, 0.68], depth: 0.5 }, ring: { rx: 0, ry: -0.3, bob: [1, 0.74], depth: 0.95 }, bar: { rx: 0, ry: -0.3, bob: [-1, 0.68], depth: 0.5 }, pill: { rx: 0, ry: 0.25, bob: [-1, 0.79], depth: 1.4 },
 };
 
 const SWAY = [[0.5, 0.37, 0.30, 1, 0.61, 1.1], [0.43, 0.41, 0.31, -1, 0.68, 1.4], [0.47, 0.33, 0.28, -1, 0.72, 0.8], [0.4, 0.39, 0.33, 1, 0.66, 1.2], [0.52, 0.35, 0.27, -1, 0.74, 0.9], [0.45, 0.43, 0.32, 1, 0.7, 1.3]].map(([a, b, c, d, e, f]) => ({ mx: [0.09, a], my: [0.3, b], mz: [0.05, c], bob: [d, e], depth: f }));   // how the city items move, one line per place
@@ -218,7 +218,7 @@ export async function start(hero, { kit, model, city = "", things = null, force 
     if (!city) await Promise.race([Promise.all(["700 30px Montserrat", "800 40px Montserrat"].map(f => document.fonts.load(f))), new Promise(s => setTimeout(s, 1500))]); alive();
     // where the pictures are, in canvas pixels
     let W = 1, H = 1, tall = false, dpr = Math.min(devicePixelRatio || 1, phone ? 2 : 1.5), box = [], cardBox = {};
-    const K = cards(B), names = city ? [] : ["terminal", "chart", "ring", "pill"], C = {};
+    const K = cards(B), names = city ? [] : ["terminal", "chart", B.bar ? "bar" : "ring", "pill"], C = {};
     for (const n of names){ const k = cardCanvas(n, 0.01); fit(k, n, pic(n).offsetWidth); K.draw[n](k.x); k.c.className = pic(n).className; k.c.setAttribute("aria-hidden", "true"); k.c.style.visibility = "hidden"; k.c.style.willChange = "transform"; k.c.style.translate = "none"; pic(n).after(k.c); C[n] = k; extra.push(k.c); }
     const sign = document.createElement("span"); sign.className = "hx-alert"; sign.innerHTML = SIGN; if (!city) stage.append(sign); extra.push(sign);
     function measure(){ W = stage.clientWidth; H = stage.clientHeight; tall = matchMedia("(max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10)").matches; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }

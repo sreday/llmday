@@ -24,6 +24,7 @@
 .hx-terminal{--d:1.4;--b:.024;--t:10.3s;--a:1.55;--x:-32.8;--y:42.5;--h:.2157;--rx:2.3deg;--ry:19.5deg}
 .hx-chart{--d:.5;--b:-.024;--t:9.2s;--a:1.5;--x:34.4;--y:52;--h:.148;--rx:2.3deg;--ry:-21.8deg}
 .hx-ring{--d:.95;--b:.024;--t:8.5s;--a:1;--x:38;--y:75;--h:.1;--ry:-17.2deg}
+.hx-bar{--d:.5;--b:-.024;--t:9.2s;--a:6;--x:35.6;--y:67;--h:.04;--ry:-17.2deg} /* LLMday has a usage bar instead of the ring; it moves with the chart above it */
 .hx-pill{--d:1.4;--b:-.024;--t:8s;--a:3.9;--x:-37.1;--y:17.2;--h:.0365;--ry:14.3deg}
 .hx-alert{position:absolute;left:0;top:0;width:var(--sw);height:calc(var(--sw)*.91);margin:calc(var(--sw)*-.455) 0 0 calc(var(--sw)*-.5);visibility:hidden;pointer-events:none}
 .hx-alert.on{visibility:visible}
@@ -41,13 +42,14 @@
 @keyframes hx-rise{0%,50%,100%{transform:translateY(0) rotate(0deg);animation-timing-function:cubic-bezier(.445,.05,.55,.95)}25%{transform:translateY(calc(var(--b)*var(--un)*-1)) rotate(.6deg);animation-timing-function:cubic-bezier(.445,.05,.55,.95)}75%{transform:translateY(calc(var(--b)*var(--un)*-1)) rotate(-.6deg);animation-timing-function:cubic-bezier(.445,.05,.55,.95)}}
 .hx-copy{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:calc(var(--ly)*var(--hh)/100 + var(--lh)*.35*var(--u) + var(--gap)*var(--hh)) 24px 40px}
 .hx-eyebrow{font:600 clamp(14px,1.25vw,18px)/1.3 'Montserrat',sans-serif;letter-spacing:.02em;opacity:.86;margin:0 0 .55em;text-shadow:0 1px 16px rgba(0,0,0,.7)}
-/* one size for every punchline, set by the longest ("Who owns this service?", 12.2 em), so nothing below ever moves; a longer line needs a smaller size here */
+/* they take turns every five seconds (stage.js): one size for every punchline, set by the longest ("Who owns this service?", 12.2 em), so nothing below ever moves; a longer line needs a smaller size here */
 .hx-h1{font:800 var(--f)/1.02 'Montserrat',sans-serif;letter-spacing:-.02em;color:#fff;margin:0 0 .2em;white-space:nowrap;text-shadow:0 2px 16px rgba(0,0,0,.45)}
+#punch{display:inline-block}
 .hx-sub{font:500 clamp(17px,1.6vw,23px)/1.3 'Montserrat',sans-serif;margin:0 0 10px;opacity:.94;text-shadow:0 1px 16px rgba(0,0,0,.7)}
 /* phones, tablets held upright and half a screen: logo and text together in the middle, the terminal and the chart at the bottom. stage3d.js asks the same question */
 @media (max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10){
   .hero-block.hx{--u:min(100vw,calc(var(--hh)*.5));--un:var(--u);--sw:clamp(25px,6vw,44px);--side:calc(50vw - var(--u)*.308);--ly:36;--lh:.899;--gap:.067;--gx:20%;--gy:37%;--gw:72% 38%;
-    --wb:calc(var(--ly)*var(--hh)/100 + var(--lh)*.35*var(--u) + var(--gap)*var(--hh) + var(--f)*1.3 + 47px);--free:calc(var(--hh) - var(--wb))} /* where the words end, and the height left under them */
+    --wb:calc(var(--ly)*var(--hh)/100 + var(--lh)*.35*var(--u) + var(--gap)*var(--hh) + var(--f)*var(--fl,1.3) + var(--fb,47px));--free:calc(var(--hh) - var(--wb))} /* where the words end, and the height left under them */
   /* beside the logo: as big as the strip next to it allows. Above it: by the width, as long as the height has room. Under the words: centred in the space left there */
   .hx-mark{--d:.5}
   .hx-left,.hx-mark{--px:calc(var(--u)*-.166 - 23vw);--y:var(--ly);--dy:.2;--s:clamp(calc(var(--u)*.22),calc(var(--side)*.95),calc(var(--u)*.3))}
@@ -55,12 +57,14 @@
   .hx-terminal{--px:-21.3vw;--py:calc(var(--wb) + var(--free)*.5);--s:min(30.6vw,calc(var(--u)*.36),calc(var(--free)*.6));--ry:14.3deg;--rx:1.7deg}
   .hx-chart{--px:25.4vw;--py:calc(var(--wb) + var(--free)*.33);--s:min(25.3vw,calc(var(--u)*.3),calc(var(--free)*.5));--ry:-14.3deg;--rx:-1.7deg}
   .hx-ring{--px:calc(var(--u)*.13 + 15.5vw);--y:var(--ly);--dy:-.4325;--s:min(15vw,calc(var(--hh)*.075));--ry:-11.5deg}
+  .hx-bar{--px:calc(var(--u)*.12 + 15vw);--y:var(--ly);--dy:-.43;--s:min(5.8vw,calc(var(--hh)*.03));--ry:-11.5deg}
   .hx-pill{--px:calc(var(--u)*-.12 - 14vw);--y:var(--ly);--dy:-.43;--s:min(6.6vw,calc(var(--hh)*.034));--ry:11.5deg}
 }
 @media (max-width:640px){
   .hero-block.hx{--hh:max(100vh,640px);--f:clamp(23.5px,7.25vw,45px)}
   @supports (height:1svh){.hero-block.hx{--hh:max(100svh,640px)}}
   .hx-copy{padding-left:14px;padding-right:14px}
+  [data-brand=llmday] .hx-left,[data-brand=llmday] .hx-mark{--dy:.325} /* the chip's corner points at the logo: lower, where the logo is round */
   .hx-h1{margin-bottom:.32em}
   .hx-sub{font-size:min(17px,var(--sub,4.6vw));line-height:22px;white-space:nowrap;margin-bottom:7px}
   .hx-eyebrow{font-size:12.5px;white-space:nowrap;letter-spacing:0}
@@ -68,19 +72,22 @@
 /* wide enough that the chart stands clear of the chat bubble: it can go lower, away from the words */
 @media (min-width:600px) and (max-width:699.98px) and (min-height:560.02px),(min-width:600px) and (max-aspect-ratio:11/10){.hx-chart{--py:calc(var(--wb) + var(--free)*.42)}}
 /* a phone held sideways: a lower header in the wide arrangement, clear of the menu bar and the chat bubble */
-@media (max-height:560px) and (min-width:641px){.hero-block.hx{--hh:520px;--pu:min(82vw,max(549px,min(62vw,610px)));--ly:35.9;--lh:.61}.hx-pill{--y:20.5}.hx-left,.hx-mark{--x:-41.3}.hx-right{--y:26}.hx-chart{--x:32;--y:48}.hx-ring{--y:84}}
+@media (max-height:560px) and (min-width:641px){.hero-block.hx{--hh:520px;--pu:min(82vw,max(549px,min(62vw,610px)));--ly:35.9;--lh:.61}.hx-pill{--y:20.5}.hx-left,.hx-mark{--x:-41.3}.hx-right{--y:26}.hx-chart{--x:32;--y:48}.hx-ring{--x:39;--y:22.5}.hx-bar{--x:39.6;--y:20.5;--h:.038}}
 @media (max-height:560px) and (min-width:992px){.hero-block.hx{--ly:37.2}}
-/* EVENT PAGES (data-city): six things from the event's city, .hx-c0 to .hx-c5, instead of the tools; the small line says what the event is about, the big one is the date, the line under it the
-   venue. From 992 px up the header is lower, so that the numbers and the three buttons are on the first screen too; below that the chat bubble would sit on the last button, so the header fills
-   the screen as on the home page. .hx-low: talk pages, where the talk is what people came for. --top and --sub: the size of the two small lines on a phone, set in the template by their length */
+/* EVENT PAGES (data-city): six things from the event's city, .hx-c0 to .hx-c5, instead of the tools; the small line says what the event is about, the big one is the place, the line under it the
+   date. From 992 px up the header is lower, so that the numbers and the three buttons are on the first screen too; below that the chat bubble would sit on the last button, so the header fills
+   the screen as on the home page. .hx-low: talk pages, where the talk is what people came for. The place is as big as its letters allow: --cap at most, and never wider than --room
+   (between the pieces beside it); --e1 and --e2 are its width in em on one line and on two, from the template. It breaks only where it must, after the venue: on phones, and where one line would be small (--two: how big it is then). --top: the size of the small line on a phone, by its length */
 .hx-c0{--d:1.1;--b:.026;--t:10.3s;--a:1;--x:-29.5;--y:48;--h:.25}
 .hx-c1{--d:1.4;--b:-.026;--t:9.2s;--a:1;--x:-38;--y:77;--h:.19}
 .hx-c2{--d:.8;--b:-.026;--t:8.7s;--a:1;--x:-39.4;--y:20;--h:.143}
 .hx-c3{--d:1.2;--b:.026;--t:9.5s;--a:1;--x:30.6;--y:55;--h:.235}
 .hx-c4{--d:.9;--b:-.026;--t:8.5s;--a:1;--x:25;--y:19.5;--h:.148}
 .hx-c5{--d:1.3;--b:.026;--t:9s;--a:1;--x:41.8;--y:83;--h:.176}
+[data-city=nyc] .hx-c3,[data-city=pune] .hx-c3{--y:53} /* wide at the foot, over the end of a long line */
+[data-city] .hx-h1{white-space:normal;max-width:var(--room)}.hx-at{white-space:nowrap}
 .hx-c2,.hx-c4{--py:max(calc(var(--y)*var(--hh)/100),calc(var(--s)*.5 + 72px + var(--hh)*.05))} /* never under the menu bar */
-.hero-block.hx[data-city]{--f:clamp(37px,min(5.3vw,calc(var(--hh)*.105)),78px);--pu:min(82vw,max(calc(var(--hh)*1.056),min(66vw,calc(var(--hh)*1.5 - 130px))));--ly:40.8;--lh:.63}
+.hero-block.hx[data-city]{--cap:clamp(37px,min(5.3vw,calc(var(--hh)*.105)),78px);--room:61vw;--f:min(var(--cap),max(calc(var(--room)/var(--e1,14)),min(var(--two,0px),calc(var(--room)/var(--e2,9)))));--pu:min(82vw,max(calc(var(--hh)*1.056),min(66vw,calc(var(--hh)*1.5 - 130px))));--ly:40.8;--lh:.63}
 @media (min-width:992px) and (min-height:560.02px){
   .hero-block.hx[data-city]{--hh:max(calc(100vh - 181px),560px)}
   @supports (height:1svh){.hero-block.hx[data-city]{--hh:max(calc(100svh - 181px),560px)}}
@@ -88,6 +95,7 @@
 .hero-block.hx.hx-low[data-city]{--hh:560px}
 /* narrower than 992 px and not tall: the header is as tall as the window or taller, so the lower right piece stays above the chat bubble, and the pieces follow the window's height */
 @media (min-width:700px) and (max-width:991.98px) and (min-height:560.02px) and (min-aspect-ratio:1101/1000){
+  .hero-block.hx[data-city]{--room:52vw;--two:30px}
   .hx[data-city]:not(.hx-low){--pu:min(82vw,max(72vw,90vh))}
   .hx-c1{--x:-39.2}
   .hx:not(.hx-low) .hx-c3{--y:44.6}
@@ -96,7 +104,7 @@
 @media (max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10){
   /* the logo is a rounded square: --half from its middle to its edge, --side the strip beside it. Two things stand on its upper corners (never under the menu bar), two in the strips
      beside it, two in the space under the words, the right one clear of the chat bubble */
-  .hero-block.hx[data-city]{--lh:.84;--half:calc(var(--lh)*.36*var(--u));--side:calc(50vw - var(--half))}
+  .hero-block.hx[data-city]{--room:calc(100vw - 64px);--lh:.84;--half:calc(var(--lh)*.36*var(--u));--side:calc(50vw - var(--half))}
   .hx-c0{--px:-21vw;--py:calc(var(--wb) + var(--free)*.5);--s:min(36vw,calc(var(--u)*.42),calc(var(--free)*.72))}
   .hx-c3{--px:16vw;--py:calc(var(--wb) + var(--free)*.345);--s:min(32vw,calc(var(--u)*.37),calc(var(--free)*.57))}
   .hx-c1,.hx-c5{--s:clamp(calc(var(--u)*.16),min(calc(var(--side)*.85),calc(var(--side) - 10px)),calc(var(--u)*.27));--away:calc(var(--half) + var(--s)*.5 + (var(--side) - var(--s))*.45)}
@@ -109,13 +117,13 @@
 @media (min-width:600px) and (max-width:699.98px) and (min-height:560.02px),(min-width:600px) and (max-aspect-ratio:11/10){.hx-c2,.hx-c4{--bar:88px}.hx-c3{--px:21vw;--py:calc(var(--wb) + var(--free)*.44);--s:min(36vw,calc(var(--u)*.42),calc(var(--free)*.68))}}
 @media (max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10){.hx-low .hx-c0{--py:calc(var(--wb) + var(--free)*.43);--s:min(36vw,calc(var(--u)*.42),calc(var(--free)*.6))}.hx-low .hx-c3{--py:calc(var(--wb) + var(--free)*.38);--s:min(32vw,calc(var(--u)*.37),calc(var(--free)*.56))}} /* talk pages: little room under the words, nothing may dip below the edge */
 @media (max-width:640px){
-  .hero-block.hx[data-city]{--f:clamp(28px,9vw,52px)}
+  .hero-block.hx[data-city]{--cap:clamp(28px,9vw,52px);--room:calc(100vw - 30px);--f:min(var(--cap),calc(var(--room)/var(--e2,9)));--fl:2.34} /* on a phone: room for two lines */
   [data-city] .hx-eyebrow{font-size:min(12.5px,var(--top,3.4vw))}
   [data-city] .hx-eyebrow.hx-2{font-size:12.5px;white-space:normal;text-wrap:balance}
-  .hero-block.hx[data-city]:has(.hx-2){--wb:calc(var(--ly)*var(--hh)/100 + var(--lh)*.35*var(--u) + var(--gap)*var(--hh) + var(--f)*1.3 + 63px)}
+  .hero-block.hx[data-city]:has(.hx-2){--fb:63px}
 }
 @media (max-width:345px){.hx-c3{--px:13.5vw}}
-@media (max-height:560px) and (min-width:641px){.hero-block.hx[data-city]{--hh:520px;--pu:min(82vw,max(549px,min(62vw,610px)));--ly:38;--lh:.6}.hx-c5{--x:32.5;--py:calc(var(--hh)*.86)}}
+@media (max-height:560px) and (min-width:641px){.hero-block.hx[data-city]{--hh:520px;--pu:min(82vw,max(549px,min(62vw,610px)));--ly:38;--lh:.6;--room:47vw;--two:28px}.hx-c5{--x:32.5;--py:calc(var(--hh)*.86)}}
 /* end of event pages */
 /* the numbers stay on one line at every width; three flat buttons under them */
 @media (max-width:767.98px){.stats-block .row>[class*=col-]{flex:0 0 25%;max-width:25%;padding-left:2px;padding-right:2px}}

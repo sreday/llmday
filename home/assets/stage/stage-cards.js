@@ -1,4 +1,4 @@
-/* Home header: what the terminal, the chart, the ring and the pill say, per brand, and how they are drawn on ordinary canvases.
+/* Home header: what the terminal, the chart, the meter (a ring, or LLMday's usage bar) and the pill say, per brand, and how they are drawn on ordinary canvases.
    Shared by both moving versions: the 3D one (stage3d.js) and the flat one at the bottom of this file, which needs no 3D at all. */
 
 const TAU = Math.PI * 2, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), css = (h, a) => `rgba(${hex(h)},${a})`;
@@ -26,9 +26,9 @@ export const BRANDS = {
       ["crontab -l | grep backup", "0 3 * * * /opt/backup.sh"], ["./deploy.sh --on-friday", OK + " nothing broke"]],
   },
   llmday: {
-    a: "#5fd6a2", b: "#098dcf", red: "#EC645E", rimL: "#098dcf", rimR: "#ffc107", rim: [8, 6], ringEnd: "#5fd6a2",
+    a: "#5fd6a2", b: "#098dcf", red: "#EC645E", rimL: "#098dcf", rimR: "#ffc107", rim: [8, 6],
     pillow: { glow: 0.1, base: "#161e20", sheen: 1.1, toe: 0.9 }, key: "#e9f6f6", sky: "#9fc4e6", ground: "#4a3a10", ink: { color: "#249a68", metal: 0.6, rough: 0.34, emit: 0.66 },
-    pill: "Grounded", ring: { unit: "% context", rest: 71.4, low: 96.8, from: 0, to: 100, swing: 6, digits: 1 },
+    pill: "Grounded", bar: { name: "Context", full: "Compacting\u2026", done: "#d97757", left: "#3a3a3a" },
     chart: { name: "first token", unit: " ms", limit: "budget 800 ms", at: 800, max: 2000, base: 300, noise: 140, spike: 1280, spikeNoise: 440 },
     left: "chip", right: "network",
     cmds: [["ollama ps", "qwen3:32b   100% GPU"], ["python eval.py --suite regression", "48/50 passed"], ["curl -s localhost:8000/health", "HTTP/1.1 200 OK"],
@@ -61,13 +61,15 @@ export const BRANDS = {
 
 /* ---------------- the four cards ---------------- */
 const MONO = "ui-monospace, Consolas, Menlo, monospace", SANS = "Montserrat, Arial, sans-serif";
-export const CARD = { terminal: [651, 420], chart: [630, 420], ring: [420, 420], pill: [780, 200] };
+export const CARD = { terminal: [651, 420], chart: [630, 420], ring: [420, 420], bar: [900, 150], pill: [780, 200] };
 const glass = (x, w, h, r) => { x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, r); x.fillStyle = "rgba(8,7,22,.88)"; x.fill(); x.lineWidth = 3; x.strokeStyle = "rgba(255,255,255,.22)"; x.stroke(); };
 // a quiet stretch to start from, the same on every visit so that it matches the flat picture
 function calm(G){ const v = []; let s = 7, y = G.base + G.noise * 0.5; for (let k = 0; k < 48; k++){ s = s * 48271 % 2147483647; const r = s / 2147483647; s = s * 48271 % 2147483647; y += (G.base + r * G.noise - y) * 0.3 + (s / 2147483647 - 0.5) * G.noise * 0.65; v.push(y); } return v; }
+// how full LLMday's context window is, in step with the alert: nearly full when it comes, then compacted, and filling up again. 71% at the start, as in the still picture
+function used(t){ const s = ((t - ALERT.first) % ALERT.every + ALERT.every) % ALERT.every, k = Math.min(1, Math.max(0, (s - 9) / 1.4)); return s < 8 ? [86.5 + s * 1.3, 0] : s < 11 ? [96.9 - 60.9 * k * k * (3 - 2 * k), 1] : [36 + (s - 11) * 1.03, 0]; }
 export function cards(B){
   const term = { rows: [], i: 2, typed: 0, phase: "type", next: 0.6, blink: 1, dirty: true }; B.cmds.slice(0, 2).forEach(([c, o]) => term.rows.push(["$ " + c, 0], [o, 1]));
-  const G = B.chart, graph = { v: calm(G), next: 0.4, dirty: true }, slo = { v: B.ring.rest, shown: "", dirty: true };
+  const G = B.chart, graph = { v: calm(G), next: 0.4, dirty: true }, slo = { v: B.ring ? B.ring.rest : 0, shown: "" }, ctx = { v: used(0)[0], full: 0, shown: 0 };
   const DIM = "#c9c9cf";
   const draw = {
     terminal(x){ const [w, h] = CARD.terminal, COLS = 36, LH = 35; x.clearRect(0, 0, w, h); glass(x, w, h, 34); [B.red, B.b, B.a].forEach((c, k) => { x.beginPath(); x.arc(46 + k * 34, 46, 9, 0, 7); x.fillStyle = css(c, 0.85); x.fill(); });
@@ -81,6 +83,9 @@ export function cards(B){
     ring(x){ const [w, h] = CARD.ring, r = 176, R = B.ring, part = Math.min(1, Math.max(0.02, (slo.v - R.from) / (R.to - R.from))); x.clearRect(0, 0, w, h); x.lineWidth = 32; x.lineCap = "round"; x.beginPath(); x.arc(w / 2, h / 2, r, 0, 7); x.strokeStyle = "rgba(255,255,255,.14)"; x.stroke();
       const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, B.b); g.addColorStop(1, B.ringEnd || B.red); x.beginPath(); x.arc(w / 2, h / 2, r, -TAU / 4, -TAU / 4 + TAU * part); x.strokeStyle = g; x.stroke();
       x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; x.font = "800 82px " + SANS; x.fillText(slo.v.toFixed(R.digits), w / 2, h / 2 + 18); x.font = "700 " + (R.unit.length > 6 ? 29 : 34) + "px " + SANS; x.fillStyle = "rgba(255,255,255,.72)"; x.fillText(R.unit, w / 2, h / 2 + 68); },
+    // orange for what is used, grey for the rest, the words inside: like a progress bar in the terminal
+    bar(x){ const [w, h] = CARD.bar, U = B.bar, box = () => { x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 26); }; x.clearRect(0, 0, w, h); x.save(); box(); x.clip(); x.fillStyle = U.left; x.fillRect(0, 0, w, h); x.fillStyle = U.done; x.fillRect(0, 0, 4 + (w - 8) * ctx.v / 100, h); x.restore(); box(); x.lineWidth = 4; x.strokeStyle = "rgba(255,255,255,.22)"; x.stroke();
+      x.font = "700 80px " + MONO; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(ctx.full ? U.full : U.name + " " + Math.round(ctx.v) + "%", w / 2, h / 2 + 4); },
     pill(x){ const [w, h] = CARD.pill; x.clearRect(0, 0, w, h); x.font = "800 84px " + SANS; const tw = x.measureText(B.pill).width, pw = Math.min(w - 16, tw + 60 + 40 + 2 * 62), x0 = (w - pw) / 2; x.beginPath(); x.roundRect(x0, 8, pw, h - 16, h); x.fillStyle = css(B.a, 0.16); x.fill(); x.lineWidth = 7; x.strokeStyle = css(B.a, 0.9); x.stroke();
       x.beginPath(); x.arc(x0 + 62 + 30, h / 2, 30, 0, 7); x.fillStyle = B.a; x.fill(); x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(B.pill, x0 + 62 + 60 + 32, h / 2 + 6); },
   };
@@ -92,6 +97,7 @@ export function cards(B){
       else { term.i = (term.i + 1) % B.cmds.length; term.typed = 0; term.phase = "type"; } term.dirty = true; }
     const b = Math.floor(t * 2 + 1) % 2; if (b !== term.blink){ term.blink = b; if (term.typed >= 0) term.dirty = true; } if (term.dirty){ term.dirty = false; out.push("terminal"); }
     if (t >= graph.next){ graph.next = t + 0.28; const v = graph.v, last = v[v.length - 1], aim = alarm ? G.spike + Math.random() * G.spikeNoise : G.base + Math.random() * G.noise; v.push(Math.max(G.base * 0.4, last + (aim - last) * (alarm ? 0.45 : 0.3) + (Math.random() - 0.5) * G.noise * 0.65)); v.shift(); out.push("chart"); }
+    if (B.bar){ [ctx.v, ctx.full] = used(t); const now = Math.round(ctx.v * 5) + ctx.full * 1000; if (now !== ctx.shown){ ctx.shown = now; out.push("bar"); } return out; }
     const R = B.ring; slo.v += ((alarm ? R.low : R.rest + Math.sin(t * 0.07) * R.swing) - slo.v) * (alarm ? 0.004 : 0.0015); const txt = slo.v.toFixed(R.digits); if (txt !== slo.shown){ slo.shown = txt; out.push("ring"); }
     return out; }
   return { draw, step };
@@ -113,7 +119,7 @@ export async function live(hero, red, put){   // put = the pieces stay where the
   // back to still pictures, for good
   function stop(){ if (gone) return; gone = true; clearTimeout(timer); off.abort(); eye.disconnect(); stage.classList.remove("hx-float", "hx-alarm", "hx-rest", "hx-stop"); covered.forEach(p => p.style.visibility = ""); extra.forEach(e => e.remove()); hero.removeAttribute("data-live"); }
   const eye = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; stage.classList.toggle("hx-rest", !seen); wake(); });
-  for (const n of tools ? ["terminal", "chart", "ring"] : []){ const p = pic(n), k = C[n] = cardCanvas(n, 0.01); fit(k, n, p.offsetWidth); K.draw[n](k.x); k.c.className = p.className; k.c.setAttribute("aria-hidden", "true"); p.after(k.c); extra.push(k.c); p.style.visibility = "hidden"; covered.push(p); }
+  for (const n of tools ? ["terminal", "chart", B.bar ? "bar" : "ring"] : []){ const p = pic(n), k = C[n] = cardCanvas(n, 0.01); fit(k, n, p.offsetWidth); K.draw[n](k.x); k.c.className = p.className; k.c.setAttribute("aria-hidden", "true"); p.after(k.c); extra.push(k.c); p.style.visibility = "hidden"; covered.push(p); }
   // the alert: a sign at the corner of the left piece and a picture of it with red lights. Both stand behind the logo
   const lamps = new Image(); lamps.className = "hx-p hx-left hx-red"; lamps.alt = ""; if (tools) lamps.src = red; const sign = document.createElement("span"); sign.className = "hx-alert hx-mark"; sign.innerHTML = SIGN; if (tools){ pic("left").after(lamps, sign); extra.push(lamps, sign); }
   function alert(on){ was = on; stage.classList.toggle("hx-alarm", on); sign.classList.toggle("on", on); }
