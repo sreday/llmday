@@ -105,23 +105,23 @@ export const SIGN = '<svg viewBox="0 0 44 40" width="100%" height="100%" aria-hi
 export const ALERT = { first: 15, every: 60, lasts: 9 }, SPOT = { servers: [1.3, 0.95], chip: [1.12, 0.92], containers: [1.3, 0.98] };
 
 /* ---------------- the flat show ---------------- */
-// the pictures stay pictures: they float (stage.css does that), the cards on them are live, and once a minute the left piece raises an alert
+// the pictures stay pictures: they float (stage.css does that), the cards on them are live, and once a minute the left piece raises an alert. An event page has six city items instead: they only float
 export async function live(hero, red, put){   // put = the pieces stay where they are, only what is on them moves
-  const B = BRANDS[hero.dataset.brand], stage = hero.querySelector(".hx-stage"), pic = n => stage.querySelector("img.hx-" + n), less = matchMedia("(prefers-reduced-motion: reduce)"), K = cards(B), C = {}, extra = [], covered = [], off = new AbortController();
+  const tools = !hero.dataset.city, B = BRANDS[hero.dataset.brand], stage = hero.querySelector(".hx-stage"), pic = n => stage.querySelector("img.hx-" + n), less = matchMedia("(prefers-reduced-motion: reduce)"), K = cards(B), C = {}, extra = [], covered = [], off = new AbortController();
   let t = 0, last = 0, timer = 0, seen = true, gone = false, was = false, slow = 0;
-  await Promise.race([Promise.all(["700 30px Montserrat", "800 40px Montserrat"].map(f => document.fonts.load(f))), new Promise(s => setTimeout(s, 1500))]);
+  if (tools) await Promise.race([Promise.all(["700 30px Montserrat", "800 40px Montserrat"].map(f => document.fonts.load(f))), new Promise(s => setTimeout(s, 1500))]);
   // back to still pictures, for good
   function stop(){ if (gone) return; gone = true; clearTimeout(timer); off.abort(); eye.disconnect(); stage.classList.remove("hx-float", "hx-alarm", "hx-rest", "hx-stop"); covered.forEach(p => p.style.visibility = ""); extra.forEach(e => e.remove()); hero.removeAttribute("data-live"); }
   const eye = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; stage.classList.toggle("hx-rest", !seen); wake(); });
-  for (const n of ["terminal", "chart", "ring"]){ const p = pic(n), k = C[n] = cardCanvas(n, 0.01); fit(k, n, p.offsetWidth); K.draw[n](k.x); k.c.className = p.className; k.c.setAttribute("aria-hidden", "true"); p.after(k.c); extra.push(k.c); p.style.visibility = "hidden"; covered.push(p); }
+  for (const n of tools ? ["terminal", "chart", "ring"] : []){ const p = pic(n), k = C[n] = cardCanvas(n, 0.01); fit(k, n, p.offsetWidth); K.draw[n](k.x); k.c.className = p.className; k.c.setAttribute("aria-hidden", "true"); p.after(k.c); extra.push(k.c); p.style.visibility = "hidden"; covered.push(p); }
   // the alert: a sign at the corner of the left piece and a picture of it with red lights. Both stand behind the logo
-  const lamps = new Image(); lamps.className = "hx-p hx-left hx-red"; lamps.alt = ""; lamps.src = red; const sign = document.createElement("span"); sign.className = "hx-alert hx-mark"; sign.innerHTML = SIGN; pic("left").after(lamps, sign); extra.push(lamps, sign);
+  const lamps = new Image(); lamps.className = "hx-p hx-left hx-red"; lamps.alt = ""; if (tools) lamps.src = red; const sign = document.createElement("span"); sign.className = "hx-alert hx-mark"; sign.innerHTML = SIGN; if (tools){ pic("left").after(lamps, sign); extra.push(lamps, sign); }
   function alert(on){ was = on; stage.classList.toggle("hx-alarm", on); sign.classList.toggle("on", on); }
-  function step(dt){ t += dt; const since = t - ALERT.first, alarm = since >= 0 && since % ALERT.every < ALERT.lasts; if (alarm !== was) alert(alarm); for (const n of K.step(t, alarm)) K.draw[n](C[n].x); }
+  function step(dt){ t += dt; if (!tools) return; const since = t - ALERT.first, alarm = since >= 0 && since % ALERT.every < ALERT.lasts; if (alarm !== was) alert(alarm); for (const n of K.step(t, alarm)) K.draw[n](C[n].x); }
   function tick(){ timer = 0; if (gone || !seen || document.hidden){ last = 0; return; } const now = performance.now(); step(last ? Math.min(0.1, (now - last) / 1000) : 0); last = now;
     if (performance.now() - now > 25 && ++slow > 20){ stage.classList.add("hx-stop"); return alert(false); }   // too much for this device: everything stands still from here on
     timer = setTimeout(tick, 33); }
-  function wake(){ if (!timer && !gone && slow < 21) tick(); }
+  function wake(){ if (tools && !timer && !gone && slow < 21) tick(); }
   addEventListener("resize", () => { for (const n in C) if (fit(C[n], n, pic(n).offsetWidth)) K.draw[n](C[n].x); }, { signal: off.signal });
   if (!put) stage.classList.add("hx-float"); hero.setAttribute("data-live", "on"); eye.observe(hero); document.addEventListener("visibilitychange", wake, { signal: off.signal }); less.addEventListener("change", () => less.matches && stop(), { signal: off.signal });
   // do the floating pictures run smoothly here? if not, they stop where they are and only the cards go on (30 frames a second is fine: a phone saving its battery)

@@ -1,0 +1,20 @@
+{# Header "on stage" of the event pages (Marek 2026-12-22): the logo, six 3D things from the event's city, the date and the venue. The home page has the same header with other pieces
+   and a punchline (home/_templates/_stage_header.html); both share the files in home/assets/stage/, served from /assets/stage/.
+   Switched on per event by stage_city in metadata.yml; without it the page keeps the photo header. The city's things are in home/assets/stage/city/<city>/: six pictures (0 to 5, the places
+   .hx-c0 to .hx-c5 in stage.css) and the 3D models (<city>.bin).
+   What is written here is a complete header; stage.js brings it to life afterwards, in 3D where the visitor's device copes with it. Everyone without 3D: data-3d="off";
+   pictures that do not move: data-3d="still". To look at one version: ?header=3d, ?header=flat, ?header=still. Talk pages get the same header, lower (.hx-low). #}
+<div id="home" class="hero-block hx{% if talk %} hx-low{% endif %}" data-brand="llmday" data-city="{{ stage_city }}" data-3d="on">
+	<div class="hx-stage">
+		{% for k in range(6) %}{% set _px = 480 if k in (0, 3) else 360 %}<img class="hx-p hx-c{{ k }}" src="/assets/stage/city/{{ stage_city }}/{{ k }}.webp" alt="" width="{{ _px }}" height="{{ _px }}" loading="eager">{% endfor %}
+		<img class="hx-p hx-logo" src="/assets/stage/home/logo.webp" alt="{{ brand_name }}" width="1200" height="1200" loading="eager" fetchpriority="high">
+	</div>
+	<div class="hx-copy">
+		<p class="hx-eyebrow{% if brand_tagline | length > 48 %} hx-2{% endif %}">{{ brand_tagline }}</p>
+		<{{ 'p' if talk else 'h1' }} class="hx-h1"><span class="visually-hidden">{{ brand_name }} {{ city_name }}, </span>{{ date_string | replace(',', '') }}</{{ 'p' if talk else 'h1' }}>
+		{# --sub: small enough for the whole line to fit on a phone, by the number of letters #}
+		<p class="hx-sub" style="--sub:{{ '%.2f' | format(164 / (location_string | length)) }}vw">{{ location_string }}</p>
+	</div>
+</div><!--//hero-block-->
+{# what stage.js may load later; inside a template nothing is downloaded by itself (order: shared code, 3D, the logo's model, the city's models) #}
+<template id="hx-files"><script src="/assets/stage/stage-cards.js"></script><script src="/assets/stage/stage3d.js"></script><source src="/assets/stage/llmday.bin"><source src="/assets/stage/city/{{ stage_city }}/{{ stage_city }}.bin"></template>

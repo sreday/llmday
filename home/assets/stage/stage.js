@@ -1,4 +1,4 @@
-/* Home header: decides how much this device gets. The pictures already on the page are the header; this file can only add to them.
+/* The header "on stage" of the home page and of the event pages (data-city: six things from the event's city): decides how much this device gets. The pictures already on the page are the header; this file can only add to them.
    3D (data-mode="3d"): devices that cope with it. Flat (data-mode="flat", data-why says why): any doubt or any error; the pictures float, follow the
    mouse, and the terminal, chart and ring on them are live. Still pictures: "less motion", data saver, very old browsers, or if that fails too.
    For everyone: data-3d="off" on the header = no 3D, data-3d="still" = only the pictures. To look at one version: ?header=3d, ?header=flat, ?header=still */
@@ -42,7 +42,7 @@
     if (was === "flat" || was === "trying") { kept("flat"); return flat("did not cope earlier in this visit"); }
   }
   soon(function () {
-    Promise.all([import(url(0)), import(url(1))]).then(function (m) { return m[1].start(hero, { kit: m[0], model: url(2), force: want === "3d", kept: kept, flat: flat, hover: at }); }).then(function (s) { hero.hx = s; })
+    Promise.all([import(url(0)), import(url(1))]).then(function (m) { return m[1].start(hero, { kit: m[0], model: url(2), city: hero.getAttribute("data-city") ? url(3) : "", force: want === "3d", kept: kept, flat: flat, hover: at }); }).then(function (s) { hero.hx = s; })
       .catch(function (e) { flat("error: " + (e && e.message || e)); });
   });
   // nothing is downloaded until the page has loaded, the header is on the screen and the browser is idle
