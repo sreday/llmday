@@ -23,6 +23,7 @@
 
 	<!-- Theme CSS -->  
 	<link id="theme-style" rel="stylesheet" href="assets/css/theme.css">
+	{% if page == 'index.html' %}<link rel="stylesheet" href="assets/stage/stage.css">{% endif %}
 	<!-- sales first: open the Calendly connection while the page loads (the booking widget sits on the home page) -->
 	<link rel="preconnect" href="https://calendly.com">
 	<link rel="preconnect" href="https://assets.calendly.com" crossorigin>
@@ -178,7 +179,8 @@ section[id] {
 		</div><!--//branding-->
 	</header><!--//header-->
 	
-	{% if page != 'sponsor.html' %}{# the sponsor page shows no hero: its CFP button must not reach a sponsorship page (AEO 2026-12-12) #}
+	{% if page == 'index.html' %}{% include "_stage_header.html" %}
+	{% elif page != 'sponsor.html' %}{# the sponsor page shows no hero: its CFP button must not reach a sponsorship page (AEO 2026-12-12) #}
 	<div id="home" class="hero-block" style="height:auto;min-height:620px;padding-bottom:60px;">
 		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
 			<div class="carousel-inner">
@@ -239,6 +241,12 @@ section[id] {
 			</div>
 		</div><!--//container-->
 	</div><!--//stats-block-->{% endif %}
+	{% if page == 'index.html' %}{# three flat buttons under the numbers (Marek 2026-12-22); on a phone: Sponsor / Luma / CFP #}
+	<nav class="hx-panels" aria-label="Take part">
+		<a class="hx-panel" style="background:#0c6b45" href="#sponsor">Sponsor</a>
+		<a class="hx-panel" style="background:#d92d2d" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span> <span aria-hidden="true">✦</span></a>
+		<a class="hx-panel" style="background:#098dcf" href="https://cfp.ninja/?q=llmday&type=in-person&status=open&page=1" target="_blank" rel="noopener noreferrer" aria-label="Call for papers"><span class="hx-l">Call For Papers</span><span class="hx-s">CFP</span></a>
+	</nav>{% endif %}
 
 
 
@@ -279,7 +287,8 @@ section[id] {
 <script defer src="assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>  
 <script defer src="assets/plugins/smoothscroll.min.js"></script>
 <script defer src="assets/plugins/gumshoe/gumshoe.polyfills.min.js"></script> 
-<script defer src="assets/js/main.js"></script>  
+<script defer src="assets/js/main.js"></script>
+{% if page == 'index.html' %}<script defer src="assets/stage/stage.js"></script>{% endif %}  
 <script defer src="assets/js/community.js" data-brand="llmday"></script>
 
 </body>

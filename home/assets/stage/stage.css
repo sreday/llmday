@@ -1,0 +1,90 @@
+/* Home header "on stage" (2026-12-22): SREday, LLMday, PLATFORMday share this file.
+   The header is text and seven flat pictures, placed here and nowhere else. stage.js, next to this file, may bring them to life on
+   devices that can take it; without it, or if anything goes wrong, this is what the visitor sees and keeps.
+   A piece sits --px from the middle (--x in % of the width) and --y % from the top (plus --dy, share of --u); it is --s high and --a times as wide.
+   Sizes follow the free space: the logo goes by --u, the floating pieces by --pu, which grows with the width when the window is wider than it needs to be.
+   The words stand --gap (share of --hh) under the logo: --ly is where its middle is, --lh its height, --lb where its visible edge ends. All three brands and all punchlines keep the words in the same place.
+   The backlight has two colours, --l from the left and --r from the right. --mx and --my (-1 to 1) are where the mouse is, set by stage.js; a piece follows it by its --d (share of --us). */
+.hero-block.hx{--hh:max(100vh,700px);--u:min(var(--hh),76vw);--un:var(--hh);--pu:min(82vw,max(calc(var(--hh)*1.056),min(66vw,calc(var(--hh)*1.38))));--us:min(var(--hh),76vw);--sw:min(44px,calc(var(--u)*.055));--ux:1%;--f:clamp(37px,min(5.3vw,8.4vh),78px);--ly:39.5;--lh:.667;--gap:.08;--gx:35%;--gy:41%;--gw:40% 56%;position:relative;height:auto;min-height:var(--hh)!important;padding:0!important;overflow:hidden;isolation:isolate;display:flex;color:#fff;background-color:#05050b;
+  background-image:radial-gradient(var(--gw) at var(--gx) var(--gy),rgba(var(--l),var(--la)),rgba(var(--l),calc(var(--la)*.42)) 45%,rgba(var(--l),0)),radial-gradient(var(--gw) at calc(100% - var(--gx)) var(--gy),rgba(var(--r),var(--ra)),rgba(var(--r),calc(var(--ra)*.42)) 45%,rgba(var(--r),0)),radial-gradient(50% 44% at 3% 97%,rgba(var(--l),calc(var(--la)*.5)),rgba(var(--l),0)),radial-gradient(46% 42% at 98% 93%,rgba(var(--r),calc(var(--ra)*.5)),rgba(var(--r),0))}
+@supports (height:1svh){.hero-block.hx{--hh:max(100svh,700px)}}
+.hx[data-brand=sreday]{--l:231,56,48;--r:9,141,207;--la:.32;--ra:.34;--lb:.35}
+.hx[data-brand=llmday]{--l:9,141,207;--r:255,193,7;--la:.38;--ra:.45;--sub:4.4vw;--lb:.303}
+.hx[data-brand=platformday]{--l:231,56,48;--r:255,193,7;--la:.36;--ra:.42;--sub:3.62vw;--lb:.355}
+.hx::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,rgba(5,5,11,.85));pointer-events:none}
+.hx-stage{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hx-gl{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}
+.hx-p,.hx-mark{--s:calc(var(--h)*var(--pu));--px:calc(var(--x)*var(--ux));--py:calc(var(--y)*var(--hh)/100 + var(--dy,0)*var(--u))}
+.hx-p{position:absolute;max-width:none;width:calc(var(--s)*var(--a));height:var(--s);left:calc(50% + var(--px));top:var(--py);margin:calc(var(--s)/-2) 0 0 calc(var(--s)*var(--a)/-2);user-select:none;-webkit-user-drag:none;--sx:calc(var(--mx,0)*var(--d)*var(--us)*-.0224);--sy:calc(var(--my,0)*var(--d)*var(--us)*.015);translate:var(--sx) var(--sy)}
+.hx-follow .hx-p{will-change:translate}
+.hx-logo{--d:.5;--b:.016;--t:18s;--a:1;--x:0;--y:var(--ly);--s:calc(var(--lh)*var(--u));--dy:calc(var(--lh)*(.35 - var(--lb)));translate:var(--sx) min(0px,var(--sy))}
+.hx-left,.hx-mark{--d:.95;--b:.026;--t:9.5s;--a:1;--x:-40.4;--y:74;--h:.15}
+.hx-right{--d:1.4;--b:-.026;--t:8.7s;--a:1;--x:26.1;--y:28.6;--h:.134}
+.hx-card{--tf:perspective(calc(var(--hh)*1.87)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform:var(--tf)}
+.hx-terminal{--d:1.4;--b:.024;--t:10.3s;--a:1.55;--x:-32.8;--y:42.5;--h:.2157;--rx:2.3deg;--ry:19.5deg}
+.hx-chart{--d:.5;--b:-.024;--t:9.2s;--a:1.5;--x:34.4;--y:52;--h:.148;--rx:2.3deg;--ry:-21.8deg}
+.hx-ring{--d:.95;--b:.024;--t:8.5s;--a:1;--x:38;--y:75;--h:.1;--ry:-17.2deg}
+.hx-pill{--d:1.4;--b:-.024;--t:8s;--a:3.9;--x:-37.1;--y:17.2;--h:.0365;--ry:14.3deg}
+.hx-alert{position:absolute;left:0;top:0;width:var(--sw);height:calc(var(--sw)*.91);margin:calc(var(--sw)*-.455) 0 0 calc(var(--sw)*-.5);visibility:hidden;pointer-events:none}
+.hx-alert.on{visibility:visible}
+.hx-alert.on svg{animation:hx-pop .35s ease-out both,hx-beat .8s ease-in-out .35s infinite alternate}
+@keyframes hx-pop{0%{opacity:0;transform:scale(0)}60%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:none}}
+@keyframes hx-beat{from{opacity:1}to{opacity:.72}}
+/* the flat version, when stage-cards.js brings it to life: each piece floats up and down by --b (share of --un) in --t seconds, as in the 3D; the alert sign stands at
+   the left piece's top right corner, never over the logo, and .hx-red is the same piece with red lights */
+.hx-mark{left:min(calc(50% + var(--px) + var(--cx,.361)*var(--s)),calc(50% - .36*var(--lh)*var(--u) - var(--sw)*.5 - 3.5px));top:calc(var(--py) - var(--cy,.266)*var(--s));translate:calc(var(--mx,0)*var(--d)*var(--us)*-.0224) calc(var(--my,0)*var(--d)*var(--us)*.015)}
+[data-brand=llmday] .hx-mark{--cx:.311;--cy:.256}
+.hx-red{visibility:hidden}.hx-alarm>.hx-red{visibility:visible;animation:hx-blink .63s steps(1) infinite}.hx-float.hx-alarm>.hx-red{animation:hx-float var(--t) infinite,hx-blink .63s steps(1) infinite;animation-play-state:var(--go,running),running}
+.hx-stop{--go:paused}.hx-float>*{animation:hx-float var(--t) var(--go,running) infinite}.hx-float>.hx-logo{animation-name:hx-rise}.hx-rest>*{animation-play-state:paused!important}
+@keyframes hx-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes hx-float{0%,100%{transform:translateY(0) rotate(0deg) var(--tf,rotate(0deg));animation-timing-function:cubic-bezier(.39,.575,.565,1)}25%{transform:translateY(calc(var(--b)*var(--un))) rotate(.7deg) var(--tf,rotate(0deg));animation-timing-function:cubic-bezier(.445,.05,.55,.95)}75%{transform:translateY(calc(var(--b)*var(--un)*-1)) rotate(-.7deg) var(--tf,rotate(0deg));animation-timing-function:cubic-bezier(.47,0,.745,.715)}}
+@keyframes hx-rise{0%,50%,100%{transform:translateY(0) rotate(0deg);animation-timing-function:cubic-bezier(.445,.05,.55,.95)}25%{transform:translateY(calc(var(--b)*var(--un)*-1)) rotate(.6deg);animation-timing-function:cubic-bezier(.445,.05,.55,.95)}75%{transform:translateY(calc(var(--b)*var(--un)*-1)) rotate(-.6deg);animation-timing-function:cubic-bezier(.445,.05,.55,.95)}}
+.hx-copy{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:calc(var(--ly)*var(--hh)/100 + var(--lh)*.35*var(--u) + var(--gap)*var(--hh)) 24px 40px}
+.hx-eyebrow{font:600 clamp(14px,1.25vw,18px)/1.3 'Montserrat',sans-serif;letter-spacing:.02em;opacity:.86;margin:0 0 .55em;text-shadow:0 1px 16px rgba(0,0,0,.7)}
+/* one size for every punchline, set by the longest ("Who owns this service?", 12.2 em), so nothing below ever moves; a longer line needs a smaller size here */
+.hx-h1{font:800 var(--f)/1.02 'Montserrat',sans-serif;letter-spacing:-.02em;color:#fff;margin:0 0 .2em;white-space:nowrap;text-shadow:0 2px 16px rgba(0,0,0,.45)}
+.hx-sub{font:500 clamp(17px,1.6vw,23px)/1.3 'Montserrat',sans-serif;margin:0 0 10px;opacity:.94;text-shadow:0 1px 16px rgba(0,0,0,.7)}
+/* phones, tablets held upright and half a screen: logo and text together in the middle, the terminal and the chart at the bottom. stage3d.js asks the same question */
+@media (max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10){
+  .hero-block.hx{--u:min(100vw,calc(var(--hh)*.5));--un:var(--u);--sw:clamp(25px,6vw,44px);--side:calc(50vw - var(--u)*.308);--ly:36;--lh:.899;--gap:.067;--gx:20%;--gy:37%;--gw:72% 38%;
+    --wb:calc(var(--ly)*var(--hh)/100 + var(--lh)*.35*var(--u) + var(--gap)*var(--hh) + var(--f)*1.3 + 47px);--free:calc(var(--hh) - var(--wb))} /* where the words end, and the height left under them */
+  /* beside the logo: as big as the strip next to it allows. Above it: by the width, as long as the height has room. Under the words: centred in the space left there */
+  .hx-mark{--d:.5}
+  .hx-left,.hx-mark{--px:calc(var(--u)*-.166 - 23vw);--y:var(--ly);--dy:.2;--s:clamp(calc(var(--u)*.22),calc(var(--side)*.95),calc(var(--u)*.3))}
+  .hx-right{--px:calc(var(--u)*.166 + 23vw);--y:var(--ly);--dy:-.02;--s:clamp(calc(var(--u)*.19),calc(var(--side)*.78),calc(var(--u)*.25))}
+  .hx-terminal{--px:-21.3vw;--py:calc(var(--wb) + var(--free)*.5);--s:min(30.6vw,calc(var(--u)*.36),calc(var(--free)*.6));--ry:14.3deg;--rx:1.7deg}
+  .hx-chart{--px:25.4vw;--py:calc(var(--wb) + var(--free)*.33);--s:min(25.3vw,calc(var(--u)*.3),calc(var(--free)*.5));--ry:-14.3deg;--rx:-1.7deg}
+  .hx-ring{--px:calc(var(--u)*.13 + 15.5vw);--y:var(--ly);--dy:-.4325;--s:min(15vw,calc(var(--hh)*.075));--ry:-11.5deg}
+  .hx-pill{--px:calc(var(--u)*-.12 - 14vw);--y:var(--ly);--dy:-.43;--s:min(6.6vw,calc(var(--hh)*.034));--ry:11.5deg}
+}
+@media (max-width:640px){
+  .hero-block.hx{--hh:max(100vh,640px);--f:clamp(23.5px,7.25vw,45px)}
+  @supports (height:1svh){.hero-block.hx{--hh:max(100svh,640px)}}
+  .hx-copy{padding-left:14px;padding-right:14px}
+  .hx-h1{margin-bottom:.32em}
+  .hx-sub{font-size:min(17px,var(--sub,4.6vw));line-height:22px;white-space:nowrap;margin-bottom:7px}
+  .hx-eyebrow{font-size:12.5px;white-space:nowrap;letter-spacing:0}
+}
+/* wide enough that the chart stands clear of the chat bubble: it can go lower, away from the words */
+@media (min-width:600px) and (max-width:699.98px) and (min-height:560.02px),(min-width:600px) and (max-aspect-ratio:11/10){.hx-chart{--py:calc(var(--wb) + var(--free)*.42)}}
+/* a phone held sideways: a lower header in the wide arrangement, clear of the menu bar and the chat bubble */
+@media (max-height:560px) and (min-width:641px){.hero-block.hx{--hh:520px;--pu:min(82vw,max(549px,min(62vw,610px)));--ly:35.9;--lh:.61}.hx-pill{--y:20.5}.hx-left,.hx-mark{--x:-41.3}.hx-right{--y:26}.hx-chart{--x:32;--y:48}.hx-ring{--y:84}}
+@media (max-height:560px) and (min-width:992px){.hero-block.hx{--ly:37.2}}
+/* the numbers stay on one line at every width; three flat buttons under them */
+@media (max-width:767.98px){.stats-block .row>[class*=col-]{flex:0 0 25%;max-width:25%;padding-left:2px;padding-right:2px}}
+.hx-panels{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+.hx-panel{display:flex;align-items:center;justify-content:center;gap:.45em;height:50px;white-space:nowrap;color:#fff!important;font:800 clamp(.95rem,1.35vw,1.25rem)/1 'Montserrat',sans-serif;letter-spacing:.01em;text-decoration:none!important;transition:filter .2s}
+.hx-panel:hover,.hx-panel:focus-visible{filter:brightness(1.12)}
+.hx-s{display:none}
+@media (max-width:640px){.hx-panel{height:46px}.hx-l{display:none}.hx-s{display:inline}.stats-block .number{font-size:1.35rem}.stats-block .unit{font-size:.78rem}}
+/* phone menu button (picked by Marek 2026-12-22): a long and a short line; open, they turn into a cross */
+@media (max-width:991.98px){
+  .navbar .navbar-toggler{border:0!important;box-shadow:none!important;outline:0;padding:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;-webkit-tap-highlight-color:transparent}
+  .navbar .navbar-toggler:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:10px}
+  .navbar .navbar-toggler-icon{background-image:none!important;width:24px;height:24px;position:relative;display:block}
+  .navbar .navbar-toggler-icon::before,.navbar .navbar-toggler-icon::after{content:"";position:absolute;right:0;height:2.5px;border-radius:2px;background:#fff;transition:transform .25s ease,width .25s ease,top .25s ease}
+  .navbar .navbar-toggler-icon::before{top:7px;width:24px}
+  .navbar .navbar-toggler-icon::after{top:15px;width:14px}
+  .navbar .navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::before{top:11px;transform:rotate(45deg)}
+  .navbar .navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::after{top:11px;width:24px;transform:rotate(-45deg)}
+}
