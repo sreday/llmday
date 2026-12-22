@@ -6,6 +6,7 @@
 {% macro kn(t) -%}{% if t.pill %}<span class="kn-pill">{{ t.pill }}</span>{{ t.title_display }}{% else %}{{ t.title }}{% endif %}{%- endmacro %}
 
 <div class="glass-run">
+{% if stage_city and not noindex %}{% include '_numbers_bar.html' %}{% endif %}
 <!-- ── ABOUT THE CONFERENCE (expandable) ─────────────────────────────────── -->
 {% if about_blurb %}
 <section id="about" class="section pt-5 pb-0">

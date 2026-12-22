@@ -211,7 +211,8 @@ section[id] {
 
 	</div><!--//hero-block-->{% endif %}
 	
-	{% if not noindex %}<div class="stats-block theme-bg-primary text-white py-4 text-center">
+	{% if page != 'index.html' and not noindex %}{# the home page has these numbers in the bar at the top of its light part: _numbers_bar.html #}
+	<div class="stats-block theme-bg-primary text-white py-4 text-center">
 		<div class="container">
 			<div class="row">
 				<div class="col-6 col-md-3">
@@ -241,12 +242,6 @@ section[id] {
 			</div>
 		</div><!--//container-->
 	</div><!--//stats-block-->{% endif %}
-	{% if page == 'index.html' %}{# three flat buttons under the numbers (Marek 2026-12-22); on a phone: Sponsor / Luma / CFP #}
-	<nav class="hx-panels" aria-label="Take part">
-		<a class="hx-panel" style="background:#0c6b45" href="#sponsor">Sponsor</a>
-		<a class="hx-panel" style="background:#d92d2d" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span> <span aria-hidden="true">✦</span></a>
-		<a class="hx-panel" style="background:#098dcf" href="https://cfp.ninja/?q=llmday&type=in-person&status=open&page=1" target="_blank" rel="noopener noreferrer" aria-label="Call for papers"><span class="hx-l">Call For Papers</span><span class="hx-s">CFP</span></a>
-	</nav>{% endif %}
 
 
 
@@ -288,7 +283,7 @@ section[id] {
 <script defer src="assets/plugins/smoothscroll.min.js"></script>
 <script defer src="assets/plugins/gumshoe/gumshoe.polyfills.min.js"></script> 
 <script defer src="assets/js/main.js"></script>
-{% if page == 'index.html' %}<script defer src="assets/stage/stage.js"></script>{% endif %}  
+{% if page == 'index.html' %}<script defer src="assets/stage/stage.js"></script><script defer src="assets/stage/bar.js"></script>{% endif %}  
 <script defer src="assets/js/community.js" data-brand="llmday"></script>
 
 </body>

@@ -1,0 +1,17 @@
+{# THE BAR: the numbers and three buttons on one piece of glass in the brand's colour, the first thing on the light part of the page (Marek 2026-12-22). The event pages have the same one
+   (_event_template/_templates/_numbers_bar.html). How it looks: home/assets/stage/stage.css, .hxb; the light that moves in the glass: home/assets/stage/bar.js. On a phone: Sponsor / Luma / CFP #}
+<div class="hxb" data-brand="llmday">
+	<div class="hxb-bar">
+		<dl class="hxb-nums">
+			<div><dt>{{ "Country" if counts.countries == 1 else "Countries" }}</dt><dd>{{ counts.countries }}</dd></div>
+			<div><dt>{{ "Event" if counts.events == 1 else "Events" }}</dt><dd>{{ counts.events }}</dd></div>
+			<div><dt>{{ "Speaker" if counts.speakers == 1 else "Speakers" }}</dt><dd>{{ counts.speakers }}</dd></div>
+			<div><dt>{{ "Attendee" if counts.attendees == 1 else "Attendees" }}</dt><dd>{{ counts.attendees }}</dd></div>
+		</dl>
+		<nav class="hxb-go" aria-label="Take part">
+			<a class="hxb-b" href="#sponsor">Sponsor</a>
+			<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>
+			<a class="hxb-b" href="https://cfp.ninja/?q=llmday&type=in-person&status=open&page=1" target="_blank" rel="noopener noreferrer" aria-label="Call for papers"><span class="hx-l">Call For Papers</span><span class="hx-s">CFP</span></a>
+		</nav>
+	</div>
+</div>

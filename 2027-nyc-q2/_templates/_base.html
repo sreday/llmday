@@ -254,6 +254,7 @@
 	{% endif %}
 	{% endblock %}
 
+	{% if noindex or not stage_city %}{# pages with the stage header have these numbers in the bar at the top of their light part: _numbers_bar.html #}
 	<div class="stats-block theme-bg-primary text-white py-4 text-center">
 		<div class="container">
 			<div class="row">
@@ -285,22 +286,7 @@
 				</div><!--//col-->
 			</div>
 		</div><!--//container-->
-	</div><!--//stats-block-->
-	{% if stage_city and not noindex %}{# three flat buttons under the numbers, as on the home page (Marek 2026-12-22); short names on a phone #}
-	{% set _up = './' if talk else '' %}
-	<nav class="hx-panels" aria-label="Take part">
-		{% if event_state != 'after' %}
-		<a class="hx-panel" style="background:#0c6b45" href="{{ _up }}#sponsors">Sponsor</a>
-		<a class="hx-panel" style="background:#d92d2d" href="{{ _up }}#tickets">Tickets</a>
-		{% if cfp_open and cfp_url %}<a class="hx-panel" style="background:#098dcf" href="{{ cfp_url }}" target="_blank" rel="noopener noreferrer" aria-label="Call for papers"><span class="hx-l">Call For Papers</span><span class="hx-s">CFP</span></a>
-		{% else %}<a class="hx-panel" style="background:#098dcf" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span> <span aria-hidden="true">✦</span></a>{% endif %}
-		{% else %}
-		<a class="hx-panel" style="background:#0c6b45" href="/#events" aria-label="Upcoming events"><span class="hx-l">Upcoming Events</span><span class="hx-s">Events</span></a>
-		<a class="hx-panel" style="background:#d92d2d" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span> <span aria-hidden="true">✦</span></a>
-		{% if youtube_playlist %}<a class="hx-panel{% if videos_waiting %} vr-after{% endif %}" style="background:#098dcf" href="{{ youtube_playlist }}" target="_blank" rel="noopener">Playlist</a>{% endif %}
-		{% endif %}
-	</nav>
-	{% endif %}
+	</div><!--//stats-block-->{% endif %}
 
 
 <!-- CONTENT -->
@@ -339,7 +325,7 @@
 <script defer src="assets/plugins/smoothscroll.min.js"></script>
 <script defer src="assets/plugins/gumshoe/gumshoe.polyfills.min.js"></script>
 <script defer src="assets/js/main.js"></script>
-{% if stage_city and not noindex %}<script defer src="/assets/stage/stage.js"></script>{% endif %}
+{% if stage_city and not noindex %}<script defer src="/assets/stage/stage.js"></script><script defer src="/assets/stage/bar.js"></script>{% endif %}
 <script defer src="assets/js/community.js" data-brand="llmday"></script>
 
 <script>
