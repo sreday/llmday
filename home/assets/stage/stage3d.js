@@ -1,6 +1,6 @@
 /* Home header, the moving part. stage.js loads it after the page is done, and only on devices that passed its checks.
    Nothing here is needed for the header to work: without it the visitor keeps the flat pictures.
-   No library: a small WebGL2 renderer for three solid pieces. The four cards come from stage-cards.js (handed over as kit).
+   No library: a small WebGL2 renderer for three solid pieces (the six things of a city: stage-city.js). The four cards come from stage-cards.js (handed over as kit).
    Where things sit is decided in stage.css alone; this file reads the pictures' boxes and draws in the same place. */
 
 const TAU = Math.PI * 2, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -71,18 +71,10 @@ export const POSE = {
 const SWAY = [[0.5, 0.37, 0.30, 1, 0.61, 1.1], [0.43, 0.41, 0.31, -1, 0.68, 1.4], [0.47, 0.33, 0.28, -1, 0.72, 0.8], [0.4, 0.39, 0.33, 1, 0.66, 1.2], [0.52, 0.35, 0.27, -1, 0.74, 0.9], [0.45, 0.43, 0.32, 1, 0.7, 1.3]].map(([a, b, c, d, e, f]) => ({ mx: [0.09, a], my: [0.3, b], mz: [0.05, c], bob: [d, e], depth: f }));   // how the city items move, one line per place
 
 /* ---------------- the one file per brand ---------------- */
-async function bytes(src){
+export async function bytes(src){
   let buf = src instanceof ArrayBuffer ? src : await fetch(src).then(r => { if (!r.ok) throw new Error("file " + r.status); return r.arrayBuffer(); });
   if (new Uint8Array(buf, 0, 2)[0] === 0x1f) buf = await new Response(new Response(buf).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   return buf; }
-// the six things of a city: shapes with a material number per point, and how much of the sky and of the three lights each point sees
-export async function unpackCity(src){
-  const buf = await bytes(src), u = new Uint8Array(buf), len = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + len))); let at = 4 + len;
-  const u16 = n => { const o = new Uint16Array(n); for (let i = 0; i < n; i++) o[i] = u[at + i] | u[at + n + i] << 8; at += 2 * n; return o; }, run = n => { const a = u16(n), o = new Int32Array(n); let s = 0; for (let i = 0; i < n; i++) o[i] = s += (a[i] >> 1) ^ -(a[i] & 1); return o; }, r8 = (n, o = new Uint8Array(n)) => { for (let i = 0, s = 0; i < n; i++) o[i] = s = (s + u[at + i]) & 255; at += n; return o; };
-  return head.items.map(h => { const n = h.v, x = [run(n), run(n), run(n)], ox = r8(n, new Int8Array(n)), oy = r8(n, new Int8Array(n)), [mi, ti, ao, k, a, b] = Array.from({ length: 6 }, () => r8(n)), hw = u16(h.t * 3), p = new Float32Array(n * 3), d = new Int8Array(n * 4), e = new Uint8Array(n * 4), f = new Uint8Array(n * 4), idx = new Uint16Array(h.t * 3);
-    for (let i = 0; i < n; i++){ for (let c = 0; c < 3; c++) p[i * 3 + c] = x[c][i] * h.q + h.o[c]; let X = ox[i] / 127, Y = oy[i] / 127, Z = 1 - Math.abs(X) - Math.abs(Y); if (Z < 0) [X, Y] = [(1 - Math.abs(Y)) * (X >= 0 ? 1 : -1), (1 - Math.abs(X)) * (Y >= 0 ? 1 : -1)]; const l = 127 / Math.hypot(X, Y, Z); d.set([Math.round(X * l), Math.round(Y * l), Math.round(Z * l)], i * 4); e.set([mi[i], ti[i], ao[i], k[i]], i * 4); f.set([a[i], b[i]], i * 4); }
-    for (let i = 0, t = 0; i < hw.length; i++){ idx[i] = t - hw[i]; if (!hw[i]) t++; }
-    return { name: h.n, pose: h.p, mats: h.m, p, d, e, f, idx }; }); }
 export async function unpack(src){
   const buf = await bytes(src);
   const v = new DataView(buf), u = new Uint8Array(buf), H = i => v.getUint16(i, true), F = i => v.getFloat32(i, true), [nv, nt, nl, ns] = [H(0), H(2), H(4), H(6)], [top, foot, R, q] = [F(8), F(12), F(16), F(20)], [ne, nc, an, gn] = [H(24), H(26), H(28), H(30)], sh = Array.from({ length: 27 }, (_, i) => F(32 + i * 4));
@@ -154,39 +146,6 @@ void main(){
 #endif
   c = tone(c + own); o = vec4(mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031)), vec3(1. / 2.4)) - .055, step(.0031, c)), 1.);
 }`;
-// the city items: two colours, roughness, metal, own light, gloss coat, softness (food, wax) and grain (crust, stone) per material
-const CV = `#version 300 es
-precision highp float;
-uniform mat3 uR; uniform vec4 uC; uniform float uD; uniform vec4 uA[24], uB[24], uM[24];
-layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in uvec4 aX; layout(location=3) in vec4 aY;
-out vec3 vP, vN, vO, vB; out vec4 vM, vS; out vec3 vK;
-void main(){ vec3 p = uR * aP; vP = p; vN = uR * aN.xyz; vO = aP; int m = int(aX.x); vec4 a = uA[m], b = uB[m]; vB = mix(a.rgb, b.rgb, float(aX.y) / 248.); vM = vec4(a.a, b.a, uM[m].xy); vS = vec4(uM[m].zw, float(aX.z) / 248., 0.); vK = vec3(float(aX.w) / 248., aY.xy * 1.0282);
-  float d = uD - p.z, n = uD - 2.6, f = uD + 2.6, w = d / uD; gl_Position = vec4(uC.xy * w + p.xy * uC.zw, ((f + n) * d - 2. * f * n) / ((f - n) * uD), w); }`;
-const CF = `#version 300 es
-precision highp float; precision highp int;
-in vec3 vP, vN, vO, vB; in vec4 vM, vS; in vec3 vK; out vec4 o;
-uniform mat3 uR; uniform float uD, uEnv, uToe; uniform sampler2D tE; uniform vec3 uS[9], uL[3], uI[3], uSky, uGround;
-` + LIGHT + `
-float hash(ivec3 q){ uint n = uint(q.x) * 374761393u + uint(q.y) * 668265263u + uint(q.z) * 2147483647u; n = (n ^ (n >> 13u)) * 1274126177u; return float((n ^ (n >> 16u)) & 65535u) / 65535.; }
-vec4 bump(vec3 x){ ivec3 i = ivec3(floor(x)) + 4096; vec3 f = fract(x), u = f * f * (3. - 2. * f), d = 6. * f * (1. - f); float a = hash(i), b = hash(i + ivec3(1, 0, 0)), c = hash(i + ivec3(0, 1, 0)), e = hash(i + ivec3(1, 1, 0)), g = hash(i + ivec3(0, 0, 1)), h = hash(i + ivec3(1, 0, 1)), j = hash(i + ivec3(0, 1, 1)), k = hash(i + ivec3(1));
-  float k1 = b - a, k2 = c - a, k3 = g - a, k4 = a - b - c + e, k5 = a - c - g + j, k6 = a - b - g + h, k7 = -a + b + c - e + g - h - j + k; return vec4(d * (vec3(k1, k2, k3) + u.yzx * vec3(k4, k5, k6) + u.zxy * vec3(k6, k4, k5) + k7 * u.yzx * u.zxy), a + k1 * u.x + k2 * u.y + k3 * u.z + k4 * u.x * u.y + k5 * u.y * u.z + k6 * u.z * u.x + k7 * u.x * u.y * u.z); }
-void main(){
-  vec3 N0 = normalize(vN), N = N0, V = normalize(vec3(0., 0., uD) - vP), base = vB; float m = vM.y, emit = vM.z, coat = vM.w, soft = vS.x, grain = vS.y, open = vS.z, r = vM.x;
-  if (grain > 0.){ vec4 a = bump(vO * 19.), b = bump(vO * 47.); vec3 g = uR * (a.xyz * .6 + b.xyz * .5); N = normalize(N - (g - N * dot(g, N)) * grain * .22); float v = a.w * .6 + b.w * .4 - .5; base *= 1. + grain * .75 * v; r = clamp(r + grain * .3 * v, .1, 1.); }
-  float nv = clamp(dot(N, V), 1e-3, 1.), nc = clamp(dot(N0, V), 1e-3, 1.); vec3 dn = max(abs(dFdx(vN)), abs(dFdy(vN))); float w = max(dn.x, max(dn.y, dn.z)); r = clamp(max(r, .0525) + w, 0., 1.); float a = r * r, a2 = a * a, rc = clamp(.1 + w, 0., 1.), c2 = rc * rc * rc * rc;
-  vec3 F0 = mix(vec3(.04), base, m), D = base * (1. - m) / PI, c = vec3(0.), gloss = vec3(0.), warm = mix(vec3(1.), sqrt(base), soft * .8);
-  for (int i = 0; i < 3; i++){
-    vec3 L = uL[i], h = normalize(L + V); float nl = dot(N, L), see = i == 0 ? vK.x : i == 1 ? vK.y : vK.z, wrap = clamp((nl + soft * .5) / (1. + soft * .5), 0., 1.), vh = clamp(dot(V, h), 0., 1.); vec3 I = uI[i] * mix(see, 1., soft * .25); c += I * D * wrap * wrap * mix(warm, vec3(1.), clamp(nl, 0., 1.)); nl = clamp(nl, 0., 1.); if (nl <= 0.) continue;
-    float nh = clamp(dot(N, h), 0., 1.), q = nh * nh * (a2 - 1.) + 1., G = .5 / max(nl * sqrt(a2 + (1. - a2) * nv * nv) + nv * sqrt(a2 + (1. - a2) * nl * nl), 1e-5), f5 = exp2((-5.55473 * vh - 6.98316) * vh); c += uI[i] * see * nl * (F0 + (1. - F0) * f5) * min(G * a2 / (PI * q * q), 14.);
-    if (coat > 0.){ float n2 = clamp(dot(N0, h), 0., 1.), l2 = clamp(dot(N0, L), 0., 1.), q2 = n2 * n2 * (c2 - 1.) + 1., G2 = .5 / max(l2 * sqrt(c2 + (1. - c2) * nc * nc) + nc * sqrt(c2 + (1. - c2) * l2 * l2), 1e-5); gloss += uI[i] * see * l2 * (.04 + .96 * f5) * min(G2 * c2 / (PI * q2 * q2), 20.); }
-  }
-  c += D * warm * (.35 + .65 * clamp(N.z, 0., 1.)) * open * .62;
-  vec3 sky = around(N) * uEnv + mix(uGround, uSky, N.y * .5 + .5) / PI; float so = clamp(pow(nv + open, exp2(-16. * r - 1.)) - 1. + open, 0., 1.);
-  vec4 t = r * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a4 = min(t.x * t.x, exp2(-9.28 * nv)) * t.x + t.y; vec2 ab = vec2(-1.04, 1.04) * a4 + t.zw;
-  c += sky * D * PI * mix(warm * open, vec3(1.), open) * mix(open, 1., soft * .3) + studio(reflect(-V, N), r) * uEnv * (F0 * ab.x + ab.y) * so;
-  if (coat > 0.){ float f = (.04 + .96 * exp2((-5.55473 * nc - 6.98316) * nc)) * coat; c = c * (1. - f) + gloss * coat + studio(reflect(-V, N0), rc) * uEnv * f * so; }
-  c = tone(c + base * emit); o = vec4(mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031)), vec3(1. / 2.4)) - .055, step(.0031, c)), 1.);
-}`;
 // a soft spot of light round a lamp
 const GV = `#version 300 es
 precision highp float; uniform mat3 uR; uniform vec4 uC; uniform float uD; uniform vec4 uP; layout(location=0) in vec2 aQ; out vec2 q;
@@ -195,15 +154,15 @@ const GF = `#version 300 es
 precision mediump float; in vec2 q; uniform vec3 uK; out vec4 o; void main(){ float d = max(0., 1. - length(q)); o = vec4(uK * d * d * d, 0.); }`;
 
 export class Renderer {
-  constructor(canvas, brand, data, { strict = true, keep = false, city = null } = {}){
+  constructor(canvas, brand, data, { strict = true, keep = false, city = null, kit = null, more = {} } = {}){
     const gl = this.gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, failIfMajorPerformanceCaveat: strict, preserveDrawingBuffer: keep });
     if (!gl) throw new Error("no webgl2");
     // no graphics chip = the processor would have to paint it all. Found out first, before anything heavy is prepared
     const chip = gl.getExtension("WEBGL_debug_renderer_info"); if (strict && /swiftshader|llvmpipe|softpipe|basic render|software/i.test(gl.getParameter(chip ? chip.UNMASKED_RENDERER_WEBGL : gl.RENDERER))){ const l = gl.getExtension("WEBGL_lose_context"); l && l.loseContext(); throw new Error("no graphics chip"); }
-    this.canvas = canvas; this.B = brand; this.data = data; this.city = city; this.par = gl.getExtension("KHR_parallel_shader_compile");
+    this.canvas = canvas; this.B = brand; this.data = data; this.par = gl.getExtension("KHR_parallel_shader_compile");
     const lin = h => hex(h).map(v => (v / 255) ** 2.2); this.lin = lin;
     const prog = (v, f) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); }); gl.linkProgram(p); return p; };
-    this.P = { solid: prog(VS, "#version 300 es\n" + FS), pillow: prog(VS, "#version 300 es\n#define PILLOW\n" + FS), ...city ? { city: prog(CV, CF) } : { glow: prog(GV, GF) } };
+    this.P = { solid: prog(VS, "#version 300 es\n" + FS), pillow: prog(VS, "#version 300 es\n#define PILLOW\n" + FS), ...city ? {} : { glow: prog(GV, GF) } }; this.city = city && new kit.City(gl, prog, city, { par: this.par, ...more });   // the things of a city bring their own shaders (stage-city.js)
   }
   // builds everything in small bites and resolves when the graphics driver has finished too, without holding up the page
   async ready(){ const { gl, B: brand, data, lin } = this, rest = () => new Promise(s => setTimeout(s)); await rest();
@@ -212,8 +171,7 @@ export class Renderer {
       put(0, new Float32Array(s.p), 3, gl.FLOAT, false); put(1, n4, 4, gl.BYTE, true); put(2, new Uint8Array(s.c), 4, gl.UNSIGNED_BYTE, true); put(3, new Uint8Array(s.e), 4, gl.UNSIGNED_BYTE, true);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); const idx = new Uint16Array(s.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: idx.length, glow: s.glow }; };
     this.mesh = {}; for (const [n, f] of [["pillow", () => data.pillow(brand.pillow.base)], ["letters", () => data.letters(brand.ink)], ...this.city ? [] : [[brand.left, () => PIECES[brand.left](brand)], [brand.right, () => PIECES[brand.right](brand)]]]){ this.mesh[n] = mesh(f()); await rest(); }
-    for (const [k, c] of (this.city || []).entries()){ this.mesh["c" + k] = this.thing(c, k); await rest(); }
-    this.quad = gl.createVertexArray(); gl.bindVertexArray(this.quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+        this.quad = gl.createVertexArray(); gl.bindVertexArray(this.quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
     const tex = (unit, wrap, min, fill) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); fill(); };
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     tex(0, gl.REPEAT, gl.LINEAR_MIPMAP_LINEAR, () => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 4); data.env.forEach((e, l) => gl.texImage2D(gl.TEXTURE_2D, l, gl.RGBA16F, e.w, e.h, 0, gl.RGBA, gl.FLOAT, e.o)); });
@@ -223,14 +181,11 @@ export class Renderer {
     this.sh = new Float32Array(data.sh);
     const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); }; this.L = new Float32Array([...unit([-2.5, 5, 6]), ...unit([-7, 2.5, -3.5]), ...unit([7, -1.5, -3.5])]);
     this.I = new Float32Array([...lin(brand.key || "#fff1dd").map(v => v * 2.1), ...lin(brand.rimL).map(v => v * brand.rim[0]), ...lin(brand.rimR).map(v => v * brand.rim[1])]);
-    await rest(); const all = Object.values(this.P); if (this.par) while (!all.every(p => gl.getProgramParameter(p, this.par.COMPLETION_STATUS_KHR))) await new Promise(r => setTimeout(r, 30));
-    for (const p of all){ if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("shader " + (gl.getProgramInfoLog(p) || gl.getShaderInfoLog(gl.getAttachedShaders(p)[1]))); p.u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++){ const u = gl.getActiveUniform(p, i); p.u[u.name.replace("[0]", "")] = gl.getUniformLocation(p, u.name); } }
-    for (const p of [this.P.solid, this.P.pillow, this.P.city]){ if (!p) continue; const u = p.u; gl.useProgram(p); gl.uniform3fv(u.uS, this.sh); gl.uniform3fv(u.uL, this.L); gl.uniform3fv(u.uI, this.I); gl.uniform1f(u.uEnv, 0.42); gl.uniform3fv(u.uSky, this.lin(this.B.sky || "#6a86ff").map(v => v * 0.5)); gl.uniform3fv(u.uGround, this.lin(this.B.ground || "#4a1d3f").map(v => v * 0.5)); gl.uniform1i(u.tE, 0); if (u.tG){ gl.uniform1i(u.tG, 1); gl.uniform1i(u.tA, 2); } if (p === this.P.city){ gl.uniform3fv(u.uI, this.I.map((v, i) => v * (i < 3 ? 1.95 : 0.62))); gl.uniform1f(u.uEnv, 0.95); gl.uniform1f(u.uToe, 0.3); } }
+    await rest(); const all = [...Object.values(this.P), ...this.city ? this.city.programs : []]; if (this.par) while (!all.every(p => gl.getProgramParameter(p, this.par.COMPLETION_STATUS_KHR))) await new Promise(r => setTimeout(r, 30));
+    for (const p of all){ if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("shader " + (gl.getProgramInfoLog(p) || gl.getShaderInfoLog(gl.getAttachedShaders(p)[1]))); p.u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++){ const u = gl.getActiveUniform(p, i); p.u[u.name.replace("[0]", "")] = gl.getUniformLocation(p, u.name); } if (this.city && !this.par) await rest(); }
+    for (const p of [this.P.solid, this.P.pillow]){ const u = p.u; gl.useProgram(p); gl.uniform3fv(u.uS, this.sh); gl.uniform3fv(u.uL, this.L); gl.uniform3fv(u.uI, this.I); gl.uniform1f(u.uEnv, 0.42); gl.uniform3fv(u.uSky, this.lin(this.B.sky || "#6a86ff").map(v => v * 0.5)); gl.uniform3fv(u.uGround, this.lin(this.B.ground || "#4a1d3f").map(v => v * 0.5)); gl.uniform1i(u.tE, 0); if (u.tG){ gl.uniform1i(u.tG, 1); gl.uniform1i(u.tA, 2); } }
+    if (this.city){ await this.city.surfacesReady(rest); this.city.light(brand, lin); for (const [k, c] of this.city.items.entries()){ this.mesh["c" + k] = this.city.mesh(c); POSE["c" + k] = { box: 2.3, rx: c.pose[0], ry: c.pose[1], rz: c.pose[2], far: 9, ...SWAY[k % 6] }; await rest(); } }
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.clearColor(0, 0, 0, 0); return this; }
-  thing(c, k){ const { gl, B } = this, vao = gl.createVertexArray(); gl.bindVertexArray(vao); const put = (loc, arr, n, type, how) => { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); how === "int" ? gl.vertexAttribIPointer(loc, n, type, 0, 0) : gl.vertexAttribPointer(loc, n, type, how, 0, 0); };
-    put(0, c.p, 3, gl.FLOAT, false); put(1, c.d, 4, gl.BYTE, true); put(2, c.e, 4, gl.UNSIGNED_BYTE, "int"); put(3, c.f, 4, gl.UNSIGNED_BYTE, true); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, c.idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
-    const [a, b, m] = [0, 1, 2].map(() => new Float32Array(96)), own = this.lin(B.a); c.mats.forEach((q, i) => { const mine = q[12]; a.set([...mine ? own : q.slice(0, 3), q[3]], i * 4); b.set([...mine ? own : q.slice(4, 7), q[7]], i * 4); m.set(q.slice(8, 12), i * 4); });
-    POSE["c" + k] = { box: 2.3, rx: c.pose[0], ry: c.pose[1], rz: c.pose[2], far: 9, ...SWAY[k % 6] }; return { vao, n: c.idx.length, a, b, m }; }
   // list: { name, x, y (centre, in canvas pixels), unit (canvas pixels per model unit), rx, ry, rz }; alarm 0..1
   draw(list, alarm = 0){ const gl = this.gl, W = this.canvas.width, H = this.canvas.height, B = this.B; gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     list.forEach((it, k) => { if (k) gl.clear(gl.DEPTH_BUFFER_BIT); const [a, b, c, d, e, f] = [Math.cos(it.rx), Math.sin(it.rx), Math.cos(it.ry), Math.sin(it.ry), Math.cos(it.rz), Math.sin(it.rz)], D = POSE[it.name].far;
@@ -238,7 +193,7 @@ export class Renderer {
       const go = (p, m, set) => { gl.useProgram(p); gl.uniformMatrix3fv(p.u.uR, false, R); gl.uniform4fv(p.u.uC, C); gl.uniform1f(p.u.uD, D); set && set(p.u); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); };
       const lamp = u => { gl.uniform1f(u.uAlarm, alarm > 0 ? 1 : 0); gl.uniform3f(u.uLamp, 1.6 + 2.6 * alarm, 0.03, 0.02); };
       if (it.name === "sticker"){ const q = B.pillow; go(this.P.pillow, this.mesh.pillow, u => { gl.uniform1f(u.uToe, q.toe); gl.uniform1f(u.uGlow, q.glow); gl.uniform1f(u.uSheen, q.sheen); gl.uniform1f(u.uEmit, q.base ? 0 : 1); }); go(this.P.solid, this.mesh.letters, u => { lamp(u); gl.uniform1f(u.uToe, 0); gl.uniform1f(u.uEmit, 1); gl.uniform1f(u.uGlow, B.ink.emit); }); }
-      else if (this.mesh[it.name].a){ const m = this.mesh[it.name]; go(this.P.city, m, u => { gl.uniform4fv(u.uA, m.a); gl.uniform4fv(u.uB, m.b); gl.uniform4fv(u.uM, m.m); }); }
+      else if (this.city) this.city.draw(this.mesh[it.name], R, C, D);
       else { const m = this.mesh[it.name]; go(this.P.solid, m, u => { lamp(u); gl.uniform1f(u.uToe, 1); gl.uniform1f(u.uEmit, 0); gl.uniform1f(u.uGlow, 0); });
         if (m.glow.length){ const p = this.P.glow; gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.uniformMatrix3fv(p.u.uR, false, R); gl.uniform4fv(p.u.uC, C); gl.uniform1f(p.u.uD, D); gl.bindVertexArray(this.quad);
           for (const g of m.glow){ const s = alarm > 0 ? 1.7 : 1; gl.uniform4f(p.u.uP, g[0], g[1], g[2], g[3] * s); const k2 = alarm > 0 ? 0.35 + 0.5 * alarm : 0.42; alarm > 0 ? gl.uniform3f(p.u.uK, k2, 0.08 * k2, 0.06 * k2) : gl.uniform3f(p.u.uK, g[4] / 255 * k2, g[5] / 255 * k2, g[6] / 255 * k2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
@@ -249,8 +204,8 @@ export class Renderer {
 
 /* ---------------- the show ---------------- */
 const median = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
-// city = the file with the six city items of an event page; without it: the tools of the home page (two solids, four cards, the alert)
-export async function start(hero, { kit, model, city = "", force = false, kept = () => {}, flat = () => {}, hover = { x: 0, y: 0, tx: 0, ty: 0, hold(){}, free(){} } }){
+// city = the file with the six city items of an event page, things = stage-city.js that knows how to draw them; without them: the tools of the home page (two solids, four cards, the alert)
+export async function start(hero, { kit, model, city = "", things = null, force = false, kept = () => {}, flat = () => {}, hover = { x: 0, y: 0, tx: 0, ty: 0, hold(){}, free(){} } }){
   const { BRANDS, SIGN, ALERT, SPOT, cards, cardCanvas, fit } = kit, B = BRANDS[hero.dataset.brand], stage = hero.querySelector(".hx-stage"), pic = n => stage.querySelector(".hx-" + n), phone = matchMedia("(pointer: coarse)").matches, calm = matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = document.createElement("canvas"); canvas.className = "hx-gl"; canvas.setAttribute("aria-hidden", "true"); pic("logo").after(canvas);
   let gone = false, run = false, raf = 0, r = null, mx = 0, my = 0; const off = new AbortController(), on = (el, ev, f, o = {}) => el.addEventListener(ev, f, { ...o, signal: off.signal }), extra = [canvas], who = city ? ["c0", "c1", "c2", "c3", "c4", "c5", "logo"] : ["left", "right", "logo"], LOGO = who.length - 1, mesh = k => k === LOGO ? "sticker" : city ? who[k] : k ? B.right : B.left, solids = who.map(pic), shown = [];
@@ -259,7 +214,7 @@ export async function start(hero, { kit, model, city = "", force = false, kept =
   const watch = [], alive = () => { if (gone) throw new Error("stopped"); };
   try {
     kept("trying"); on(window, "pagehide", () => kept() === "trying" && kept("ok")); on(window, "pageshow", e => e.persisted && kept("trying")); on(canvas, "webglcontextlost", e => { e.preventDefault(); toFlat("the graphics driver gave up"); }); on(calm, "change", () => calm.matches && !force && toFlat("asked for less motion", false));
-    const [data, items] = await Promise.all([unpack(model), city ? unpackCity(city) : null]); alive(); r = new Renderer(canvas, B, data, { strict: !force, city: items }); await r.ready(); alive();
+    const [data, items] = await Promise.all([unpack(model), city ? bytes(city).then(things.unpackCity) : null]); alive(); r = new Renderer(canvas, B, data, { strict: !force, city: items, kit: things, more: phone ? { many: 1 } : {} }); await r.ready(); alive();
     if (!city) await Promise.race([Promise.all(["700 30px Montserrat", "800 40px Montserrat"].map(f => document.fonts.load(f))), new Promise(s => setTimeout(s, 1500))]); alive();
     // where the pictures are, in canvas pixels
     let W = 1, H = 1, tall = false, dpr = Math.min(devicePixelRatio || 1, phone ? 2 : 1.5), box = [], cardBox = {};

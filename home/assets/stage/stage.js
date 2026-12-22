@@ -42,7 +42,7 @@
     if (was === "flat" || was === "trying") { kept("flat"); return flat("did not cope earlier in this visit"); }
   }
   soon(function () {
-    Promise.all([import(url(0)), import(url(1))]).then(function (m) { return m[1].start(hero, { kit: m[0], model: url(2), city: hero.getAttribute("data-city") ? url(3) : "", force: want === "3d", kept: kept, flat: flat, hover: at }); }).then(function (s) { hero.hx = s; })
+    var city = hero.getAttribute("data-city"); Promise.all([import(url(0)), import(url(1)), city ? import(files.content.querySelectorAll("[src]")[4] ? url(4) : url(1).replace("stage3d", "stage-city")) : null]).then(function (m) { return m[1].start(hero, { kit: m[0], model: url(2), city: city ? url(3) : "", things: m[2], force: want === "3d", kept: kept, flat: flat, hover: at }); }).then(function (s) { hero.hx = s; })
       .catch(function (e) { flat("error: " + (e && e.message || e)); });
   });
   // nothing is downloaded until the page has loaded, the header is on the screen and the browser is idle
