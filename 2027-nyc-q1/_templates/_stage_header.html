@@ -4,19 +4,18 @@
    .hx-c0 to .hx-c5 in stage.css) and the 3D models (<city>.bin).
    What is written here is a complete header; stage.js brings it to life afterwards, in 3D where the visitor's device copes with it. Everyone without 3D: data-3d="off";
    pictures that do not move: data-3d="still". To look at one version: ?header=3d, ?header=flat, ?header=still. Talk pages get the same header, lower (.hx-low). #}
-{# the big line is the place. Where it does not fit on one line (phones) it breaks after the venue; a very long venue gives its last word to the second line.
+{# the big line is the place. Where it does not fit on one line it breaks after the venue; a very long venue gives its last word to the second line. .hx-long: two lines on a phone.
    em(): how wide a text is in the header's font, in em, from its letters, never too low; --e1 is the whole line, --e2 the wider of the two, and stage.css makes the line as big as they allow #}
 {% macro em(t) %}{{ 0.682 * (t | length) + 0.129 * (t | select('in', 'MWOQGCDHNUmw&@') | list | length) - 0.353 * (t | select('in', "iljtfrIJ,.:;'’()- 1") | list | length) }}{% endmacro %}
 {% set _p = location_string.split(', ', 1) %}{% set _at = [_p[0] ~ ',', _p[1]] if _p | length > 1 else [location_string, ''] %}
 {% if em(_at[0]) | float > 15 and ' ' in _p[0] %}{% set _v = _p[0].rsplit(' ', 1) %}{% set _at = [_v[0], _v[1] ~ location_string[_p[0] | length:]] %}{% endif %}
-<div id="home" class="hero-block hx{% if talk %} hx-low{% endif %}" data-brand="llmday" data-city="{{ stage_city }}" data-3d="on" style="--e1:{{ '%.2f' | format(em(location_string) | float) }};--e2:{{ '%.2f' | format([em(_at[0]) | float, em(_at[1]) | float] | max) }}">
+<div id="home" class="hero-block hx{% if talk %} hx-low{% endif %}{% if em(location_string) | float > 16 %} hx-long{% endif %}" data-brand="llmday" data-city="{{ stage_city }}" data-3d="on" style="--e1:{{ '%.2f' | format(em(location_string) | float) }};--e2:{{ '%.2f' | format([em(_at[0]) | float, em(_at[1]) | float] | max) }}">
 	<div class="hx-stage">
 		{% for k in range(6) %}{% set _px = 480 if k in (0, 3) else 360 %}<img class="hx-p hx-c{{ k }}" src="/assets/stage/city/{{ stage_city }}/{{ k }}.webp" alt="" width="{{ _px }}" height="{{ _px }}" loading="eager">{% endfor %}
 		<img class="hx-p hx-logo" src="/assets/stage/home/logo.webp" alt="{{ brand_name }}" width="1200" height="1200" loading="eager" fetchpriority="high">
 	</div>
 	<div class="hx-copy">
-		<p class="hx-eyebrow{% if brand_tagline | length > 48 %} hx-2{% endif %}">{{ brand_tagline }}</p>
-		<{{ 'p' if talk else 'h1' }} class="hx-h1"><span class="visually-hidden">{{ brand_name }} {{ city_name }} at </span><span class="hx-at">{{ _at[0] }}</span> <span class="hx-at">{{ _at[1] }}</span></{{ 'p' if talk else 'h1' }}>
+		<{{ 'p' if talk else 'h1' }} class="hx-h1"><span class="visually-hidden">{{ brand_name }} {{ city_name }}: {{ brand_tagline }}. At </span><span class="hx-at">{{ _at[0] }}</span> <span class="hx-at">{{ _at[1] }}</span></{{ 'p' if talk else 'h1' }}>
 		<p class="hx-sub">{{ date_string | replace(',', '') }}</p>
 	</div>
 </div><!--//hero-block-->
