@@ -86,7 +86,7 @@ Two rows of logos cross the whole window (`home/_templates/_logo_run.html`), the
 `partners.yaml` at the repo root decides who runs where; the file is the same in the three repos:
 
 - **Sponsor strip**: drop the logo file into `sponsors/`, it runs there by itself.
-- **Partner strip, for a host, co-organiser or local partner**: logo into `sponsors/` AND its file name into
+- **Partner strip, for a host or local partner that is not a tech company** (a tech company runs in the Sponsor strip, also when it mostly hosts): logo into `sponsors/` AND its file name into
   `front_page_partners`. Only the front page reads that list; at their own event nothing changes.
 - **Partner everywhere** (community, media, sister conference, job board): logo into `sponsors/` AND its file name into the
   right one of the other lists.
