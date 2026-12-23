@@ -144,7 +144,7 @@ void main(){
 #ifdef PILLOW
   sheen += soft * open * clamp((exp(-5.2322 * nv + -.3526) + .02) / PI, 0., 1.) * PI; c = c * .843 + sheen * uSheen;
 #endif
-  c = tone(c + own); o = vec4(mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031)), vec3(1. / 2.4)) - .055, step(.0031, c)), 1.);
+  o = vec4(tone(c + own), 1.);   // light as light: the picture it goes into turns it into colours
 }`;
 // a soft spot of light round a lamp
 const GV = `#version 300 es
@@ -153,11 +153,16 @@ void main(){ q = aQ; vec3 p = uR * uP.xyz; float w = (uD - p.z) / uD; gl_Positio
 const GF = `#version 300 es
 precision mediump float; in vec2 q; uniform vec3 uK; out vec4 o; void main(){ float d = max(0., 1. - length(q)); o = vec4(uK * d * d * d, 0.); }`;
 
-// puts a finished piece in its place, shrunk to size: every pixel is the average of the ones it was drawn with
+// puts a finished piece in its place, shrunk to size. A pixel is the average of the points it was drawn with, taken over a little more than its own width and as light, not as numbers: that is what
+// makes an edge calm. A bright edge on a dark page shows it most, so the dark of the page (uG) is part of the sum
 const SV = `#version 300 es
 uniform vec4 uB; out vec2 q; void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; q = uB.xy + p * uB.zw; gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
 const SF = `#version 300 es
-precision highp float; in vec2 q; uniform sampler2D tB; out vec4 o; void main(){ o = texture(tB, q); }`;
+precision highp float; in vec2 q; uniform sampler2D tB; uniform vec2 uS; uniform vec3 uG; uniform vec3 uV; out vec4 o;
+vec3 colour(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031)), vec3(1. / 2.4)) - .055, step(.0031, c)); }
+vec4 look(vec2 p){ vec2 s = vec2(uS.x, -uS.y); return .25 * (texture(tB, p + uS) + texture(tB, p - uS) + texture(tB, p + s) + texture(tB, p - s)); }
+void main(){ vec4 c = look(q); vec3 l = vec3(.3, .6, .1), all = c.rgb + uG * (1. - c.a);
+  float a = 1. - (1. - c.a) * pow(dot(uG, l) / dot(all, l), .55); o = vec4(max(colour(all) - colour(uG) * (1. - a), 0.), a); if (uV.z > 0.){ c = look(q + uV.xy); o = c + o * (1. - c.a); } }`;
 // how much room a shape needs: the corners of the box round it, and how far its furthest point is from the middle
 const room = (...L) => { const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; let far = 0; const add = (x, y, z, r) => { [x, y, z].forEach((v, k) => { a[k] = Math.min(a[k], v - r); b[k] = Math.max(b[k], v + r); }); far = Math.max(far, Math.hypot(x, y, z) + r); };
   for (const [p, glow = []] of L){ for (let i = 0; i < p.length; i += 3) add(p[i], p[i + 1], p[i + 2], 0); for (const g of glow) add(g[0], g[1], g[2], g[3] * 1.7); } return { a, b, far }; };
@@ -170,10 +175,11 @@ export class Renderer {
     // no graphics chip = the processor would have to paint it all. Found out first, before anything heavy is prepared
     const chip = gl.getExtension("WEBGL_debug_renderer_info"); if (strict && /swiftshader|llvmpipe|softpipe|basic render|software/i.test(gl.getParameter(chip ? chip.UNMASKED_RENDERER_WEBGL : gl.RENDERER))){ const l = gl.getExtension("WEBGL_lose_context"); l && l.loseContext(); throw new Error("no graphics chip"); }
     this.fine = 2; this.size = [0, 0];   // fine: how many times larger than on the screen each piece is drawn (1 to 2)
+    this.dark = [.0085, .006, .01];   // the page behind the pieces, as light
     this.canvas = canvas; this.B = brand; this.data = data; this.par = gl.getExtension("KHR_parallel_shader_compile");
     const lin = h => hex(h).map(v => (v / 255) ** 2.2); this.lin = lin;
     const prog = (v, f) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); }); gl.linkProgram(p); return p; };
-    this.P = { put: prog(SV, SF), solid: prog(VS, "#version 300 es\n" + FS), pillow: prog(VS, "#version 300 es\n#define PILLOW\n" + FS), ...city ? {} : { glow: prog(GV, GF) } }; this.city = city && new kit.City(gl, prog, city, { par: this.par, ...more });   // the things of a city bring their own shaders (stage-city.js)
+    this.P = { put: prog(SV, SF), solid: prog(VS, "#version 300 es\n" + FS), pillow: prog(VS, "#version 300 es\n#define PILLOW\n" + FS), ...city ? {} : { glow: prog(GV, GF) } }; this.city = city && new kit.City(gl, prog, city, { par: this.par, light: true, ...more });   // the things of a city bring their own shaders (stage-city.js)
   }
   // builds everything in small bites and resolves when the graphics driver has finished too, without holding up the page
   async ready(){ const { gl, B: brand, data, lin } = this, rest = () => new Promise(s => setTimeout(s)); await rest();
@@ -201,8 +207,8 @@ export class Renderer {
   // the sheet all pieces are drawn on, side by side: smoothed colour and depth, and a picture of the result
   sheet(w, h){ const gl = this.gl; if (this.big) [this.colour, this.depth].forEach(b => gl.deleteRenderbuffer(b)), gl.deleteTexture(this.flat), gl.deleteFramebuffer(this.big), gl.deleteFramebuffer(this.done); this.size = [w, h];
     const store = (f, at) => { const b = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, b); return b; };
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.big = gl.createFramebuffer()); this.colour = store(gl.RGBA8, gl.COLOR_ATTACHMENT0); this.depth = store(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT);
-    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.flat = gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.big = gl.createFramebuffer()); this.colour = store(gl.SRGB8_ALPHA8, gl.COLOR_ATTACHMENT0); this.depth = store(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.flat = gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.SRGB8_ALPHA8, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.done = gl.createFramebuffer()); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.flat, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
   // finds every piece its place on the sheet: tallest first, in rows, two points apart
   pack(L, wide){ let x = 0, y = 0, row = 0; for (const q of L){ if (x && x + q.bw > wide){ x = 0; y += row + 2; row = 0; } q.bx = x; q.by = y; x += q.bw + 2; row = Math.max(row, q.bh); } return y + row; }
@@ -212,28 +218,29 @@ export class Renderer {
       const R = [c * e, a * f + b * e * d, b * f - a * e * d, -c * f, a * e - b * f * d, b * e + a * f * d, d, -b * c, a * c], q = this.room[it.name], far = it.unit * q.far / Math.sqrt(1 - Math.min(0.9, q.far * q.far / D / D)); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       // the part of the screen it covers, in whole pixels
       for (let i = 0; i < 8; i++){ const X = i & 1 ? q.b[0] : q.a[0], Y = i & 2 ? q.b[1] : q.a[1], Z = i & 4 ? q.b[2] : q.a[2], w = D / Math.max(0.1, D - (R[2] * X + R[5] * Y + R[8] * Z)), u = it.x + (R[0] * X + R[3] * Y + R[6] * Z) * it.unit * w, v = it.y - (R[1] * X + R[4] * Y + R[7] * Z) * it.unit * w; x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); }
-      x0 = Math.max(0, Math.floor(Math.max(x0, it.x - far) - 1)); y0 = Math.max(0, Math.floor(Math.max(y0, it.y - far) - 1)); x1 = Math.min(W, Math.ceil(Math.min(x1, it.x + far) + 1)); y1 = Math.min(H, Math.ceil(Math.min(y1, it.y + far) + 1)); const w = x1 - x0, h = y1 - y0; if (w < 1 || h < 1) continue;
-      jobs.push({ it, R, D, x0, y1, w, h, C: [(it.x - x0) / w * 2 - 1, 1 - (it.y - y0) / h * 2, it.unit * 2 / w, it.unit * 2 / h] }); }
+      x0 = Math.max(0, Math.floor(Math.max(x0, it.x - far) - 2)); y0 = Math.max(0, Math.floor(Math.max(y0, it.y - far) - 2)); x1 = Math.min(W, Math.ceil(Math.min(x1, it.x + far) + 2)); y1 = Math.min(H, Math.ceil(Math.min(y1, it.y + far) + 2)); const w = x1 - x0, h = y1 - y0; if (w < 1 || h < 1) continue;
+      const m = this.mesh[it.name], over = m && (m.glass || m.glow && m.glow.length) ? { w, h } : null;   // glass and the glow of a lamp get a place of their own on the sheet
+      jobs.push({ it, R, D, x0, y1, w, h, over, C: [(it.x - x0) / w * 2 - 1, 1 - (it.y - y0) / h * 2, it.unit * 2 / w, it.unit * 2 / h] }); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT); if (!jobs.length) return;
-    const tall = jobs.slice().sort((p, q) => q.h - p.h), scale = k => jobs.forEach(q => { const f = Math.min(Math.max(1, this.fine * k), Math.max(1, WIDE / Math.max(q.w, q.h))); q.bw = Math.floor(q.w * f); q.bh = Math.floor(q.h * f); }); let k = this.k || 1; scale(k);
+    const tall = jobs.flatMap(q => q.over ? [q, q.over] : [q]).sort((p, q) => q.h - p.h), scale = k => tall.forEach(q => { const f = Math.min(Math.max(Math.min(1, this.fine), this.fine * k), Math.max(Math.min(1, this.fine), WIDE / Math.max(q.w, q.h))); q.bw = Math.floor(q.w * f); q.bh = Math.floor(q.h * f); }); let k = this.k || 1; scale(k);
     if (this.for !== W + "x" + H + "x" + this.fine || tall.some(q => q.bw > this.size[0]) || this.pack(tall, this.size[0]) > this.size[1]){   // another size of window, or a piece has turned its long side: a new sheet with some room to spare
-      const top = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE); let best; for (k = 1; ; k *= 0.93){ scale(k); const widest = Math.max(...jobs.map(q => q.bw)), all = jobs.reduce((s, q) => s + q.bw * q.bh, 0); best = null; for (const m of [1, 1.15, 1.3, 1.5, 1.7, 2]){ const w = Math.min(top, Math.ceil(Math.max(widest * 1.12, Math.sqrt(all) * m))), h = Math.min(top, Math.ceil(this.pack(tall, w) * 1.12)); if (!best || w * h < best[0] * best[1]) best = [w, h]; } if (best[0] * best[1] <= MOST || this.fine * k <= 1) break; }
+      const top = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE); let best; for (k = 1; ; k *= 0.93){ scale(k); const widest = Math.max(...tall.map(q => q.bw)), all = tall.reduce((s, q) => s + q.bw * q.bh, 0); best = null; for (const m of [1, 1.15, 1.3, 1.5, 1.7, 2]){ const w = Math.min(top, Math.ceil(Math.max(widest * 1.12, Math.sqrt(all) * m))), h = Math.min(top, Math.ceil(this.pack(tall, w) * 1.12)); if (!best || w * h < best[0] * best[1]) best = [w, h]; } if (best[0] * best[1] <= MOST || this.fine * k <= 1) break; }
       this.k = k; this.for = W + "x" + H + "x" + this.fine; this.sheet(...best); this.pack(tall, best[0]); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.big); gl.disable(gl.BLEND); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    for (const { it, R, D, C, bx, by, bw, bh } of jobs){ gl.viewport(bx, by, bw, bh);
+    for (const { it, R, D, C, bx, by, bw, bh, over } of jobs){ gl.viewport(bx, by, bw, bh);
       const go = (p, m, set) => { gl.useProgram(p); gl.uniformMatrix3fv(p.u.uR, false, R); gl.uniform4fv(p.u.uC, C); gl.uniform1f(p.u.uD, D); set && set(p.u); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); };
       const lamp = u => { gl.uniform1f(u.uAlarm, alarm > 0 ? 1 : 0); gl.uniform3f(u.uLamp, 1.6 + 2.6 * alarm, 0.03, 0.02); };
       if (it.name === "sticker"){ const q = B.pillow; go(this.P.pillow, this.mesh.pillow, u => { gl.uniform1f(u.uToe, q.toe); gl.uniform1f(u.uGlow, q.glow); gl.uniform1f(u.uSheen, q.sheen); gl.uniform1f(u.uEmit, q.base ? 0 : 1); }); go(this.P.solid, this.mesh.letters, u => { lamp(u); gl.uniform1f(u.uToe, 0); gl.uniform1f(u.uEmit, 1); gl.uniform1f(u.uGlow, B.ink.emit); }); }
-      else if (this.city) this.city.draw(this.mesh[it.name], R, C, D);
+      else if (this.city){ this.city.draw(this.mesh[it.name], R, C, D); if (over){ gl.viewport(over.bx, over.by, bw, bh); this.city.glass(this.mesh[it.name], R, C, D); } }
       else { const m = this.mesh[it.name]; go(this.P.solid, m, u => { lamp(u); gl.uniform1f(u.uToe, 1); gl.uniform1f(u.uEmit, 0); gl.uniform1f(u.uGlow, 0); });
-        if (m.glow.length){ const p = this.P.glow; gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.uniformMatrix3fv(p.u.uR, false, R); gl.uniform4fv(p.u.uC, C); gl.uniform1f(p.u.uD, D); gl.bindVertexArray(this.quad);
+        if (over){ const p = this.P.glow; gl.viewport(over.bx, over.by, bw, bh); gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.uniformMatrix3fv(p.u.uR, false, R); gl.uniform4fv(p.u.uC, C); gl.uniform1f(p.u.uD, D); gl.bindVertexArray(this.quad);
           for (const g of m.glow){ const s = alarm > 0 ? 1.7 : 1; gl.uniform4f(p.u.uP, g[0], g[1], g[2], g[3] * s); const k2 = alarm > 0 ? 0.35 + 0.5 * alarm : 0.42; alarm > 0 ? gl.uniform3f(p.u.uK, k2, 0.08 * k2, 0.06 * k2) : gl.uniform3f(p.u.uK, g[4] / 255 * k2, g[5] / 255 * k2, g[6] / 255 * k2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
           gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); } }
     }
     // all of it smoothed in one go, then every piece shrunk into its place, one over the other
     const [w, h] = this.size, u = this.P.put.u; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.big); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.done); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(this.P.put); gl.uniform1i(u.tB, 5); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.flat); gl.bindVertexArray(this.none ??= gl.createVertexArray());
-    for (const q of jobs){ gl.viewport(q.x0, H - q.y1, q.w, q.h); gl.uniform4f(u.uB, q.bx / w, q.by / h, q.bw / w, q.bh / h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(this.P.put); gl.uniform1i(u.tB, 5); gl.uniform3fv(u.uG, this.dark); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.flat); gl.bindVertexArray(this.none ??= gl.createVertexArray());
+    for (const q of jobs){ gl.viewport(q.x0, H - q.y1, q.w, q.h); gl.uniform4f(u.uB, q.bx / w, q.by / h, q.bw / w, q.bh / h); const far = q.it.name === "sticker" ? .36 : .3; gl.uniform2f(u.uS, far * q.bw / q.w / w, far * q.bh / q.h / h); q.over ? gl.uniform3f(u.uV, (q.over.bx - q.bx) / w, (q.over.by - q.by) / h, 1) : gl.uniform3f(u.uV, 0, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); }
   stop(){ const x = this.gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); }
 }
@@ -249,20 +256,23 @@ export async function start(hero, { kit, model, city = "", things = null, force 
   function toFlat(why, remember = true){ if (gone) return; gone = true; run = false; cancelAnimationFrame(raf); off.abort(); watch.forEach(w => w.disconnect()); [...solids, ...shown].forEach(p => p.style.visibility = ""); extra.forEach(e => e.remove()); hero.style.cursor = ""; if (remember) kept(/graphics chip|webgl2/.test(why) ? "weak" : "flat"); flat(why); hover.free(mx, my); try { r && r.stop(); } catch (e) {} }
   const watch = [], alive = () => { if (gone) throw new Error("stopped"); };
   try {
+    if (city && !things.light) return toFlat("files of two versions", false);   // right after an update a browser may still hold the older stage-city.js; the next page has both
     kept("trying"); on(window, "pagehide", () => kept() === "trying" && kept("ok")); on(window, "pageshow", e => e.persisted && kept("trying")); on(canvas, "webglcontextlost", e => { e.preventDefault(); toFlat("the graphics driver gave up"); }); on(calm, "change", () => calm.matches && !force && toFlat("asked for less motion", false));
     const [data, items] = await Promise.all([unpack(model), city ? bytes(city).then(things.unpackCity) : null]); alive(); r = new Renderer(canvas, B, data, { strict: !force, city: items, kit: things, more: phone ? { many: 1 } : {} }); await r.ready(); alive();
     if (!city) await Promise.race([Promise.all(["700 30px Montserrat", "800 40px Montserrat"].map(f => document.fonts.load(f))), new Promise(s => setTimeout(s, 1500))]); alive();
     // where the pictures are, in canvas pixels
-    // how fine it is drawn, best first: [pixels of the canvas per pixel of the page, how many times finer each piece is drawn before it is shrunk]. A device that cannot keep up goes down one step at a time
-    const D = devicePixelRatio || 1, plain = Math.min(D, phone ? 2 : 1.5), STEPS = [[Math.min(D, 2), D < 1.5 ? 2 : 1.5], [plain, D < 1.5 ? 1.5 : 1.25], [plain, 1], ...plain > 1 ? [[1, 1]] : []], PLAIN = 2; let step = 0, dpr = STEPS[0][0];
+    // The canvas always has exactly the pixels of the screen, and lies exactly on them (dpr of them per pixel of the page). STEPS: how many points a piece is drawn with per pixel of the page, best first; a device that cannot keep up goes down one step at a time
+    const PLAIN = 2; let D = 0, dpr = 1, STEPS = [], step = 0;
     let W = 1, H = 1, tall = false, box = [], cardBox = {};
     const K = cards(B), names = city ? [] : ["terminal", "chart", B.bar ? "bar" : "ring", "pill"], C = {};
     for (const n of names){ const k = cardCanvas(n, 0.01); fit(k, n, pic(n).offsetWidth); K.draw[n](k.x); k.c.className = pic(n).className; k.c.setAttribute("aria-hidden", "true"); k.c.style.visibility = "hidden"; k.c.style.willChange = "transform"; k.c.style.translate = "none"; pic(n).after(k.c); C[n] = k; extra.push(k.c); }
     const sign = document.createElement("span"); sign.className = "hx-alert"; sign.innerHTML = SIGN; if (!city) stage.append(sign); extra.push(sign);
-    function measure(){ W = stage.clientWidth; H = stage.clientHeight; tall = matchMedia("(max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10)").matches; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+    function measure(){ W = stage.clientWidth; H = stage.clientHeight; const now = devicePixelRatio || 1, at = stage.getBoundingClientRect(), x = at.left + scrollX, y = at.top + scrollY;
+      if (D !== now){ D = now; dpr = Math.min(D, phone ? 2 : 3); STEPS = (D < 1.5 ? [2 * D, 1.5 * D, D, 1] : [1.5 * Math.min(D, 2.2), Math.min(D, 2), 1.5, 1]).filter((v, k, a) => !k || v < a[k - 1]); step = Math.min(step, STEPS.length - 1); }   // also when the window moves to another screen, or the page is zoomed
+      r.fine = STEPS[step] / dpr; tall = matchMedia("(max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10)").matches; const on = v => Math.round(v * dpr), w = on(x + at.width) - on(x), h = on(y + at.height) - on(y); if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; } if (dpr === D) Object.assign(canvas.style, { left: on(x) / D - x + "px", top: on(y) / D - y + "px", width: w / D + "px", height: h / D + "px" }); else canvas.style.left = canvas.style.top = canvas.style.width = canvas.style.height = "";
       box = solids.map((p, k) => ({ name: mesh(k), x: p.offsetLeft + p.offsetWidth / 2, y: p.offsetTop + p.offsetHeight / 2, u: p.offsetWidth / POSE[mesh(k)].box }));
       for (const n of names){ const s = getComputedStyle(pic(n)); cardBox[n] = { rx: -parseFloat(s.getPropertyValue("--rx") || 0) * TAU / 360, ry: parseFloat(s.getPropertyValue("--ry") || 0) * TAU / 360, tw: pic(n).offsetWidth }; if (fit(C[n], n, cardBox[n].tw)) K.draw[n](C[n].x); } }
-    const go = n => { step = n; [dpr, r.fine] = STEPS[n]; measure(); }; go(0);
+    const go = n => { step = n; measure(); }; go(0);
     // mx, my: how far the pieces have shifted with the mouse (taken over from the flat pictures); lx, ly: how far they have turned with it
     let tmx = 0, tmy = 0, lx = 0, ly = 0, t = 0, ease = 0; const turn = { on: false, x: 0, y: 0, rx: 0, ry: 0, vx: 0, vy: 0, calm: 1 };
     // everything starts exactly where the flat pictures are (t = 0) and leaves from there
@@ -285,16 +295,17 @@ export async function start(hero, { kit, model, city = "", things = null, force 
     const trial = n => new Promise((ok, no) => { const a = [], c = []; let last = 0, t0 = 0; const f = now => { try { g3(now); } catch (e) { no(e); } }, g3 = now => { if (gone) return no(new Error("stopped")); if (document.hidden) last = t0 = 0; else { t0 = t0 || now; if (last) a.push(now - last); last = now; const s = performance.now(); draw(0); g.readPixels(Math.round(box[LOGO].x * dpr), Math.round((H - box[LOGO].y) * dpr), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); c.push(performance.now() - s); if (g.isContextLost()) return no(new Error("no graphics")); }
       if (a.length < n && now - t0 < 2500 && !(c.length > 4 && median(c) > 50)) requestAnimationFrame(f); else ok({ beat: median(a), cost: median(c), jumps: a.filter(v => v > 40).length }); }; requestAnimationFrame(f); });
     let got = await trial(12); const slow = () => got.beat > 21 || got.cost > 12 || got.jumps > 4, tries = [got], again = async n => tries.push(got = await trial(n)); if (got.cost >= 50 && !force){ go(PLAIN); await again(12); } if (got.cost < 50 || force) await again(45);
-    for (let first = true; slow() && !force; first = false){ if (got.cost >= 50 || step === STEPS.length - 1) return toFlat(`too slow here: ${got.cost.toFixed(0)} ms to draw, a frame every ${got.beat.toFixed(0)} ms`); if (first) await new Promise(s => setTimeout(s, 1500)); alive(); go(got.cost > 24 ? Math.max(step + 1, PLAIN) : step + 1); await again(45); }
+    for (let first = true; slow() && !force; first = false){ if (first && got.cost <= 12){ await new Promise(s => setTimeout(s, 1500)); alive(); await again(45); continue; }   // each picture was quick to draw: it was the page that was busy. Once more as it is
+      if (got.cost >= 50 || step === STEPS.length - 1) return toFlat(`too slow here: ${got.cost.toFixed(0)} ms to draw, a frame every ${got.beat.toFixed(0)} ms`); if (first) await new Promise(s => setTimeout(s, 1500)); alive(); go(got.cost > 24 ? Math.max(step + 1, PLAIN) : step + 1); await again(45); }
     const base = Math.max(6, got.beat); if (!px[3]) return toFlat("the picture came out empty");
     // the swap: the same picture in the same place, then it starts to move
     hover.hold(); mx = hover.x; my = hover.y; tmx = hover.tx; tmy = hover.ty; draw(0); canvas.style.opacity = "1"; await new Promise(s => setTimeout(s, 480)); alive(); draw(0); solids.forEach(p => p.style.visibility = "hidden"); for (const n of names){ C[n].c.style.visibility = ""; pic(n).style.visibility = "hidden"; shown.push(pic(n)); }
     hero.dataset.mode = "3d"; delete hero.dataset.why;
-    // keeps an eye on itself: twice in a row too slow = one step lighter, then flat
-    let seen = true, last = 0, drawn = 0, win = [], bad = 0, warm = 0, mark = 0; const need = () => seen && !document.hidden && !gone;
+    // keeps an eye on itself: twice in a row too slow = one step lighter, then flat. Half a minute without trouble = back up, twice at most: something else may have kept the computer busy
+    let seen = true, last = 0, drawn = 0, win = [], bad = 0, warm = 0, mark = 0, good = 0, back = 2; const best = step; const need = () => seen && !document.hidden && !gone;
     function frame(now){ raf = 0; if (!need()){ last = drawn = 0; win = []; return; } raf = requestAnimationFrame(frame); if (last){ win.push(now - last); warm += now - last; } last = now;
-      const every = phone && !turn.on ? 31 : base < 12 ? 11 : 0; if (drawn && now - drawn < every) return; try { draw(drawn ? Math.min(0.1, (now - drawn) / 1000) : 0); } catch (e) { return toFlat("error: " + (e && e.message || e)); } drawn = now;
-      if (warm - mark > 2000 && win.length > 8){ mark = warm; const m = median(win); win = []; if (warm > 3000 && !force){ bad = m > Math.max(24, base * 1.5) ? bad + 1 : 0; if (bad > 1){ bad = 0; if (step < STEPS.length - 1) go(step + 1); else toFlat("got too slow: " + m.toFixed(0) + " ms a frame"); } } } }
+      const every = phone && !turn.on ? 31 : base < 12 ? 11 : 0; if (drawn && now - drawn < every) return; try { if (D !== (devicePixelRatio || 1)) measure(); draw(drawn ? Math.min(0.1, (now - drawn) / 1000) : 0); } catch (e) { return toFlat("error: " + (e && e.message || e)); } drawn = now;
+      if (warm - mark > 2000 && win.length > 8){ mark = warm; const m = median(win); win = []; if (warm > 3000 && !force){ const late = m > Math.max(24, base * 1.5); bad = late ? bad + 1 : 0; good = late ? 0 : good + 1; if (bad > 1){ bad = 0; if (step < STEPS.length - 1) go(step + 1); else toFlat("got too slow: " + m.toFixed(0) + " ms a frame"); } else if (good > 14 && step > best && back > 0){ back--; good = 0; go(step - 1); } } } }
     const kick = () => { if (!raf && need()) raf = requestAnimationFrame(frame); };
     watch.push(new ResizeObserver(() => { if (gone) return; measure(); draw(0); }), new IntersectionObserver(e => { seen = e[0].isIntersecting; kick(); })); watch[0].observe(stage); watch[1].observe(hero); on(document, "visibilitychange", kick);
     // look round with the mouse; take the logo and turn it, let go and it settles back to face you

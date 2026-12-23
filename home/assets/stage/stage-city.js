@@ -1,6 +1,6 @@
 /* The six things of a city on the event pages: what they are made of and how the stage lights them. stage3d.js loads it, only there.
    A material = colours, how rough, how much of a metal, and a surface (brick, wood, crust ...). The surfaces are worked out here by the graphics chip,
-   once, when the page is ready: nothing to download. Windows look into rooms; glass is drawn last and lets through what is behind it. */
+   once, when the page is ready: nothing to download. Windows look into rooms; glass is a layer of its own (glass(), the last step in stage3d.js lays it over the rest) and lets through what is behind it. */
 
 /* ---------------- surfaces: each one a square that repeats without a seam. H = height, K = where the second colour goes (mortar, pores, gaps), T = lighter and darker ---------------- */
 const NOISE = `#version 300 es
@@ -126,7 +126,11 @@ void main(){
   vec3 R0 = near(reflect(-V, N0)); float f = .04 + .96 * exp2((-5.55473 * nc - 6.98316) * nc), al = 1.;
   if (coat > 0.){ float rc0 = mix(.24, .045, min(1., coat)), rc = sqrt(rc0 * rc0 + w0 * w0), g = min(1., f * max(min(1., coat * 1.6), coat)); c = c * (1. - g) + room(R0, rc, ks, vec3(0.)) * g * mix(.4, 1., so); }
   if (clear > 0.){ float edge = pow(1. - nc, 2.5); al = clamp(1. - clear + edge * .5 * (1. - .5 * clear), 0., 1.); vec3 through = room(refract(-V, N0, .66), .13, vec4(1., 1., .6, .6), vec3(0.)); c = D * E * (1. - clear) * .3 + through * m2.rgb * m2.a * (.12 + 1.6 * edge) + room(R0, .03, vec4(1., 1., .45, .45), vec3(0.)) * f + COOL * m4.x * slant(R0); al = clamp(max(al + f, max(c.r, max(c.g, c.b))), 0., 1.); }
-  c = tone(c + glow + base * emit); o = vec4(mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031)), vec3(1. / 2.4)) - .055, step(.0031, c)), 1.) * vec4(vec3(1.), al);
+  c = tone(c + glow + base * emit); o = vec4(c, al);
+#ifdef LIGHT   // light as light: the picture it goes into turns it into colours. Only glass is still added up as colours, that is how it was tuned
+  if (clear > 0.)
+#endif
+  o.rgb = mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031)), vec3(1. / 2.4)) - .055, step(.0031, c));
 }`;
 
 export const sources = { FULL, SLOPE, CV, CF, paint: n => NOISE + SURFACES[n] + DONE };   // for tests
@@ -140,9 +144,10 @@ export async function unpackCity(buf){
     return { name: h.n, pose: h.p, mats: h.m, glass: h.g ?? h.t, p, d, e, f, idx }; });
   return { items, surfaces: head.s || ["noise"] }; }
 
+export const light = true;   // gives its light as light when stage3d.js asks for it (an older one, still in somebody's browser, does not)
 export class City {
   // size of the squares: 256 looks the same as 512 on every page, only the pictures are taken with 512. many = how many programs the driver prepares at a time
-  constructor(gl, prog, { items, surfaces }, { par = null, size = 256, many = 3 } = {}){ Object.assign(this, { gl, items, surfaces, par, size, many }); this.main = prog(CV, CF); this.slope = prog(FULL, SLOPE); this.make = n => prog(FULL, NOISE + SURFACES[n] + DONE); this.made = par ? surfaces.slice(0, many).map(this.make) : []; this.programs = [this.main, this.slope]; }
+  constructor(gl, prog, { items, surfaces }, { par = null, size = 256, many = 3, light = false } = {}){ Object.assign(this, { gl, items, surfaces, par, size, many }); this.main = prog(CV, light ? CF.replace("\n", "\n#define LIGHT\n") : CF); this.shape = light && prog(CV, "#version 300 es\nvoid main(){}"); this.slope = prog(FULL, SLOPE); this.make = n => prog(FULL, NOISE + SURFACES[n] + DONE); this.made = par ? surfaces.slice(0, many).map(this.make) : []; this.programs = [this.main, this.slope, ...light ? [this.shape] : []]; this.apart = light; }
   // paints the surfaces, one after the other, into one stack of squares. The driver gets a few programs at a time, so that the page never has to wait for a processor
   async surfacesReady(rest, unit = 3){ const { gl, size: n, made } = this, all = this.surfaces.length, tmp = gl.createTexture(), fb = gl.createFramebuffer(), vao = gl.createVertexArray(); this.tex = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(n) + 1, gl.RGBA8, n, n, all); const p = (k, v) => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v); p(gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); p(gl.TEXTURE_MAG_FILTER, gl.LINEAR); p(gl.TEXTURE_WRAP_S, gl.REPEAT); p(gl.TEXTURE_WRAP_T, gl.REPEAT);
@@ -158,6 +163,9 @@ export class City {
     const m = new Float32Array(36 * c.mats.length); c.mats.forEach((q, i) => { m.set(q, i * 36); m[i * 36 + 15] /= GAIN[this.surfaces[q[12]]] || 1; }); const tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + this.unit + 1); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, 9, c.mats.length); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 9, c.mats.length, gl.RGBA, gl.FLOAT, m); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     return { vao, tex, solid: c.glass * 3, glass: c.idx.length - c.glass * 3 }; }
   light(B, lin){ const { gl, main } = this, u = main.u; gl.useProgram(main); const c = (n, h, k) => gl.uniform3fv(u[n], lin(h).map(v => v * k)); c("uKey", B.key || "#fff1dd", 1); c("uRL", B.rimL, B.rim[0] * .3); c("uRR", B.rimR, B.rim[1] * .3); c("uSky", "#a9b6d2", .17); c("uGnd", "#4a3a34", .42); c("uOwn", B.a, 1); gl.uniform1i(u.tP, this.unit); gl.uniform1i(u.tM, this.unit + 1); }
-  draw(m, R, C, D){ const { gl, main } = this, u = main.u; gl.useProgram(main); gl.uniformMatrix3fv(u.uR, false, R); gl.uniform4fv(u.uC, C); gl.uniform1f(u.uD, D); gl.activeTexture(gl.TEXTURE0 + this.unit + 1); gl.bindTexture(gl.TEXTURE_2D, m.tex); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.solid, gl.UNSIGNED_SHORT, 0);
-    if (m.glass){ gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawElements(gl.TRIANGLES, m.glass, gl.UNSIGNED_SHORT, m.solid * 2); gl.depthMask(true); gl.disable(gl.BLEND); } }
+  draw(m, R, C, D){ this.use(this.main, m, R, C, D); this.gl.drawElements(this.gl.TRIANGLES, m.solid, this.gl.UNSIGNED_SHORT, 0); if (m.glass && !this.apart) this.panes(m); }
+  // the glass alone, in a place of its own: first only the shape of the rest, so that it hides what is behind it
+  glass(m, R, C, D){ const { gl } = this; this.use(this.shape, m, R, C, D); gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, m.solid, gl.UNSIGNED_SHORT, 0); gl.colorMask(true, true, true, true); this.use(this.main, m, R, C, D); this.panes(m); }
+  use(p, m, R, C, D){ const { gl } = this, u = p.u; gl.useProgram(p); gl.uniformMatrix3fv(u.uR, false, R); gl.uniform4fv(u.uC, C); gl.uniform1f(u.uD, D); gl.activeTexture(gl.TEXTURE0 + this.unit + 1); gl.bindTexture(gl.TEXTURE_2D, m.tex); gl.bindVertexArray(m.vao); }
+  panes(m){ const { gl } = this; { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawElements(gl.TRIANGLES, m.glass, gl.UNSIGNED_SHORT, m.solid * 2); gl.depthMask(true); gl.disable(gl.BLEND); } }
 }

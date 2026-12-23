@@ -104,8 +104,8 @@ export function cards(B){
 }
 export function cardCanvas(name, scale){ const c = document.createElement("canvas"), k = { c, x: c.getContext("2d"), s: 0 }; sized(k, name, scale); return k; }
 function sized(k, name, s){ const [w, h] = CARD[name]; k.s = s; k.c.width = Math.round(w * s); k.c.height = Math.round(h * s); k.x.setTransform(k.c.width / w, 0, 0, k.c.height / h, 0, 0); }
-// as many pixels as its place on the screen needs: a small card stays sharp and costs less. True = it changed and must be drawn again
-export function fit(k, name, width){ const s = Math.min(1.5, Math.max(0.15, width * Math.min(devicePixelRatio || 1, 3) * 1.1 / CARD[name][0])); if (Math.abs(s - k.s) < k.s * 0.12) return false; sized(k, name, s); return true; }
+// as many pixels as its place on the screen needs, and never fewer than two for each one of the page (a thin line on a turned card would break up into dots): a small card stays sharp and costs less. True = it changed and must be drawn again
+export function fit(k, name, width){ const s = Math.min(1.5, Math.max(0.15, width * Math.max(2, Math.min(devicePixelRatio || 1, 3) * 1.1) / CARD[name][0])); if (Math.abs(s - k.s) < k.s * 0.12) return false; sized(k, name, s); return true; }
 
 export const SIGN = '<svg viewBox="0 0 44 40" width="100%" height="100%" aria-hidden="true"><path d="M22 5 40 36H4z" fill="#e5342b" stroke="#e5342b" stroke-width="7" stroke-linejoin="round"/><text x="22" y="34" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="25" fill="#fff">!</text></svg>';
 export const ALERT = { first: 15, every: 60, lasts: 9 }, SPOT = { servers: [1.3, 0.95], chip: [1.12, 0.92], containers: [1.3, 0.98] };
