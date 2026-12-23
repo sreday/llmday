@@ -1,5 +1,5 @@
 /* The header "on stage" of the home page and of the event pages (data-city: six things from the event's city): decides how much this device gets. The pictures already on the page are the header; this file can only add to them.
-   3D (data-mode="3d"): devices that cope with it. Flat (data-mode="flat", data-why says why): any doubt or any error; the pictures float, follow the
+   3D (data-mode="3d"): computers that cope with it. Flat (data-mode="flat", data-why says why): phones and tablets, any doubt or any error; the pictures float, follow the
    mouse, and the terminal, chart and meter on them are live. Still pictures: "less motion", data saver, very old browsers, or if that fails too.
    For everyone: data-3d="off" on the header = no 3D, data-3d="still" = only the pictures. To look at one version: ?header=3d, ?header=flat, ?header=still */
 (function () {
@@ -48,6 +48,8 @@
   if (want === "flat" || want === "still") return flat("asked for");
   if (!files.content || !window.DecompressionStream || !window.WebGL2RenderingContext || !window.ResizeObserver || !window.IntersectionObserver || !CanvasRenderingContext2D.prototype.roundRect) return flat("older browser");
   if (want !== "3d") {
+    // phones and tablets never load the 3D (Marek 2026-12-23: "ship only 2D version on mobile to optimize the experience"). An iPad calls itself a Mac, but no Mac has a touch screen
+    if (matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod|Mobi/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return flat("phone or tablet");
     if (calm.matches) return flat("asked for less motion");
     if (net.saveData || /2g|3g/.test(net.effectiveType || "")) return flat("slow or metered connection");
     if ((navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2) return flat("small device");

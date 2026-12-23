@@ -290,7 +290,10 @@
 
 
 
-<footer class="footer py-5 theme-bg-primary">
+{% if stage_city %}{# Marek 2026-12-23: "use the header background for the very bottom part". The light of the header on stage (.hx in home/assets/stage/stage.css), made for a low, wide strip. Only with the header on stage; other events keep the brand's colour #}
+<style>.footer-stage{--l:9,141,207;--r:255,193,7;--la:.42;--ra:.48;--gx:35%;--gw:42% 125%;background:radial-gradient(var(--gw) at var(--gx) 42%,rgba(var(--l),var(--la)),rgba(var(--l),calc(var(--la)*.42)) 45%,rgba(var(--l),0)),radial-gradient(var(--gw) at calc(100% - var(--gx)) 42%,rgba(var(--r),var(--ra)),rgba(var(--r),calc(var(--ra)*.42)) 45%,rgba(var(--r),0)),radial-gradient(50% 80% at 3% 97%,rgba(var(--l),calc(var(--la)*.45)),rgba(var(--l),0)),radial-gradient(46% 76% at 98% 93%,rgba(var(--r),calc(var(--ra)*.45)),rgba(var(--r),0)),#05050b;box-shadow:0 2px #05050b}
+  @media (max-width:640.98px){.footer-stage{--gx:20%;--gw:72% 70%}}</style>{% endif %}
+<footer class="footer {{ 'footer-stage' if stage_city else 'theme-bg-primary' }} py-5">
     <div class="container text-center">
 
         <ul class="social-list list-inline mb-4">
@@ -301,13 +304,12 @@
         </ul>
         {# AEO (2026-12-12): the organiser line linking the family, and where to submit a talk - never on the sponsorship page #}
         <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
-          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }</style>
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }
+          @media (max-width:640.98px){.footer{padding-bottom:6.25rem!important}}</style>
         {# 2026-12-13: two lines - other brands, then T&C / privacy / llms.txt #}
         {% if family_links %}<p class="footer-family mb-2">Our other brands: {{ family_links | safe }}</p>{% endif %}
         <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
-        <div class="py-4 text-center">
-            <img src="assets/images/llama-gif.gif" alt="LLMday Llama" style="height:400px;">
-        </div>
+        {# the mascot's GIF stood here, hidden 2026-12-23 (Marek: "hide gifs on the bottom"). To bring it back: <div class="py-4 text-center"><img src="assets/images/llama-gif.gif" alt="LLMday Llama" style="height:400px;"></div> #}
 
 
 
