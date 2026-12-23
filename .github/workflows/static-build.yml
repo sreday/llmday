@@ -162,6 +162,7 @@ jobs:
           WAITLIST_FEED: ${{ secrets.WAITLIST_FEED }}   # "Speaker waitlist" script exec URL + ?list=1&token=...; /status/ Waitlist tab
           COMMUNITYHERO_FEED: ${{ secrets.COMMUNITYHERO_FEED }}   # "Community hero" script exec URL + ?list=1&token=...; /status/ Heroes tab
           REUSE: ${{ steps.plan.outputs.reuse }}   # finished events kept from the live site (empty in 'shadow')
+          STATUS_PUSH_KEY: ${{ github.ref == 'refs/heads/main' && secrets.STATUS_PUSH_KEY || '' }}   # hands /status/ to Badger (scan.sreday.com/status/<brand>, team sign-in); the public /status/ is only a signpost
         run: |
           make clean
           make -j4 generate   # 4 events at a time (the runner has 4 cores); each builds in its own folder

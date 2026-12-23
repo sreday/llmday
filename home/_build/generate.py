@@ -2152,8 +2152,7 @@ import json as _rf_json
 with open(BASE_FOLDER + "/status/redflags.json", "w", encoding="utf-8") as f:
     _rf_json.dump({"built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "flags": _redflags},
                   f, ensure_ascii=False, indent=1)
-with open(BASE_FOLDER + "/status/index.html", "w", encoding="utf-8") as f:
-    f.write(env.get_template("status.html").render(
+_status_html = env.get_template("status.html").render(
         status_rows=_status_rows, status_slots=_SLOTS_PER_TRACK, status_announce_days=_ANNOUNCE_DAYS, status_past=_status_past, status_past_dirty=_status_past_dirty,
         status_added_days=_added_days, status_added_n=_ADDED_DAYS, status_added_max=_ADDED_DAYS_MAX, status_flap_days=_ADDED_FLAP_DAYS, status_added_window=_added_window, status_added_tz=_added_window.rsplit(", ", 1)[-1],
         status_redflags=_redflags, status_added_error=_added_error, status_added_warnings=_added_warnings, status_luma_note=_luma_note, status_luma_keys=_luma_key_notes, status_waitlist=_wl_rows, status_waitlist_note=_wl_note, status_waitlist_waiting=_wl_waiting, status_waitlist_placed=_wl_placed, status_noshows=_ns_rows, status_noshow_people=_ns_people, status_heroes=_hero_rows, status_heroes_note=_hero_note, status_hero_counts=_hero_counts, status_hero_past=_hero_past, status_hero_fallen=_hero_fallen, hero_sleep_hours=_HERO_SLEEP_HOURS,
@@ -2161,17 +2160,94 @@ with open(BASE_FOLDER + "/status/index.html", "w", encoding="utf-8") as f:
         status_color=next((c for b, u, c in _STATUS_BRANDS if b.lower() == _me.lower()), "#333"),
         status_sisters=[{"name": b, "url": u, "color": c} for b, u, c in _STATUS_BRANDS if b.lower() != _me.lower()],
         status_generated=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        **context))
+        **context)
 # privacy guard (Marek 2026-10-03): hero rows may only carry name + LinkedIn + event/times/statuses
-try:
-    with open(BASE_FOLDER + "/status/index.html", encoding="utf-8") as _pg:
-        _pg_html = _pg.read()
-    _pg_sec = _pg_html[_pg_html.find('<section class="heroes">'):]
-    _pg_sec = _pg_sec[:_pg_sec.find("</section>")]
-    if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+|email_sha|[0-9a-f]{64}", _pg_sec):
-        print("WARNING: PRIVACY - the Heroes tab contains an email address or hash; fix home/_build/generate.py before shipping")
-except OSError:
-    pass
+_pg_sec = _status_html[_status_html.find('<section class="heroes">'):]
+_pg_sec = _pg_sec[:_pg_sec.find("</section>")]
+if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+|email_sha|[0-9a-f]{64}", _pg_sec):
+    print("WARNING: PRIVACY - the Heroes tab contains an email address or hash; fix home/_build/generate.py before shipping")
+
+# ── THE PAGE LIVES BEHIND THE TEAM SIGN-IN (2026-12-23) ──────────────────────────────────────────────────────
+# It lists waitlisted speakers, community heroes and no-shows by name, so it is no longer part of the public
+# site. The build hands the page to Badger, which shows it at scan.sreday.com/status/<brand> behind the team
+# sign-in; the site's own /status/ is a signpost that sends the browser there, so bookmarks keep working.
+#   STATUS_PUSH_KEY set (a repo secret)          the page is sent, the site gets the signpost
+#   on GitHub without the key, or sending fails  the site still gets only the signpost; the build log says why
+#                                                and the build goes on (Badger keeps the page of the build before)
+#   on a computer without the key                the full page is written to static/status/ as before, for previews
+_STATUS_HOME = (os.environ.get("STATUS_HOME") or "https://scan.sreday.com/status/").rstrip("/") + "/"
+_STATUS_KEY = (os.environ.get("STATUS_PUSH_KEY") or "").strip()
+_status_slug = _me.lower()
+
+
+def _status_for_badger(html):
+    """The page as Badger shows it. On scan.sreday.com a link like "/2027-london-q1/" would lead nowhere, so links
+    and pictures that start at the site's root get the site's address, and the sister buttons lead to the sisters'
+    pages behind the same sign-in. Links inside the page (#regs, #speakers ...) stay as they are."""
+    html = re.sub(r"""(\s(?:href|src|action|poster)\s*=\s*["'])/(?!/)""", lambda m: m.group(1) + _site_root, html)
+    for _b, _u, _c in _STATUS_BRANDS:
+        html = html.replace('"%s"' % _u, '"%s%s"' % (_STATUS_HOME, _b.lower()))
+    return html
+
+
+def _status_send(html, slug):
+    """Hands the page to Badger. Returns "" when it is there, else a short reason: an HTTP code or the kind of
+    error, never a name from the page and never the key."""
+    import time as _st_time, urllib.request as _st_req, urllib.error as _st_err
+    why = ""
+    for _st_try in (1, 2, 3):
+        try:
+            req = _st_req.Request(_STATUS_HOME + "push/" + slug, data=html.encode("utf-8"), method="PUT", headers={
+                "X-Status-Key": _STATUS_KEY, "Content-Type": "text/html; charset=utf-8", "User-Agent": "site-build"})
+            with _st_req.urlopen(req, timeout=20) as resp:
+                if resp.status in (200, 204):
+                    return ""
+                why = "HTTP %d" % resp.status
+        except _st_err.HTTPError as e:
+            why = "HTTP %d" % e.code
+            if e.code < 500 and e.code != 429:               # refused (key, size, brand): trying again changes nothing
+                return why
+        except Exception as e:                                # the build never fails over this page
+            why = e.__class__.__name__
+        if _st_try < 3:
+            _st_time.sleep(8 * _st_try)                       # Badger is back within seconds when it is being deployed
+    return why
+
+
+def _status_signpost():
+    """The public /status/: no list, only the way to the page behind the sign-in. A tab in the address (#speakers)
+    is carried over."""
+    to = _STATUS_HOME + _status_slug
+    return ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+            '<meta name="robots" content="noindex, nofollow">\n'
+            '<title>%(name)s status</title>\n'
+            '<script>location.replace("%(to)s" + location.hash)</script>\n'
+            '<meta http-equiv="refresh" content="0; url=%(to)s">\n'
+            '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;'
+            'box-sizing:border-box;font:400 16px/1.6 Roboto,Arial,sans-serif;color:#555;background:#fff;text-align:center}'
+            'a{display:block;color:%(color)s;font-weight:700;font-size:20px;text-decoration:none}</style>\n'
+            '</head>\n<body>\n<p><a href="%(to)s">%(name)s status</a>behind the team sign-in</p>\n'
+            '</body>\n</html>\n') % {"name": _me, "to": to,
+                                     "color": next((c for b, u, c in _STATUS_BRANDS if b.lower() == _status_slug), "#333")}
+
+
+_status_public = _status_signpost()
+if _STATUS_KEY:
+    _status_why = _status_send(_status_for_badger(_status_html), _status_slug)
+    if _status_why:
+        print("Status page: NOT sent to the team pages (%s); they keep the page of the build before" % _status_why)
+        if os.environ.get("GITHUB_ACTIONS"):
+            print("::warning title=Status page not sent::The team's status page was not updated (%s). The public /status/ is the signpost either way." % _status_why)
+    else:
+        print("Status page: sent to the team pages (%s%s)" % (_STATUS_HOME, _status_slug))
+elif os.environ.get("GITHUB_ACTIONS"):
+    print("Status page: not sent, this job has no STATUS_PUSH_KEY; the team pages keep the page of the build before")
+else:
+    _status_public = _status_html                           # a computer without the key: the full page, for previews
+    print("Status page: written in full for a local preview (no STATUS_PUSH_KEY); on GitHub only the signpost is published")
+with open(BASE_FOLDER + "/status/index.html", "w", encoding="utf-8") as f:
+    f.write(_status_public)
 print("Writing out status/index.html (hidden, not in sitemap)")
 
 # DECK DUMP (hidden, /deckdump/ - Marek 2026-10-30): speakers upload their latest slides before the conference. The page
