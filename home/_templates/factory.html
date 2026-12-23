@@ -212,7 +212,8 @@
       } else {
         h += `<p class="small">${e.analysed} of ${e.recordings} recordings analysed - the cuts are not approved yet.</p>`;
       }
-      if ((e.not_recorded || []).length) h += `<p class="small">Not recorded: ${e.not_recorded.map(n => esc(n.talk) + (n.why ? ` (${esc(n.why)})` : '')).join(', ')}</p>`;
+      if ((e.tracks || []).length) h += `<p class="small">${e.tracks.map(esc).join(' &middot; ')}</p>`;
+      if ((e.not_recorded || []).length) h += `<p class="small">${e.whole === false ? 'Not cut' : 'Not recorded'}: ${e.not_recorded.map(n => esc(n.talk) + (n.why ? ` (${esc(n.why)})` : '')).join(', ')}</p>`;
       if ((e.waiting || []).length) h += `<p class="small">Waiting on: ${e.waiting.map(w => esc(w.talk) + ' - ' + esc(w.what)).join('; ')}</p>`;
       h += '</div>';
     }

@@ -840,6 +840,13 @@ context['video_release_text'] = (_vr_at.astimezone(datetime.timezone.utc).strfti
 context['next_live'] = _next_live() if context['videos_waiting'] else None
 # ── END PREMIERE COUNTDOWN ──────────────────────────────────────────────────
 
+# NO RECORDING: _db/no_recording.txt, one speaker name per line (as in talks.csv; "X (2)" = their second talk), written by
+# the LIVE factory once a whole event is delivered. A YouTube link in talks.csv always wins: a talk found later just ships.
+_no_recording, _nr_seen = set(), {}
+if os.path.isfile('_db/no_recording.txt'):
+    with open('_db/no_recording.txt', encoding='utf-8') as _f:
+        _no_recording = {_l.strip() for _l in _f if _l.strip() and not _l.startswith('#')}
+
 # pick up the ids & photos
 for i, talk in enumerate(talks_raw):
     talk["id"] = str(i)
@@ -863,6 +870,11 @@ for i, talk in enumerate(talks_raw):
     # uploaded but still private (VIDEO RELEASE above): the pages show a premiere countdown instead of the player and
     # the Watch buttons; both are in the page and appear by themselves at the release moment (no rebuild needed)
     talk["video_waiting"] = bool(yt) and not _videos_out()
+    # NO RECORDING (Marek 2026-12-23): a talk confirmed to have none gets a grey "No recording" button in place of Watch
+    _nr_name = (talk.get("name") or "").strip()
+    _nr_seen[_nr_name] = _nr_seen.get(_nr_name, 0) + 1
+    talk["no_recording"] = not yt and (
+        _nr_name if _nr_seen[_nr_name] == 1 else "%s (%d)" % (_nr_name, _nr_seen[_nr_name])) in _no_recording
     # smart line-breaking for speaker names on cards
     # split on ", " and " & " keeping separators, one name per line
     name = (talk.get("name") or "").strip()
