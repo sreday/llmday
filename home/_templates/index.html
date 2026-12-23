@@ -30,7 +30,7 @@
 
       <div class="col-12 col-lg-6 mb-4">
         <div class="card rounded">
-          <a href="{{ event.url }}" class="card-splash">
+          <a href="{{ event.url }}" class="card-splash"{% if event.pan %} data-pan="{{ event.pan }}"{% endif %}>
             <img src="{{ event.photo_url }}" class="card-img-top rounded-top{% if event.stage_card %} hxk-pic{% endif %}" alt=""{% if loop.index <= 2 %} fetchpriority="high"{% endif %}>{% if event.stage_card %}{% with stage_card = event.stage_card %}<template>{% include "_stage_card.html" %}</template>{% endwith %}{% endif %}
           </a>
           <div class="card-body">
@@ -181,38 +181,62 @@ document.addEventListener('DOMContentLoaded', updateDeckButtons);
 window.addEventListener('resize', function () { clearTimeout(window.__deckT); window.__deckT = setTimeout(function () { updateDeckButtons(); glowIntensity(); }, 150); });
 </script>
 <script>
-/* Shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+{# The city: Marek 2026-12-23, "the more we hover to the right, it goes to the left ... not much, I would say, 10% shift". The two layers of a card are made by
+   _assets/event-cards/split_cards.py #}
+/* Shards lean up to 1 degree towards the cursor, and the city on an event card slides the other way behind its words, up to 5% of the card each way.
+   The card's picture is one piece; its two layers (data-pan) are loaded the first time the mouse is on it and look the same until they move.
+   Desktop mouse only, off for reduced motion */
 (function shardTilt() {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var SEL = '#events .card, #past-events .card, .amb', MAX = 1;
-  var active = null, st = null, raf = 0;
+  var SEL = '#events .card, #past-events .card, .amb', MAX = 1, SLIDE = 5;
+  var on = null, moving = [], raf = 0, px = 0, py = 0;
   function frame() {
     raf = 0;
-    if (!st) return;
-    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
-    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
-    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
-    else if (!st.on) { st.card.style.transform = ''; st = null; }
+    moving = moving.filter(function (s) {
+      s.rx += (s.tx - s.rx) * .14; s.ry += (s.ty - s.ry) * .14;
+      if (s.city) s.x += (s.to - s.x) * .14;
+      var go = Math.abs(s.tx - s.rx) + Math.abs(s.ty - s.ry) + (s.city ? Math.abs(s.to - s.x) : 0) > .005, home = !go && s !== on;
+      s.card.style.transform = home ? '' : 'perspective(900px) rotateX(' + s.rx.toFixed(3) + 'deg) rotateY(' + s.ry.toFixed(3) + 'deg)';
+      if (s.city) s.city.style.transform = home ? '' : 'translateX(' + (s.x * SLIDE / 1.1).toFixed(3) + '%)';   /* the layer is 110% of the card wide */
+      return go;
+    });
+    if (moving.length) raf = requestAnimationFrame(frame);
   }
-  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  function kick(s) { if (moving.indexOf(s) < 0) moving.push(s); if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { var s = on; on = null; if (s) { s.tx = s.ty = s.to = 0; kick(s); } }
+  function within(card, by) { var r = card.getBoundingClientRect(); return px > r.left - by && px < r.right + by && py > r.top - by && py < r.bottom + by; }
+  function layers(s) {
+    var a = s.card.querySelector('.card-splash[data-pan]'), box, city, words;
+    if (!a || navigator.connection && navigator.connection.saveData) return s.asked = true;
+    if (a.offsetHeight < a.offsetWidth * .49 || !a.querySelector('img').naturalWidth) return;   /* the picture slides open first; the next move asks again */
+    s.asked = true; box = document.createElement('span'); city = new Image(); words = new Image();
+    box.className = 'pan'; city.className = 'pan-city'; words.className = 'pan-words'; city.alt = words.alt = '';
+    city.src = a.getAttribute('data-pan') + '-city.webp'; words.src = a.getAttribute('data-pan') + '-words.webp';
+    Promise.all([city.decode(), words.decode()]).then(function () {
+      box.appendChild(city); box.appendChild(words); a.appendChild(box);
+      s.city = city; if (s === on) kick(s);
+    }, function () {});   /* they did not come: the picture stays */
+  }
   document.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse') return;
-    var card = e.target.closest ? e.target.closest(SEL) : null;
+    px = e.clientX; py = e.clientY;
+    var card = e.target.closest ? e.target.closest(SEL) : null, s;
+    if (!card && on && within(on.card, 6) && e.target.contains(on.card)) card = on.card;   /* leaning pulls the rim away from the mouse: hold on while the mouse is on what lies behind the card, or it trembles */
     if (card && card.classList.contains('deck-deal')) card = null;   /* never fight the deal-in animation */
-    if (card !== active) {
-      release();
-      active = card;
-      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
-    }
-    if (!st || !active) return;
-    var r = active.getBoundingClientRect();
+    s = card && (card.__lean || (card.__lean = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, x: 0, to: 0 }));
+    if (s !== on) { release(); on = s; }
+    if (!s) return;
+    if (!s.asked) layers(s);
+    var r = card.getBoundingClientRect();
     var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
-    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
-    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
-    kick();
+    s.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    s.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    s.to = Math.max(-1, Math.min(1, 1 - (e.clientX - r.left) / r.width * 2));
+    kick(s);
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', release);
+  addEventListener('pagehide', release);   /* the browser's Back shows the page as it was left */
+  addEventListener('scroll', function () { if (on && !within(on.card, 6)) release(); }, { passive: true });   /* the page moved on under a still mouse */
 })();
 </script>
 
@@ -227,7 +251,7 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
 
       <div class="col-12 col-lg-6 mb-4">
         <div class="card rounded">
-          <a href="{{ event.url }}" class="card-splash">
+          <a href="{{ event.url }}" class="card-splash"{% if event.pan %} data-pan="{{ event.pan }}"{% endif %}>
             <img src="{{ event.photo_url }}" class="card-img-top rounded-top{% if event.stage_card %} hxk-pic{% endif %}" alt="" loading="lazy" decoding="async">{% if event.stage_card %}{% with stage_card = event.stage_card %}<template>{% include "_stage_card.html" %}</template>{% endwith %}{% endif %}
           </a>
           <div class="card-body">
@@ -489,6 +513,13 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
   transition: opacity .45s ease .1s, transform .55s cubic-bezier(.2,.8,.2,1), filter .2s ease; }
 .splash-js .card.splash-in .card-splash { grid-template-rows: 1fr; }
 .splash-js .card.splash-in .card-splash > img { opacity: 1; transform: none; }
+/* the two layers of an event card, over its picture in the same cell: the city, 5% wider on both sides, and the words (see shardTilt) */
+.splash-js .card-splash > img, .splash-js .card-splash > .pan { grid-area: 1 / 1; }
+.pan { position: relative; overflow: hidden; min-height: 0; transition: filter .2s ease; }
+.pan img { position: absolute; top: 0; height: 100%; max-width: none; }
+.pan-city { left: -5%; width: 110%; }
+.pan-words { left: 0; width: 100%; }
+#events .card:hover .pan, #past-events .card:hover .pan { filter: brightness(1.05) contrast(.95); }
 @media (prefers-reduced-motion: reduce) { .splash-js .card-splash, .splash-js .card-splash > img { transition: none; } }
 .amb-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2,.8,.2,1); }
 .amb-more > div { overflow: hidden; }

@@ -50,6 +50,7 @@ make serve
         1. Add a new item to the events list
         1. Make sure the url matches the format, e.g `2026-tokyo-q1`
         1. The `photo_url` card image is the event's card on the home page, its artwork on `/<event>/teasers/` (Media kit) and its splash card on the last Hello slide
+        1. Under the mouse the city on the card slides behind its words. The two layers for that make themselves before every build; better run `python _assets/event-cards/split_cards.py <card> --sheet look.png`, look, and commit `home/assets/images/events/pan/` with the card
 1. The event's thumbnail makes itself (events from 2027 on): the link preview of all its pages (WhatsApp, Slack, LinkedIn ...) and a download on `/<event>/teasers/` (Media kit)
     1. Before every build `_assets/stage-cards/make_cards.py --missing` makes the ones that are missing, or that show an old day, from the event's `metadata.yml` (day, city, `registration_free`)
     1. The four things on it come from the city's pieces (`home/assets/stage/city/<stage_city>/`); a city that has none shows our own (terminal, graph ...) until it has

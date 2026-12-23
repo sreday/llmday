@@ -129,6 +129,22 @@ for _e in (context.get("events") or []) + (context.get("events_past") or []):
         if _day and re.sub(r",?\s*\d{4}\s*$", "", _day) != _e["stage_card"].get("date"):
             print("WARN: the card of %s says %s, the event is on %s: run _assets/stage-cards/make_cards.py %s" % (_u, _e["stage_card"].get("date"), _day, _u))
 
+# THE CITY SLIDES BEHIND THE WORDS of an event card (Marek 2026-12-23): its picture in two layers, pan/<name>.<sha of the picture>-city.webp and -words.webp, made by
+# _assets/event-cards/split_cards.py (the Makefile runs it for every card that has none). A card without them, or whose picture changed since, stays still.
+import hashlib as _pan_hashlib
+for _e in (context.get("events") or []) + (context.get("events_past") or []):
+    _p = str(_e.get("photo_url") or "")
+    if _p.startswith("./assets/images/events/") and not _e.get("stage_card"):
+        try:
+            with open(_p, "rb") as _f:
+                _p = "./assets/images/events/pan/%s.%s" % (os.path.splitext(os.path.basename(_p))[0], _pan_hashlib.sha1(_f.read()).hexdigest()[:8])
+        except OSError:
+            continue
+        if os.path.exists(_p + "-city.webp") and os.path.exists(_p + "-words.webp"):
+            _e["pan"] = _p
+        else:
+            print("WARN: the card of %s stays still: run _assets/event-cards/split_cards.py" % _e.get("name"))
+
 # read the csv
 context["testimonials"] = read_csv("./_db/testimonials.csv")
 context["ambassadors"] = read_csv("./_db/ambassadors.csv")
