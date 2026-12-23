@@ -103,7 +103,7 @@
 	    radial-gradient(50% 80% at 3% 97%, rgba(var(--l),calc(var(--la)*.45)), rgba(var(--l),0)), radial-gradient(46% 76% at 98% 93%, rgba(var(--r),calc(var(--ra)*.45)), rgba(var(--r),0)), #05050b; }
 	.section.theme-bg-primary { --la: .5; --ra: .55; --gh: clamp(360px, 40vw, 760px); --gt: calc(var(--gh)*1.6); --gw: 46% var(--gh); --gx: 26%;
 	  background: radial-gradient(var(--gw) at var(--gx) 50%, var(--ll)) 0 calc(var(--gh)*-.5) / 100% var(--gt) repeat-y,
-	    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; }
+	    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; background-color: #05050b; }   /* once more by itself: a browser that cannot read the line above still gets the dark, not white on white */
 	footer.theme-bg-primary { box-shadow: 0 2px #05050b; }
 	@media (max-width: 640.98px) { .theme-bg-primary { --gx: 20%; --gw: 72% 70%; } .section.theme-bg-primary { --gw: 85% var(--gh); --gx: 12%; } }
 	.hero-block .social-list li, footer .social-list li {
@@ -130,7 +130,16 @@
 		--brand-pale: color-mix(in srgb, {{ brand_color }} 10%, white);
 		--brand-dark: color-mix(in srgb, {{ brand_color }} 100%, black 20%);
 		--brand-darker: color-mix(in srgb, {{ brand_color }} 100%, black 35%);
+		{# the brand's colour for words on a light background: deep enough to read (4.5 to 1 and more); the brand's own tone stays on buttons, bars and dots (Marek 2026-12-23) #}
+		--brand-ink: #1B7A53;
 	}
+	{# Under the mouse things change half as much as the theme does it, so the words stay easy to read (Marek 2026-12-23) #}
+	a:hover { text-decoration: none; }   {# this one has its line all the time #} a.schedule-abstract-read-more:hover { text-decoration: underline; }
+	.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: #087db7; }
+	.btn-secondary:hover, .btn-secondary:focus, .btn-secondary:active { background: #ea4e47; }
+	.btn-danger { --bs-btn-hover-bg: #cc3140; --bs-btn-hover-border-color: #c6303e; }
+	.venue-section .figure img:hover, .logo-item img:hover { filter: brightness(1.05) contrast(.95); }
+	.btn:focus-visible, .btn-lead:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(20,28,37,.65); }   {# a ring for the keyboard, now that the colour changes less #}
 	.header {
 		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
 		background: rgba(20, 28, 37, 0.62) !important;
@@ -165,11 +174,11 @@
   .spk-pic { position: relative; margin: 12px 12px 0; }
   .spk-glass .spk-pic .card-img-top { padding: 0; }
   .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1.05rem; text-decoration: none;
+    display: flex; align-items: center; justify-content: center; color: var(--brand-ink); font-size: 1.05rem; text-decoration: none;
     background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
   .spk-li.spk-li-left { left: 25%; }
-  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.9); color: var(--brand); }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.855); color: var(--brand-ink); }
   @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
   @media (max-width: 767.98px) {
     .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;

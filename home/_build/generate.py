@@ -269,6 +269,11 @@ _sp_hidden = {l.lower() for l in (_partners_config.get('hidden_duplicates') or [
 _sp_partner = _sp_exclude_logos | {l.lower() for l in (_partners_config.get('front_page_partners') or [])}
 partner_logos = sorted([l for l in sponsor_logos if l.lower() in _sp_partner and l.lower() not in _sp_hidden], key=lambda x: x.lower())
 sponsor_logos = sorted([l for l in sponsor_logos if l.lower() not in _sp_partner and l.lower() not in _sp_hidden], key=lambda x: x.lower())
+# the same logos on the three sites: what this repo does not have comes from the other two (Marek 2026-12-23, see ../_build/shared_logos.py)
+import sys as _shl_sys
+_shl_sys.path.insert(0, "../_build")
+import shared_logos as _shl
+sponsor_logos, partner_logos = _shl.share(str(context.get("brand_name") or "").lower(), SPONSORS_DEST, sponsor_logos, partner_logos, _sp_hidden)
 context["sponsor_logos"] = sponsor_logos
 context["partner_logos"] = partner_logos
 print(f"  Total: {len(sponsor_logos)} sponsor logos, {len(partner_logos)} partner logos")
@@ -435,7 +440,7 @@ print("Writing out ambassadors.json (%d ambassadors)" % len(_amb_out))
 # STATUS PAGE (hidden, /status/): lineup + sponsor progress of every upcoming event.
 # Talks: rows of ../<event>/_db/talks.csv with a live status (talk / keynote / workshop, legacy "confirmed"), against 12 slots
 # per track (tracks from the event metadata); status "draft" rows are shown next to them ("+ N draft") but never count. Sponsors: the event's sponsors list minus the partner
-# categories from ../partners.yaml (same split as the "Partners" pill on the site). Below the table,
+# categories from ../partners.yaml (a host counts as a sponsor here; only the front page's strips go by front_page_partners). Below the table,
 # "Data checks" lists per-event repo problems found by _status_lint (see there). Not in the sitemap.
 print(DIVIDER)
 _STATUS_BRANDS = [("SREday", "https://sreday.com/status/", "#713660"),
@@ -505,7 +510,7 @@ def _status_health(pct, days_left):
 
 # Logo stems the tidy-up below cannot guess (fused words, odd casing). Extend when a pill reads wrong.
 _STATUS_SPONSOR_NAMES = {"truffleroot": "truffleroot",   # their own lowercase spelling (ex Ultimosoft, rebranded 2026-09)
-                         "cockroachlabs": "Cockroach Labs", "hockeystick": "HockeyStick", "devit-usa": "DevIT",
+                         "cockroachlabs": "Cockroach Labs", "hockeystick": "HockeyStick", "bigpanda": "BigPanda", "devit-usa": "DevIT",
                          "aiproductivityhub": "AI Productivity Hub", "misri": "Misri IT Solutions", "prompthub": "PromptHub", "prompt-hub": "PromptHub"}
 
 

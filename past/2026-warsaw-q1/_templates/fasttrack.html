@@ -16,13 +16,14 @@
   <link href="https://fonts.googleapis.com/css?family=Montserrat:600,700|Roboto:300,400,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/theme.css">
   <style>
-    :root { --ft-accent: {{ brand_color }}; --ft-danger: #c0392b; }
+    a:hover { text-decoration: none; }
+    :root { --ft-accent: {{ brand_color }}; --ft-ink: #1B7A53; --ft-danger: #c0392b; }
     html, body { background: #f4f4f6; color: #111; font-family: 'Roboto', sans-serif; }
     .ft-wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
-    .ft-brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--ft-accent); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .ft-brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--ft-ink); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
     .ft-title { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.8rem; margin: 0 0 6px; line-height: 1.2; }
     .ft-sub { color: #555; font-size: .95rem; margin-bottom: 14px; }
-    .ft-sub a { color: var(--ft-accent); }
+    .ft-sub a { color: var(--ft-ink); }
     .ft-intro { color: #333; font-size: 1rem; line-height: 1.6; margin-bottom: 26px; }
     .ft-card { background: #fff; border: 1px solid #e6e6e6; border-radius: 16px; padding: 30px 34px; box-shadow: 0 4px 20px rgba(0,0,0,.06); margin-bottom: 22px; }
     .ft-section { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.05rem; margin: 30px 0 14px; color: #222; }
@@ -40,25 +41,25 @@
     .ft-invite .ft-field > span { font-size: .95rem; }
     .ft-co-toggle { margin-top: 14px; }
     .ft-co-panel { margin-top: 16px; padding: 22px 24px; border-radius: 18px; background: color-mix(in srgb, var(--ft-accent) 7%, #fff); border: 1px solid color-mix(in srgb, var(--ft-accent) 28%, #fff); }
-    .ft-co-panel .ft-section { margin-top: 0; color: var(--ft-accent); }
+    .ft-co-panel .ft-section { margin-top: 0; color: var(--ft-ink); }
     .ft-co-panel .ft-drop { background: #fff; }
     .ft-linkbtn.pill { border: 1px solid color-mix(in srgb, var(--ft-accent) 55%, #fff); background: color-mix(in srgb, var(--ft-accent) 16%, #fff); border-radius: 999px; padding: 7px 16px; }
-    .ft-linkbtn.pill:hover { background: color-mix(in srgb, var(--ft-accent) 24%, #fff); text-decoration: none; }
-    .ft-co-note { display: inline-block; margin-left: 12px; font-size: .82rem; color: #888; vertical-align: middle; }
-    .ft-linkbtn { background: none; border: none; padding: 0; color: var(--ft-accent); font: inherit; font-weight: 600; cursor: pointer; }
-    .ft-linkbtn:hover { filter: brightness(.96); }
+    .ft-linkbtn.pill:hover { background: color-mix(in srgb, var(--ft-accent) 20%, #fff); text-decoration: none; }
+    .ft-co-note { display: inline-block; margin-left: 12px; font-size: .82rem; color: #6b6b6b; vertical-align: middle; }
+    .ft-linkbtn { background: none; border: none; padding: 0; color: var(--ft-ink); font: inherit; font-weight: 600; cursor: pointer; }
+    .ft-linkbtn:hover { filter: brightness(.98); }
     .ft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
     .ft-wide { grid-column: 1 / -1; }
     .ft-field { display: block; margin: 0; }
     .ft-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 6px; letter-spacing: .02em; }
-    .ft-field > span small { font-weight: 400; color: #888; }
+    .ft-field > span small { font-weight: 400; color: #6b6b6b; }
     .ft-field input[type=text], .ft-field input[type=email], .ft-field input[type=url], .ft-field textarea {
       width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111; background: #fff; outline: none; transition: border-color .2s, box-shadow .2s; font-family: inherit;
     }
     .ft-field textarea { resize: vertical; line-height: 1.5; }
     .ft-field input:focus, .ft-field textarea:focus { border-color: var(--ft-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ft-accent) 18%, transparent); }
     .ft-field.is-invalid input, .ft-field.is-invalid textarea, .ft-drop.is-invalid { border-color: var(--ft-danger) !important; }
-    .ft-hint { font-size: .8rem; color: #888; margin-top: 6px; min-height: 1em; }
+    .ft-hint { font-size: .8rem; color: #6b6b6b; margin-top: 6px; min-height: 1em; }
     .ft-hint.warn { color: #b26a00; }
     .ft-hint.ok { color: #2e7d32; }
     .ft-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .8rem; border: 1px solid color-mix(in srgb, var(--ft-accent) 45%, #fff); background: color-mix(in srgb, var(--ft-accent) 10%, #fff); color: #222; margin-top: 6px; }
@@ -67,17 +68,17 @@
     .ft-drop input { display: none; }
     .ft-thumb { width: 96px; height: 96px; border-radius: 12px; object-fit: contain; background: #eee; flex-shrink: 0; border: 1px solid #ddd; }
     .ft-drop-text { font-size: .92rem; color: #444; line-height: 1.5; }
-    .ft-drop-text b { color: var(--ft-accent); }
+    .ft-drop-text b { color: var(--ft-ink); }
     .ft-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 22px; }
     .btn-ft { display: inline-flex; align-items: center; justify-content: center; min-width: 150px; border: none; border-radius: 999px; padding: 12px 28px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 1.05rem; cursor: pointer; background: var(--ft-accent); color: #fff; transition: filter .15s, transform .1s; }
-    .btn-ft:hover { filter: brightness(1.1); }
+    .btn-ft:hover { filter: brightness(1.05); }
     .btn-ft:active { transform: scale(.97); }
     .btn-ft[disabled] { opacity: .55; cursor: default; }
     .ft-error { display: block; width: 100%; font-size: .92rem; color: var(--ft-danger); margin-top: 8px; }
     .ft-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
     .ft-done { font-size: 1.05rem; line-height: 1.6; }
     .ft-done strong { font-family: 'Montserrat', sans-serif; }
-    .ft-muted { color: #888; font-size: .85rem; margin-top: 30px; }
+    .ft-muted { color: #6b6b6b; font-size: .85rem; margin-top: 30px; }
     .ft-muted a { color: #666; }
     @media (max-width: 575.98px) { .ft-card { padding: 22px 18px; } .ft-title { font-size: 1.45rem; } .ft-grid { grid-template-columns: 1fr; } }
   </style>

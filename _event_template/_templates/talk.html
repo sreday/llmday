@@ -28,7 +28,7 @@
   .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
   .talk-title.is-long { font-size: 1.9rem; }
   @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
-  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand-ink); text-decoration: none; }
   .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
   .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
 </style>
@@ -66,7 +66,7 @@
 
               {% if talk.abstract and talk.abstract | trim %}
               <div class="desc p-2 p-lg-3">
-                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <h5 style="color:var(--brand-ink);font-weight:700;">Abstract</h5>
                 <p>{{ talk.abstract | markdown }}</p>
               </div>
               {% endif %}
@@ -77,26 +77,26 @@
               {% endif %}
               {% if talk.bio and talk.bio | trim %}
               <div class="desc p-2 p-lg-3">
-                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <h5 style="color:var(--brand-ink);font-weight:700;">Bio</h5>
                 <p>{{ talk.bio | markdown }}</p>
               </div>
               {% endif %}
 
               {% if talk.slides_url %}
               <div class="desc p-2 p-lg-3">
-                <h5 style="color:var(--brand);font-weight:700;">Slides</h5>
+                <h5 style="color:var(--brand-ink);font-weight:700;">Slides</h5>
                 <a class="btn btn-primary" href="{{ talk.slides_url }}" download="{{ talk.slides_name }}">Download slides</a>
               </div>
               {% endif %}
               {% if talk.no_recording %}
               <div class="desc p-2 p-lg-3">
-                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                <h5 style="color:var(--brand-ink);font-weight:700;">Video</h5>
                 <span class="btn" style="background:#8b929c;color:#fff;cursor:default;">No recording</span>
               </div>
               {% endif %}
               {% if talk.youtube_embed_url %}
               <div class="desc p-2 p-lg-3">
-                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                <h5 style="color:var(--brand-ink);font-weight:700;">Video</h5>
                 {% if talk.video_waiting %}
                 <span class="btn vr-soon vr-before" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="white" style="vertical-align:middle;margin-right:4px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Watch</span>
                 {% endif %}

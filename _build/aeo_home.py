@@ -47,7 +47,8 @@ LOGO_NAMES = {
     "kube_events": "Kube Events", "kube-events": "Kube Events", "dev_events": "dev.events", "devevents": "dev.events",
     "devit_black": "DevIT", "devit-usa": "DevIT", "pec": "Prompt Engineering Conference", "neubird": "NeuBird",
     "stackgen": "StackGen", "runwhen": "RunWhen", "nofire": "NoFire", "oxfordknight": "Oxford Knight",
-    "riversafe": "RiverSafe", "starterai": "StarterAI", "cubixai": "CubixAI",
+    "riversafe": "RiverSafe", "starterai": "StarterAI", "cubixai": "CubixAI", "bigpanda": "BigPanda",
+    "cncfpune": "CNCF Pune", "cloudscore": "Cloud Score", "gogoai": "gogoai.dev", "nudgebee": "NudgeBee",
     "netdata": "Netdata", "newrelic": "New Relic", "hockeystick": "Hockeystick", "reliaburger": "Reliaburger",
     "aiproductivityhub": "AI Productivity Hub", "aliengiraffe": "AlienGiraffe", "arf": "ARF", "aws porto": "AWS Porto User Group",
     "aws-girls-uruguay": "AWS Girls User Group Uruguay", "beeechoo": "Bee Echoo", "ccub": "Cámara de Comercio Uruguay-Bolivia",
@@ -241,7 +242,7 @@ def mediakit_inject(page_html):
     block = ('<section class="mk-brandlist"><div class="container"><h3 class="section-heading text-center mb-3">Brands in this kit</h3>'
              '<ul>%s</ul></div></section>\n'
              '<style>.mk-brandlist { padding: 8px 0 48px; } .mk-brandlist ul { max-width: 820px; margin: 0 auto; padding-left: 1.1rem; color: #444; font-size: .95rem; line-height: 1.6; }'
-             ' .mk-brandlist li { margin-bottom: 8px; } .mk-brandlist a { color: var(--mk-accent, #713660); font-weight: 600; text-decoration: none; }'
+             ' .mk-brandlist li { margin-bottom: 8px; } .mk-brandlist a { color: var(--brand-ink, #713660); font-weight: 600; text-decoration: none; }'
              ' .mk-brandlist a:hover, .mk-brandlist a:focus { color: #222; text-decoration: none; }</style>\n' % items)
     at = page_html.find('<div class="mk-toast"')
     if at < 0:

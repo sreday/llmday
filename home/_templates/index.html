@@ -216,7 +216,7 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
 })();
 </script>
 
-{% if events_past or meetups_past %}
+{% if events_past or (meetups and meetups_past) %}
 <section id="past-events" class="sponsors-section section theme-bg-primary text-white">
   <div class="container">
     {% if events_past %}
@@ -313,7 +313,8 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
     </script>
     {% endif %}
     {% endif %}
-    {% if meetups_past %}
+    {# parked while no meetup is coming up: old ones alone look as if we ran meetups all the time (Marek 2026-12-23) #}
+    {% if meetups and meetups_past %}
     <h3 class="section-heading text-center mb-3 text-white">Past meetup{{ "s" if meetups_past|length != 1 }}</h3>
     <div class="row gx-md-4 deck deck-closed" id="deck-past-meetup">
 
@@ -400,27 +401,27 @@ var splashQueue = (function () {
 .btn-past-more { text-decoration: none; }
 .btn-past-more:hover, .btn-past-more:focus { text-decoration: none; }
 #show-more-amb, #show-all-amb, #show-more-testimonials { background: #26986A; color: #fff; border-color: #26986A; text-decoration: none; }
-#show-more-amb:hover, #show-more-amb:focus, #show-all-amb:hover, #show-all-amb:focus, #show-more-testimonials:hover, #show-more-testimonials:focus { background: #3db07f; color: #fff; border-color: #3db07f; text-decoration: none; }
+#show-more-amb:hover, #show-more-amb:focus, #show-all-amb:hover, #show-all-amb:focus, #show-more-testimonials:hover, #show-more-testimonials:focus { background: #32a475; color: #fff; border-color: #32a475; text-decoration: none; }
 .btn-past-more { color: #000; background: #fff; border: 2px solid #fff; }
-.btn-past-more:hover, .btn-past-more:focus { background: #f0f0f0; color: #000; border-color: #f0f0f0; }
+.btn-past-more:hover, .btn-past-more:focus { background: #f7f7f7; color: #000; border-color: #f7f7f7; }
 .yt-playlist-btn { display: inline-block; margin-left: 12px; padding: 10px 18px; min-height: 44px; line-height: 24px; background: #EC645E; color: #fff; border-radius: 6px; text-decoration: none; font-family: 'Montserrat', sans-serif; font-weight: 700; transition: background 0.2s ease; }
-.yt-playlist-btn:hover, .yt-playlist-btn:focus { background: #f08580; color: #fff; text-decoration: none; }
+.yt-playlist-btn:hover, .yt-playlist-btn:focus { background: #ee756f; color: #fff; text-decoration: none; }
 /* the videos are not open yet (Marek 2026-12-23: very light blue, not grey, grey reads as "this one was not recorded"); above the card's stretched link, so a click does not open the event */
 .yt-soon, .yt-soon:hover, .yt-soon:focus { background: #8facca; cursor: default; position: relative; z-index: 3; }
 .event-read-more-btn { display: inline-block; padding: 10px 18px; min-height: 44px; line-height: 24px; background: #26986A; color: #fff; border-radius: 6px; text-decoration: none; transition: background 0.2s ease; font-family: 'Montserrat', sans-serif; font-weight: 700; }
-.event-read-more-btn:hover, .event-read-more-btn:focus { background: #3db07f; color: #fff; text-decoration: none; }
+.event-read-more-btn:hover, .event-read-more-btn:focus { background: #32a475; color: #fff; text-decoration: none; }
 .event-cfp-btn { display: inline-block; margin-left: 12px; padding: 10px 18px; min-height: 44px; line-height: 24px; background: #098dcf; color: #fff; border-radius: 6px; text-decoration: none; font-family: 'Montserrat', sans-serif; font-weight: 700; transition: background 0.2s ease; }
-.event-cfp-btn:hover, .event-cfp-btn:focus { background: #2e9ed6; color: #fff; text-decoration: none; }
+.event-cfp-btn:hover, .event-cfp-btn:focus { background: #1c96d3; color: #fff; text-decoration: none; }
 .card { transition: box-shadow .4s ease, border-color .4s ease; border: 1px solid transparent; }
 #past-events .card:hover { border-color: rgba(255,255,255,.25); box-shadow: 0 0 20px rgba(255,255,255,.12), 0 0 48px rgba(255,255,255,.05); }
 #ambassadors img.rounded-circle { transition: filter .2s ease; }
 #events .card-img-top, #past-events .card-img-top { transition: filter .2s ease; }
-#events .card:hover .card-img-top, #past-events .card:hover .card-img-top { filter: brightness(1.1) contrast(0.9); }
+#events .card:hover .card-img-top, #past-events .card:hover .card-img-top { filter: brightness(1.05) contrast(.95); }
 /* the whole card is the link: the splash image's link stretches over the card; buttons and title links stay on top */
 #events .card, #past-events .card { position: relative; }
 #events .card > a:first-child::before, #past-events .card > a:first-child::before { content: ""; position: absolute; inset: 0; z-index: 1; }
 #events .card-body a, #past-events .card-body a { position: relative; z-index: 3; }
-/* ---- Glow-up: liquid glass on an ink-sweep band (upcoming + ambassadors), shards on past events ---- */
+/* ---- Glow-up: liquid glass on an ink-sweep band (upcoming + ambassadors), the header's lights behind past events and sponsors ---- */
 .glow-band { --glow-accent: #26986A; --glow-accent-rgb: 38,152,106; position: relative; isolation: isolate; overflow: hidden; background-color: #f0f6fa; }
 .glow-band > .section:not(.theme-bg-primary) { background: transparent !important; }
 .glow-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
@@ -430,8 +431,6 @@ var splashQueue = (function () {
   linear-gradient(115deg, transparent 80%, color-mix(in srgb, #2ec4b6 30%, transparent) 92%, transparent 100%),
   transparent;
   opacity: var(--glow-k, .7); transition: opacity .6s ease; }
-/* short bands (Partner): stretch the sweep so it doesn't bunch up */
-.glow-band-short > .glow-bg { background-size: 220% 100%; background-position: 30% 0; }
 .glow-bg::after { content: ""; position: absolute; inset: 0; opacity: .12;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 .lg-glass, #events .card { position: relative; border-radius: 24px !important;
@@ -448,8 +447,9 @@ var splashQueue = (function () {
 #events .card { overflow: hidden; }
 #events .card-img-top { border-radius: 0 !important; display: block; width: 100%; height: auto; }
 #events .card-body { padding: 1.25rem 1.5rem 1.5rem; }
-#ambassadors .section-intro a { color: var(--glow-accent); font-weight: 700; text-decoration: none; transition: color .2s ease; }
-#ambassadors .section-intro a:hover, #ambassadors .section-intro a:focus { color: color-mix(in srgb, var(--glow-accent) 72%, #fff); text-decoration: none; }
+#ambassadors .section-intro { color: #2f4358; }
+#ambassadors .section-intro a { color: color-mix(in srgb, var(--brand-ink) 85%, #000); font-weight: 700; text-decoration: none; transition: color .2s ease; }
+#ambassadors .section-intro a:hover, #ambassadors .section-intro a:focus { color: color-mix(in srgb, var(--brand-ink) 78%, #000); text-decoration: none; }
 .amb-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
 @media (min-width: 576px) { .amb-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 768px) { .amb-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -466,10 +466,10 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 /* LinkedIn button = the speaker tiles' .spk-li: frosted white disk on the rim at about half past four (same angle as
    on speaker disks; the ball is ~46% of the picture from its centre), the "in" in the brand colour. */
 .amb-li { position: absolute; left: 80%; top: 84%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; color: var(--glow-accent, #26986A); font-size: 1.05rem; text-decoration: none;
+  display: flex; align-items: center; justify-content: center; color: var(--brand-ink); font-size: 1.05rem; text-decoration: none;
   background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
-.amb-li:hover, .amb-li:focus { background: rgba(255,255,255,.9); color: var(--glow-accent, #26986A); }
+.amb-li:hover, .amb-li:focus { background: rgba(255,255,255,.855); color: var(--brand-ink); }
 .amb-name { font-weight: 700; font-size: 1.15rem; margin: .9rem 0 .2rem; line-height: 1.25; color: #141c25; }
 .amb-job { font-weight: 600; font-size: .86rem; color: #2a3644; line-height: 1.35; }
 .amb-co { font-size: .86rem; color: #4b5a6b; line-height: 1.35; margin-top: .1rem; }
@@ -513,18 +513,19 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 #past-events .card-img-top { border-radius: 0 !important; width: 100%; height: auto; }
 #past-events .card-body { padding: 1.25rem 1.5rem 1.5rem; }
 #past-events .card-title, #past-events .card-title a, #past-events .meta { color: #141c25; }
-#past-events .card-body > a:not([class]) { color: #26986A; font-weight: 700; text-decoration: none; }
-#past-events .btn-past-more, #past-events .btn-past-more:hover, #past-events .btn-past-more:focus { color: #26986A; font-weight: 700; }
+#past-events .card-body > a:not([class]) { color: var(--brand-ink); font-weight: 700; text-decoration: none; }
+#past-events .btn-past-more, #past-events .btn-past-more:hover, #past-events .btn-past-more:focus { color: var(--brand-ink); font-weight: 700; }
+#past-events .btn-past-more:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 /* ---- Logo strips (Sponsor, Partner): see _logo_run.html ---- */
-.logo-run { --s: clamp(72px, 48px + 5.6vw, 190px); margin: 1.6rem 0 2rem; padding: calc(var(--s)*.06) 0; overflow: hidden; background: #fff; }
+.logo-run { --s: clamp(72px, 48px + 5.6vw, 190px); margin: 1.6rem 0 2rem; padding: calc(var(--s)*.06) 0; overflow: hidden; background: #fff; forced-color-adjust: none; }
+#sponsor .logo-run { --s: clamp(93.6px, 62.4px + 7.28vw, 247px); }   /* 30% bigger than Partner at every width (Marek 2026-12-23) */
 .logo-run-track { display: flex; width: max-content; animation: logo-run calc(var(--n)*5s) linear infinite; will-change: transform; }
 .logo-run-track img { box-sizing: content-box; flex: none; width: var(--s); height: var(--s); padding-right: calc(var(--s)*.4); object-fit: contain; transition: filter .2s ease; }
-.logo-run-track img:hover { filter: brightness(1.1) contrast(.9); }
+.logo-run-track img:hover { filter: brightness(1.05) contrast(.95); }
 .logo-run:hover .logo-run-track { animation-play-state: paused; }
 @keyframes logo-run { to { transform: translate3d(-50%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .logo-run { overflow-x: auto; } .logo-run-track { animation: none; } }
-/* on the light page the white dissolves into the band, so the strip has no edges */
-#partner .logo-run { background: linear-gradient(transparent, #fff 22%, #fff 78%, transparent); }
+#partner.section { background: #fff; }   /* pure white, like the strip itself (Marek 2026-12-23) */
 /* ---- Decks: grids open with "Show more"; while closed they show a fixed number of rows per breakpoint ---- */
 .deck > .deck-hid { display: none !important; }
 #deck-amb.deck-closed > :nth-child(n+5) { display: none; }   /* ambassadors: 4 while closed (Marek 2026-12-12) */
@@ -545,8 +546,8 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 @media (max-width: 575.98px) {
   #deck-amb.deck-closed > :nth-child(n+2), #deck-testimonials.deck-closed > :nth-child(n+2) { display: none; }
 }
-.glow-link { color: var(--glow-accent); font-weight: 700; text-decoration: none; transition: color .2s ease; }
-.glow-link:hover, .glow-link:focus { color: color-mix(in srgb, var(--glow-accent) 72%, #fff); text-decoration: none; }
+.glow-link { white-space: nowrap; color: var(--brand-ink); font-weight: 700; text-decoration: none; transition: color .2s ease; }
+.glow-link:hover, .glow-link:focus { color: color-mix(in srgb, var(--brand-ink) 78%, #000); text-decoration: none; }
 /* the rest slide down one after another, like cards dealt from a deck */
 @keyframes deck-deal { from { opacity: 0; transform: translateY(-32px) scale(.97); } to { opacity: 1; transform: none; } }
 .deck-deal { animation: deck-deal .5s cubic-bezier(.2,.8,.2,1) both; }
@@ -842,8 +843,6 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
   </div>
 </section>
 
-<div class="glow-band glow-band-short">
-<div class="glow-bg" aria-hidden="true"></div>
 <section id="partner" class="sponsors-section section theme-bg-light">
   <h3 class="section-heading text-center">Partner</h3>
   {% with logos = partner_logos %}{% include "_logo_run.html" %}{% endwith %}
@@ -858,7 +857,6 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
     </div>
   </div>
 </section>
-</div>
 
 
 {% endblock %}

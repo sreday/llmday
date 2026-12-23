@@ -81,17 +81,21 @@ and a `Keynote:` title prefix still gives the pill on any live row. The rules li
 
 ## Home-page Sponsor and Partner strips
 
-Two rows of logos cross the whole window (`home/_templates/_logo_run.html`). `partners.yaml` at the repo root decides who runs
-where; the file is the same in SREday, LLMday and PLATFORMday:
+Two rows of logos cross the whole window (`home/_templates/_logo_run.html`), the same ones on SREday, LLMday and PLATFORMday.
+`partners.yaml` at the repo root decides who runs where; the file is the same in the three repos:
 
-- **Paying sponsor**: drop the logo file into `sponsors/`, it runs in the Sponsor strip by itself.
-- **Host, co-organiser, local partner**: logo into `sponsors/` AND its file name into `front_page_partners`. It runs in the
-  Partner strip; at its own event it keeps everything a sponsor has (lead scanner link, `/status/`, its card on `/teasers/`).
-- **Community, media, sister conference, job board**: logo into `sponsors/` AND its file name into the right one of the other
-  lists. These are partners everywhere.
+- **Sponsor strip**: drop the logo file into `sponsors/`, it runs there by itself.
+- **Partner strip, for a host, co-organiser or local partner**: logo into `sponsors/` AND its file name into
+  `front_page_partners`. Only the front page reads that list; at their own event nothing changes.
+- **Partner everywhere** (community, media, sister conference, job board): logo into `sponsors/` AND its file name into the
+  right one of the other lists.
 - **Duplicates**: other files of a company's logo go under `hidden_duplicates`, so it runs only once.
 
-A logo file is a 400x400 transparent square with the logo in the middle, like all the others.
+While a front page is built it takes the logos it lacks from the other two sites (`_build/shared_logos.py` reads their
+`sponsors/list.json`), so a new logo is on all three after the next nightly build. A new version of a logo, a logo that has
+to go and every change to `partners.yaml` go into all three repos.
+
+A logo file is a 400x400 square with the logo in the middle and nothing (transparent) around it.
 
 ## Community heroes on /status/
 

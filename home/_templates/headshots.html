@@ -19,12 +19,12 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
   <link href="https://fonts.googleapis.com/css?family=Montserrat:600,700|Roboto:400,500,700&display=swap" rel="stylesheet">
   <style>
-    :root { --accent: {{ brand_color | default('#26986A') }}; }
+    :root { --ink: #1B7A53; --accent: {{ brand_color | default('#26986A') }}; }
     html, body { margin: 0; background: #f4f4f6; color: #111; font-family: 'Roboto', sans-serif; }
     /* one screen, no scrolling on a 16:9 display (Marek 2026-10-06): preview | layers + file | controls, all as tall as the preview */
     :root { --pv: min(600px, calc(100vh - 192px)); }   /* 192: the Speaker | Ambassador tabs sit above the grid */
     .wrap { max-width: 1400px; margin: 0 auto; padding: 18px 20px 20px; }
-    .brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--accent); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+    .brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--ink); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
     h1 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.5rem; margin: 0 0 14px; }
     .sub { color: #666; font-size: .95rem; margin: 0 0 26px; max-width: 760px; line-height: 1.5; }
     .grid { display: grid; grid-template-columns: calc(var(--pv) + 34px) minmax(280px, 1fr) minmax(280px, 1fr); gap: 18px; align-items: stretch; }
@@ -40,7 +40,7 @@
     .stage.dragging { cursor: grabbing; }
     .stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; }
     .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #777; font-size: .95rem; pointer-events: none; padding: 20px; }
-    .empty b { color: color-mix(in srgb, var(--accent) 80%, #000); font-size: 1.05rem; }
+    .empty b { color: var(--ink); font-size: 1.05rem; }
     /* readable over the coloured circle (Marek 2026-10-06): a frosted white card behind the text */
     .empty > div { background: rgba(255,255,255,.9); color: #333; padding: 14px 22px; border-radius: 16px; line-height: 1.5;
       box-shadow: 0 8px 24px rgba(0,0,0,.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -53,7 +53,7 @@
     .ctl input[type=text] { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px; font: inherit; }
     .drop { display: flex; align-items: center; gap: 12px; border: 2px dashed #ccc; border-radius: 12px; padding: 12px 14px; background: #fafafa; cursor: pointer; font-size: .9rem; color: #555; line-height: 1.4; }
     .drop:hover, .drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, #fff); }
-    .drop b { color: var(--accent); }
+    .drop b { color: var(--ink); }
     .drop input { display: none; }
     .hint { color: #888; font-size: .8rem; margin-top: 4px; }
     .joy-row { display: flex; align-items: center; gap: 14px; }
@@ -103,7 +103,7 @@
     /* GitHub push (Marek 2026-10-06): optional, through the images-only inbox repo */
     .hs-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
     .gh-state { text-align: right; font-size: .85rem; padding-top: 4px; }
-    .gh-state a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .gh-state a { color: var(--ink); font-weight: 700; text-decoration: none; }
     .gh-sub { display: block; color: #999; font-size: .75rem; }
     .btn-push { background: #24292f; color: #fff; }
     .btn-push[hidden] { display: none; }
@@ -121,13 +121,13 @@
     .bx-thumbs figure { margin: 0; text-align: center; font-size: .7rem; color: #555; }
     .bx-thumbs img { width: 100%; aspect-ratio: 1; border-radius: 10px; background: #fff conic-gradient(#e9e9ee 25%, #fff 0 50%, #e9e9ee 0 75%, #fff 0) 0 0 / 12px 12px; }
     .bx-thumbs figure.warn img { outline: 3px solid #c0392b; }
-    .btn-auto { width: 100%; margin: 0 0 6px; background: color-mix(in srgb, var(--accent) 12%, #fff); color: color-mix(in srgb, var(--accent) 75%, #000); border: 2px solid var(--accent); }
+    .btn-auto { width: 100%; margin: 0 0 6px; background: color-mix(in srgb, var(--accent) 12%, #fff); color: var(--ink); border: 2px solid var(--accent); }
     .btn-auto:disabled { opacity: .45; cursor: not-allowed; }
     .auto-msg { min-height: 1.2em; margin-bottom: 8px; }
     /* Speaker | Ambassador tabs (Marek 2026-12-05): the app's pill buttons, hover = background only */
     .tabs { display: inline-flex; gap: 4px; padding: 4px; background: #f0f0f3; border-radius: 999px; margin: 0 0 14px; }
     .tab { border: 0; background: transparent; color: #555; border-radius: 999px; padding: 8px 20px; font: 700 .9rem 'Montserrat', sans-serif; cursor: pointer; }
-    .tab:hover { background: color-mix(in srgb, var(--accent) 12%, #f0f0f3); }
+    .tab:hover { background: color-mix(in srgb, var(--accent) 6%, #f0f0f3); }
     .tab.on { background: var(--accent); color: #fff; }
     .ctl select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px; font: inherit; background: #fff; cursor: pointer; }
     .ctl[hidden] { display: none; }

@@ -75,7 +75,7 @@
     cursor: pointer;
     transition: background .2s, box-shadow .2s;
   }
-  .btn-about-conf:hover { background: var(--brand-dark); box-shadow: 0 4px 18px rgba(0,0,0,.18); }
+  .btn-about-conf:hover { background: color-mix(in srgb, var(--brand), var(--brand-dark)); box-shadow: 0 4px 18px rgba(0,0,0,.18); }
   .btn-about-conf:hover, .btn-about-conf:focus, .btn-about-conf:active,
   .btn-about-conf[aria-expanded="true"] { color: #fff; }
   .btn-about-conf:active { transform: scale(.97); }
@@ -85,13 +85,13 @@
   .ac-panel-inner { padding: 18px 4px 6px; }
   .ac-blurb { color: #555; }
   .ac-more-soon { color: #888; font-style: italic; }
-  .ac-topics-heading { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--brand-dark); margin-top: 16px; }
+  .ac-topics-heading { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--brand-ink); margin-top: 16px; }
   .ac-companies { color: #555; font-size: .9rem; }
   .ac-topic-group { margin-top: 10px; }
-  .ac-topic-name { font-weight: 700; color: var(--brand); }
+  .ac-topic-name { font-weight: 700; color: var(--brand-ink); }
   .ac-topic-talks { margin: 4px 0 0; padding-left: 20px; color: #555; font-size: .9rem; }
   .ac-topic-talks a { color: inherit; text-decoration: none; }
-  .ac-topic-talks a:hover { color: var(--brand); }
+  .ac-topic-talks a:hover { color: var(--brand-ink); }
   .ac-close-row {
     display: flex;
     align-items: center;
@@ -186,7 +186,7 @@
       {# AEO (2026-12-12): the dated call for papers (cfp.ninja) and the sponsorship floor, as plain sentences #}
       {% if cfp_line_url or sponsor_hint %}
       <style>.aeo-notes { margin: 18px auto 0; max-width: 720px; font-size: .95rem; color: #555; }
-        .aeo-notes p { margin: 0 0 6px; } .aeo-notes a { color: var(--brand); font-weight: 600; text-decoration: none; }
+        .aeo-notes p { margin: 0 0 6px; } .aeo-notes a { color: var(--brand-ink); font-weight: 600; text-decoration: none; }
         .aeo-notes a:hover, .aeo-notes a:focus { color: #222; text-decoration: none; }
         .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }</style>
       <div class="aeo-notes aeo-hidden">{# 2026-12-13: hidden for people for now, still in the HTML for bots #}
@@ -217,15 +217,15 @@
           box-shadow: 0 12px 30px rgba(40,20,50,.12), inset 0 1px 0 rgba(255,255,255,.9);
           transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
         .idx-tl-chip:hover { text-decoration: none; transform: translateY(-3px);
-          background: color-mix(in srgb, var(--brand) 18%, rgba(255,255,255,.6)); box-shadow: 0 18px 38px rgba(40,20,50,.18), inset 0 1px 0 #fff; }
+          background: color-mix(in srgb, var(--brand) 15%, rgba(255,255,255,.575)); box-shadow: 0 18px 38px rgba(40,20,50,.18), inset 0 1px 0 #fff; }
         .idx-tl-chip.past { background: rgba(255,255,255,.38); box-shadow: 0 8px 22px rgba(40,20,50,.07), inset 0 1px 0 rgba(255,255,255,.8); }
-        .idx-tl-chip.past:hover { background: rgba(255,255,255,.55); }
-        .idx-tl-city { font-family: 'Montserrat', sans-serif; font-size: .8rem; font-weight: 700; color: var(--brand-dark);
+        .idx-tl-chip.past:hover { background: rgba(255,255,255,.465); }
+        .idx-tl-city { font-family: 'Montserrat', sans-serif; font-size: .8rem; font-weight: 700; color: var(--brand-ink);
           word-break: normal; overflow-wrap: normal; hyphens: manual; }
         .idx-tl-country, .idx-tl-date { font-size: .72rem; line-height: 1.35; color: #5b5560; }
-        .idx-tl-date { font-weight: 600; color: color-mix(in srgb, var(--brand-dark) 80%, #555); }
+        .idx-tl-date { font-weight: 600; color: color-mix(in srgb, var(--brand-ink) 80%, #555); }
         .idx-tl-chip.past .idx-tl-city { color: #5b5560; }
-        .idx-tl-chip.past .idx-tl-country, .idx-tl-chip.past .idx-tl-date { color: #8a8390; font-weight: 400; }
+        .idx-tl-chip.past .idx-tl-country, .idx-tl-chip.past .idx-tl-date { color: #675f6e; font-weight: 400; }
         .idx-tl-now { flex: 0 0 auto; display: flex; align-items: flex-start; z-index: 1; }
         /* "we are here": the triangular pin on the line (Marek 2026-10-17, not a "Today" label) */
         .idx-tl-pin { display: block; width: 0; height: 0; margin-top: 10px;
@@ -285,8 +285,8 @@
       padding: 10px 30px;
       box-shadow: 0 10px 30px rgba(60,20,50,.12), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.25);
     }
-    .countdown-box .number { color: var(--brand-dark); }
-    .countdown-box .unit { color: #5b5560; }
+    .countdown-box .number { color: var(--brand-ink); }
+    .countdown-box .unit { color: #5b5560; opacity: 1; }
     @media (max-width: 575px) {
       .countdown-box { padding: 8px 14px; }
       .countdown-box span { min-width: 56px; padding: .5rem .25rem; }  /* 4 units still fit a 320px screen */
@@ -420,7 +420,7 @@
   }
   .event-read-more-btn:hover,
   .event-read-more-btn:focus {
-    background: var(--brand-light);
+    background: color-mix(in srgb, var(--brand) 85%, white);
     color: #fff;
     text-decoration: none;
   }
@@ -438,7 +438,7 @@
   }
   .event-watch-btn:hover,
   .event-watch-btn:focus {
-    background: #F28B87;
+    background: #ef7873;
     color: #fff;
     text-decoration: none;
   }
@@ -462,7 +462,7 @@
     padding-left: 3em;
     background: linear-gradient(to right, transparent, #e8f8f0 30%);
     font-weight: 700;
-    color: var(--brand);
+    color: var(--brand-ink);
     text-decoration: underline;
   }
   .schedule-section .item {
@@ -526,7 +526,7 @@
     color: white;
   }
   .view-toggle-link {
-    color: var(--brand);
+    color: var(--brand-ink);
     text-decoration: none;
     font-size: 0.9rem;
     cursor: pointer;
@@ -565,12 +565,12 @@
   .sv-toggle { display: inline-flex; align-items: center; position: relative; gap: 2px; padding: 4px; border-radius: 999px;
     background: color-mix(in srgb, var(--brand) 8%, white); border: 1px solid color-mix(in srgb, var(--brand) 28%, white);
     font-size: .9rem; font-weight: 600; vertical-align: middle; }
-  .sv-label { padding: 0 .55rem 0 .8rem; color: color-mix(in srgb, var(--brand) 70%, #555); font-size: .72rem; letter-spacing: .06em;
+  .sv-label { padding: 0 .55rem 0 .8rem; color: color-mix(in srgb, var(--brand-ink) 70%, #555); font-size: .72rem; letter-spacing: .06em;
     text-transform: uppercase; position: relative; z-index: 1; }
   .sv-slider { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); border-radius: 999px; background: var(--brand);
     box-shadow: 0 1px 4px rgba(0,0,0,.2); transition: transform .3s cubic-bezier(.4,0,.2,1), width .3s cubic-bezier(.4,0,.2,1);
     pointer-events: none; z-index: 0; }
-  .sv-btn { background: none; border: 0; color: var(--brand); font-weight: 600; font-size: .9rem; padding: .4rem 1rem; border-radius: 999px;
+  .sv-btn { background: none; border: 0; color: var(--brand-ink); font-weight: 600; font-size: .9rem; padding: .4rem 1rem; border-radius: 999px;
     cursor: pointer; line-height: 1.2; position: relative; z-index: 1; transition: color .25s, background .15s; }
   .sv-btn.active { color: #fff; }
   @media (max-width: 575.98px) { .sv-label { display: none; } .sv-btn { padding: .4rem .8rem; } }
@@ -586,14 +586,14 @@
   .sc-room { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.35rem; color: #1f2328; }
   .sc-list { list-style: none; margin: 0; padding: 0; }
   .sc-row { display: flex; gap: 1.1rem; padding: .7rem 0; border-bottom: 1px solid #e3e6ea; }
-  .sc-time { flex: 0 0 3.6rem; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .95rem; color: var(--brand); padding-top: .1rem; }
+  .sc-time { flex: 0 0 3.6rem; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .95rem; color: var(--brand-ink); padding-top: .1rem; }
   .sc-body { flex: 1; min-width: 0; }
   .sc-pill { display: inline-block; font-family: 'Montserrat', sans-serif; font-size: .62rem; font-weight: 700;
     letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--sc); border-radius: 999px; padding: 3px 10px; line-height: 1.4; margin-bottom: .3rem; }
   .sc-title { display: block; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.02rem; line-height: 1.35; color: #1f2328; text-decoration: none; }
   .sc-title:hover { color: var(--sc); text-decoration: none; }
   .sc-who { font-size: .88rem; color: #1f2328; margin-top: .15rem; }
-  .sc-org, .sc-dur { color: #6b7280; }
+  .sc-org, .sc-dur { color: #5b6270; }
   /* Hello intro (built in, Marek 2026-11-08): light blue in every schedule view */
   /* the Hello intro as a blue glass shard in the Normal view (Marek 2026-11-09) */
   .item.item-hello { background: linear-gradient(160deg, rgba(224,242,254,.92), rgba(186,230,253,.68)); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 10px 26px rgba(3,105,161,.16), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); border-radius: 22px; }
@@ -608,7 +608,7 @@
   /* compact view: no blue background on the Hello row, only its blue text (Marek 2026-11-09) */
   .sc-row.sc-hello .sc-body { color: #0369a1; font-style: normal; font-weight: 600; }
   .schedule-grid-table td.hello-cell { background: #e0f2fe !important; color: #0369a1; font-weight: 600; }
-  .sc-break .sc-body { font-style: italic; color: #6b7280; }
+  .sc-break .sc-body { font-style: italic; color: #5b6270; }
   @media (max-width: 575.98px) { .sc-time { flex-basis: 3rem; font-size: .85rem; } .sc-row { gap: .7rem; } }
   .schedule-grid-table {
     width: 100%;
@@ -643,7 +643,7 @@
   /* A track with nothing on at this time (e.g. keynotes running on screen 1 only) gets the break colour (Marek 2026-09-22) */
   .schedule-grid-table td.empty-cell { background: linear-gradient(90deg, color-mix(in srgb, var(--brand-lightest) 70%, var(--brand-dark)), var(--brand-lightest) 85%); } /* left-to-right gradient per cell, from 30% darker (towards the brand's dark colour, not grey) to the coffee-break colour: each empty parallel track reads as its own column (Marek 2026-09-23, 2026-09-30) */
   .schedule-grid-table .time-cell {
-    color: var(--brand);
+    color: var(--brand-ink);
     font-weight: 600;
     white-space: nowrap;
   }
@@ -653,7 +653,7 @@
     font-weight: 500;
   }
   .schedule-grid-table .talk-cell a:hover {
-    color: var(--brand);
+    color: var(--brand-ink);
   }
   .schedule-grid-table .speaker-info {
     color: #444;
@@ -665,7 +665,7 @@
   }
   /* a 60/90/120-minute session: one cell spanning its time rows, with its length */
   .schedule-grid-table td.double-cell { vertical-align: middle; box-shadow: inset 0 0 0 2px var(--brand-lighter); } /* a thicker outline marks a longer session (Marek 2026-09-30) */
-  .slot-badge { display: inline-block; margin-top: 0.4rem; padding: 1px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; color: var(--brand-dark); background: var(--brand-lightest); border: 1px solid var(--brand-lighter); }
+  .slot-badge { display: inline-block; margin-top: 0.4rem; padding: 1px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; color: var(--brand-ink); background: var(--brand-lightest); border: 1px solid var(--brand-lighter); }
   /* Table view on phones (Marek 2026-10-18: "super tall rows" with 3 tracks): the tracks were ~50px of text each, one
      word per line. Now every track gets a readable 210px column and the table scrolls sideways, the time column stays
      pinned on the left, rows spanning all tracks keep their text on screen, and the cells are tighter */
@@ -688,7 +688,7 @@
     .sgt-scroll .schedule-grid-table .time-cell.merged-cell { background: var(--brand-lightest); }
     .sgt-pin { position: sticky; left: 64px; display: inline-block; max-width: calc(100vw - 150px); text-align: left; }
     .sgt-scroll .schedule-grid-table td[colspan] { text-align: left; }
-    .sgt-hint { display: block; margin: .75rem 0 0; font-size: .8rem; font-weight: 600; color: var(--brand-dark); opacity: .75; text-align: right; }
+    .sgt-hint { display: block; margin: .75rem 0 0; font-size: .8rem; font-weight: 600; color: var(--brand-ink); opacity: .9; text-align: right; }
   }
   .schedule-meta {
     display: flex;
@@ -734,14 +734,14 @@
     .schedule-section .schedule-meta { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: .55rem; width: 100%; max-width: 420px; margin-left: auto; margin-right: auto; }
     .schedule-section .schedule-meta .schedule-meta-item { justify-content: center; text-align: center; padding: .55rem .5rem; font-size: .92rem; line-height: 1.25; min-width: 0; }
   }
-  /* the room buttons as glass pills like the View switch above them (Marek 2026-10-14), filled in the brand colour on hover */
-  .track-nav-links a { padding: .5rem 1.25rem; border-radius: 999px; color: var(--brand); font-weight: 700;
+  /* the room buttons as glass pills like the View switch above them (Marek 2026-10-14), a light touch of the brand colour on hover, the words stay dark (2026-12-23) */
+  .track-nav-links a { padding: .5rem 1.25rem; border-radius: 999px; color: var(--brand-ink); font-weight: 700;
     background: rgba(255,255,255,.42); border: 1px solid rgba(255,255,255,.75);
     -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
     box-shadow: 0 10px 30px rgba(60,20,50,.12), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.25);
     transition: background .2s, color .2s, box-shadow .2s, transform .2s; }
-  .track-nav-links a:hover, .track-nav-links a:focus-visible { background: var(--brand); color: #fff; border-color: transparent;
-    box-shadow: 0 10px 26px color-mix(in srgb, var(--brand) 35%, transparent); transform: translateY(-1px); }
+  .track-nav-links a:hover, .track-nav-links a:focus-visible { background: color-mix(in srgb, var(--brand) 22%, rgba(255,255,255,.85)); color: color-mix(in srgb, var(--brand-ink) 80%, #000); border-color: color-mix(in srgb, var(--brand) 50%, transparent);
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--brand) 18%, transparent); transform: translateY(-1px); }
   /* Track section header */
   .track-section-header {
     background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
@@ -776,7 +776,7 @@
       background: rgba(232,233,238,.66); border: 1px solid rgba(255,255,255,.72);
       box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
     .schedule-section .schedule-tab-content .item:last-child { margin-bottom: 0; }
-    .schedule-section .schedule-tab-content .item .meta .time { color: var(--brand); }
+    .schedule-section .schedule-tab-content .item .meta .time { color: var(--brand-ink); }
     .schedule-section .schedule-tab-content .item:not(:has(.name:not(:empty))) { background: rgba(255,255,255,.38); padding: .8rem 1rem; }
     .schedule-section .schedule-tab-content .item:not(:has(.name:not(:empty))) .time { margin-bottom: .4rem !important; }
     .schedule-section .schedule-tab-content .item .profile-image[src=""], .schedule-section .schedule-tab-content .item .name:empty { display: none; }
@@ -854,7 +854,7 @@
               <div class="desc schedule-abstract">{{ talk.abstract | plain }}<a class="schedule-abstract-read-more" href="#modal-speaker-{{ talk.id }}" data-bs-toggle="modal" data-bs-target="#modal-speaker-{{ talk.id }}">... Read more</a></div>
               {% else %}
               <h3 class="title mb-3" style="color:#098dcf;">{{ talk.title }}</h3>
-              {% if talk.comment %}<div class="location mb-3" style="color:#098dcf;">{{ talk.comment }}</div>{% endif %}
+              {% if talk.comment %}<div class="location mb-3" style="color:#0674ab;">{{ talk.comment }}</div>{% endif %}
               {% endif %}
             </div>
           </div>
@@ -1171,7 +1171,7 @@
   .modal-speaker .profile-image { width: 196px; border-radius: 0; border: 0; box-shadow: none; filter: none; }
   .modal-speaker h2.name { font-size: 2rem; }
   .modal-speaker .meta { color: #5f5a63; font-size: 1.05rem; }
-  .modal-speaker .social-list a { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--brand);
+  .modal-speaker .social-list a { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--brand-ink);
     background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 0 #fff; font-size: 1rem; }
   .modal-speaker .talk-title-bar { font-family: 'Montserrat', sans-serif; font-size: 1.15rem; padding: 1.1rem 2rem;
     background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 85%, transparent), color-mix(in srgb, var(--brand) 65%, transparent));
@@ -1182,7 +1182,7 @@
   .modal-speaker .modal-close-btn { top: 18px; right: 18px; width: 42px; height: 42px; padding: 0; border-radius: 50%; font-size: 1.7rem;
     display: grid; place-items: center; color: #1d1b20; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 4px 14px rgba(0,0,0,.12), inset 0 1px 0 #fff; }
-  .modal-speaker .modal-close-btn:hover { background: rgba(255,255,255,.9); color: var(--brand); }
+  .modal-speaker .modal-close-btn:hover { background: rgba(255,255,255,.725); color: var(--brand-ink); }
   @media (max-width: 575.98px) { .modal-speaker .modal-content { border-radius: 24px; } .modal-speaker .desc { padding: 1.2rem 1.3rem .3rem !important; } }
 </style>
 
@@ -1213,7 +1213,7 @@
               </div>
               <div class="talk-title-bar">{{ kn(talk) }}</div>
               <div class="desc p-2 p-lg-3">
-                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <h5 style="color:var(--brand-ink);font-weight:700;">Abstract</h5>
                 <p>{{ talk.abstract | markdown }}</p>
               </div>
 {% if talk.description %}
@@ -1223,7 +1223,7 @@
 {% endif %}
 {% if talk.bio %}
               <div class="desc p-2 p-lg-3">
-                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <h5 style="color:var(--brand-ink);font-weight:700;">Bio</h5>
                 <p>{{ talk.bio | markdown }}</p>
               </div>
 {% endif %}

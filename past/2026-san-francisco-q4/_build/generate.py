@@ -1361,7 +1361,7 @@ _SPONSOR_NAMES = {   # logo files whose name is not the company's own spelling
     'kube_events': 'Kube Events', 'kube-events': 'Kube Events', 'dev_events': 'dev.events', 'devevents': 'dev.events',
     'devit_black': 'DevIT', 'devit-usa': 'DevIT', 'iacconf': 'IaCConf', 'pec': 'Prompt Engineering Conference',
     'netdata': 'Netdata', 'neubird': 'NeuBird', 'stackgen': 'StackGen', 'runwhen': 'RunWhen', 'nofire': 'NoFire',
-    'hcltech': 'HCLTech',
+    'hcltech': 'HCLTech', 'bigpanda': 'BigPanda', 'cncfpune': 'CNCF Pune', 'cloudscore': 'Cloud Score', 'gogoai': 'gogoai.dev', 'nudgebee': 'NudgeBee',
     'oxfordknight': 'Oxford Knight', 'riversafe': 'RiverSafe', 'starterai': 'StarterAI', 'cubixai': 'CubixAI',
     'hockeystick': 'Hockeystick', 'reliaburger': 'Reliaburger',
     'monday': 'Monday.com', 'new relic': 'New Relic',
@@ -2755,9 +2755,9 @@ context['th'] = _TH_BRANDS.get(_tz_key) or {'layout': 'split', 'bg': '#111', 'wo
 # date/venue ticket, sweeps); in the middle a big HOST / SPONSOR / PARTNER in the brand colour and the logo, untouched,
 # maxed out in a white circle. On top the host (the sponsor whose name is in the venue name, or `host: true` on its
 # sponsors entry in metadata.yml): one card per venue photo (venue-1..3), never the ING Cedar placeholders new events ship
-# with. Then one card per sponsor, then per partner - sponsor or partner exactly as the home carousels split them
+# with. Then one card per sponsor, then per partner - sponsor or partner by the lists that hold everywhere
 # (../partners.yaml: non_sponsor_orgs, community_partners, sister_conferences_job_boards, minor_companies = partner;
-# hidden_duplicates get no card; Reliaburger is not listed there, so it is a sponsor, as on the carousel).
+# hidden_duplicates get no card; Reliaburger is not listed there, so it is a sponsor). The host list for the front page (front_page_partners) does not count here.
 _SP_PLACEHOLDER_MD5 = {'f9506377aab307012c4c3be41b572b1c', '4bd670b2998b63c3865770dfa8e948cd', 'ddb05183a86250b940d6e9b285fd4859',   # ING Cedar (2026-amsterdam-q4)
                        '707a55be1a750e0cc3ee59f8b385f2fe', 'd8aa81e8207d86385b6ea397b1dca694', '0e06bc4a4f01c9346b878d3d86e52952'}   # the same photos as _event_template ships them (1320x740)
 try:

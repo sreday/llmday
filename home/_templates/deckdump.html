@@ -18,19 +18,19 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
   <link href="https://fonts.googleapis.com/css?family=Montserrat:600,700|Roboto:300,400,700&display=swap" rel="stylesheet">
   <style>
-    :root { --dd-accent: {{ deckdump_color }}; --dd-danger: #c0392b; }
+    :root { --dd-accent: {{ deckdump_color }}; --dd-ink: #1B7A53; --dd-danger: #c0392b; }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }   /* .dd-picked's display:flex must not beat the hidden attribute */
     html, body { margin: 0; background: #f4f4f6; color: #111; font-family: 'Roboto', sans-serif; }
     .dd-wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
-    .dd-brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--dd-accent); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .dd-brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--dd-ink); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
     .dd-title { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.8rem; margin: 0 0 14px; line-height: 1.2; }
     .dd-intro { color: #333; font-size: 1rem; line-height: 1.6; margin: 0 0 26px; }
     .dd-card { background: #fff; border: 1px solid #e6e6e6; border-left: 4px solid var(--dd-accent); border-radius: 16px; padding: 28px 32px; box-shadow: 0 4px 20px rgba(0,0,0,.06); margin-bottom: 22px; }
     .dd-field { display: block; margin: 0 0 20px; position: relative; }
     .dd-field:last-child { margin-bottom: 0; }
     .dd-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 6px; letter-spacing: .02em; }
-    .dd-field > span small { font-weight: 400; color: #888; }
+    .dd-field > span small { font-weight: 400; color: #6b6b6b; }
     .dd-field select, .dd-field input[type=text], .dd-field input[type=email] {
       width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111; background: #fff; outline: none; font-family: inherit; transition: border-color .2s, box-shadow .2s;
     }
@@ -41,21 +41,21 @@
     .dd-list li { padding: 9px 12px; border-radius: 8px; cursor: pointer; line-height: 1.35; }
     .dd-list li:hover, .dd-list li.on { background: color-mix(in srgb, var(--dd-accent) 10%, #fff); }
     .dd-list li b { display: block; font-weight: 600; }
-    .dd-list li small { color: #777; }
-    .dd-list li.none { cursor: default; color: #777; }
+    .dd-list li small { color: #6b6b6b; }
+    .dd-list li.none { cursor: default; color: #6b6b6b; }
     .dd-picked { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid color-mix(in srgb, var(--dd-accent) 40%, #fff); background: color-mix(in srgb, var(--dd-accent) 7%, #fff); border-radius: 10px; padding: 10px 14px; }
     .dd-picked b { display: block; }
     .dd-picked small { color: #666; }
-    .dd-linkbtn { background: none; border: none; padding: 0; color: var(--dd-accent); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .dd-linkbtn { background: none; border: none; padding: 0; color: var(--dd-ink); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .dd-drop { border: 2px dashed #ccc; border-radius: 12px; padding: 22px; cursor: pointer; transition: border-color .2s, background .2s; background: #fafafa; display: block; font-size: .95rem; color: #444; line-height: 1.5; }
     .dd-drop:hover, .dd-drop.over { border-color: var(--dd-accent); background: color-mix(in srgb, var(--dd-accent) 5%, #fff); }
     .dd-drop input { display: none; }
-    .dd-drop b { color: var(--dd-accent); }
-    .dd-hint { font-size: .8rem; color: #888; margin-top: 6px; min-height: 1em; }
+    .dd-drop b { color: var(--dd-ink); }
+    .dd-hint { font-size: .8rem; color: #6b6b6b; margin-top: 6px; min-height: 1em; }
     .dd-hint.warn { color: #b26a00; }
     .dd-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 4px 32px 0; }
     .btn-dd { display: inline-flex; align-items: center; justify-content: center; min-width: 170px; border: none; border-radius: 999px; padding: 12px 28px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 1.05rem; cursor: pointer; background: var(--dd-accent); color: #fff; transition: filter .15s, transform .1s; }
-    .btn-dd:hover { filter: brightness(1.1); }
+    .btn-dd:hover { filter: brightness(1.05); }
     .btn-dd:active { transform: scale(.97); }
     .btn-dd[disabled] { opacity: .55; cursor: default; }
     .dd-error { width: 100%; font-size: .92rem; color: var(--dd-danger); }
@@ -66,7 +66,7 @@
     .dd-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     .dd-done { font-size: 1.05rem; line-height: 1.6; }
     .dd-done strong { font-family: 'Montserrat', sans-serif; }
-    .dd-muted { color: #888; font-size: .85rem; margin-top: 30px; padding: 0 32px; }
+    .dd-muted { color: #6b6b6b; font-size: .85rem; margin-top: 30px; padding: 0 32px; }
     .dd-muted a { color: #666; }
     @media (max-width: 575.98px) { .dd-card { padding: 22px 18px; } .dd-row, .dd-muted { padding-left: 18px; padding-right: 18px; } .dd-title { font-size: 1.45rem; } }
   </style>

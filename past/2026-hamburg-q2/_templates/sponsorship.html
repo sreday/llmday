@@ -51,7 +51,9 @@
 #sp-dark-body .sp-section     { background: #111; }
 #sp-dark-body .sp-section-alt { background: #0d0d0d; }
 #sp-dark-body .sp-section-title { color: #fff; }
-#sp-dark-body .sp-gbp-note    { color: #666; }
+#sp-dark-body .sp-gbp-note    { color: #9a9a9a; }
+/* the confirmed sponsors' white panel is a pill while they stand in one row and gets round corners once they take two; there they sit as close as on phones */
+@media (max-width: 991.98px) { #already-sponsoring .logo-item img { margin: calc(var(--trim) * -1) 0; } }
 
 /* ── Currency toggle ────────────────────────────────── */
 .sp-currency-toggle {
@@ -102,7 +104,7 @@
   position: relative;
   z-index: 1;
 }
-.sp-currency-btn:hover:not(.active) { background: rgba(255,255,255,.2); color: #fff; }
+.sp-currency-btn:hover:not(.active) { background: rgba(255,255,255,.1); color: #fff; }
 .sp-currency-btn.active { color: #111; }
 .sp-currency-row { margin-top: .25rem; margin-bottom: 1.75rem; }
 @media (max-width: 575.98px) {
@@ -140,7 +142,7 @@
   letter-spacing: .01em;
   transition: background .2s, box-shadow .2s;
 }
-.btn-stats:hover  { background: #1e7a55; box-shadow: 0 4px 18px rgba(38,152,106,.4); }
+.btn-stats:hover  { background: #228960; box-shadow: 0 4px 18px rgba(38,152,106,.4); }
 .btn-stats:active { transform: scale(.97); }
 .btn-stats-icon { display: flex; align-items: center; flex-shrink: 0; }
 .btn-stats-chevron { transition: transform .3s ease; }
@@ -272,13 +274,13 @@
 .sp-stats-tl-chip.past .sp-stats-tl-city { color: #555; }
 .sp-stats-tl-chip.past .sp-stats-tl-date { color: #777; }
 .sp-stats-tl-chip.past .sp-stats-tl-seats { color: #777; }
-.sp-stats-tl-chip.past:hover { background: #d8d8d8; border-color: #bbb; color: #555; }
+.sp-stats-tl-chip.past:hover { background: #e0e0e0; border-color: #c4c4c4; color: #555; }
 .sp-stats-tl-chip {
   background: var(--spi-green-light); border: 1px solid var(--spi-green-mid);
   border-radius: 8px; padding: 8px 10px; text-align: center;
   text-decoration: none; width: 100%; transition: background .15s;
 }
-.sp-stats-tl-chip:hover { background: #d4f0e2; text-decoration: none; }
+.sp-stats-tl-chip:hover { background: color-mix(in srgb, var(--spi-green-light), #d4f0e2); text-decoration: none; }
 .sp-stats-tl-prospectus {
   display: block;
   margin-top: 6px;
@@ -292,9 +294,9 @@
   text-decoration: none;
   transition: background .15s;
 }
-.sp-stats-tl-prospectus:hover { background: #d4f0e2; text-decoration: none; color: #1a5c3a; }
+.sp-stats-tl-prospectus:hover { background: color-mix(in srgb, var(--spi-green-light), #d4f0e2); text-decoration: none; color: #1a5c3a; }
 .sp-stats-tl-prospectus.past { background: #e8e8e8; border-color: #ccc; color: #555; }
-.sp-stats-tl-prospectus.past:hover { background: #d8d8d8; text-decoration: none; color: #555; }
+.sp-stats-tl-prospectus.past:hover { background: #e0e0e0; text-decoration: none; color: #555; }
 .sp-stats-tl-city  { font-family: 'Montserrat', sans-serif; font-size: .8rem; font-weight: 700; color: #1a5c3a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-stats-tl-date  { font-size: .75rem; color: #3a8a60; margin-top: 2px; }
 .sp-stats-tl-seats { font-size: .75rem; color: #3a8a60; }
@@ -485,7 +487,7 @@
   border-color: rgba(255,255,255,.3);
 }
 #sp-dark-body .btn-outline-secondary:hover {
-  background: rgba(255,255,255,.08);
+  background: rgba(255,255,255,.04);
   color: #fff;
   border-color: rgba(255,255,255,.5);
 }
@@ -495,7 +497,7 @@
   border: none;
   text-decoration: none;
 }
-.btn-whatsapp:hover { background: #1daa52; color: #fff; text-decoration: none; }
+.btn-whatsapp:hover { background: #21bf5c; color: #fff; text-decoration: none; }
 .sp-cta-btn { font-size: 1.26rem !important; padding: .5rem 1rem !important; }
 .btn-stats-close {
   display: inline-flex;
@@ -512,7 +514,7 @@
   letter-spacing: .01em;
   transition: background .2s;
 }
-.btn-stats-close:hover { background: #777; }
+.btn-stats-close:hover { background: #808080; }
 
 /* ── Sister brands ───────────────────────────────────── */
 #sp-dark-body .sp-sisters-section {
@@ -571,7 +573,7 @@
   font-size: .92rem;
   line-height: 1.6;
 }
-.sp-faq-a a { color: var(--sp-accent); }
+.sp-faq-a a { color: var(--brand-ink); }
 .sp-faq-toolbar { padding: 14px 0 2px; text-align: left; }
 .sp-faq-expand-all {
   display: inline-flex;
@@ -583,11 +585,11 @@
   font-size: .82rem;
   font-weight: 600;
   letter-spacing: .02em;
-  color: var(--sp-accent);
+  color: var(--brand-ink);
   cursor: pointer;
   transition: opacity .2s;
 }
-.sp-faq-expand-all:hover { opacity: .72; }
+.sp-faq-expand-all:hover { opacity: .86; }
 .sp-faq-all-chevron { transition: transform .3s ease; }
 .sp-faq-expand-all[aria-expanded="true"] .sp-faq-all-chevron { transform: rotate(180deg); }
 </style>
@@ -1184,7 +1186,7 @@ window.addEventListener('hashchange', function() { spAutoExpand(window.location.
 <section class="sp-section" id="already-sponsoring" style="background:#1a1a1a;">
   <div class="container">
     <h2 class="sp-section-title text-center">Confirmed sponsors</h2>
-    <div class="row logos justify-content-center" style="background:#fff;border-radius:999px;padding:20px 60px;margin:0 auto;">
+    <div class="row logos justify-content-center align-items-center" style="background:#fff;border-radius:clamp(48px,8.2vw,118px);padding:20px 60px;margin:0 auto;">
       {% for sponsor in sponsors %}
       <div class="logo-item col-6 col-md-4 col-lg-2"><a href="{{ sponsor.url }}" target="_blank"><img src="../sponsors/{{ sponsor.logo }}" style="--trim:{{ sponsor.logo|logo_trim }}%" alt=""></a></div>
       {% endfor %}

@@ -99,7 +99,7 @@
     radial-gradient(50% 80% at 3% 97%, rgba(var(--l),calc(var(--la)*.45)), rgba(var(--l),0)), radial-gradient(46% 76% at 98% 93%, rgba(var(--r),calc(var(--ra)*.45)), rgba(var(--r),0)), #05050b; }
 .section.theme-bg-primary { --la: .5; --ra: .55; --gh: clamp(360px, 40vw, 760px); --gt: calc(var(--gh)*1.6); --gw: 46% var(--gh); --gx: 26%;
   background: radial-gradient(var(--gw) at var(--gx) 50%, var(--ll)) 0 calc(var(--gh)*-.5) / 100% var(--gt) repeat-y,
-    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; }
+    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; background-color: #05050b; }   /* once more by itself: a browser that cannot read the line above still gets the dark, not white on white */
 footer.theme-bg-primary { box-shadow: 0 2px #05050b; }
 @media (max-width: 640.98px) { .theme-bg-primary { --gx: 20%; --gw: 72% 70%; } .section.theme-bg-primary { --gw: 85% var(--gh); --gx: 12%; } }
 .social-list li{
@@ -108,6 +108,14 @@ footer.theme-bg-primary { box-shadow: 0 2px #05050b; }
 .social-list li a{
 	color: white;
 }
+{# the brand's colour for words on a light background: deep enough to read (4.5 to 1 and more); the brand's own tone stays on buttons, bars and dots (Marek 2026-12-23) #}
+:root { --brand-ink: #1B7A53; }
+{# Under the mouse things change half as much as the theme does it, so the words stay easy to read (Marek 2026-12-23) #}
+a:hover { text-decoration: none; }
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: #087db7; }
+.btn-secondary:hover, .btn-secondary:focus, .btn-secondary:active { background: #ea4e47; }
+.venue-section .figure img:hover, .logo-item img:hover { filter: brightness(1.05) contrast(.95); }
+.btn:focus-visible, .btn-lead:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(20,28,37,.65); }   {# a ring for the keyboard, now that the colour changes less #}
 html {
 	scroll-behavior: smooth;
 }
@@ -153,7 +161,7 @@ section[id] {
 }
 /* Sponsor, in the place and the shape of Tickets on the event pages, in the brand's colour; it opens the form (Marek 2026-12-23) */
 .header .navbar-btn .btn-primary { background: #26986A; }
-.header .navbar-btn .btn-primary:hover, .header .navbar-btn .btn-primary:focus, .header .navbar-btn .btn-primary:active { background: #3db07f; }
+.header .navbar-btn .btn-primary:hover, .header .navbar-btn .btn-primary:focus, .header .navbar-btn .btn-primary:active { background: #32a475; }
 </style>
 
 

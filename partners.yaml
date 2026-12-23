@@ -1,60 +1,57 @@
-# Who runs in the Sponsor strip of the front page, and who in the Partner strip (Marek 2026-12-23: hosts, co-organisers, communities, media and
-# partner conferences are partners). The same file in sreday, llmday and platformday: change all three.
+# Which logos run in the Sponsor strip of the front page and which in the Partner strip. The same file in sreday, llmday and platformday: change all three.
 #
-# - A paying sponsor: just drop its logo into sponsors/, nothing to add here.
-# - Everyone else: drop the logo into sponsors/ AND put its file name into a list below. A partner that becomes a paying sponsor: take its line out.
+# - Sponsor strip: drop the logo into sponsors/, nothing to add here.
+# - Partner strip (hosts, co-organisers, communities, media, partner conferences): the logo into sponsors/ AND its file name into a list below.
+#   One that moves to the Sponsor strip: take its line out.
 # - Never the same company twice on the front page: other files of its logo go under hidden_duplicates.
-# - reliaburger.png is our own startup: NOT listed here on purpose, it runs in the Sponsor strip with the other startups (Marek 2026-10-03). In an
-#   event's metadata.yml it still goes near the end of the sponsors list, before Hockeystick: paying sponsors get the top spots at the conference.
+# - reliaburger.png is NOT listed here on purpose: it runs in the Sponsor strip (Marek 2026-10-03). In an
+#   event's metadata.yml it goes near the end of the sponsors list, before Hockeystick.
+# - A logo that only one of the three repos has still runs on all three sites (_build/shared_logos.py).
 # Capital letters do not matter.
 
-# Only the front page reads this list. At their own events these companies are still treated like sponsors: they get the lead scanner link (Badger's
-# Snout), count on /status/ and have a HOST or SPONSOR card on /teasers/. So a host always goes here, never into the lists further down.
+# Only the front page reads this list. At their own events nothing changes for these companies, so a host always goes here, never into the lists below.
 front_page_partners:
-  # they gave us the room
+  # hosts, co-organisers, local partners
   - booksy.png
   - catawiki.png
+  - ccub.png            # chamber of commerce Uruguay - Bolivia
+  - cloudscore.png
   - criteo.png          # Criteo R&D
   - datadog.png
   - dynatrace.png
   - evolv.png
+  - ewake.png
   - ford.png
   - gable.png
+  - gogoai.png
   - google.png
+  - guhatek.png
   - hcltech.png
   - hexaware.png
+  - hyground.png
   - ing.png
   - kyndryl.png
   - maibornwolff.png
   - microsoft.png
-  - microsoftazure.png
+  - monday.png
+  - nudgebee.png
+  - osopardo.png
   - pagerduty.png
+  - prompt-hub.png
+  - quesma.png
+  - rebelnuts.png
+  - runwhen.png
   - terasky.png
+  - unpack.png
+  - venquis.png
   - viam.png
-  # co-organisers and local partners of single events
-  - ewake.png           # SREday Paris
-  - guhatek.png         # SREday India
-  - hyground.png        # SREday Munich
-  - monday.png          # LLMday Warsaw
-  - quesma.png          # LLMday Warsaw
-  - prompt-hub.png      # Prompt Engineering Conference
-  - cloudscore.png      # SREday Pune
-  - gogoai.png          # SREday Pune
-  - nudgebee.png        # SREday Pune
-  - runwhen.png         # ambassador
-  - venquis.png         # LLMday London
-  - unpack.png          # SREday London
-  - ccub.png            # chamber of commerce Uruguay - Bolivia, LLMday Montevideo
-  - osopardo.png        # the beers, LLMday Montevideo
-  - rebelnuts.png       # the snacks, LLMday Montevideo
   # communities, media, conferences
   - aiproductivityhub.png
   - cncfpune.png        # Cloud Native Community Group Pune
-  - qubit.png           # media partner, SREday London 2023
   - DATA.png            # a partner conference
+  - qubit.png
 
-# These lists are read by the front page, by the event pages (a PARTNER card on /teasers/), by /status/ (not counted as sponsors) and by Snout (no
-# scanner link).
+# The lists below hold everywhere: on the front page, on the event pages (a PARTNER card on /teasers/) and on /status/.
 non_sponsor_orgs:
   - hockeystick.png
   - arf.png
@@ -63,7 +60,7 @@ non_sponsor_orgs:
   - filmforum.png
   - uhub.png
   - packt.png           # publisher / media partner
-  - in10t.png           # partner, not a paying sponsor (Marek 2026-10-03)
+  - in10t.png           # partner (Marek 2026-10-03)
 
 community_partners:
   - jug-amsterdam.png
@@ -116,18 +113,19 @@ sister_conferences_job_boards:
   - gitnation.png
   - city-js.png
 
-# Non-tech or vague/unidentifiable entities. Small TECH companies that sponsor us stay in the Sponsor strip.
+# Others that run with the partners
 minor_companies:
-  - beeechoo.png        # unidentifiable brand
-  - dougbr.png          # personal/creator brand
-  - stackroute.png      # NIIT training arm - education, not a tech vendor
+  - beeechoo.png
+  - dougbr.png
+  - stackroute.png      # NIIT, education
   - ttthinking.png      # co-organiser, SREday Amsterdam
-  - withjamie.png       # personal/creator brand
+  - withjamie.png
 
 # Extra logo files of companies already shown under another filename
 hidden_duplicates:
   - gdg-london.jpg      # GDG London - shown as gdg_london.png (PEC repo filename)
-  - kube_events.png     # Kube Events stopped listing us (Marek 2026-10-28) - hidden
+  - microsoftazure.png  # Microsoft - shown as microsoft.png
+  - kube_events.png     # hidden (Marek 2026-10-28)
   - kube-events.png     # same
   - devit.png           # DevITjobs - shown as DevIT-usa.png (latest logo)
   - devitjobs.png       # DevITjobs - shown as DevIT-usa.png (latest logo)

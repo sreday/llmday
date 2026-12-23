@@ -17,17 +17,18 @@
   <link href="https://fonts.googleapis.com/css?family=Montserrat:600,700|Roboto:300,400,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/theme.css">
   <style>
-    :root { --os-accent: {{ brand_color }}; --os-danger: #c0392b; }
+    a:hover { text-decoration: none; }
+    :root { --os-accent: {{ brand_color }}; --os-ink: #1B7A53; --os-danger: #c0392b; }
     html, body { background: #f4f4f6; color: #111; font-family: 'Roboto', sans-serif; }
     .os-wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
-    .os-brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--os-accent); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .os-brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--os-ink); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
     .os-title { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.7rem; margin: 0 0 6px; line-height: 1.2; }
     .os-sub { color: #555; font-size: .95rem; margin-bottom: 26px; }
-    .os-sub a { color: var(--os-accent); }
+    .os-sub a { color: var(--os-ink); }
     .os-card { background: #fff; border: 1px solid #e6e6e6; border-radius: 16px; padding: 30px 34px; box-shadow: 0 4px 20px rgba(0,0,0,.06); margin-bottom: 22px; }
     .os-field { display: block; margin-bottom: 16px; }
     .os-field > span, .os-label { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 6px; letter-spacing: .02em; }
-    .os-field > span small, .os-label small { font-weight: 400; color: #888; }
+    .os-field > span small, .os-label small { font-weight: 400; color: #6b6b6b; }
     .os-field input, .os-field textarea { width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111; background: #fff; outline: none; transition: border-color .2s, box-shadow .2s; font-family: inherit; }
     .os-field textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
     .os-field input:focus, .os-field textarea:focus { border-color: var(--os-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--os-accent) 18%, transparent); }
@@ -37,11 +38,11 @@
     .btn-os:active { transform: scale(.97); }
     .btn-os[disabled] { opacity: .55; cursor: default; }
     .btn-os-primary { background: var(--os-accent); color: #fff; }
-    .btn-os-primary:hover { filter: brightness(1.1); }
-    .btn-os-ghost { background: #fff; color: var(--os-accent); border: 2px solid var(--os-accent); padding: 9px 24px; }
-    .btn-os-ghost:hover { background: color-mix(in srgb, var(--os-accent) 8%, #fff); }
-    .os-link { font-size: .9rem; color: #888; text-decoration: none; margin-left: auto; }
-    .os-link:hover { color: #444; text-decoration: underline; }
+    .btn-os-primary:hover { filter: brightness(1.05); }
+    .btn-os-ghost { background: #fff; color: var(--os-ink); border: 2px solid var(--os-accent); padding: 9px 24px; }
+    .btn-os-ghost:hover { background: color-mix(in srgb, var(--os-accent) 4%, #fff); }
+    .os-link { font-size: .9rem; color: #6b6b6b; text-decoration: none; margin-left: auto; }
+    .os-link:hover { color: #444; }
     .os-error { display: block; width: 100%; font-size: .92rem; color: var(--os-danger); margin-top: 8px; }
     .os-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -8px 0 14px; min-height: 12px; }
     .os-chip { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: .82rem; border: 1px solid #ddd; background: #f0f0f0; color: #444; }
@@ -55,14 +56,14 @@
     .os-opt:hover span { border-color: var(--os-accent); }
     .os-opt input:checked + span { background: var(--os-accent); border-color: var(--os-accent); color: #fff; }
     .os-opt input:focus-visible + span { box-shadow: 0 0 0 3px color-mix(in srgb, var(--os-accent) 30%, transparent); }
-    .os-opts-note { font-size: .8rem; color: #888; margin: 4px 0 14px; }
+    .os-opts-note { font-size: .8rem; color: #6b6b6b; margin: 4px 0 14px; }
     .os-check { display: flex; align-items: flex-start; gap: 10px; font-size: .92rem; color: #333; margin: 4px 0 18px; line-height: 1.45; }
     .os-check input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 2px 0 0; flex: none; cursor: pointer; border: 1.5px solid #bbb; border-radius: 5px; background: #fff; transition: background .15s, border-color .15s; }
     .os-check input:hover { border-color: var(--os-accent); }
     .os-check input:checked { background: var(--os-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 13px no-repeat; border-color: var(--os-accent); }
     .os-check input:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--os-accent) 30%, transparent); outline: none; }
     .os-check label { cursor: pointer; }
-    .os-check a { color: var(--os-accent); word-break: break-all; }
+    .os-check a { color: var(--os-ink); word-break: break-all; }
     .os-opts-note b { color: #333; }
     details.os-facts { margin-top: 14px; font-size: .88rem; color: #555; }
     details.os-facts summary { cursor: pointer; color: #666; }
@@ -73,8 +74,8 @@
     .os-preview-frame { width: 100%; height: 720px; border: 1px solid #e6e6e6; border-radius: 10px; background: #fff; }
     .os-done { font-size: 1.05rem; line-height: 1.6; }
     .os-done strong { font-family: 'Montserrat', sans-serif; }
-    .os-done a { color: var(--os-accent); }
-    .os-muted { color: #888; font-size: .85rem; margin-top: 30px; }
+    .os-done a { color: var(--os-ink); }
+    .os-muted { color: #6b6b6b; font-size: .85rem; margin-top: 30px; }
     @media (max-width: 575.98px) { .os-card { padding: 22px 18px; } .os-title { font-size: 1.4rem; } .os-grid { grid-template-columns: 1fr; } .os-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .os-preview-frame { height: 520px; } }
   </style>
 </head>

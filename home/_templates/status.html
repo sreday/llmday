@@ -11,13 +11,13 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
   <link href="https://fonts.googleapis.com/css?family=Montserrat:600,700|Roboto:300,400,700&display=swap" rel="stylesheet">
   <style>
-    :root { --accent: {{ status_color }}; --critical: #d63031; --bad: #f4a58a; --neutral: #9aa0a6; --good: #2ecc40; --nailed: #e6b400; }
+    :root { --ink: #1B7A53; --accent: {{ status_color }}; --critical: #d63031; --bad: #f4a58a; --neutral: #9aa0a6; --good: #2ecc40; --nailed: #e6b400; }
     html, body { margin: 0; background: #f4f4f6; color: #111; font-family: 'Roboto', sans-serif; }
     .wrap { max-width: 1040px; margin: 0 auto; padding: 44px 20px 80px; position: relative; }
     /* The brand's 404 mascot keeps an eye on the numbers from the top-right corner (Marek 2026-09-22); hidden on phones */
     .mascot { position: absolute; top: 34px; right: 28px; height: 150px; width: auto; pointer-events: none; user-select: none; }
     @media (max-width: 720px) { .mascot { display: none; } }
-    .brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--accent); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+    .brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--ink); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
     h1 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.8rem; margin: 0 0 6px; }
     .sub { color: #666; font-size: .92rem; margin-bottom: 24px; }
     .legend { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: .82rem; color: #555; margin-bottom: 18px; }
@@ -31,7 +31,7 @@
     td.num, th.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .bar { margin: 0 auto; max-width: 240px; }
     .ev a { color: #111; font-weight: 600; text-decoration: none; }
-    .ev a:hover { color: var(--accent); }
+    .ev a:hover { color: var(--ink); }
     .ev small { display: block; color: #888; font-weight: 400; font-size: .8rem; margin-top: 2px; }
     .bar { position: relative; height: 14px; border-radius: 999px; background: #eceef1; min-width: 180px; overflow: hidden; }
     .bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--c); }
@@ -52,26 +52,26 @@
     /* Schedule still not announced with the event a month out (Marek 2026-09-27): a red nudge, not a grey shrug */
     td.hours.announce { color: var(--critical); font-weight: 700; }
     td.hours a { color: #111; font-weight: 600; text-decoration: none; border-bottom: 1px dashed #bbb; }   /* start / end links to the event page's #schedule */
-    td.hours a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    td.hours a:hover { color: var(--ink); border-bottom-color: var(--accent); }
     .frog { display: inline-block; font-size: 1.3rem; line-height: 1; text-decoration: none; transition: transform .15s; }
     .frog:hover { transform: scale(1.3) rotate(-8deg); }
     td.cfp.na { color: #aaa; }
     .empty { padding: 30px; color: #777; text-align: center; }
     .sisters { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
     .sisters a { display: inline-flex; align-items: center; border-radius: 999px; padding: 11px 24px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: .95rem; color: #fff; text-decoration: none; background: var(--c); transition: filter .15s; }
-    .sisters a:hover { filter: brightness(1.1); }
+    .sisters a:hover { filter: brightness(1.05); }
     .foot { color: #999; font-size: .8rem; margin-top: 26px; }
     .legend-note { color: #888; font-style: italic; }
     .legend-note::before { display: none; }
     .issues-link { color: #b25a00; text-decoration: none; }
-    .issues-link:hover { text-decoration: underline; }
+    .issues-link:hover { color: #8f4800; }
     .checks { margin-top: 34px; }
     .checks h2 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.15rem; margin: 0 0 4px; }
     .checks .sub { margin-bottom: 14px; }
     .check { background: #fff; border: 1px solid #e6e6e6; border-radius: 14px; box-shadow: 0 3px 14px rgba(0,0,0,.05); margin-bottom: 12px; overflow: hidden; }
     .check-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid #f0f0f0; }
     .check-head a { color: #111; font-weight: 600; text-decoration: none; font-size: .95rem; }
-    .check-head a:hover { color: var(--accent); }
+    .check-head a:hover { color: var(--ink); }
     .check-head .spacer { flex: 1; }
     .count { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; color: #fff; white-space: nowrap; }
     .count.err { background: var(--critical); }
@@ -86,19 +86,19 @@
     .check li.error i { background: var(--critical); }
     .check li.warn i { background: #e0891a; }
     .check li .where { color: #777; font-size: .8rem; word-break: break-word; text-decoration: none; border-bottom: 1px dotted #bbb; }
-    .check li .where:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    .check li .where:hover { color: var(--ink); border-bottom-color: var(--accent); }
     .check li .more { color: #999; font-style: italic; grid-column: 2 / -1; }
     @media (max-width: 720px) { .check li { grid-template-columns: 12px 1fr; } .check li .where { grid-column: 2; } .check li span:last-child { grid-column: 2; } }
     details.past { margin-top: 18px; }
     details.past summary { cursor: pointer; color: #666; font-size: .9rem; margin-bottom: 12px; }
-    details.past summary::marker { color: var(--accent); }
+    details.past summary::marker { color: var(--ink); }
     details.past .check-head small { color: #999; font-size: .8rem; margin-left: 4px; }
     details.ladder { margin-top: 18px; font-size: .85rem; color: #555; }
     details.ladder summary { cursor: pointer; color: #666; }
     details.ladder table { margin-top: 0; background: #fff; border: 1px solid #e6e6e6; border-radius: 10px; overflow: hidden; font-size: .82rem; }
     details.ladder th, details.ladder td { padding: 8px 12px; }
     details.ladder th:not(:first-child), details.ladder td:not(:first-child) { text-align: center; }
-    details.ladder summary::marker { color: var(--accent); }
+    details.ladder summary::marker { color: var(--ink); }
     details.ladder .ladder-body { overflow: hidden; height: auto; transition: height .45s cubic-bezier(.4,0,.2,1); }
     details.ladder .ladder-inner { padding-top: 10px; }
     details.ladder tbody tr { opacity: 0; transform: translateY(-8px); transition: opacity .35s ease, transform .35s ease; }
@@ -121,7 +121,7 @@
     .day li { font-size: .88rem; line-height: 1.4; padding: 4px 0; border-top: 1px solid #f5f5f5; overflow-wrap: anywhere; }
     .day li:first-child { border-top: none; padding-top: 2px; }
     .day li a { color: #111; font-weight: 600; text-decoration: none; }
-    .day li a:hover { color: var(--accent); }
+    .day li a:hover { color: var(--ink); }
     .day li.removed { color: var(--critical); }                /* gone from the lineup: red, nothing to click, the talk page no longer exists */
     .day li.removed strong { font-weight: 600; }
     .day li.removed::before { content: "\2212"; display: inline-block; width: 14px; font-weight: 700; }
@@ -131,7 +131,7 @@
     .added .day.older { display: none; }
     .added.extended .day.older { display: grid; }
     .added-more { display: inline-block; margin-top: 12px; border: 1px solid #d5d5d5; background: #fff; color: #444; border-radius: 999px; padding: 8px 18px; font: inherit; font-size: .85rem; cursor: pointer; }
-    .added-more:hover { border-color: var(--accent); color: var(--accent); }
+    .added-more:hover { border-color: var(--accent); color: var(--ink); }
     .regs { margin-top: 34px; }
     .regs h2 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.15rem; margin: 0 0 4px; }
     .regs .sub { margin-bottom: 14px; }
@@ -168,7 +168,7 @@
     .reg-ring .nums strong i { font-style: normal; font-weight: 400; color: #888; }
     .reg-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .reg-head > a { color: #111; font-weight: 600; text-decoration: none; font-size: .95rem; }
-    .reg-head > a:hover { color: var(--accent); }
+    .reg-head > a:hover { color: var(--ink); }
     .reg-head .spacer { flex: 1; }
     .reg-head small { color: #888; font-size: .8rem; }
     .reg-head small a { color: #888; }
@@ -187,7 +187,7 @@
     /* Tabs: without JS all four sections stay visible; JS adds html.tabbed and shows one at a time */
     .tabs { display: none; gap: 6px; margin-top: 34px; padding: 6px; background: #fff; border: 1px solid #e0e0e0; border-radius: 14px; box-shadow: 0 3px 14px rgba(0,0,0,.06); }
     .tabs button { flex: 1 1 0; font: inherit; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.02rem; color: #333; background: #f1f2f4; border: 0; border-radius: 10px; padding: 14px 18px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
-    .tabs button:hover { background: #e4e6ea; color: #111; }
+    .tabs button:hover { background: #ebecef; color: #222; }
     .tabs button.is-active, .tabs button.is-active:hover { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
     html.tabbed .tabs { display: flex; flex-wrap: wrap; position: relative; }
     /* The accent pill is one element that HOVERS ABOVE the buttons (it carries the active label itself), slides between
@@ -224,7 +224,7 @@
     .wl .hr-row small.hr-big { color: #111; font-weight: 700; font-size: .86rem; }
     .wl tr.hr-sleeping { background: #fff4f3; }
     .wl tr.hr-declined, .wl tr.hr-over { opacity: .6; }
-    .hr-link { display: inline-block; margin-top: 3px; font-size: .78rem; color: var(--accent); }
+    .hr-link { display: inline-block; margin-top: 3px; font-size: .78rem; color: var(--ink); }
     .hr-alert { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 8px 16px; border-radius: 999px; background: var(--critical); color: #fff; font-weight: 700; }
     .hr-alert b { font-size: 1.1rem; }
     .hr-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
@@ -235,12 +235,12 @@
     .hr-chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
     .hr-chips button { border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 4px 12px; font-size: .8rem; cursor: pointer; }
     .hr-chips button.on { background: #111; color: #fff; border-color: #111; }
-    .wl .hr-row .wl-who a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }   /* name = LinkedIn link */
+    .wl .hr-row .wl-who a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }   /* name = LinkedIn link */
     .hr-drop { margin-top: 14px; border: 1px solid #e3e5e9; border-radius: 14px; background: #fff; padding: 10px 16px; }
     .hr-drop summary { cursor: pointer; } .hr-drop summary small { color: #888; margin-left: 6px; }
     .hr-drop-n { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 999px; background: #eef0f3; color: #555; font-size: .78rem; text-align: center; }
     .hr-plain { margin: 10px 0 2px; padding: 0; list-style: none; columns: 2 320px; column-gap: 28px; }
-    .hr-plain li { padding: 3px 0; break-inside: avoid; } .hr-plain li a:first-child { color: var(--accent); }
+    .hr-plain li { padding: 3px 0; break-inside: avoid; } .hr-plain li a:first-child { color: var(--ink); }
     .hr-plain li span { color: #888; font-size: .85rem; } .hr-plain .hr-ev { color: #888; }
     .hr-alert[hidden], .hr-hist-toggle[hidden] { display: none; }   /* their display rules would otherwise beat [hidden] */
     .hr-hist-toggle { display: block; margin-top: 10px; font-size: .82rem; color: #777; cursor: pointer; }
@@ -257,7 +257,7 @@
     .wl td small { display: block; color: #888; font-size: .8rem; margin-top: 2px; }
     .wl .wl-when { white-space: nowrap; color: #666; font-size: .88rem; }
     .wl .wl-who a, .wl .wl-for a { color: #222; font-weight: 600; text-decoration: none; }
-    .wl .wl-who a:hover, .wl .wl-for a:hover { color: var(--accent); }
+    .wl .wl-who a:hover, .wl .wl-for a:hover { color: var(--ink); }
     .wl .wl-talk { color: #444; }
     .wl tr.placed { display: none; }
     .wl.show-placed tr.placed { display: table-row; opacity: .55; }
@@ -265,7 +265,7 @@
     /* No-shows tab (Marek 2026-10-22): someone listed more than once gets the count next to the name */
     .ns-times { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #fdecea; color: #b3261e; font-size: .74rem; font-weight: 700; vertical-align: 1px; }
     .wl .ns-li a { color: #555; font-size: .86rem; text-decoration: none; word-break: break-all; }
-    .wl .ns-li a:hover { color: var(--accent); text-decoration: underline; }
+    .wl .ns-li a:hover { color: var(--ink); }
     .wl-placed { display: block; margin-top: 4px; font-size: .78rem; color: var(--good); }
     .wl-placed a { color: inherit; }
     .wl-empty { padding: 18px 16px; color: #888; }
@@ -277,7 +277,7 @@
     .spon { background: #fff; border: 1px solid #e6e6e6; border-radius: 14px; box-shadow: 0 3px 14px rgba(0,0,0,.05); padding: 12px 16px; margin-bottom: 10px; }
     .spon-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .spon-head > a { color: #111; font-weight: 600; text-decoration: none; font-size: .95rem; }
-    .spon-head > a:hover { color: var(--accent); }
+    .spon-head > a:hover { color: var(--ink); }
     .spon-head .spacer { flex: 1; }
     .spon-head small { color: #888; font-size: .8rem; }
     .spon-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -293,7 +293,7 @@
     .reg-cats em { font-style: normal; color: #999; margin-left: 5px; font-variant-numeric: tabular-nums; }
     .reg-cats u { text-decoration: none; color: #555; margin-left: 4px; font-variant-numeric: tabular-nums; cursor: help; }   /* (speakers the website lists) */
     .reg-cats .togo { margin-left: auto; color: #888; }
-    .reg-hint { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--accent); }   /* no luma_evt in metadata.yml yet (Marek 2026-09-22) */
+    .reg-hint { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--ink); }   /* no luma_evt in metadata.yml yet (Marek 2026-09-22) */
     .reg-cats .togo b { background: #dfe3e8; box-shadow: inset 0 1px 1px rgba(0,0,0,.15); }
     @media (max-width: 720px) { .day { grid-template-columns: 1fr; padding: 10px 12px; } .day-head { flex-direction: row; align-items: center; gap: 10px; } .tabs button, .tab-pill { font-size: .9rem; } .tabs button { padding: 12px 10px; } .reg { grid-template-columns: 1fr; gap: 10px; } .reg-ring { justify-self: start; } .reg-cats .togo { margin-left: 0; } }
     /* ── Phones (Marek 2026-09-19: "adapt status pages for mobile, it's broken now"). Desktop is untouched. ── */
