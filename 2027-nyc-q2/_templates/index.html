@@ -326,6 +326,7 @@
         var cur = parseInt(el.textContent, 10) || 0;
         if (cur === v) return;
         if (el._rollId) cancelAnimationFrame(el._rollId);
+        if (Math.abs(v - cur) === 1) { el._rollId = null; el.textContent = String(v); return; }   // one step has nothing to roll; writing it again on every frame laid the whole page out 50 times a second (2026-12-23)
         var start = performance.now();
         var step = function (now) {
           var t = Math.min((now - start) / 400, 1);

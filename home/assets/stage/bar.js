@@ -36,8 +36,8 @@ void main(){
   c += (.72 * a * a + .06) * l + .42 * b * b * l + .10 * a * bell((d - 7.) / 5.) + .22 * b * lit * bell((d - 7.) / 6.);
   o = vec4(clamp(c, 0., 1.) + (h21(gl_FragCoord.xy) - .5) / 255., 1.) * cov + bg * (1. - cov);
 }`;
-  var c, g, pr, U = {}, raf = 0, last = 0, t = 0, slow = 0, dpr = 1, seen = false, ro, io;
-  function off() { cancelAnimationFrame(raf); raf = -1; if (ro) ro.disconnect(); if (io) io.disconnect(); bar.classList.remove("hxb-on"); if (c) c.remove(); }   // back to the still bar
+  var c, g, pr, U = {}, raf = 0, last = 0, t = 0, slow = 0, wait = 0, dpr = 1, seen = false, ro, io;
+  function off() { clearTimeout(wait); cancelAnimationFrame(raf); raf = -1; if (ro) ro.disconnect(); if (io) io.disconnect(); bar.classList.remove("hxb-on"); if (c) c.remove(); }   // back to the still bar
   function start() {
     try {
       c = document.createElement("canvas"); c.className = "hxb-gl"; c.setAttribute("aria-hidden", "true"); c.addEventListener("webglcontextlost", off);
@@ -60,11 +60,11 @@ void main(){
     g.uniform4f(U.B, -c.offsetLeft, -c.offsetTop, bar.offsetWidth - c.offsetLeft, bar.offsetHeight - c.offsetTop); g.uniform3fv(U.deep, rgb("--deep")); g.uniform3fv(U.lit, rgb("--lit"));
   }
   function draw() { if (dpr !== (window.devicePixelRatio || 1)) size(); g.uniform1f(U.T, t + 20); g.drawArrays(g.TRIANGLES, 0, 3); }
-  function go() { if (raf < 0) return; if (seen && !document.hidden && !calm.matches) { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } } else { cancelAnimationFrame(raf); raf = 0; } }
+  function go() { if (raf < 0) return; if (seen && !document.hidden && !calm.matches) { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } } else { clearTimeout(wait); cancelAnimationFrame(raf); raf = 0; } }
   function frame(now) {
-    raf = requestAnimationFrame(frame); var dt = last ? now - last : 0; if (last && dt < 28) return;
-    slow = dt > 90 ? slow + 1 : Math.max(0, slow - .5); if (slow > 20) { cancelAnimationFrame(raf); raf = -1; return; }   // a computer that cannot keep up: the light stands still from here on
-    last = now; t += Math.min(50, dt) / 1000; draw();
+    var dt = last ? now - last : 0; if (last && dt < 28) { raf = requestAnimationFrame(frame); return; }
+    slow = dt > 90 ? slow + 1 : Math.max(0, slow - .5); if (slow > 20) { raf = -1; return; }   // a computer that cannot keep up: the light stands still from here on
+    last = now; t += Math.min(50, dt) / 1000; draw(); wait = setTimeout(function () { raf = requestAnimationFrame(frame); }, 20);   // asleep until the next picture: asking on every refresh kept phones busy (2026-12-23)
   }
   // nothing starts until the page has loaded, the bar is near the screen and the browser is idle
   function soon() { new IntersectionObserver(function (e, w) { if (e[e.length - 1].isIntersecting) { w.disconnect(); (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(start, { timeout: 3000 }); } }, { rootMargin: "300px" }).observe(bar); }
