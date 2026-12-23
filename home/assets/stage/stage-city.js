@@ -72,12 +72,12 @@ void main(){ int n = textureSize(tH, 0).x; ivec2 p = ivec2(gl_FragCoord.xy); flo
 const CV = `#version 300 es
 precision highp float; uniform mat3 uR; uniform vec4 uC; uniform float uD;
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in uvec4 aX; layout(location=3) in vec4 aY;
-out vec3 vP, vN, vO; out vec4 vK; out float vT; flat out int vM;
+centroid out vec3 vP, vN, vO; centroid out vec4 vK; centroid out float vT; flat out int vM;   // centroid: never lit from a spot outside the shape
 void main(){ vec3 p = uR * aP; vP = p; vN = uR * aN.xyz; vO = aP; vM = int(aX.x); vT = float(aX.y) / 248.; vK = vec4(float(aX.z) / 248., float(aX.w) / 248., aY.xy * 1.0282);
   float d = uD - p.z, n = uD - 2.6, f = uD + 2.6, w = d / uD; gl_Position = vec4(uC.xy * w + p.xy * uC.zw, ((f + n) * d - 2. * f * n) / ((f - n) * uD), w); }`;
 const CF = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DArray;
-in vec3 vP, vN, vO; in vec4 vK; in float vT; flat in int vM; out vec4 o;
+centroid in vec3 vP, vN, vO; centroid in vec4 vK; centroid in float vT; flat in int vM; out vec4 o;
 uniform mat3 uR; uniform float uD; uniform sampler2D tM; uniform sampler2DArray tP; uniform vec3 uKey, uRL, uRR, uSky, uGnd, uOwn;
 const float PI = 3.14159265; const vec3 WARM = vec3(1., .93, .84), COOL = vec3(.86, .93, 1.);
 vec4 M(int k){ return texelFetch(tM, ivec2(k, vM), 0); }
@@ -114,7 +114,7 @@ void main(){
     float on = step(h1, m2.a), dl = length((hit - lampAt) / vec3(cell.y)); vec3 wall = T.z <= tt + 1e-5 ? vec3(1., .93, .82) : T.y <= tt + 1e-5 ? (e.y > 0. ? vec3(1.) : vec3(.42, .3, .2)) : vec3(.86, .74, .6); vec3 lit = mix(m2.rgb, m1.rgb, h3) * wall * (.09 + 1.45 / (1. + 10. * dl * dl)) * (.6 + .55 * h2); vec3 w = lampAt - p0; float near = length(w - e * dot(w, e)) / cell.y; lit += m2.rgb * 2.2 * exp(-near * near * 260.) * step(0., tt - dot(w, e));
     float cur = m4.y > 0. ? smoothstep(m4.y, m4.y + .03, abs(f.x) * 2.) : 0.; lit = mix(lit, mix(m2.rgb, vec3(1., .95, .88), .55) * (.5 + .28 * sin(q.x * cell.x * m4.z)) * (.55 + .5 * (f.y + .5)), cur); base = m0.rgb; glow = mix(vec3(.012, .02, .035) + .05 * uSky * wall, lit * emit, on) * (.35 + .65 * open); emit = 0.;
     N0 = normalize(N0 + uR * spin(back, vec3(ax == 0 ? 0. : (h2 - .5) * .09, (h1 - .5) * .07, ax == 0 ? (h2 - .5) * .09 : 0.))); N = N0; }
-  float nv = clamp(dot(N, V), 1e-3, 1.), nc = clamp(dot(N0, V), 1e-3, 1.); vec3 dn = fwidth(N); float w = min(.5, max(dn.x, max(dn.y, dn.z)) * .5); r = clamp(sqrt(r * r + w * w), .03, 1.);
+  float nv = clamp(dot(N, V), 1e-3, 1.), nc = clamp(dot(N0, V), 1e-3, 1.); vec3 dn = fwidth(N); float w = min(.5, max(dn.x, max(dn.y, dn.z)) * .9); r = clamp(sqrt(r * r + w * w), .03, 1.); vec3 d0 = fwidth(N0); float w0 = min(.4, max(d0.x, max(d0.y, d0.z)) * .9);   // where the surface turns faster than the pixels can follow, its shine gets softer instead of sparkling
   // light that spreads: the key lamp, the two coloured ones, a soft front, the air of the stage. In food and wax it goes in and comes out a little further on
   if (lay >= 90) glow += COOL * .045 * slant(reflect(-V, N0)) * (.4 + .6 * open); vec3 F0 = mix(vec3(.04), base, metal), D = base * (1. - metal), Ns = normalize(mix(N, N0, soft * .7)), top = max(max(base.r, base.g), max(base.b, .02)) * vec3(1.), go = soft * (.18 + .62 * base / top), E = vec3(0.); vec4 k = mix(vK, vec4(1.), soft * .22);
   vec3 q = clamp((vec3(dot(Ns, LK)) + go) / (1. + go), 0., 1.); E += uKey * 1.42 * k.y * q * mix(q, vec3(1.), .25); q = clamp((vec3(dot(Ns, LL)) + go) / (1. + go), 0., 1.); E += uRL * (.74 - .30 * soft) * k.z * q * mix(vec3(.35), vec3(1.), q); q = clamp((vec3(dot(Ns, LR)) + go) / (1. + go), 0., 1.); E += uRR * (.74 - .30 * soft) * k.w * q * mix(vec3(.35), vec3(1.), q);
@@ -124,7 +124,7 @@ void main(){
   // light that is mirrored
   float so = clamp(pow(nv + open, exp2(-16. * r - 1.)) - 1. + open, 0., 1.); vec4 t4 = r * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a4 = min(t4.x * t4.x, exp2(-9.28 * nv)) * t4.x + t4.y; vec2 ab = vec2(-1.04, 1.04) * a4 + t4.zw; vec4 ks = vec4(so, vK.yzw); vec3 rf = near(reflect(-V, N)), mir = room(rf, r, ks, smear) * mix(.35, 1., so), spec = mir * (F0 * ab.x + ab.y); if (metal > 0.) spec += F0 * COOL * metal * .40 * smoothstep(-.05 - r, .15 + 1.6 * r, rf.y) * (1.15 - .55 * rf.y) * mix(.3, 1., so); c += spec * (1. - .85 * min(1., coat) * (1. - metal));
   vec3 R0 = near(reflect(-V, N0)); float f = .04 + .96 * exp2((-5.55473 * nc - 6.98316) * nc), al = 1.;
-  if (coat > 0.){ float rc = mix(.24, .045, min(1., coat)), g = min(1., f * max(min(1., coat * 1.6), coat)); c = c * (1. - g) + room(R0, rc, ks, vec3(0.)) * g * mix(.4, 1., so); }
+  if (coat > 0.){ float rc0 = mix(.24, .045, min(1., coat)), rc = sqrt(rc0 * rc0 + w0 * w0), g = min(1., f * max(min(1., coat * 1.6), coat)); c = c * (1. - g) + room(R0, rc, ks, vec3(0.)) * g * mix(.4, 1., so); }
   if (clear > 0.){ float edge = pow(1. - nc, 2.5); al = clamp(1. - clear + edge * .5 * (1. - .5 * clear), 0., 1.); vec3 through = room(refract(-V, N0, .66), .13, vec4(1., 1., .6, .6), vec3(0.)); c = D * E * (1. - clear) * .3 + through * m2.rgb * m2.a * (.12 + 1.6 * edge) + room(R0, .03, vec4(1., 1., .45, .45), vec3(0.)) * f + COOL * m4.x * slant(R0); al = clamp(max(al + f, max(c.r, max(c.g, c.b))), 0., 1.); }
   c = tone(c + glow + base * emit); o = vec4(mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031)), vec3(1. / 2.4)) - .055, step(.0031, c)), 1.) * vec4(vec3(1.), al);
 }`;
