@@ -265,8 +265,10 @@ _sp_exclude_logos = {
     for l in (_partners_config.get(_key) or [])
 }
 _sp_hidden = {l.lower() for l in (_partners_config.get('hidden_duplicates') or [])}
-partner_logos = sorted([l for l in sponsor_logos if l.lower() in _sp_exclude_logos and l.lower() not in _sp_hidden], key=lambda x: x.lower())
-sponsor_logos = sorted([l for l in sponsor_logos if l.lower() not in _sp_exclude_logos and l.lower() not in _sp_hidden], key=lambda x: x.lower())
+# front_page_partners: partners in the two strips only; /status/ (below), the event pages and Badger's lead scanner treat them as before (Marek 2026-12-23)
+_sp_partner = _sp_exclude_logos | {l.lower() for l in (_partners_config.get('front_page_partners') or [])}
+partner_logos = sorted([l for l in sponsor_logos if l.lower() in _sp_partner and l.lower() not in _sp_hidden], key=lambda x: x.lower())
+sponsor_logos = sorted([l for l in sponsor_logos if l.lower() not in _sp_partner and l.lower() not in _sp_hidden], key=lambda x: x.lower())
 context["sponsor_logos"] = sponsor_logos
 context["partner_logos"] = partner_logos
 print(f"  Total: {len(sponsor_logos)} sponsor logos, {len(partner_logos)} partner logos")

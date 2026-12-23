@@ -422,7 +422,7 @@ var splashQueue = (function () {
 #events .card-body a, #past-events .card-body a { position: relative; z-index: 3; }
 /* ---- Glow-up: liquid glass on an ink-sweep band (upcoming + ambassadors), shards on past events ---- */
 .glow-band { --glow-accent: #26986A; --glow-accent-rgb: 38,152,106; position: relative; isolation: isolate; overflow: hidden; background-color: #f0f6fa; }
-.glow-band > .section { background: transparent !important; }
+.glow-band > .section:not(.theme-bg-primary) { background: transparent !important; }
 .glow-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
   linear-gradient(115deg, transparent 4%, color-mix(in srgb, #26986A 38%, transparent) 14%, transparent 26%),
   linear-gradient(115deg, transparent 30%, color-mix(in srgb, #098dcf 34%, transparent) 42%, transparent 54%),
@@ -505,9 +505,8 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
   #deck-amb .amb.deck-deal { transition: none; }   /* a card being dealt in takes its place without sliding */
 }
 @media (prefers-reduced-motion: reduce) { #deck-amb, #deck-amb .amb, #deck-amb .amb-more { transition: none; } }
-#past-events { background: #26986A !important; }
 #past-events .card, #past-events .card.rounded { border-radius: 24px !important; overflow: hidden; color: #141c25;
-  background: linear-gradient(140deg, rgba(255,255,255,.86) 0%, rgba(255,255,255,.76) 50%, rgba(255,255,255,.80) 100%) !important;
+  background: linear-gradient(140deg, #fff 0%, #eef4f9 50%, #fafcfe 100%) !important;
   border: 1px solid rgba(255,255,255,.9) !important;
   box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255,255,255,.15), 0 14px 34px -12px rgba(0,0,0,.35); }
 #past-events .card:hover { border-color: rgba(255,255,255,.75) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 20px 44px -12px rgba(0,0,0,.42); }
@@ -516,6 +515,16 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 #past-events .card-title, #past-events .card-title a, #past-events .meta { color: #141c25; }
 #past-events .card-body > a:not([class]) { color: #26986A; font-weight: 700; text-decoration: none; }
 #past-events .btn-past-more, #past-events .btn-past-more:hover, #past-events .btn-past-more:focus { color: #26986A; font-weight: 700; }
+/* ---- Logo strips (Sponsor, Partner): see _logo_run.html ---- */
+.logo-run { --s: clamp(72px, 48px + 5.6vw, 190px); margin: 1.6rem 0 2rem; padding: calc(var(--s)*.06) 0; overflow: hidden; background: #fff; }
+.logo-run-track { display: flex; width: max-content; animation: logo-run calc(var(--n)*5s) linear infinite; will-change: transform; }
+.logo-run-track img { box-sizing: content-box; flex: none; width: var(--s); height: var(--s); padding-right: calc(var(--s)*.4); object-fit: contain; transition: filter .2s ease; }
+.logo-run-track img:hover { filter: brightness(1.1) contrast(.9); }
+.logo-run:hover .logo-run-track { animation-play-state: paused; }
+@keyframes logo-run { to { transform: translate3d(-50%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .logo-run { overflow-x: auto; } .logo-run-track { animation: none; } }
+/* on the light page the white dissolves into the band, so the strip has no edges */
+#partner .logo-run { background: linear-gradient(transparent, #fff 22%, #fff 78%, transparent); }
 /* ---- Decks: grids open with "Show more"; while closed they show a fixed number of rows per breakpoint ---- */
 .deck > .deck-hid { display: none !important; }
 #deck-amb.deck-closed > :nth-child(n+5) { display: none; }   /* ambassadors: 4 while closed (Marek 2026-12-12) */
@@ -786,77 +795,11 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
 
 
 <section id="sponsor" class="sponsors-section section theme-bg-primary text-white">
+  <h3 class="section-heading text-center text-white">Sponsor</h3>
+  {% with logos = sponsor_logos %}{% include "_logo_run.html" %}{% endwith %}
   <div class="container">
     <div class="row gx-md-5">
       <div class="col-12 mb-3">
-        <h3 class="section-heading text-center text-white">Sponsor</h3>
-
-        {% if sponsor_logos %}
-        <div class="sponsor-carousel-wrap" style="background:#fff;border-radius:999px;box-shadow:0 4px 20px rgba(0,0,0,.07);padding:28px 0;margin:1.95rem auto 1.5rem;overflow:hidden;width:100%;">
-          <div class="sponsor-carousel-track">
-            {% for logo in sponsor_logos %}
-            <div class="sponsor-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo | logo_name }}" decoding="async"></div>
-            {% endfor %}
-            {% for logo in sponsor_logos %}
-            <div class="sponsor-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo | logo_name }}" decoding="async"></div>
-            {% endfor %}
-          </div>
-        </div>
-        <style>
-        .sponsor-carousel-wrap { position: relative; }
-        /* spacing via margin, not flex gap: translateX(-50%) is only seamless
-           when half the track width is an exact item boundary - a gap between
-           the two halves made every loop end with a half-gap jump */
-        .sponsor-carousel-item { margin-right: 4.5rem; }
-        .sponsor-carousel-track {
-          display: flex;
-          align-items: center;
-          width: max-content;
-          will-change: transform;
-        }
-        .sponsor-carousel-wrap:hover .sponsor-carousel-track { animation-play-state: paused; }
-        .sponsor-carousel-item img {
-          height: 114px;
-          width: auto;
-          max-width: 364px;
-          object-fit: contain;
-          transition: filter 0.2s ease;
-        }
-        .sponsor-carousel-item img:hover { filter: grayscale(0%) brightness(1.1) contrast(0.9); }
-        @media (max-width: 767.98px) {
-          .sponsor-carousel-item { margin-right: 1.75rem; }
-          .sponsor-carousel-item img { height: 68px; max-width: 220px; }
-          .sponsor-carousel-wrap { padding: 16px 0 !important; } /* wrap padding is inline */
-        }
-        @keyframes sponsor-scroll {
-          0%   { transform: translate3d(0, 0, 0); }
-          100% { transform: translate3d(-50%, 0, 0); }
-        }
-        </style>
-        <script>
-        window.addEventListener('load', function() {
-          var track = document.querySelector('.sponsor-carousel-track');
-          if (!track || !track.children.length) return;
-          var wrap = track.parentElement;
-          var half = track.children.length / 2;
-          if (track.scrollWidth / 2 <= wrap.offsetWidth) {
-            // Not enough logos to fill the pill: drop the duplicate half and
-            // show a static centered row instead of a scrolling loop.
-            while (track.children.length > half) track.removeChild(track.lastElementChild);
-            track.lastElementChild.style.marginRight = '0';
-            track.style.margin = '0 auto';
-            return;
-          }
-          // Start the animation only now, with real image widths known - a
-          // duration change mid-animation makes the track visibly jump.
-          var SPEED = 30; // pixels per second
-          track.style.animationDuration = (track.scrollWidth / 2 / SPEED) + 's';
-          track.style.animationName = 'sponsor-scroll';
-          track.style.animationTimingFunction = 'linear';
-          track.style.animationIterationCount = 'infinite';
-        });
-        </script>
-        {% endif %}
 
         {# ── "Email us" lead form: expandable panel under the Calendly widget.
              Mirrors the /sponsorship "Community stats" toggle (pill + chevron + max-height panel).
@@ -902,70 +845,11 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
 <div class="glow-band glow-band-short">
 <div class="glow-bg" aria-hidden="true"></div>
 <section id="partner" class="sponsors-section section theme-bg-light">
+  <h3 class="section-heading text-center">Partner</h3>
+  {% with logos = partner_logos %}{% include "_logo_run.html" %}{% endwith %}
   <div class="container">
     <div class="row gx-md-5">
       <div class="col-12 mb-3">
-        <h3 class="section-heading text-center mb-3">Partner</h3>
-
-        {% if partner_logos %}
-        <div class="partner-carousel-wrap" style="background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);border-radius:999px;box-shadow:inset 0 1px 0 #fff,0 12px 32px -10px rgba(var(--glow-accent-rgb),.25);padding:28px 0;margin:1.95rem auto 1.5rem;overflow:hidden;width:100%;">
-          <div class="partner-carousel-track">
-            {% for logo in partner_logos %}
-            <div class="partner-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo | logo_name }}" decoding="async"></div>
-            {% endfor %}
-            {% for logo in partner_logos %}
-            <div class="partner-carousel-item"><img src="./sponsors/{{ logo }}" alt="{{ logo | logo_name }}" decoding="async"></div>
-            {% endfor %}
-          </div>
-        </div>
-        <style>
-        .partner-carousel-wrap { position: relative; }
-        /* margin spacing instead of flex gap - see sponsor carousel note */
-        .partner-carousel-item { margin-right: 4.5rem; }
-        .partner-carousel-track {
-          display: flex; align-items: center;
-          width: max-content; will-change: transform;
-        }
-        .partner-carousel-wrap:hover .partner-carousel-track { animation-play-state: paused; }
-        .partner-carousel-item img {
-          height: 114px; width: auto; max-width: 364px;
-          object-fit: contain; transition: filter 0.2s ease;
-        }
-        .partner-carousel-item img:hover { filter: grayscale(0%) brightness(1.1) contrast(0.9); }
-        @media (max-width: 767.98px) {
-          .partner-carousel-item { margin-right: 1.75rem; }
-          .partner-carousel-item img { height: 68px; max-width: 220px; }
-          .partner-carousel-wrap { padding: 16px 0 !important; } /* wrap padding is inline */
-        }
-        @keyframes partner-scroll {
-          0%   { transform: translate3d(0, 0, 0); }
-          100% { transform: translate3d(-50%, 0, 0); }
-        }
-        </style>
-        <script>
-        window.addEventListener('load', function() {
-          var track = document.querySelector('.partner-carousel-track');
-          if (!track || !track.children.length) return;
-          var wrap = track.parentElement;
-          var half = track.children.length / 2;
-          if (track.scrollWidth / 2 <= wrap.offsetWidth) {
-            // Not enough logos to fill the pill: drop the duplicate half and
-            // show a static centered row instead of a scrolling loop.
-            while (track.children.length > half) track.removeChild(track.lastElementChild);
-            track.lastElementChild.style.marginRight = '0';
-            track.style.margin = '0 auto';
-            return;
-          }
-          // Start the animation only now, with real image widths known - a
-          // duration change mid-animation makes the track visibly jump.
-          var SPEED = 30; // pixels per second
-          track.style.animationDuration = (track.scrollWidth / 2 / SPEED) + 's';
-          track.style.animationName = 'partner-scroll';
-          track.style.animationTimingFunction = 'linear';
-          track.style.animationIterationCount = 'infinite';
-        });
-        </script>
-        {% endif %}
 
         <div class="section-intro text-center single-col-max mx-auto">
           Interested in bringing LLMday to your city? Fill the <a href="#sponsor" class="glow-link">"Email us"</a> form above!

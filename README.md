@@ -79,18 +79,19 @@ Older sheets keep working: `confirmed` (or anything containing it) = `talk`, any
 and a `Keynote:` title prefix still gives the pill on any live row. The rules live in `talk_kind()` in
 `_event_template/_build/generate.py`, `_talk_kind()` in `home/_build/generate.py` and `live()` in `_build/redflag.py`.
 
-## Home-page sponsor vs partner carousels
+## Home-page Sponsor and Partner strips
 
-The main website's two logo carousels are categorized via `partners.yaml` at the
-repo root (home page only - conference pages are unaffected):
+Two rows of logos cross the whole window (`home/_templates/_logo_run.html`). `partners.yaml` at the repo root decides who runs
+where; the file is the same in SREday, LLMday and PLATFORMday:
 
-- **Paying sponsor**: drop the logo file into `sponsors/` - it shows up in the
-  home Sponsor carousel automatically.
-- **Partner** (community meetup, media/non-sponsor org, sister conference, job
-  board): drop the logo into `sponsors/` AND add its filename to the right list
-  in `partners.yaml` - it shows up in the Partner carousel instead.
-- **Duplicates**: if a company has more than one logo file, list the extra
-  variants under `hidden_duplicates` so it only appears once on the home page.
+- **Paying sponsor**: drop the logo file into `sponsors/`, it runs in the Sponsor strip by itself.
+- **Host, co-organiser, local partner**: logo into `sponsors/` AND its file name into `front_page_partners`. It runs in the
+  Partner strip; at its own event it keeps everything a sponsor has (lead scanner link, `/status/`, its card on `/teasers/`).
+- **Community, media, sister conference, job board**: logo into `sponsors/` AND its file name into the right one of the other
+  lists. These are partners everywhere.
+- **Duplicates**: other files of a company's logo go under `hidden_duplicates`, so it runs only once.
+
+A logo file is a 400x400 transparent square with the logo in the middle, like all the others.
 
 ## Community heroes on /status/
 

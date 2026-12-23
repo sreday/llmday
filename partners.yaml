@@ -1,20 +1,60 @@
-# Home-page carousel categorization - read by home/_build/generate.py ONLY.
-# Conference/event pages are not affected by this file.
+# Who runs in the Sponsor strip of the front page, and who in the Partner strip (Marek 2026-12-23: hosts, co-organisers, communities, media and
+# partner conferences are partners). The same file in sreday, llmday and platformday: change all three.
 #
-# Rules:
-# - A paying sponsor: just drop its logo into sponsors/ (nothing to add here).
-# - Anything that is NOT a paying sponsor (community meetups, media/non-sponsor
-#   orgs, sister conferences, job boards): drop the logo into sponsors/ AND list
-#   its filename below - listed logos render in the home Partner carousel.
-# - Never show the same company twice on the home page: extra logo variants of
-#   an already-shown company go under hidden_duplicates.
-# Matching is case-insensitive.
-# - reliaburger.png is our own startup: deliberately NOT listed here, so it shows in the home Sponsor carousel
-#   with the other startups (Marek 2026-10-03). In event metadata.yml it still goes near the end of the
-#   sponsors list (before Hockeystick) - paying sponsors get the top spots at the conference.
-#
-# This file is homogenized across sreday and llmday - keep both copies in sync.
+# - A paying sponsor: just drop its logo into sponsors/, nothing to add here.
+# - Everyone else: drop the logo into sponsors/ AND put its file name into a list below. A partner that becomes a paying sponsor: take its line out.
+# - Never the same company twice on the front page: other files of its logo go under hidden_duplicates.
+# - reliaburger.png is our own startup: NOT listed here on purpose, it runs in the Sponsor strip with the other startups (Marek 2026-10-03). In an
+#   event's metadata.yml it still goes near the end of the sponsors list, before Hockeystick: paying sponsors get the top spots at the conference.
+# Capital letters do not matter.
 
+# Only the front page reads this list. At their own events these companies are still treated like sponsors: they get the lead scanner link (Badger's
+# Snout), count on /status/ and have a HOST or SPONSOR card on /teasers/. So a host always goes here, never into the lists further down.
+front_page_partners:
+  # they gave us the room
+  - booksy.png
+  - catawiki.png
+  - criteo.png          # Criteo R&D
+  - datadog.png
+  - dynatrace.png
+  - evolv.png
+  - ford.png
+  - gable.png
+  - google.png
+  - hcltech.png
+  - hexaware.png
+  - ing.png
+  - kyndryl.png
+  - maibornwolff.png
+  - microsoft.png
+  - microsoftazure.png
+  - pagerduty.png
+  - terasky.png
+  - viam.png
+  # co-organisers and local partners of single events
+  - ewake.png           # SREday Paris
+  - guhatek.png         # SREday India
+  - hyground.png        # SREday Munich
+  - monday.png          # LLMday Warsaw
+  - quesma.png          # LLMday Warsaw
+  - prompt-hub.png      # Prompt Engineering Conference
+  - cloudscore.png      # SREday Pune
+  - gogoai.png          # SREday Pune
+  - nudgebee.png        # SREday Pune
+  - runwhen.png         # ambassador
+  - venquis.png         # LLMday London
+  - unpack.png          # SREday London
+  - ccub.png            # chamber of commerce Uruguay - Bolivia, LLMday Montevideo
+  - osopardo.png        # the beers, LLMday Montevideo
+  - rebelnuts.png       # the snacks, LLMday Montevideo
+  # communities, media, conferences
+  - aiproductivityhub.png
+  - cncfpune.png        # Cloud Native Community Group Pune
+  - qubit.png           # media partner, SREday London 2023
+  - DATA.png            # a partner conference
+
+# These lists are read by the front page, by the event pages (a PARTNER card on /teasers/), by /status/ (not counted as sponsors) and by Snout (no
+# scanner link).
 non_sponsor_orgs:
   - hockeystick.png
   - arf.png
@@ -31,6 +71,7 @@ community_partners:
   - kube_careers.png
   - kubespaces.png
   - gdg_london.png
+  - gdg_warsaw.png
   - NL_MEETUP.png
   - chennaisre.png
   - srecommunitycoimbatore.png
@@ -70,19 +111,17 @@ sister_conferences_job_boards:
   - devevents.png       # dev.events conference listing
   - dev_events.png
   - "dev@1x_logo.png"
-  - oxfordknight.png    # tech recruitment agency
   - pec.png             # PEC Asia
   - techleadconf.png
   - gitnation.png
   - city-js.png
 
-# Non-tech or vague/unidentifiable entities - shown in the Partner
-# carousel, not the Sponsor one. Small TECH companies stay in sponsors.
+# Non-tech or vague/unidentifiable entities. Small TECH companies that sponsor us stay in the Sponsor strip.
 minor_companies:
   - beeechoo.png        # unidentifiable brand
   - dougbr.png          # personal/creator brand
   - stackroute.png      # NIIT training arm - education, not a tech vendor
-  - ttthinking.png      # unidentifiable brand
+  - ttthinking.png      # co-organiser, SREday Amsterdam
   - withjamie.png       # personal/creator brand
 
 # Extra logo files of companies already shown under another filename

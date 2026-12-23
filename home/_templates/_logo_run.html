@@ -1,0 +1,12 @@
+{# Sponsor and Partner: the logos cross the whole window, from the right edge to the left (Marek 2026-12-23: "instead of the pill, we have the logos going in all
+   the way from right to left side on the website. That scales nicely as we change the scale"). `logos` = file names in sponsors/. Every file is the same square, so
+   one size, --s, makes the whole strip and grows with the window. The row stands twice in the page and moves by exactly one row: that is why it never jumps.
+   One row must be longer than the widest window (about 30 logos; we have 60 and more). #}
+{% if logos %}
+<div class="logo-run">
+  <div class="logo-run-track" style="--n:{{ logos|length }}">
+    {% for again in (0, 1) %}{% for logo in logos %}<img src="./sponsors/{{ logo }}" alt="{% if not again %}{{ logo | logo_name }}{% endif %}" width="400" height="400" decoding="async">{% endfor %}{% endfor %}
+
+  </div>
+</div>
+{% endif %}

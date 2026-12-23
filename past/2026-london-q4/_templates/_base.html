@@ -81,9 +81,18 @@
 		color: white;
 		font-weight: 400;
 	}
-	.theme-bg-primary {
-		background: {{ brand_color }};
-	}
+	{# The light of the header (.hx in home/assets/stage/stage.css) behind everything that used to be one flat brand colour (Marek 2026-12-23): dark, with
+	   the brand's two lights. A low, wide strip (numbers, page bottom) gets them in its own height. A whole section gets them as big as in the header, one
+	   from the left, the next from the right, and so on down, however long it grows; a touch stronger there, because the cards cover most of them #}
+	.theme-bg-primary { --l: 9,141,207; --r: 255,193,7; --la: .42; --ra: .48; --gx: 35%; --gw: 42% 125%;
+	  --ll: rgba(var(--l),var(--la)), rgba(var(--l),calc(var(--la)*.42)) 45%, rgba(var(--l),0); --rl: rgba(var(--r),var(--ra)), rgba(var(--r),calc(var(--ra)*.42)) 45%, rgba(var(--r),0);
+	  background: radial-gradient(var(--gw) at var(--gx) 42%, var(--ll)), radial-gradient(var(--gw) at calc(100% - var(--gx)) 42%, var(--rl)),
+	    radial-gradient(50% 80% at 3% 97%, rgba(var(--l),calc(var(--la)*.45)), rgba(var(--l),0)), radial-gradient(46% 76% at 98% 93%, rgba(var(--r),calc(var(--ra)*.45)), rgba(var(--r),0)), #05050b; }
+	.section.theme-bg-primary { --la: .5; --ra: .55; --gh: clamp(360px, 40vw, 760px); --gt: calc(var(--gh)*1.6); --gw: 46% var(--gh); --gx: 26%;
+	  background: radial-gradient(var(--gw) at var(--gx) 50%, var(--ll)) 0 calc(var(--gh)*-.5) / 100% var(--gt) repeat-y,
+	    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; }
+	footer.theme-bg-primary { box-shadow: 0 2px #05050b; }
+	@media (max-width: 640.98px) { .theme-bg-primary { --gx: 20%; --gw: 72% 70%; } .section.theme-bg-primary { --gw: 85% var(--gh); --gx: 12%; } }
 	.hero-block .social-list li, footer .social-list li {
 		font-size: 1.75rem;
 	}
@@ -293,10 +302,7 @@
 
 
 
-{% if stage_city %}{# Marek 2026-12-23: "use the header background for the very bottom part". The light of the header on stage (.hx in home/assets/stage/stage.css), made for a low, wide strip. Only with the header on stage; other events keep the brand's colour #}
-<style>.footer-stage{--l:9,141,207;--r:255,193,7;--la:.42;--ra:.48;--gx:35%;--gw:42% 125%;background:radial-gradient(var(--gw) at var(--gx) 42%,rgba(var(--l),var(--la)),rgba(var(--l),calc(var(--la)*.42)) 45%,rgba(var(--l),0)),radial-gradient(var(--gw) at calc(100% - var(--gx)) 42%,rgba(var(--r),var(--ra)),rgba(var(--r),calc(var(--ra)*.42)) 45%,rgba(var(--r),0)),radial-gradient(50% 80% at 3% 97%,rgba(var(--l),calc(var(--la)*.45)),rgba(var(--l),0)),radial-gradient(46% 76% at 98% 93%,rgba(var(--r),calc(var(--ra)*.45)),rgba(var(--r),0)),#05050b;box-shadow:0 2px #05050b}
-  @media (max-width:640.98px){.footer-stage{--gx:20%;--gw:72% 70%}}</style>{% endif %}
-<footer class="footer {{ 'footer-stage' if stage_city else 'theme-bg-primary' }} py-5">
+<footer class="footer theme-bg-primary py-5">
     <div class="container text-center">
 
         <ul class="social-list list-inline mb-4">

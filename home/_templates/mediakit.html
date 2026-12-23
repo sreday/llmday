@@ -15,8 +15,7 @@
   linear-gradient(115deg, transparent 56%, color-mix(in srgb, #8fdc6a 40%, transparent) 68%, transparent 80%),
   linear-gradient(115deg, transparent 80%, color-mix(in srgb, #2ec4b6 30%, transparent) 92%, transparent 100%); }
 #mk .glow-bg::after { content: ""; position: absolute; inset: 0; opacity: .12; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
-#mk .mk-cli { background: #26986A; }   /* the brand band, like Past events on the home page */
-#mk .mk-cli > .glow-bg { position: absolute; inset: 0; z-index: 0; opacity: .35; pointer-events: none; background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.25) 45%, transparent 70%); }
+#mk .mk-cli > .glow-bg { display: none; }   /* the band has the header's lights, like Past events on the home page: .theme-bg-primary in _base.html */
 #mk .mk-cli > .container { position: relative; z-index: 1; }
 #mk .mk-chip { border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #2a3644;
   border-radius: 999px; padding: 6px 13px; font-weight: 700; font-size: .85rem; cursor: pointer; box-shadow: inset 0 1px 0 #fff, 0 6px 16px -8px rgba(var(--mk-accent-rgb),.35); transition: background .2s, color .2s; }
@@ -155,7 +154,7 @@
     <div id="out"></div>
     <p class="empty" id="none" hidden>Nothing found. Try a simpler word, like "logo" or "banner".</p>
   </div>
-  <section class="mk-cli ">
+  <section class="mk-cli section theme-bg-primary">
     <div class="glow-bg"></div>
     <div class="container">
       <h3 class="section-heading text-center mb-3">For developers &amp; AI agents</h3>
