@@ -7,7 +7,9 @@
 # (_build/fingerprint.py; empty unless the workflow sets it). They are still staged: other events read their data.
 events := $(filter-out $(REUSE),$(wildcard 20*) $(notdir $(wildcard past/20*)))
 
+# every event from 2027 on has a thumbnail "on stage" (link previews, /<event>/teasers/; Marek 2026-12-23): one that is missing or shows an old day is made here. It never stops the build
 generate:
+	-@python3 _assets/stage-cards/make_cards.py --missing
 	@$(MAKE) --no-print-directory stage
 	@$(MAKE) --no-print-directory site
 	python3 _build/index404.py   # the 404 page's lists of each event's pages, now that every event is built

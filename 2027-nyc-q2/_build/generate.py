@@ -480,6 +480,15 @@ if _os.path.exists(_og_home_meta_path):
             else:
                 print("WARNING: event thumbnail %s not uploaded yet" % _og_candidate)
             break
+    # THUMBNAIL "ON STAGE" (Marek 2026-12-23: "keep the current thumbnails made every time we launch a new conference, and saved in /teasers", "the whatsapp/slack/etc. preview will feature the
+    # newly done ones"): the link preview of all the event's pages and a download on /<event>/teasers/. The home page keeps its own card (photo_url). Events from 2027 on;
+    # _assets/stage-cards/make_cards.py makes it, before every build for an event that has none.
+    _th_stage = 'assets/stage/cards/%s-%s.jpg' % (str(_og_home_meta.get('brand_name') or '').lower(), _og_current_folder)
+    if _os.path.exists(_os.path.join('..', 'home', _th_stage)):
+        _og_photo = _th_stage
+        context['event_thumb'] = '%s-%s-thumbnail.jpg' % (str(_og_home_meta.get('brand_name') or '').lower(), _og_current_folder)   # its name in teasers/
+    elif re.match(r'20(2[7-9]|[3-9]\d)-', _og_current_folder):
+        print("WARN: no thumbnail on stage (home/%s): run python _assets/stage-cards/make_cards.py --missing" % _th_stage)
 if _og_photo:
     context['og_image_url'] = 'https://%s/%s' % (context['brand_domain'], _og_photo)
 elif context.get('hero_pictures'):
@@ -3178,6 +3187,9 @@ for _old, _new in (context.get('old_talk_links') or {}).items():
                 '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=%s.html">'
                 '<a href="%s.html">This talk has moved</a>' % (_new, _new, _new))
 _os.makedirs(BASE_FOLDER + "/teasers", exist_ok=True)
+if context.get('event_thumb'):   # the thumbnail "on stage", saved next to the page (Media kit tab)
+    with open(_os.path.join('..', 'home', _th_stage), 'rb') as _f, open(BASE_FOLDER + '/teasers/' + context['event_thumb'], 'wb') as _g:
+        _g.write(_f.read())
 with open(BASE_FOLDER + "/teasers/index.html", "w", encoding="utf-8") as f:
     # the YouTube thumbnails never expire (Marek 2026-10-07: the talk videos go up after the event), so a past event's
     # teasers page stays up with that tab only; the teaser cards (discount codes, ticket) are dropped as before

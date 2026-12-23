@@ -97,8 +97,9 @@ for _e in (context.get("events") or []) + (context.get("events_past") or []):
     if _e and _e.get("youtube_playlist") and _u.startswith("./") and not _folder_videos_out(_u.strip("./").rstrip("/")):
         _e["youtube_playlist"] = None
 
-# EVENT CARDS "ON STAGE" (Marek 2026-12-23): the events in stage_cards.json have a card with the logo and four things from their city: a picture (photo_url, also the link preview) and the live card that
-# cards.js lays over it under the mouse. Both are made from the same numbers by _assets/stage-cards/make_cards.py; a card that shows another day than its event has to be made again.
+# EVENT CARDS "ON STAGE" (Marek 2026-12-23), parked on the home page since the same evening: "For the main website, we'll roll back the old visuals for now, I like them more." The code stays: an
+# event whose photo_url is its picture in assets/stage/cards/ gets the live card back (cards.js lays it over the picture under the mouse). Those pictures are the events' link previews and
+# thumbnails now (/<event>/teasers/), made by _assets/stage-cards/make_cards.py from the same numbers in stage_cards.json.
 import json as _cards_json
 try:
     with open("stage_cards.json", encoding="utf-8") as _f:

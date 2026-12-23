@@ -1,26 +1,32 @@
-"""The pictures of the event cards "on stage" (Marek 2026-12-23): home page, link previews (LinkedIn, WhatsApp, Slack ...), Hello slides, media kit.
+"""The events' thumbnails "on stage" (Marek 2026-12-23): the link preview of all the event's pages (WhatsApp, Slack, LinkedIn ...) and a download on /<event>/teasers/ (Media kit). The home page
+shows its own cards (photo_url, the engraved skylines): "For the main website, we'll roll back the old visuals for now, I like them more."
 
     python _assets/stage-cards/make_cards.py [event ...]      from the root of the repo; no event = every one in home/stage_cards.json
+    python _assets/stage-cards/make_cards.py --missing        only the events from 2027 on that have none, or whose day, city or FREE moved. The Makefile runs this before every build, so a new conference
+                                                              always has its thumbnail ("made every time we launch a new conference"); nothing missing = nothing done, nothing installed
 
-A new card: put the event into home/stage_cards.json with city (a folder of home/assets/stage/city), title, things (four of the city's pictures 0 to 5: big left, small left, big right,
-small right) and free (true = the FREE badge), run this, LOOK AT THE PICTURE, and point the event's photo_url in home/metadata.yml at it. The day comes from the event's own metadata.yml:
-when a date moves, run this again (the home build warns when a card shows another day than the event). Pick things that stand out from the light behind them: a red bus on the blue side.
+A new event needs nothing but its folder: the day, the city and FREE (registration_free) come from its metadata.yml, the four things from its city (home/assets/stage/city/<stage_city>/, pictures 0 to 5).
+A city without pieces gets our own (OURS below) until it has some; then the thumbnail is made anew by itself. To choose the words or the things, edit the event's line in home/stage_cards.json (things: big
+left, small left, big right, small right), run this with the event's name and LOOK AT THE PICTURE. Pick things that stand out from the light behind them: a red bus on the blue side. Commit the picture
+and the line; what the deploy made by itself is kept in its cache only.
 
 What it does for each event: finds the biggest size at which every thing stays clear of the words, the logo, the badge, the edge and the others, also while it floats and follows the mouse, writes
 the places down ("at": middle x and y, size, in 800ths of the card's width) and photographs home/_templates/_stage_card.html with assets/stage/stage.css:
-    home/assets/stage/cards/<brand>-<event>.jpg       1200 x 600, for the pages and the link previews (photo_url)
-    home/assets/images/events/<brand>-<event>.png     800 x 400, the address cards always had: media kit, links from outside
-Needs Chrome and: pip install playwright pillow numpy jinja2 pyyaml. The same file in the SREday, LLMday and PLATFORMday repos.
+    home/assets/stage/cards/<brand>-<event>.jpg       1200 x 600
+Needs Chrome and: pip install playwright pillow numpy jinja2 pyyaml (the deploy installs what it lacks). The same file in the SREday, LLMday and PLATFORMday repos.
 """
-import io, json, os, re, sys
+import glob, hashlib, io, json, os, re, shutil, subprocess, sys
 from urllib.parse import unquote, urlsplit
-import jinja2, numpy as np, yaml
-from PIL import Image
-from playwright.sync_api import sync_playwright
+import yaml
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 HOME = os.path.join(ROOT, "home")
+STAGE = os.path.join(HOME, "assets", "stage")
 DATA = os.path.join(HOME, "stage_cards.json")
+CACHE = os.path.join(ROOT, os.environ.get("SITE_CACHE_DIR", ".cache"), "stage-cards")
+FIRST_YEAR = 2027                            # the first events with the header on stage; older ones keep the card they have
+THINGS = [0, 1, 3, 4]                        # of a city's six, when nobody has chosen yet
+OURS = ["terminal", "left", "chart", "right"]   # the home page header's own pieces (home/assets/stage/home/), for a city that has none
 with open(os.path.join(HOME, "metadata.yml"), encoding="utf-8") as _f:
     BRAND = yaml.safe_load(_f)["brand_name"]
 SITE = "http://card.test/"
@@ -127,41 +133,151 @@ def place(card, pics, words):
     return out
 
 
+def tools():
+    """what only the drawing needs; the deploy's computer has none of it until the day a thumbnail is missing"""
+    global jinja2, np, Image, sync_playwright
+    for go in (0, 1):
+        try:
+            import jinja2, numpy as np
+            from PIL import Image
+            from playwright.sync_api import sync_playwright
+            return
+        except ImportError:
+            if go or not os.environ.get("CI"):
+                raise
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "numpy", "playwright", "jinja2", "Pillow"], check=True)
+
+
+def jpg(ev):
+    return os.path.join(STAGE, "cards", "%s-%s.jpg" % (BRAND.lower(), ev))
+
+
+def meta_of(ev):
+    path = next(os.path.join(ROOT, d, ev, "metadata.yml") for d in ("", "past") if os.path.isfile(os.path.join(ROOT, d, ev, "metadata.yml")))
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f) or {}
+
+
+def day_of(meta):
+    return re.sub(r",?\s*\d{4}\s*$", "", str(meta.get("date_string") or ""))
+
+
+def city_of(ev, meta):
+    """the city whose things it shows: stage_city, else the city in the folder's name; "" = that city has no pieces yet"""
+    for c in (str(meta.get("stage_city") or ""), re.sub(r"^\d{4}-|-q\d$", "", ev)):
+        if c and os.path.isfile(os.path.join(STAGE, "city", c, "5.webp")):
+            return c
+    return ""
+
+
+def new_card(ev, meta, cards):
+    """the words and the things of an event nobody has written a line for"""
+    city, quarter = city_of(ev, meta), re.search(r"-q(\d)$", ev)
+    before = [c for c in cards.values() if city and c["city"] == city]           # that city had one before: the same name, the same things
+    name = re.sub(r"\s+\d{4}\b.*$", "", before[-1]["title"]) if before else str(meta.get("city_name") or re.sub(r"^\d{4}-|-q\d$", "", ev).replace("-", " ").title())
+    card = {"city": city, "title": " ".join([name, ev[:4]] + (["Q" + quarter.group(1)] if quarter else [])), "things": list(before[-1]["things"] if before else THINGS if city else OURS)}
+    if meta.get("registration_free"):
+        card["free"] = True
+    return card
+
+
+def missing(cards):
+    """the events from FIRST_YEAR on, finished ones too, that have no thumbnail or one that shows another day or city, or a FREE badge that is no longer true"""
+    out = []
+    for d in ("", "past"):
+        for path in sorted(glob.glob(os.path.join(ROOT, d, "20*", "metadata.yml"))):
+            ev = os.path.basename(os.path.dirname(path))
+            if not re.match(r"\d{4}-", ev) or int(ev[:4]) < FIRST_YEAR:
+                continue
+            meta, card = meta_of(ev), cards.get(ev)
+            if not day_of(meta):
+                continue                                                         # no day yet: nothing to show
+            if not card or card["city"] != city_of(ev, meta):
+                cards[ev] = new_card(ev, meta, cards)
+            elif card.get("at") and card.get("date") == day_of(meta) and os.path.isfile(jpg(ev)) and bool(meta.get("registration_free", card.get("free"))) == bool(card.get("free")):
+                continue
+            out.append(ev)
+    return out
+
+
+def picture(card, i):
+    """thing i of a card, on a square (ours are not all square; stage.css shows them the same way)"""
+    im = Image.open(os.path.join(STAGE, *(["city", card["city"]] if card["city"] else ["home"]), "%s.webp" % card["things"][i])).convert("RGBA")
+    n = max(im.size)
+    sq = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    sq.paste(im, ((n - im.width) // 2, (n - im.height) // 2))
+    return sq
+
+
+def cache_file(card):
+    """a thumbnail is kept under everything that made it: this file, the template, the styles, the pictures, the words"""
+    h = hashlib.sha256(json.dumps([BRAND, card["city"], card["title"], card["date"], card["things"], bool(card.get("free"))]).encode())
+    folder = os.path.join(STAGE, *(["city", card["city"]] if card["city"] else ["home"]))
+    for f in [os.path.abspath(__file__), os.path.join(HOME, "_templates", "_stage_card.html"), os.path.join(STAGE, "stage.css"), os.path.join(STAGE, "home", "logo.webp")] + [os.path.join(folder, "%s.webp" % n) for n in card["things"]]:
+        with open(f, "rb") as fh:
+            h.update(hashlib.sha256(fh.read().replace(b"\r\n", b"\n") if not f.endswith(".webp") else fh.read()).digest())
+    return os.path.join(CACHE, h.hexdigest()[:24] + ".jpg")
+
+
 def main():
     with open(DATA, encoding="utf-8") as f:
         cards = json.load(f)
-    todo = [a for a in sys.argv[1:] if not a.startswith("-")] or list(cards)
-    if [ev for ev in todo if ev not in cards]:
-        sys.exit("not in home/stage_cards.json: " + ", ".join(ev for ev in todo if ev not in cards))
-    os.makedirs(os.path.join(HOME, "assets", "stage", "cards"), exist_ok=True)
+    auto, robot = "--missing" in sys.argv, bool(os.environ.get("CI"))
+    todo = missing(cards) if auto else [a for a in sys.argv[1:] if not a.startswith("-")] or list(cards)
+    for ev in todo:
+        meta = meta_of(ev)
+        if ev not in cards:
+            cards[ev] = new_card(ev, meta, cards)
+        cards[ev]["date"] = day_of(meta)
+        if meta.get("registration_free"):
+            cards[ev]["free"] = True
+        elif "registration_free" in meta:                                        # not in the metadata at all: the line in stage_cards.json decides
+            cards[ev].pop("free", None)
+        if not cards[ev]["city"]:
+            print("%sthe city of %s has no pieces of its own yet: its thumbnail shows ours" % ("::warning::" if robot else "NOTE: ", ev))
+    os.makedirs(os.path.join(STAGE, "cards"), exist_ok=True)
+    if auto and robot:                                                           # made by an earlier deploy and not in the repo yet
+        for ev in [ev for ev in todo if os.path.isfile(cache_file(cards[ev]))]:
+            shutil.copyfile(cache_file(cards[ev]), jpg(ev))
+            os.utime(cache_file(cards[ev]))
+            todo.remove(ev)
+            print("Event thumbnail from the cache: " + os.path.basename(jpg(ev)))
+    if not todo:
+        print("Event thumbnails: all there")
+        return
+    try:
+        tools()
+    except ImportError as e:
+        if not auto:
+            raise
+        print("NOTE: no thumbnail yet for %s; the deploy makes it (here it needs: pip install playwright pillow numpy jinja2 pyyaml; %s)" % (", ".join(todo), e))
+        return
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, channel="chrome")
         pg = b.new_page(viewport={"width": 800, "height": 400}, device_scale_factor=2)
         for ev in todo:
             card = cards[ev]
-            meta = next(os.path.join(ROOT, d, ev, "metadata.yml") for d in ("", "past") if os.path.isfile(os.path.join(ROOT, d, ev, "metadata.yml")))
-            with open(meta, encoding="utf-8") as f:
-                card["date"] = re.sub(r",?\s*\d{4}\s*$", "", str(yaml.safe_load(f)["date_string"]))
             card["at"] = card.get("at") or [[0, 0, 0]] * 4
             show(pg, card)
             words = pg.evaluate("""() => { const o = document.querySelector('.hxk').getBoundingClientRect(), b = s => { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); return r.getBoundingClientRect(); };
                 const t = b('.hxk-t'), d = b('.hxk-d'); return [[t.left - o.left, t.top - o.top + t.height * .13, t.right - o.left, t.bottom - o.top - (/[gjpqy,]/.test(document.querySelector('.hxk-t').textContent) ? 0 : t.height * .12)], [d.left - o.left, d.top - o.top + d.height * .1, d.right - o.left, d.bottom - o.top]] }""")
             logo = pg.evaluate("""() => { const r = document.querySelector('.hxk-logo').getBoundingClientRect(); return [r.left, r.top, r.width] }""")
-            pics = {i: Image.open(os.path.join(HOME, "assets", "stage", "city", card["city"], "%d.webp" % n)).convert("RGBA") for i, n in enumerate(card["things"])}
-            lm = mask(Image.open(os.path.join(HOME, "assets", "stage", "home", "logo.webp")).convert("RGBA"), logo[2])
+            pics = {i: picture(card, i) for i in range(4)}
+            lm = mask(Image.open(os.path.join(STAGE, "home", "logo.webp")).convert("RGBA"), logo[2])
             full = np.zeros((800, 1200), bool)
             full[200 + round(logo[1]):200 + round(logo[1]) + lm.shape[0], 200 + round(logo[0]):200 + round(logo[0]) + lm.shape[1]] = lm
             pics["logo"] = full
             card["at"] = place(card, pics, words)
             show(pg, card)
             shot = Image.open(io.BytesIO(pg.screenshot(clip={"x": 0, "y": 0, "width": 800, "height": 400}))).convert("RGB")
-            name = "%s-%s" % (BRAND.lower(), ev)
-            jpg = os.path.join(HOME, "assets", "stage", "cards", name + ".jpg")
-            shot.resize((1200, 600), Image.LANCZOS).save(jpg, quality=92, subsampling=0, optimize=True)
-            png = os.path.join(HOME, "assets", "images", "events", name + ".png")
-            shot.resize((800, 400), Image.LANCZOS).save(png, optimize=True)
-            print("%-34s %-26s %-12s %s  %d + %d KB" % (name, card["title"], card["date"], card["at"], os.path.getsize(jpg) // 1024, os.path.getsize(png) // 1024))
+            shot.resize((1200, 600), Image.LANCZOS).save(jpg(ev), quality=92, subsampling=0, optimize=True)
+            if robot:
+                os.makedirs(CACHE, exist_ok=True)
+                shutil.copyfile(jpg(ev), cache_file(card))
+            print("%-34s %-26s %-12s %s  %d KB" % (os.path.basename(jpg(ev)), card["title"], card["date"], card["at"], os.path.getsize(jpg(ev)) // 1024))
         b.close()
+    if robot:                                                                    # the deploy changes no file of the repo but the pictures it needs
+        return
     with open(DATA, "w", encoding="utf-8", newline="\n") as f:
         f.write("{\n" + ",\n".join("  %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in cards.items()) + "\n}\n")
 

@@ -1137,20 +1137,24 @@
         };
         img.src = './' + grey;
       })();
-      // the event's artwork from the website (Marek 2026-10-12): the banner as it is on the home page, downloadable as is,
-      // after the covers. Added here, not in the markup: markup after the last talk card would count in that card's picture key
+      // the event's two pictures, after the covers, downloadable as they are: the thumbnail "on stage" (Marek 2026-12-23, made for every new conference; also the link preview of its pages)
+      // and the artwork from the website (Marek 2026-10-12), the banner as it is on the home page. Added here, not in the markup: markup after the last talk card would count in that card's picture key
       (function () {
         // "art", not "src": the deploy's asset rewriter would turn a ' src = "..."' into the .webp?v= copy (the download is the original)
-        var gp = document.getElementById('gn-pool'), art = {{ (hero_event.banner or '')|tojson }};
-        if (!gp || !art) return;
-        var ext = art.split('.').pop(), file = {{ (hero_event.event_name or brand_name)|tojson }} + '.' + ext, el = document.createElement('div');
-        el.className = 'gn-slot gn-art';
-        el.innerHTML = '<div class="gn-art-cap">Event artwork from the website</div><img src="' + art + '" alt="" loading="lazy">' +
-          '<a class="tz-dl" href="' + art + '" title="Download the event artwork (' + ext.toUpperCase() + ')" aria-label="Download the event artwork (' + ext.toUpperCase() + ')">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="tz-dl-arrow" d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M5 19h14"/></svg></a>';
-        el.querySelector('a').setAttribute('download', file);
-        el.querySelector('img').alt = file.replace(/\.[a-z]+$/i, '') + ' artwork';
-        gp.appendChild(el);
+        var gp = document.getElementById('gn-pool'), name = {{ (hero_event.event_name or brand_name)|tojson }};
+        function add(art, cap, what) {
+          if (!gp || !art) return;
+          var ext = art.split('.').pop(), el = document.createElement('div');
+          el.className = 'gn-slot gn-art';
+          el.innerHTML = '<div class="gn-art-cap">' + cap + '</div><img src="' + art + '" alt="" loading="lazy">' +
+            '<a class="tz-dl" href="' + art + '" title="Download the event ' + what + ' (' + ext.toUpperCase() + ')" aria-label="Download the event ' + what + ' (' + ext.toUpperCase() + ')">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="tz-dl-arrow" d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M5 19h14"/></svg></a>';
+          el.querySelector('a').setAttribute('download', name + (what === 'thumbnail' ? ' thumbnail.' : '.') + ext);
+          el.querySelector('img').alt = name + ' ' + what;
+          gp.appendChild(el);
+        }
+        add({{ (event_thumb or '')|tojson }}, 'Event thumbnail (WhatsApp, Slack etc.)', 'thumbnail');
+        add({{ (hero_event.banner or '')|tojson }}, 'Event artwork from the website', 'artwork');
       })();
       // 3. search + sorting: spreadsheet order (one grid) or by track (one grid per track, each with its download button)
       var pool = document.getElementById('tz-pool'), groups = document.getElementById('tz-groups');

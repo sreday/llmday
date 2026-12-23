@@ -285,7 +285,7 @@ section[id] {
 <script defer src="assets/plugins/smoothscroll.min.js"></script>
 <script defer src="assets/plugins/gumshoe/gumshoe.polyfills.min.js"></script> 
 <script defer src="assets/js/main.js"></script>
-{% if page == 'index.html' %}<script defer src="assets/stage/stage.js"></script><script defer src="assets/stage/bar.js"></script><script defer src="assets/stage/cards.js"></script>{% endif %}  
+{% if page == 'index.html' %}<script defer src="assets/stage/stage.js"></script><script defer src="assets/stage/bar.js"></script>{% if events|selectattr("stage_card")|list %}<script defer src="assets/stage/cards.js"></script>{% endif %}{% endif %}  
 <script defer src="assets/js/community.js" data-brand="llmday"></script>
 
 </body>

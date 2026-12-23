@@ -49,7 +49,11 @@ make serve
     1. Modify the `home/metadata.yaml` file:
         1. Add a new item to the events list
         1. Make sure the url matches the format, e.g `2026-tokyo-q1`
-        1. The `photo_url` card image doubles as the social link preview (og:image) for all of that event's pages; until it is uploaded, the build warns and falls back to the default hero photo
+        1. The `photo_url` card image is the event's card on the home page, its artwork on `/<event>/teasers/` (Media kit) and its splash card on the last Hello slide
+1. The event's thumbnail makes itself (events from 2027 on): the link preview of all its pages (WhatsApp, Slack, LinkedIn ...) and a download on `/<event>/teasers/` (Media kit)
+    1. Before every build `_assets/stage-cards/make_cards.py --missing` makes the ones that are missing, or that show an old day, from the event's `metadata.yml` (day, city, `registration_free`)
+    1. The four things on it come from the city's pieces (`home/assets/stage/city/<stage_city>/`); a city that has none shows our own (terminal, graph ...) until it has
+    1. To choose the things or the words: `python _assets/stage-cards/make_cards.py 2027-tokyo-q1`, edit its line in `home/stage_cards.json`, run it again, look at the picture, commit both
 
 ```yaml
 events:
