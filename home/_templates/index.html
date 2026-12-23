@@ -181,14 +181,14 @@ document.addEventListener('DOMContentLoaded', updateDeckButtons);
 window.addEventListener('resize', function () { clearTimeout(window.__deckT); window.__deckT = setTimeout(function () { updateDeckButtons(); glowIntensity(); }, 150); });
 </script>
 <script>
-{# The city: Marek 2026-12-23, "the more we hover to the right, it goes to the left ... not much, I would say, 10% shift". The two layers of a card are made by
+{# The city: Marek 2026-12-23, "the more we hover to the right, it goes to the left"; it began with 5% of the card each way, and the same night he had it "70% weaker". The two layers of a card are made by
    _assets/event-cards/split_cards.py #}
-/* Shards lean up to 1 degree towards the cursor, and the city on an event card slides the other way behind its words, up to 5% of the card each way.
+/* Shards lean up to 1 degree towards the cursor, and the city on an event card slides the other way behind its words, up to 1.5% of the card each way.
    The card's picture is one piece; its two layers (data-pan) are loaded the first time the mouse is on it and look the same until they move.
    Desktop mouse only, off for reduced motion */
 (function shardTilt() {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var SEL = '#events .card, #past-events .card, .amb', MAX = 1, SLIDE = 5;
+  var SEL = '#events .card, #past-events .card, .amb', MAX = 1, SLIDE = 1.5;
   var on = null, moving = [], raf = 0, px = 0, py = 0;
   function frame() {
     raf = 0;
