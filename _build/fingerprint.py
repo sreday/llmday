@@ -16,8 +16,8 @@ What is in a fingerprint (anything missing here would be a stale page, so the li
   siblings  what events read from each other (totals, timeline, first-in-city): every event's metadata.yml and the
             name / company / status of every talk, plus the list of folders
   photos    the headshot file of each of its talks
-  clock     which events have started (timeline, "next event") and, for 45 days after it, the event's age in days
-            (video release, CFP and other date-driven switches)
+  clock     which events have started (timeline, "next event"), whether the event's talk videos are open, and, for 45 days
+            after it, the event's age in days (CFP and other date-driven switches)
   luma      the final attendee numbers kept in .cache/luma-stats (shown on every event's timeline)
 Not in it: answers of outside services for a finished event (Luma free/paid) - the nightly build refreshes those.
 
@@ -51,7 +51,7 @@ PLAN = os.path.join(STATE, "plan.json")
 IGNORED_ROOT = {"past", "speakers", "hello-deck", "live-factory", "_event_template", ".claude", ".gitignore",
                 ".headshots-inbox-sha", "README.md", "CLAUDE.md", "sync.sh", "twins.yml", "home", "_build", ".github"}
 BUILD_SCRIPTS = ("optimize_images.py", "og_images.py", "rewrite_assets.py", "render_teasers.py", "scrub_csv.py",
-                 "transcripts.py", "fingerprint.py", "requirements.txt",
+                 "transcripts.py", "fingerprint.py", "requirements.txt", "event_time.py",
                  # the deploy steps that also change event folders (2026-12-13, before reuse went live)
                  "prune_copies.py", "share_copies.py", "file_sites.py")
 HOME_INPUTS = ("metadata.yml", "assets")
@@ -108,6 +108,14 @@ def start_date(path):
         return ""
 
 
+def videos_open(path):
+    """Whether an event's talk videos are open by now (event_time.py): the first build after that moment writes its pages anew."""
+    import event_time
+    with open(path, encoding="utf-8") as f:
+        at = event_time.videos_at(dict(re.findall(r"^(start_time|video_release):[ \t]*['\"]?([^'\"#\n]*)", f.read(), re.M)))
+    return at is None or datetime.datetime.now(datetime.timezone.utc) >= at
+
+
 def compute():
     """{event in past/: {"fp": ..., "parts": {...}}} from the checked-out commit."""
     root = ls_tree("HEAD")
@@ -158,7 +166,7 @@ def compute():
         except ValueError:
             age = -1
         parts = {"event": tree, "siblings": sha(siblings), "luma": sha(luma),
-                 "clock": sha([sorted(started), age]),
+                 "clock": sha([sorted(started), age, videos_open(os.path.join("past", folder, "metadata.yml"))]),
                  "photos": sha(sorted([p, photos.get(p, "missing")] for p in
                                       {(r.get("photo") or "").strip() for r in rows_of[folder]} if p))}
         for k, v in shared.items():

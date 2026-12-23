@@ -94,7 +94,7 @@
   </div>
 </section>
 {% else %}
-<section id="events" class="sponsors-section section theme-bg-light">
+<section id="events" data-soon class="sponsors-section section theme-bg-light">
   <div class="container">
     <h3 class="section-heading text-center mb-3">Upcoming events: nothing planned for now</h3>
     <div class="text-center mt-4">
@@ -242,6 +242,8 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
             {% endif %}
             {% if event.youtube_playlist %}
             <a href="{{ event.youtube_playlist }}" class="yt-playlist-btn" target="_blank" rel="noopener">Playlist</a>
+            {% elif event.playlist_soon %}
+            <span class="yt-playlist-btn yt-soon" tabindex="0" data-at="{{ event.playlist_at.isoformat() }}" data-href="{{ event.playlist_soon }}" title="Videos available on {{ event.playlist_at.strftime('%B') }} {{ event.playlist_at.day }} {{ event.playlist_at.year }}">Playlist</span>
             {% endif %}
           </div>
         </div>
@@ -249,6 +251,33 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
 
       {% endfor %}
     </div>
+    {% if events_past | selectattr('playlist_soon') | list %}
+    <script>
+    /* A Playlist button that waits for the videos (.yt-soon) says in how many days they open, and turns into the link at that moment; the next build writes the link itself */
+    (function () {
+      function day(t) { t = new Date(t); return Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5; }   // the visitor's own calendar
+      Array.prototype.forEach.call(document.querySelectorAll('.yt-soon'), function (el) {
+        var at = new Date(el.getAttribute('data-at')).getTime(), hint;
+        function tip() { var days = day(at) - day(Date.now()); return 'Videos available ' + (days > 1 ? 'in ' + days + ' days' : days === 1 ? 'tomorrow' : 'today'); }
+        function open() {
+          if (Date.now() < at) return false;
+          var a = document.createElement('a');
+          a.className = 'yt-playlist-btn'; a.href = el.getAttribute('data-href'); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Playlist';
+          if (hint) hint.dispose();
+          el.parentNode.replaceChild(a, el);
+          return true;
+        }
+        if (open()) return;
+        el.title = tip();
+        el.setAttribute('aria-label', 'Playlist: ' + tip());
+        window.addEventListener('load', function () {   // the site's own tooltip: at once, and on tap; else the browser's title
+          if (el.parentNode && window.bootstrap && bootstrap.Tooltip) hint = new bootstrap.Tooltip(el, {container: 'body', title: tip});
+        });
+        var t = setInterval(function () { if (open()) clearInterval(t); }, 5000);
+      });
+    })();
+    </script>
+    {% endif %}
     {% if events_past|length > 2 %}
     {# Past conferences: 2 while closed, then "Show 2 more" / "Show all N" (Marek 2026-12-13) #}
     <div class="text-center mt-2 mb-4" id="past-conf-btns">
@@ -376,6 +405,8 @@ var splashQueue = (function () {
 .btn-past-more:hover, .btn-past-more:focus { background: #f0f0f0; color: #000; border-color: #f0f0f0; }
 .yt-playlist-btn { display: inline-block; margin-left: 12px; padding: 10px 18px; min-height: 44px; line-height: 24px; background: #EC645E; color: #fff; border-radius: 6px; text-decoration: none; font-family: 'Montserrat', sans-serif; font-weight: 700; transition: background 0.2s ease; }
 .yt-playlist-btn:hover, .yt-playlist-btn:focus { background: #f08580; color: #fff; text-decoration: none; }
+/* the videos are not open yet (Marek 2026-12-23: very light blue, not grey, grey reads as "this one was not recorded"); above the card's stretched link, so a click does not open the event */
+.yt-soon, .yt-soon:hover, .yt-soon:focus { background: #8facca; cursor: default; position: relative; z-index: 3; }
 .event-read-more-btn { display: inline-block; padding: 10px 18px; min-height: 44px; line-height: 24px; background: #26986A; color: #fff; border-radius: 6px; text-decoration: none; transition: background 0.2s ease; font-family: 'Montserrat', sans-serif; font-weight: 700; }
 .event-read-more-btn:hover, .event-read-more-btn:focus { background: #3db07f; color: #fff; text-decoration: none; }
 .event-cfp-btn { display: inline-block; margin-left: 12px; padding: 10px 18px; min-height: 44px; line-height: 24px; background: #098dcf; color: #fff; border-radius: 6px; text-decoration: none; font-family: 'Montserrat', sans-serif; font-weight: 700; transition: background 0.2s ease; }

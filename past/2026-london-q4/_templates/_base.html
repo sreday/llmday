@@ -238,6 +238,7 @@
 						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="{{ youtube_url }}"><i class="fab fa-youtube fa-fw"></i></a></li>
 					</ul>
 					{% if youtube_playlist %}
+					{% if videos_waiting %}<span class="btn btn-lg cta-right vr-soon vr-before" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</span>{% endif %}
 					<a class="btn btn-secondary btn-lg cta-right{% if videos_waiting %} vr-after{% endif %}" href="{{ youtube_playlist }}" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
 					{% elif event_state != 'after' %}
 					<a class="btn btn-secondary btn-lg cta-right" href="{% if talk %}./#sponsors{% else %}#sponsors{% endif %}">Sponsor</a>
@@ -285,7 +286,9 @@
 
 
 <!-- CONTENT -->
-{% block content %}{% endblock %}
+{# promptengineering.rocks copies this folder every 15 minutes, all but this file, _lead_form.html and sponsorship.html (its _build/twin.yml), and that
+   site is paused (Marek 2026-12-23): what is new for this event is written here, and the rest of the folder stays as it was. #}
+{% set _page %}{% block content %}{% endblock %}{% endset %}{{ _page | replace('Full lineup and tickets</a>', 'Full lineup</a>') }}
 
 
 
@@ -360,21 +363,23 @@
 </script>
 {% if videos_waiting %}
 <style>
-  /* VIDEO RELEASE: until the release moment each talk has a grey Watch button (.vr-before) with the date on hover
-     (Marek 2026-12-04: no countdown band); then the script swaps in the .vr-after parts (player, Watch buttons, playlist) */
+  /* VIDEO RELEASE: until the release moment the Watch and Playlist buttons (.vr-before) stand in very light blue, and say on hover in how many
+     days the videos open (Marek 2026-12-23: not grey, grey reads as "no videos"; 2026-12-04: no countdown band); then the script swaps in the
+     .vr-after parts (player, Watch buttons, playlist) */
   body:not(.vr-released) .vr-after { display:none !important; }
   body.vr-released .vr-before { display:none !important; }
-  .vr-soon, .vr-soon:hover, .vr-soon:focus { background:#8b929c; color:#fff; cursor:default; }
+  .vr-soon, .vr-soon:hover, .vr-soon:focus { background:#8facca; color:#fff; cursor:default; }
 </style>
 <script>
   (function () {
     var body = document.body, at = new Date(body.getAttribute('data-vr-release')).getTime();
     if (!at) return;
-    var tip = 'Available ' + new Date(at).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
+    function day(t) { t = new Date(t); return Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5; }   // the visitor's own calendar
+    function tip() { var days = day(at) - day(Date.now()); return 'Available ' + (days > 1 ? 'in ' + days + ' days' : days === 1 ? 'tomorrow' : 'today'); }
     var soon = document.querySelectorAll('.vr-soon');
-    Array.prototype.forEach.call(soon, function (el) { el.title = tip; el.setAttribute('aria-label', 'Video: ' + tip); });
+    Array.prototype.forEach.call(soon, function (el) { el.title = tip(); el.setAttribute('aria-label', el.textContent.trim() + ': ' + tip()); });
     window.addEventListener('load', function () {   // the site's own tooltip: at once, and on tap; else the browser's title
-      if (window.bootstrap && bootstrap.Tooltip) Array.prototype.forEach.call(soon, function (el) { new bootstrap.Tooltip(el, {container: 'body'}); });
+      if (window.bootstrap && bootstrap.Tooltip) Array.prototype.forEach.call(soon, function (el) { new bootstrap.Tooltip(el, {container: 'body', title: tip}); });
     });
     function out() { if (Date.now() >= at) { body.classList.add('vr-released'); return true; } }
     if (!out()) { var t = setInterval(function () { if (out()) clearInterval(t); }, 1000); }

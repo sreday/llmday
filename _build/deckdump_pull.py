@@ -66,6 +66,8 @@ def talk_kind(status):                                     # = _talk_kind in hom
     s = str(status or "").strip().lower()
     if re.search(r"\bdraft\b", s):
         return "draft"
+    if re.search(r"unconfirm|\bnot\s+(yet\s+)?(confirm|accept|select|attend|coming|speaking|sure)|(?<!not )(declin|reject|cancel|withdr)|no[\s_-]*show", s):
+        return None
     if "keynote" in s:
         return "keynote"
     if re.search(r"\bworkshop\b", s):

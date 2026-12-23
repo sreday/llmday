@@ -66,11 +66,19 @@ function headerAnimation () {
 			var y = Math.max(0, Math.round(target.getBoundingClientRect().top + window.pageYOffset - offset));
 			if (Math.abs(window.pageYOffset - y) > 1) window.scrollTo({ top: y, left: 0, behavior: 'instant' });
 		}
+		/* the page above can still grow after the jump (late pictures, ambassador cards evening out their heights) and push the form down:
+		   stay on the section until the visitor touches the page, 10 seconds at most (2026-12-23) */
+		function stay() {
+			if (!window.ResizeObserver) { setTimeout(function () { if (!touched) land(); }, 300); return; }
+			var watch = new ResizeObserver(function () { if (touched) watch.disconnect(); else land(); });
+			watch.observe(document.body);
+			setTimeout(function () { watch.disconnect(); }, 10000);
+		}
 		function sponsorJump() {
 			openLeadPanel();
 			land();
 			touched = false;
-			setTimeout(function () { if (!touched) land(); }, 300);
+			stay();
 		}
 		function closeMenu() {
 			if (typeof closeMobileNav === 'function') return closeMobileNav();
@@ -90,7 +98,7 @@ function headerAnimation () {
 
 		// arriving with the hash (talk page hero button -> ./#sponsors, navbar from a subpage, a shared link)
 		if (location.hash === hash) {
-			var arrive = function () { if (!touched) { openLeadPanel(); land(); } };
+			var arrive = function () { if (!touched) { openLeadPanel(); land(); stay(); } };
 			if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrive); else arrive();
 			window.addEventListener('load', arrive);
 		}
@@ -146,6 +154,7 @@ function closeMobileNav() {
 }
 if (pageNavWrapper) {
 	pageNavWrapper.addEventListener('click', (e) => { if (e.target.closest('a')) closeMobileNav(); });
+	document.querySelectorAll('#header .navbar-btn a').forEach((a) => a.addEventListener('click', closeMobileNav));   // Tickets / Buy / Sponsor stand beside the menu
 }
 
 /* ===== Navbar glow ===== */
@@ -224,7 +233,7 @@ if (pageNavWrapper) {
 // plugin threw "Cannot read properties of undefined (reading 'content')" on every scroll.
 var spy = [].some.call(document.querySelectorAll('#navigation a'), function (a) {
 	try { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.substr(1))); } catch (e) { return false; }
-}) ? new Gumshoe('#navigation a', {
-	offset: 69 //page .header heights
+}) ? new Gumshoe('#navigation a, #header .navbar-btn a', {   // with the button's section too: nothing in the menu is lit while it is on screen
+	offset: 101 // sections land 69 to 100 px from the top (the menu bar is 69 high): the clicked item must be the lit one, not the one before it
 }) : null;
 

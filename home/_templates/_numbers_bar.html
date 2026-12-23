@@ -11,7 +11,7 @@
 		<nav class="hxb-go" aria-label="Take part">
 			<a class="hxb-b" href="#sponsor">Sponsor</a>
 			<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>
-			<a class="hxb-b" href="https://cfp.ninja/?q=llmday&type=in-person&status=open&page=1" target="_blank" rel="noopener noreferrer" aria-label="Call for papers"><span class="hx-l">Call For Papers</span><span class="hx-s">CFP</span></a>
+			{% if events | default([], true) | selectattr('cfp_button_url') | list %}<a class="hxb-b" href="https://cfp.ninja/?q=llmday&type=in-person&status=open&page=1" target="_blank" rel="noopener noreferrer" aria-label="Call for papers"><span class="hx-l">Call For Papers</span><span class="hx-s">CFP</span></a>{% endif %}
 		</nav>
 	</div>
 </div>

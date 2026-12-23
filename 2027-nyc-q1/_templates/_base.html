@@ -1,3 +1,8 @@
+{# The menu lists what the page really has (Marek 2026-12-23: no element in the navbar that leads to nothing): the page's content is
+   made first, | sections (_build/generate.py) reads which sections are in it, and the menu and the buttons that jump to a section
+   are written from that list. A section that only says "coming soon" carries data-soon and stays out of the menu. Talk pages
+   jump to the event page, so they use its list (event_sections). -#}
+{% set _page %}{% block content %}{% endblock %}{% endset %}{% set _here = event_sections if talk else _page | sections -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -49,6 +54,13 @@
 	<!-- End Twitter conversion tracking base code -->
 	{% if page_jsonld %}<script type="application/ld+json">{{ page_jsonld | safe }}</script>{% endif %}
 	{% block head_extra %}{% endblock %}
+{% if event_state != 'after' and event_ends %}
+<script>/* the last day is over: the ticket buttons go at that moment, not with the next build (Marek 2026-12-23: nothing in the navbar that leads to nothing) */
+(function () { var end = new Date('{{ event_ends.isoformat() }}').getTime(), timer;
+  function look() { clearTimeout(timer); var left = end - Date.now(); if (left <= 0) document.documentElement.classList.add('ev-done'); else timer = setTimeout(look, Math.min(left, 2e9)); }
+  look(); document.addEventListener('visibilitychange', look); })();   // again when the visitor comes back to the tab: a sleeping laptop stops the timer</script>
+<style>.ev-done .navbar-btn, .ev-done #tickets, .ev-done a[href$="#tickets"] { display: none !important; }</style>
+{% endif %}
 </head>
 
 <!-- Google tag (gtag.js) -->
@@ -168,7 +180,7 @@
                         <!-- <img class="logo-icon" src="assets/images/logo-white.svg" alt="logo"></a> -->
                     </div>
 
-					{% if event_state != 'after' %}<div class="navbar-btn order-lg-2">{% if noindex %}<a class="btn btn-danger" href="#buy">Buy</a>{% else %}<a class="btn btn-primary" href="{{ 'index.html' if page != 'index.html' else '' }}#tickets">Tickets</a>{% endif %}</div>{% endif %}
+					{% if event_state != 'after' and ('buy' if noindex else 'tickets') in _here %}<div class="navbar-btn order-lg-2">{% if noindex %}<a class="btn btn-danger" href="#buy">Buy</a>{% else %}<a class="btn btn-primary" href="{{ 'index.html' if page != 'index.html' else '' }}#tickets">Tickets</a>{% endif %}</div>{% endif %}
 
 					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
 						<span class="navbar-toggler-icon"></span>
@@ -178,20 +190,17 @@
 						{% if noindex %}
 						<ul class="nav navbar-nav">
 							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
-							<li class="nav-item"><a class="nav-link" href="#opportunities">Opportunities</a></li>
-							<li class="nav-item"><a class="nav-link" href="#stats">Stats</a></li>
-							<li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
-							<li class="nav-item"><a class="nav-link" href="#sisters">Sister Brands</a></li>
+							{% for id, label in [('opportunities', 'Opportunities'), ('stats', 'Stats'), ('faq', 'FAQ'), ('sisters', 'Sister Brands')] if id in _here -%}
+							<li class="nav-item"><a class="nav-link" href="#{{ id }}">{{ label }}</a></li>
+							{% endfor %}
 						</ul><!--//nav-->
 						{% else %}
 						<ul class="nav navbar-nav">
 
 							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
-							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#about">About</a></li>
-							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#schedule">Schedule</a></li>
-							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#speakers">Speakers</a></li>
-							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#venue">Venue</a></li>
-							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#sponsors">Sponsors</a></li>
+							{% for id, label in [('about', 'About'), ('schedule', 'Schedule'), ('speakers', 'Speakers'), ('venue', 'Venue'), ('sponsors', 'Sponsors')] if id in _here -%}
+							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#{{ id }}">{{ label }}</a></li>
+							{% endfor %}
 						</ul><!--//nav-->
 						{% endif %}
 					</div><!--//navabr-collapse-->
@@ -241,6 +250,7 @@
 						<li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="{{ youtube_url }}"><i class="fab fa-youtube fa-fw"></i></a></li>
 					</ul>
 					{% if youtube_playlist %}
+					{% if videos_waiting %}<span class="btn btn-lg cta-right vr-soon vr-before" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</span>{% endif %}
 					<a class="btn btn-secondary btn-lg cta-right{% if videos_waiting %} vr-after{% endif %}" href="{{ youtube_playlist }}" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white" style="vertical-align:middle;margin-right:6px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>Playlist</a>
 					{% elif event_state != 'after' %}
 					<a class="btn btn-secondary btn-lg cta-right" href="{% if talk %}./#sponsors{% else %}#sponsors{% endif %}">Sponsor</a>
@@ -290,7 +300,7 @@
 
 
 <!-- CONTENT -->
-{% block content %}{% endblock %}
+{{ _page }}
 
 
 
@@ -366,21 +376,23 @@
 </script>
 {% if videos_waiting %}
 <style>
-  /* VIDEO RELEASE: until the release moment each talk has a grey Watch button (.vr-before) with the date on hover
-     (Marek 2026-12-04: no countdown band); then the script swaps in the .vr-after parts (player, Watch buttons, playlist) */
+  /* VIDEO RELEASE: until the release moment the Watch and Playlist buttons (.vr-before) stand in very light blue, and say on hover in how many
+     days the videos open (Marek 2026-12-23: not grey, grey reads as "no videos"; 2026-12-04: no countdown band); then the script swaps in the
+     .vr-after parts (player, Watch buttons, playlist) */
   body:not(.vr-released) .vr-after { display:none !important; }
   body.vr-released .vr-before { display:none !important; }
-  .vr-soon, .vr-soon:hover, .vr-soon:focus { background:#8b929c; color:#fff; cursor:default; }
+  .vr-soon, .vr-soon:hover, .vr-soon:focus { background:#8facca; color:#fff; cursor:default; }
 </style>
 <script>
   (function () {
     var body = document.body, at = new Date(body.getAttribute('data-vr-release')).getTime();
     if (!at) return;
-    var tip = 'Available ' + new Date(at).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
+    function day(t) { t = new Date(t); return Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5; }   // the visitor's own calendar
+    function tip() { var days = day(at) - day(Date.now()); return 'Available ' + (days > 1 ? 'in ' + days + ' days' : days === 1 ? 'tomorrow' : 'today'); }
     var soon = document.querySelectorAll('.vr-soon');
-    Array.prototype.forEach.call(soon, function (el) { el.title = tip; el.setAttribute('aria-label', 'Video: ' + tip); });
+    Array.prototype.forEach.call(soon, function (el) { el.title = tip(); el.setAttribute('aria-label', el.textContent.trim() + ': ' + tip()); });
     window.addEventListener('load', function () {   // the site's own tooltip: at once, and on tap; else the browser's title
-      if (window.bootstrap && bootstrap.Tooltip) Array.prototype.forEach.call(soon, function (el) { new bootstrap.Tooltip(el, {container: 'body'}); });
+      if (window.bootstrap && bootstrap.Tooltip) Array.prototype.forEach.call(soon, function (el) { new bootstrap.Tooltip(el, {container: 'body', title: tip}); });
     });
     function out() { if (Date.now() >= at) { body.classList.add('vr-released'); return true; } }
     if (!out()) { var t = setInterval(function () { if (out()) clearInterval(t); }, 1000); }

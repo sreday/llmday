@@ -1,4 +1,5 @@
 {% extends "_base.html" %}
+{% set menu = [('who', 'Who are we'), ('conferences', 'Conferences'), ('perks', 'Perks'), ('responsibilities', 'Responsibilities'), ('apply', 'Apply')] %}
 
 {% block head_extra %}
 <meta name="robots" content="noindex, nofollow">
@@ -846,22 +847,6 @@ function ambToggleMore(id, btn, noun) {
   d.style.display = open ? 'block' : 'none';
   btn.textContent = open ? 'Show fewer ' + noun : 'Show 6 more ' + noun;
 }
-</script>
-
-<!-- Replace nav links for this page -->
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  var nav = document.querySelector('#navigation .navbar-nav');
-  if (!nav) return;
-  nav.innerHTML =
-    '<li class="nav-item"><a class="nav-link" href="/">Home</a></li>' +
-    '<li class="nav-item"><a class="nav-link scrollto" href="#who">Who are we</a></li>' +
-    '<li class="nav-item"><a class="nav-link scrollto" href="#conferences">Conferences</a></li>' +
-    '<li class="nav-item"><a class="nav-link scrollto" href="#perks">Perks</a></li>' +
-    '<li class="nav-item"><a class="nav-link scrollto" href="#responsibilities">Responsibilities</a></li>' +
-    '<li class="nav-item"><a class="nav-link scrollto" href="#apply">Apply</a></li>' +
-    '<li class="nav-item"><a class="nav-link" target="_blank" href="./assets/tnc.pdf">Terms &amp; Conditions</a></li>';
-});
 </script>
 
 {% endblock %}

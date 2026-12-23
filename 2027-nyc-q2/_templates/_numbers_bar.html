@@ -18,7 +18,7 @@
 			{% else %}
 			<a class="hxb-b" href="/#events" aria-label="Upcoming events"><span class="hx-l">Upcoming Events</span><span class="hx-s">Events</span></a>
 			<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>
-			{% if youtube_playlist %}<a class="hxb-b{% if videos_waiting %} vr-after{% endif %}" href="{{ youtube_playlist }}" target="_blank" rel="noopener">Playlist</a>{% endif %}
+			{% if youtube_playlist %}{% if videos_waiting %}<span class="hxb-b vr-soon vr-before" tabindex="0">Playlist</span>{% endif %}<a class="hxb-b{% if videos_waiting %} vr-after{% endif %}" href="{{ youtube_playlist }}" target="_blank" rel="noopener">Playlist</a>{% endif %}
 			{% endif %}
 		</nav>
 	</div>

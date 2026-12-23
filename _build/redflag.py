@@ -85,6 +85,8 @@ def live(status):
     s = str(status or "").lower()
     if re.search(r"\bdraft\b", s):
         return False
+    if re.search(r"unconfirm|\bnot\s+(yet\s+)?(confirm|accept|select|attend|coming|speaking|sure)|(?<!not )(declin|reject|cancel|withdr)|no[\s_-]*show", s):
+        return False
     return "keynote" in s or "confirmed" in s or bool(re.search(r"\b(talk|workshop)\b", s))
 
 

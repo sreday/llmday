@@ -1,19 +1,19 @@
 """One count for every page (2026-12-15, Marek: "real numbers, following the same logic everywhere").
 
 Used by the home stat band, the /sponsor/ page and llms.txt (aeo_home.sponsor_facts) and the /sponsorship prospectus.
-Only finished events count: an event is finished when its start_time is before today (event_state "after" when it
-has no start_time). Speakers are people (duos split) from live lineup rows; attendees are each event's own figure, the
+Only finished events count: finished = over, by the site's one rule (event_time.py). Speakers are people (duos split) from live lineup rows; attendees are each event's own figure, the
 one its page shows once it is over (Luma's "Going"), not the estimate typed in before the event (2026-12-23: the
 estimates were added up, so PLATFORMday's home page said 200 where its two events say 110 and 260). Nothing is rounded up.
 """
 import csv
-import datetime
 import glob
 import json
 import os
 import re
 
 import yaml
+
+import event_time
 
 COUNTRY = {"us": "USA", "usa": "USA", "united states": "USA", "uk": "UK", "united kingdom": "UK", "england": "UK",
            "nl": "Netherlands", "the netherlands": "Netherlands", "deutschland": "Germany", "brasil": "Brazil"}
@@ -30,6 +30,8 @@ CITY_COUNTRY = {"london": "UK", "amsterdam": "Netherlands", "san-francisco": "US
 def _live(status):
     s = str(status or "").strip().lower()
     if re.search(r"\bdraft\b", s):
+        return False
+    if re.search(r"unconfirm|\bnot\s+(yet\s+)?(confirm|accept|select|attend|coming|speaking|sure)|(?<!not )(declin|reject|cancel|withdr)|no[\s_-]*show", s):
         return False
     return "keynote" in s or "confirmed" in s or bool(re.search(r"\b(workshop|talk)\b", s))
 
@@ -62,7 +64,6 @@ def _attended(folder, meta, root):
 def site_stats(root=".."):
     """{"events", "cities", "countries", "speakers", "talks", "videos", "attendees"} over finished events, and
     "attendees_open": the events counted with their estimate because nobody knows the real number."""
-    today = datetime.date.today().isoformat()
     seen, cities, countries, speakers = set(), set(), set(), set()
     talks = videos = attendees = 0
     attendees_open = []
@@ -76,9 +77,7 @@ def site_stats(root=".."):
                 meta = yaml.load(f, Loader=yaml.FullLoader) or {}
         except Exception:                                # noqa: BLE001
             continue
-        start = str(meta.get("start_time") or "")[:10]
-        done = (start < today) if start else str(meta.get("event_state") or "") == "after"
-        if not done:
+        if not event_time.over(meta):
             continue
         seen.add(folder)
         online = "online" in folder or str(meta.get("city_name") or "").strip().lower() == "online"

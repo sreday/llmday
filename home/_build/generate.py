@@ -34,6 +34,12 @@ env.add_extension(MarkdownExtension)
 # "[site.io](site.io)" (no https://) would link to a path on our own site and 404
 _MD_BARE_HREF = re.compile(r'href="(?![a-zA-Z][a-zA-Z0-9+.-]*:|[/#.?])([^"\s/]+\.[a-zA-Z]{2,}(?:[/?#][^"]*)?)"')
 env.filters["markdown"] = lambda x: _MD_BARE_HREF.sub(r'href="https://\1"', markdown.markdown(x))
+# THE MENU FOLLOWS THE PAGE (Marek 2026-12-23): the ids of the sections a finished page really has; _templates/_base.html
+# writes the menu from them. Same rule as sections() in _event_template/_build/generate.py.
+def sections(page_html):
+    page_html = re.sub(r"<!--.*?-->", "", str(page_html), flags=re.S)
+    return [m.group(1) for m in re.finditer(r"<(?:section|div)\b(?![^>]*\sdata-soon\b)[^>]*?\sid=\"([^\"]+)\"", page_html)]
+env.filters["sections"] = sections
 
 # load the context from the metadata file
 print(DIVIDER)
@@ -41,61 +47,65 @@ print("Loading context")
 with open('metadata.yml') as f:
     context = yaml.load(f, Loader=yaml.FullLoader)
     BASE_FOLDER = "./" + context.get("base_folder")
+for _key in ("events", "events_past"):
+    context[_key] = context.get(_key) or []                  # an empty list in the yml reads as None
 
 
 # OVER EVENTS MOVE TO PAST (Marek 2026-10-15): an upcoming event whose folder says event_state: after, or whose last
-# day ended a full 24 h ago (in its own timezone), is built as the first past event. In memory only, metadata.yml is
-# never written; the daily scheduled build picks that moment up. Same rule as _event_over in the event generator.
-def _folder_over(folder):
+# day ended a full 24 h ago (in its own timezone), is built as the first past event. In memory only: archive_events.py moves
+# the entry in metadata.yml; the daily scheduled build picks that moment up. The rule is in ../_build/event_time.py.
+import sys as _et_sys
+_et_sys.path.insert(0, "../_build")
+import event_time as _event_time
+
+
+def _folder_meta(folder):
     try:
         with open("../" + folder + "/metadata.yml", encoding="utf-8") as _f:
-            m = yaml.load(_f, Loader=yaml.FullLoader) or {}
+            return yaml.load(_f, Loader=yaml.FullLoader) or {}
     except (OSError, yaml.YAMLError):
-        return False
-    if str(m.get("event_state") or "").strip() == "after":
-        return True
-    try:
-        start = datetime.datetime.fromisoformat(str(m.get("start_time") or ""))
-    except ValueError:
-        return False
-    tz = start.tzinfo or datetime.timezone.utc
-    days = max(1, int(m.get("days") or 1))
-    ends = datetime.datetime.combine(start.date() + datetime.timedelta(days=days), datetime.time(0, 0), tz)
-    return datetime.datetime.now(tz) >= ends + datetime.timedelta(hours=24)
+        return {}
 
 
-_now_past = [e for e in (context.get("events") or [])
-             if str((e or {}).get("url") or "").startswith("./") and _folder_over(str(e["url"]).strip("./").rstrip("/"))]
+_now_past = []
+for _e in context.get("events") or []:
+    if str((_e or {}).get("url") or "").startswith("./"):
+        _m = _folder_meta(str(_e["url"]).strip("./").rstrip("/"))
+        if _event_time.over(_m):
+            _now_past.append((str(_m.get("start_time") or ""), _e))
+_now_past = [e for _s, e in sorted(_now_past, key=lambda x: x[0])]
 if _now_past:
     context["events"] = [e for e in context["events"] if e not in _now_past]
     context["events_past"] = list(reversed(_now_past)) + (context.get("events_past") or [])   # latest first
     print("Over, moved to past events: %s" % ", ".join(str(e.get("name")) for e in _now_past))
 
 
-# VIDEO RELEASE (Marek 2026-11-28): the LIVE factory links an event's playlist as soon as it makes it, while the talk
-# videos stay private until 5 weeks after the event: the card's Playlist button waits for that moment (the event's
-# video_release, else its day + 35 at 09:00 in its own offset - the rule of _videos_out in the event generator).
-def _folder_videos_out(folder):
+# THE PLAYLIST BUTTON FOLLOWS THE VIDEOS (Marek 2026-12-23: "there are videos listed, but on the main website, the playlist is not
+# listed. So let's make sure this never happens again"): an event whose talks have videos always gets the button on its card. It
+# leads to the playlist typed here or in the event's metadata.yml, else YouTube plays the talk videos as one list. Until the videos
+# open (videos_at in ../_build/event_time.py, the event pages read the same rule) the button of a past event stands in light blue,
+# leads nowhere and says in how many days: playlist_soon, _templates/index.html.
+def _folder_videos(folder):
     try:
-        with open("../" + folder + "/metadata.yml", encoding="utf-8") as _f:
-            m = yaml.load(_f, Loader=yaml.FullLoader) or {}
-        rel = str(m.get("video_release") or "").strip()
-        if rel:
-            t = datetime.datetime.fromisoformat(rel.replace("Z", "+00:00"))
-            t = t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc)
-        else:
-            start = datetime.datetime.fromisoformat(str(m.get("start_time") or ""))
-            t = datetime.datetime.combine(start.date() + datetime.timedelta(days=35), datetime.time(9, 0),
-                                          start.tzinfo or datetime.timezone.utc)
-        return datetime.datetime.now(datetime.timezone.utc) >= t
-    except (OSError, yaml.YAMLError, ValueError):
-        return True
+        with open("../" + folder + "/_db/talks.csv", encoding="utf-8", errors="replace", newline="") as _f:
+            return [_r.get("YouTube") for _r in csv.DictReader(_l.replace("\0", "") for _l in _f)]
+    except (OSError, csv.Error):
+        return []
 
 
 for _e in (context.get("events") or []) + (context.get("events_past") or []):
     _u = str((_e or {}).get("url") or "")
-    if _e and _e.get("youtube_playlist") and _u.startswith("./") and not _folder_videos_out(_u.strip("./").rstrip("/")):
-        _e["youtube_playlist"] = None
+    if not _u.startswith("./"):
+        continue
+    _folder = _u.strip("./").rstrip("/")
+    _m = _folder_meta(_folder)
+    _list = _e.get("youtube_playlist") or _m.get("youtube_playlist") or _event_time.playlist(_folder_videos(_folder), _e.get("name"))
+    _at = _event_time.videos_at(_m)
+    if _list and _at and datetime.datetime.now(datetime.timezone.utc) < _at:
+        if _event_time.over(_m):
+            _e["playlist_soon"], _e["playlist_at"] = _list, _at
+        _list = None
+    _e["youtube_playlist"] = _list
 
 # EVENT CARDS "ON STAGE" (Marek 2026-12-23), parked on the home page since the same evening: "For the main website, we'll roll back the old visuals for now, I like them more." The code stays: an
 # event whose photo_url is its picture in assets/stage/cards/ gets the live card back (cards.js lays it over the picture under the mouse). Those pictures are the events' link previews and
@@ -178,7 +188,7 @@ for _csv_path in glob.glob("../20*/_db/*.csv"):
                 # only who was actually on the site (Marek 2026-12-03): the lineups minus drafts, no-shows, declined -
                 # the same live rule as the event pages (talk / keynote / workshop, legacy "confirmed"; _talk_kind below)
                 _st = str(_row.get("status") or "").strip().lower()
-                _on_site = not re.search(r"\bdraft\b", _st) and ("keynote" in _st or "confirmed" in _st or re.search(r"\b(workshop|talk)\b", _st))
+                _on_site = not re.search(r"\bdraft\b|unconfirm|\bnot\s+(yet\s+)?(confirm|accept|select|attend|coming|speaking|sure)|(?<!not )(declin|reject|cancel|withdr)|no[\s_-]*show", _st) and ("keynote" in _st or "confirmed" in _st or re.search(r"\b(workshop|talk)\b", _st))
                 if _name and not _name.startswith("_") and _on_site:
                     _speakers.add(_name)
     except Exception:
@@ -329,7 +339,10 @@ for page in pages:
     with open(BASE_FOLDER + "/" + page, "w", encoding="utf-8") as f:
         print("Writing out", page)
         template = env.get_template(page)
-        f.write(template.render(page=page, **context))
+        _html = template.render(page=page, **context)
+        f.write(_html)
+        if page == "index.html":
+            context["home_sections"] = sections(_html)      # the menu of the small pages leads to these
 
 # CLEAN-URL PAGES — served from /<folder>/, so _base.html's relative asset paths must become root-absolute
 print(DIVIDER)
@@ -444,6 +457,8 @@ def _talk_kind(status):
     s = str(status or "").strip().lower()
     if re.search(r"\bdraft\b", s):
         return "draft"
+    if re.search(r"unconfirm|\bnot\s+(yet\s+)?(confirm|accept|select|attend|coming|speaking|sure)|(?<!not )(declin|reject|cancel|withdr)|no[\s_-]*show", s):
+        return None
     if "keynote" in s:
         return "keynote"
     if re.search(r"\bworkshop\b", s):
@@ -451,6 +466,13 @@ def _talk_kind(status):
     if "confirmed" in s or re.search(r"\btalk\b", s):
         return "talk"
     return None
+
+
+def _is_talk(row):
+    """= is_talk() in the event generator: an agenda row ("_Coffee Break_") and a name still to be found (empty, TBA) are not counted."""
+    name = str(row.get("name") or "").strip()
+    return _talk_kind(row.get("status")) in _LIVE_KINDS and bool(name) and not name.startswith("_") \
+        and not re.fullmatch(r"\W*(tb[acd]|to be (announced|confirmed))\W*", name, re.I)
 # Start / end column (Marek 2026-09-27): an event still in the "before" state this close to its date has no
 # published schedule, which stops being normal and becomes a to-do; the cell says so in red instead of "no schedule yet".
 _ANNOUNCE_DAYS = 30
@@ -765,10 +787,9 @@ for _ev in (context.get("events") or []):
     try:
         with open("../" + _folder + "/_db/talks.csv", encoding="utf-8", errors="replace") as _cf:
             for _row in csv.DictReader(_cf):
-                _kind = _talk_kind(_row.get("status"))
-                if _kind in _LIVE_KINDS:
+                if _is_talk(_row):
                     _confirmed += 1
-                elif _kind == "draft":
+                elif _talk_kind(_row.get("status")) == "draft":
                     _drafts += 1
     except Exception:
         pass
@@ -2175,7 +2196,7 @@ for _ev in (context.get("events") or []) + (context.get("events_past") or []):
     try:
         with open(_dir + "/_db/talks.csv", encoding="utf-8", errors="replace") as _cf:
             for _row in csv.DictReader(_cf):
-                if _talk_kind(_row.get("status")) not in _LIVE_KINDS or not (_row.get("name") or "").strip():
+                if not _is_talk(_row):                        # a coffee break brings no slides, and has no page for them to land on
                     continue
                 _key = _dd_talk_url(_row)
                 if _key in _seen:                             # longer sessions: one row per slot, one talk page

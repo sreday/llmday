@@ -363,7 +363,7 @@
 
 
 {% if event_state != 'after' %}
-<section id="tickets" class="tickets-section section">
+<section id="tickets"{% if not (luma_evt or in10t_event or register_url) %} data-soon{% endif %} class="tickets-section section">{# no ticket shop yet: tickets.html says "available soon" #}
   <div class="container">
     <h3 class="section-heading text-center mb-3">Tickets</h3>
 
@@ -481,8 +481,9 @@
     <div class="sched-embed">{{ schedule_embed|safe }}</div>
   </div>
 </section>
+{% elif event_state == 'after' and not has_talks %}{# over, and no talk was ever put on its sheet: no Schedule, so none in the menu #}
 {% elif event_state == 'before' %}
-<section id="schedule" class="schedule-section section theme-bg-light">
+<section id="schedule" data-soon class="schedule-section section theme-bg-light">
   <div class="sched-aurora" aria-hidden="true"></div>
   <div class="container">
     <h2 class="section-heading text-center mb-5">Schedule</h2>
@@ -1093,13 +1094,14 @@
 
 {% if venue_tbc %}{% include 'venue_tbc.html' %}{% else %}{% include 'venue.html' %}{% endif %}
 
-{% if sponsors %}
+{# also before the first sponsor: the Sponsor buttons at the top of the page lead to the form in here #}
+{% if sponsors or event_state != 'after' %}
 <section id="sponsors" class="sponsors-section section">
   <div class="container">
     <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
     <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
     <div class="row logos justify-content-center">
-      {% for sponsor in sponsors %}
+      {% for sponsor in sponsors or [] %}
       <div class="logo-item col-6 col-md-4 col-lg-2"><a href="{{sponsor.url}}" target="_blank"><img src="../sponsors/{{ sponsor.logo }}" style="--trim:{{ sponsor.logo|logo_trim }}%" alt="{{ sponsor | sponsor_name }}"></a></div>
       {% endfor %}
     </div><!--//row-->

@@ -85,6 +85,8 @@ def talk_kind(status):                                   # = talk_kind in _event
     s = str(status or "").strip().lower()
     if re.search(r"\bdraft\b", s):
         return "draft"
+    if re.search(r"unconfirm|\bnot\s+(yet\s+)?(confirm|accept|select|attend|coming|speaking|sure)|(?<!not )(declin|reject|cancel|withdr)|no[\s_-]*show", s):
+        return None
     if "keynote" in s:
         return "keynote"
     if re.search(r"\bworkshop\b", s):
@@ -294,7 +296,8 @@ def event_rows(context, site, name):
             "place": where, "city": str(m.get("city_name") or ""), "region": agent_region(where or m.get("city_name")),
             "format": "in person", "tickets": ("https://lu.ma/event/%s" % luma) if luma else "",
             "call_for_papers": cfp if cfp.startswith("https://cfp.ninja/") else "",
-            "sponsor": "%ssponsor/?event=%s&ref=agent" % (site, f), "details": "%s%s/llms.txt" % (site, f)})
+            "sponsor": ("%ssponsor/?event=%s&ref=agent" % (site, f)) if os.path.exists("_templates/sponsor.html") else site + "#sponsor",
+            "details": "%s%s/llms.txt" % (site, f)})
     return rows
 
 

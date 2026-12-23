@@ -188,6 +188,8 @@ def talk_kind(status):
     s = str(status or '').strip().lower()
     if re.search(r'\bdraft\b', s):
         return 'draft'
+    if re.search(r'unconfirm|\bnot\s+(yet\s+)?(confirm|accept|select|attend|coming|speaking|sure)|(?<!not )(declin|reject|cancel|withdr)|no[\s_-]*show', s):
+        return None                          # turned down or not sure yet, whatever else the cell says ("keynote - cancelled")
     if 'keynote' in s:
         return 'keynote'
     if re.search(r'\bworkshop\b', s):
@@ -195,6 +197,13 @@ def talk_kind(status):
     if 'confirmed' in s or re.search(r'\btalk\b', s):
         return 'talk'
     return None
+
+def is_talk(row):
+    """A row of talks.csv that is somebody's talk on the site. An agenda row ("_Coffee Break_") and a name still to be
+    found (empty, TBA) stay in the schedule, but they are no talk: not counted towards the lineup, no page of their own."""
+    name = str(row.get('name') or '').strip()
+    return talk_kind(row.get('status')) in LIVE_KINDS and bool(name) and not name.startswith('_') \
+        and not re.fullmatch(r'\W*(tb[acd]|to be (announced|confirmed))\W*', name, re.I)
 
 _KEYNOTE_PREFIX = re.compile(r'^\s*keynote\s*:\s*', re.I)
 _WORKSHOP_PREFIX = re.compile(r'^\s*(?:\d+\s*h\s+)?workshop\s*:\s*', re.I)
@@ -294,6 +303,13 @@ def dedupe(items):
              present.add(name)
      return output
 env.filters["dedupe"] = dedupe
+# THE MENU FOLLOWS THE PAGE (Marek 2026-12-23): the ids of the sections a finished page really has. _templates/_base.html
+# writes the menu from this list, so an item cannot point at a section that is not there. Left out: what is commented out,
+# and a section marked data-soon (it only says "coming soon").
+def sections(page_html):
+    page_html = re.sub(r"<!--.*?-->", "", str(page_html), flags=re.S)
+    return [m.group(1) for m in re.finditer(r"<(?:section|div)\b(?![^>]*\sdata-soon\b)[^>]*?\sid=\"([^\"]+)\"", page_html)]
+env.filters["sections"] = sections
 # Sponsor logos are square files with their empty space baked in. On phones the grid pulls each logo's own empty
 # top/bottom margin in (theme.css, --trim), so the rows sit closer; the files are never touched and nothing is cropped.
 _LOGO_TRIM = {}
@@ -544,7 +560,31 @@ _ob = dict(context.get('onboarding') or {})
 # venue_tbc: true in metadata.yml (the venue changed, the new one isn't confirmed): the venue section says "To be
 # confirmed soon" with the city only (no address, map or photos), and every page/card names the venue the same way
 _VENUE_TBC = 'Venue to be confirmed soon'
+if context.get('venue_tbc'):                                 # location_string names the old venue: the city and country stay
+    _tbc_loc = [p.strip() for p in str(context.get('location_string') or '').split(',') if p.strip()]
+    context['location_string'] = ', '.join(p for p in [str(context.get('city_name') or '').strip() or ''.join(_tbc_loc[-2:-1])]
+                                           + _tbc_loc[1:][-1:] if p)
 _ob_vname, _ob_vaddr = (_VENUE_TBC, str(context.get('location_string', ''))) if context.get('venue_tbc') else _ob_venue()
+
+# EVENT OVER -> "after" (Marek 2026-10-15): over = metadata says event_state: after, OR a full 24 h have passed since
+# the event ended (end of its last day, `days` long, in the event's own timezone). The rule is in _build/event_time.py, one
+# for every page and robot. The build then treats the event as event_state "after" whatever metadata.yml says (in memory
+# only, the yml is never written here); the daily scheduled build picks that moment up. Decided before anything else, so a
+# finished event is never auto-published.
+import sys as _et_sys
+_et_sys.path.insert(0, os.path.join('..' if os.path.isdir('../_build') else '../..', '_build'))
+import event_time as _event_time
+
+
+def _event_over(meta=None):
+    """This event, or the one whose metadata is passed in."""
+    return _event_time.over(context if meta is None else meta)
+
+
+if _event_over() and str(context.get('event_state') or '').strip() != 'after':
+    print("Event over (24 h past its last day): event_state %s -> after" % context.get('event_state'))
+    context['event_state'] = 'after'
+context['event_ends'] = _event_time.ends(context)            # _base.html: the ticket buttons go at this moment
 
 # AUTO-PUBLISH THE SCHEDULE (Marek 2026-10-06): an event on event_state "before" goes "active" once 70% of its talk
 # slots are announced, by the /status/ criteria: live talks.csv rows (talk / keynote / workshop, never draft) against
@@ -565,7 +605,7 @@ _toff = lambda track: _track_offset.get(str(track).split(" (day ")[0].strip(), 0
 _TOFF_SLOTS = sum(_track_offset.values())
 if str(context.get("event_state") or "").strip() == "before":
     _auto_tracks = int(re.sub(r"[^\d]", "", str(context.get("tracks") or "1")) or 1) * SLOT_DAYS
-    _auto_live = sum(1 for t in talks_raw if talk_kind(t.get("status")) in LIVE_KINDS)
+    _auto_live = sum(1 for t in talks_raw if is_talk(t))
     _auto_pct = round(100.0 * _auto_live / max(_auto_tracks * SLOTS_PER_TRACK - _TOFF_SLOTS, 1))
     _auto_venue = not context.get("venue_tbc") and bool(_ob_vname) \
         and not re.search(r"\b(tba|tbc|tbd|to be (confirmed|announced))\b", _ob_vname, re.I)
@@ -585,37 +625,21 @@ if str(context.get("event_state") or "").strip() == "before":
 
 # SCHEDULE HEADING (Marek 2026-10-17): "Schedule - work in progress" until 80% of the talk slots are filled - the same
 # count as above, live talks.csv rows against 12 slots per track - then just "Schedule". An event that is over always
-# says "Schedule" (see EVENT OVER below).
+# says "Schedule": a finished event's schedule is what happened.
 SCHEDULE_FULL_PCT = 80
 _sh_tracks = int(re.sub(r"[^\d]", "", str(context.get("tracks") or "1")) or 1) * SLOT_DAYS
-_sh_live = sum(1 for t in talks_raw if talk_kind(t.get("status")) in LIVE_KINDS)
+_sh_live = sum(1 for t in talks_raw if is_talk(t))
 context["schedule_fill_pct"] = round(100.0 * _sh_live / max(_sh_tracks * SLOTS_PER_TRACK - _TOFF_SLOTS, 1))
-context["schedule_wip"] = context["schedule_fill_pct"] < SCHEDULE_FULL_PCT
+context["schedule_wip"] = context["schedule_fill_pct"] < SCHEDULE_FULL_PCT and not _event_over()
 print("Schedule heading: %d/%d talks (%d%%)%s" % (_sh_live, _sh_tracks * SLOTS_PER_TRACK - _TOFF_SLOTS, context["schedule_fill_pct"],
                                                   " - work in progress" if context["schedule_wip"] else ""))
 
-# EVENT OVER -> "after" (Marek 2026-10-15): over = metadata says event_state: after, OR a full 24 h have passed since
-# the event ended (end of its last day, `days` long, in the event's own timezone). Then the build treats the event as
-# event_state "after" whatever metadata.yml says (like the auto-publish above: in memory only, the yml is never
-# written); the daily scheduled build picks that moment up. Same rule in home/_build/generate.py (_folder_over).
-def _event_over():
-    if str(context.get('event_state') or '').strip() == 'after':
-        return True
-    try:
-        start = datetime.datetime.fromisoformat(str(context.get('start_time') or ''))
-    except ValueError:
-        return False
-    tz = start.tzinfo or datetime.timezone.utc
-    days = max(1, int(context.get('days') or 1))
-    ends = datetime.datetime.combine(start.date() + datetime.timedelta(days=days), datetime.time(0, 0), tz)
-    return datetime.datetime.now(tz) >= ends + datetime.timedelta(hours=24)
-
-
-if _event_over() and str(context.get('event_state') or '').strip() != 'after':
-    print("Event over (24 h past its last day): event_state %s -> after" % context.get('event_state'))
-    context['event_state'] = 'after'
-if _event_over():
-    context["schedule_wip"] = False   # set here, before any page is written: a finished event's schedule is what happened
+# ACTIVE WITHOUT A TALK (Marek 2026-12-23: nothing in the menu that leads to nothing): event_state active set by hand while
+# no talk is on the site yet, or after the last one was taken off: built as "before" (Schedule - coming soon), in memory only.
+if str(context.get("event_state") or "").strip() == "active" and not _sh_live and not context.get("schedule_embed"):
+    print("No talk on the site yet: event_state active is built as before")
+    context["event_state"] = "before"
+context["has_talks"] = bool(_sh_live)
 
 # FINAL STATS (Marek 2026-10-15): a past event shows its real numbers instead of the metadata estimates ("10+"
 # speakers, "100+" attendees). Speakers = the people on the talks.csv lineup (live rows; co-presented sessions and
@@ -769,19 +793,10 @@ context['waitlist_event']['rsvp_url'] = ('https://lu.ma/event/' + _wl_luma) if _
 # ── VIDEO RELEASE (Marek 2026-11-27): the LIVE factory uploads every talk private and YouTube makes it public 5 weeks
 # after the event at 09:00 local, so a talk page shows no player before then (a private video says "unavailable").
 # metadata.yml video_release (an ISO time) overrides the date; the daily build shows the players the morning after.
+# The rule is videos_at in ../_build/event_time.py, the home page reads the same one.
+_vr_at = _event_time.videos_at(context)
 def _videos_out():
-    try:
-        rel = str(context.get('video_release') or '').strip()
-        if rel:
-            t = datetime.datetime.fromisoformat(rel.replace('Z', '+00:00'))
-            t = t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc)
-        else:
-            start = datetime.datetime.fromisoformat(str(context.get('start_time') or ''))
-            tz = start.tzinfo or datetime.timezone.utc
-            t = datetime.datetime.combine(start.date() + datetime.timedelta(days=35), datetime.time(9, 0), tz)
-        return datetime.datetime.now(datetime.timezone.utc) >= t
-    except ValueError:
-        return True
+    return _vr_at is None or datetime.datetime.now(datetime.timezone.utc) >= _vr_at
 # ── END VIDEO RELEASE ───────────────────────────────────────────────────────
 
 
@@ -789,19 +804,6 @@ def _videos_out():
 # waiting for 5 weeks after the event - putting us in a spot where people are like 'oh ok, so they do it on purpose and
 # we can watch 5 weeks later, OR WE SHOULD ATTEND'". The release moment (the same rule as _videos_out) for the
 # countdown, and the next event to attend live (same city first) from home/metadata.yml.
-def _video_release_at():
-    try:
-        rel = str(context.get('video_release') or '').strip()
-        if rel:
-            t = datetime.datetime.fromisoformat(rel.replace('Z', '+00:00'))
-            return t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc)
-        start = datetime.datetime.fromisoformat(str(context.get('start_time') or ''))
-        return datetime.datetime.combine(start.date() + datetime.timedelta(days=35), datetime.time(9, 0),
-                                         start.tzinfo or datetime.timezone.utc)
-    except ValueError:
-        return None
-
-
 def _next_live():
     import os as _o
     try:
@@ -831,7 +833,6 @@ def _next_live():
     return {'name': _ahead[0][2], 'url': _ahead[0][3]}
 
 
-_vr_at = _video_release_at()
 context['videos_waiting'] = bool(_vr_at) and not _videos_out() and \
     any((t.get('YouTube') or '').strip() for t in talks_raw)
 context['video_release_iso'] = _vr_at.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if _vr_at else ''
@@ -860,6 +861,9 @@ for i, talk in enumerate(talks_raw):
         talk["photo_url"] = "../speakers/" + photo
     else:
         talk["photo_url"] = talk.get("avatar")
+    # its own page and its line in the About panel: every talk, and an agenda row with a talk's status ("_Conference Introduction_",
+    # keynote), but not a name still to be found
+    talk["has_page"] = is_talk(talk) or (talk["kind"] in LIVE_KINDS and str(talk.get("name") or "").strip().startswith("_"))
     talk["short_url"] = generate_talk_url(talk)
     yt = (talk.get("YouTube") or "").strip()
     if yt:
@@ -975,7 +979,7 @@ def _about_kw_rx(kw):
 _about_talks, _about_seen = [], set()
 for _t in talks + keynotes:
     _about_title = (_t.get("title") or "").strip()
-    if _about_title and _about_title.lower() not in _about_seen:
+    if _t["has_page"] and _about_title and _about_title.lower() not in _about_seen:
         _about_seen.add(_about_title.lower())
         _about_talks.append(_t)
 
@@ -998,14 +1002,14 @@ if len(_about_talks) >= 3:
     _about_companies.sort(key=lambda s: s.lower())
 context["about_companies"] = _about_companies
 # "more talks soon" shows while confirmed talks are below 60% of the event's
-# intended speaker count (metadata `speakers`, e.g. "30+"); fallback cutoff 7
+# intended speaker count (metadata `speakers`, e.g. "30+"); fallback cutoff 7; never on a finished event
 _about_target = str(context.get("speakers", "")).replace("+", "").strip()
 try:
     _about_target = int(_about_target)
 except ValueError:
     _about_target = 0
 _about_more_cut = math.ceil(_about_target * 0.6) if _about_target > 0 else 7
-context["about_more_soon"] = len(_about_talks) < _about_more_cut
+context["about_more_soon"] = len(_about_talks) < _about_more_cut and not _event_over()
 
 _about_topics = []
 _about_cats = _about_config.get("categories") or []
@@ -1311,8 +1315,8 @@ _talk_pages = []
 for talk in talks_raw:
     if talk["id"] in _merged_ids:
         continue
-    if talk["kind"] not in LIVE_KINDS:
-        print("Skipping talk subpage %s (status '%s')" % (talk.get("short_url"), talk.get("status", "")))
+    if not talk["has_page"]:
+        print("Skipping talk subpage %s (status '%s', name '%s')" % (talk.get("short_url"), talk.get("status", ""), talk.get("name", "")))
         continue
     print("Generating talk subpage %s" % (talk.get("short_url")))
     _talk_pages.append(talk)                                 # written once the YouTube thumbnails are named (see og:image below)
@@ -1666,7 +1670,7 @@ if _os.path.exists(_home_meta_path):
             'date_string': _hem.get('date_string', ''),
             'attendees':   _attendees_shown(_final_attendees(_he_folder, _hem, fetch=False)) or ((str(_hem.get('attendees', '')).rstrip('+') + '+') if _hem.get('attendees') else ''),   # past: the real number once known
             'url':         f'../{_he_folder}/',
-            'state':       ('after' if _hem['start_time'] < _today_iso else 'before') if _hem.get('start_time') else _hem.get('event_state', 'before'),
+            'state':       'after' if _event_over(_hem) else 'before',
             'flag':        _flag,
             'sort_key':    _hem.get('start_time', ''),
         })
@@ -1704,6 +1708,13 @@ for _he in (_home_meta.get('events') or []) + (_home_meta.get('events_past') or 
         if not context.get('youtube_playlist') and _he.get('youtube_playlist'):
             context['youtube_playlist'] = _he['youtube_playlist']
         break
+# THE PLAYLIST BUTTON FOLLOWS THE VIDEOS (Marek 2026-12-23: "there are videos listed, but on the main website, the playlist is not
+# listed. So let's make sure this never happens again"): nobody typed a playlist here or in home/metadata.yml, so YouTube plays
+# the talk videos of a finished event as one list. The home page does the same for the event's card, and both wait for the release.
+if _event_over():
+    if not context.get('youtube_playlist'):
+        context['youtube_playlist'] = _event_time.playlist([_t.get('YouTube') for _t in talks_raw], context['onboarding_event']['event_name'])
+    context['videos_waiting'] = context['videos_waiting'] or bool(context['youtube_playlist'] and not _videos_out())
 
 _all_tiers         = _sponsorship_config.get('tiers', [])
 _sponsorship_tiers = [t for t in _all_tiers if t.get('price_label') != 'On request']
@@ -1831,7 +1842,7 @@ context["timeline_events"] = _timeline_events
 # What search engines and AI assistants read in the raw HTML (they run no JavaScript): the page's own <title> and
 # description, the event as schema.org JSON-LD, a dated call-for-papers line, the sponsorship floor and, once the
 # event is over, a plain "took place on" sentence. Same code in the SREday, LLMday, PLATFORMday and PEC repos.
-import html as _aeo_html                                    # "html" itself is reused as a page variable below
+import html as _aeo_html
 def _aeo_text(v):
     return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', _aeo_html.unescape(str(v or '')))).strip()
 _aeo_folder = _os.path.basename(_os.getcwd())
@@ -1926,7 +1937,7 @@ if _aeo_text(context.get('about_blurb')):
 if context.get('og_image_url'):
     _aeo_ld['image'] = str(context['og_image_url'])
 _aeo_addr = {'@type': 'PostalAddress', 'addressLocality': _aeo_city}
-_aeo_street = _aeo_lp.get('full_address') or ('' if context.get('venue_tbc') else str(context['onboarding_event'].get('venue_address') or ''))
+_aeo_street = '' if context.get('venue_tbc') else (_aeo_lp.get('full_address') or str(context['onboarding_event'].get('venue_address') or ''))
 if _aeo_street:
     _aeo_addr['streetAddress'] = _aeo_street
 _aeo_country = _aeo_lp.get('country') or str(context.get('location_string') or '').split(',')[-1].strip()
@@ -1969,8 +1980,10 @@ for page in pages:
     with open(BASE_FOLDER + "/" + page, "w", encoding="utf-8") as f:
         print("Writing out", page)
         template = env.get_template(page)
-        html = template.render(page=page, page_jsonld=context.get('event_jsonld', ''), **context)
-        f.write(venue_refresh(html) if page == "index.html" else html)
+        page_html = template.render(page=page, page_jsonld=context.get('event_jsonld', ''), **context)
+        f.write(venue_refresh(page_html) if page == "index.html" else page_html)
+        if page == "index.html":
+            context["event_sections"] = sections(page_html)      # the talk pages' menu jumps to these
         if page != "index.html":
             SITEMAP_URLS.append((page.replace(".html",""), 0.75))
 
@@ -1990,8 +2003,7 @@ def _inv_confirmed(rows):
     """talks.csv rows that count as confirmed on /status/ (talk_kind talk/keynote/workshop, drafts
     not counted; '_Registration & Networking'-style agenda rows skipped)."""
     return [r for r in rows
-            if talk_kind(r.get('status')) in LIVE_KINDS
-            and not str(r.get('name', '')).strip().startswith('_')]
+            if is_talk(r)]
 
 
 def _inv_companies(rows):
@@ -2051,7 +2063,7 @@ def _inv_previous_edition(home_meta, city):
     """Facts about the most recent PAST event in the same city (fallback: the brand's most recent past
     event anywhere). Only 2025+ folders are read (the sreday 2022-2024 archives stay untouched)."""
     best_city, best_any = None, None
-    for he in (home_meta.get('events_past') or []):
+    for he in (home_meta.get('events_past') or []) + (home_meta.get('events') or []):    # a finished one may still sit in `events`
         folder = str(he.get('url', '')).strip('./').rstrip('/')
         if not re.match(r'^20(2[5-9]|[3-9]\d)-', folder) or folder == _ob_slug:
             continue
@@ -2063,6 +2075,8 @@ def _inv_previous_edition(home_meta, city):
                 m = yaml.load(_f, Loader=yaml.FullLoader) or {}
         except Exception as _e:                                   # noqa: BLE001 - a broken past folder must not break this build
             print("Invitation: cannot read %s (%s)" % (mpath, _e))
+            continue
+        if not _event_over(m):
             continue
         start = str(m.get('start_time') or '')
         cand = {'folder': folder, 'start': start, 'meta': m}
@@ -3038,7 +3052,7 @@ def _talk_video_ld(t):
            'url': _aeo_url + str(t.get('short_url') or '').replace('.html', '') + '.html',
            'inLanguage': 'en',
            'publisher': {'@type': 'Organization', 'name': context.get('brand_name', ''), 'url': _aeo_site}}
-    _rel = _video_release_at()
+    _rel = _vr_at
     if _rel:
         _ld['uploadDate'] = _rel.isoformat()
     _rec = {'@type': 'Event', '@id': _aeo_url + '#event', 'name': _aeo_name, 'url': _aeo_url,
