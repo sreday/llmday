@@ -2,11 +2,14 @@
 
 Used by the home stat band, the /sponsor/ page and llms.txt (aeo_home.sponsor_facts) and the /sponsorship prospectus.
 Only finished events count: an event is finished when its start_time is before today (event_state "after" when it
-has no start_time). Speakers are people (duos split) from live lineup rows; attendees are each event's own figure.
+has no start_time). Speakers are people (duos split) from live lineup rows; attendees are each event's own figure, the
+one its page shows once it is over (Luma's "Going"), not the estimate typed in before the event (2026-12-23: the
+estimates were added up, so PLATFORMday's home page said 200 where its two events say 110 and 260). Nothing is rounded up.
 """
 import csv
 import datetime
 import glob
+import json
 import os
 import re
 
@@ -39,11 +42,30 @@ def _country(folder, meta):
     return COUNTRY.get(last.lower(), last)
 
 
+def _attended(folder, meta, root):
+    """(number, is it real) for a finished event, as its own page shows it (FINAL STATS in the event generator, same
+    rule): attendees_final in metadata.yml, else Luma's "Going" as that page's build keeps it in .cache/luma-stats, to
+    the nearest ten and never under 50. Not known (before Luma, someone else's Luma, in10t): the estimate, not real."""
+    going = int(re.sub(r"[^\d]", "", str(meta.get("attendees_final") or "")) or 0)
+    evt = str(meta.get("luma_evt") or "").strip()
+    if not going and evt.startswith("evt-") and not (meta.get("luma_no_api") or meta.get("in10t_event")):
+        try:
+            with open(os.path.join(root, ".cache", "luma-stats", "%s-%s.json" % (folder, evt)), encoding="utf-8") as f:
+                going = int(json.load(f)["going"])
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    if going > 0:
+        return max((going + 5) // 10 * 10, 50), True
+    return int(re.sub(r"[^\d]", "", str(meta.get("attendees") or "")) or 0), False
+
+
 def site_stats(root=".."):
-    """{"events", "cities", "countries", "speakers", "talks", "videos", "attendees"} over finished events."""
+    """{"events", "cities", "countries", "speakers", "talks", "videos", "attendees"} over finished events, and
+    "attendees_open": the events counted with their estimate because nobody knows the real number."""
     today = datetime.date.today().isoformat()
     seen, cities, countries, speakers = set(), set(), set(), set()
     talks = videos = attendees = 0
+    attendees_open = []
     for mf in sorted(glob.glob(os.path.join(root, "20*", "metadata.yml")) +
                      glob.glob(os.path.join(root, "past", "20*", "metadata.yml"))):
         folder = os.path.basename(os.path.dirname(mf))
@@ -65,10 +87,10 @@ def site_stats(root=".."):
         c = _country(folder, meta)
         if c and not online and c.lower() != "online":
             countries.add(c)
-        try:
-            attendees += int(re.sub(r"[^\d]", "", str(meta.get("attendees") or "0")) or 0)
-        except ValueError:
-            pass
+        came, real = _attended(folder, meta, root)
+        attendees += came
+        if not real:
+            attendees_open.append(folder)
         try:
             with open(os.path.join(os.path.dirname(mf), "_db", "talks.csv"), encoding="utf-8", errors="replace") as f:
                 rows = list(csv.DictReader(f))
@@ -84,15 +106,15 @@ def site_stats(root=".."):
                 if n.strip() and not n.strip().startswith("_"):
                     speakers.add(n.strip().lower())
     return {"events": len(seen), "cities": len(cities), "countries": len(countries), "speakers": len(speakers),
-            "talks": talks, "videos": videos, "attendees": attendees,
+            "talks": talks, "videos": videos, "attendees": attendees, "attendees_open": attendees_open,
             "country_list": sorted(countries), "city_list": sorted(cities)}
 
 
-def round_speakers(n):                                   # the band's own rounding: to the nearest 10, never 0
-    rem = n % 10
-    return max(10, (n - rem) if rem <= 4 else (n + 10 - rem))
+# What the event generators call before they print a total (/sponsorship). They rounded to the nearest 10 and 100, so 39
+# speakers read "40"; since 2026-12-23 every page shows the count itself.
+def round_speakers(n):
+    return n
 
 
-def round_attendees(n):                                  # to the nearest 100
-    rem = n % 100
-    return (n + 100 - rem) if rem >= 50 else (n - rem)
+def round_attendees(n):
+    return n
