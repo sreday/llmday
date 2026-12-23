@@ -131,6 +131,12 @@ def short(s, n=160):
     return first if len(first) <= n else s[:n].rsplit(" ", 1)[0].rstrip(",;:") + "..."
 
 
+def once(place):
+    """"World Trade Center Montevideo, Montevideo, Uruguay" -> "World Trade Center Montevideo, Uruguay": a venue named after its city does not need the city again."""
+    parts = [p.strip() for p in place.split(",")]
+    return ", ".join(p for i, p in enumerate(parts) if not (i and p and parts[i - 1].lower().endswith(" " + p.lower())))
+
+
 def setup(env, context):
     """Everything the home templates read: call once before the first page is rendered."""
     dom = domain_of(context)
@@ -144,7 +150,7 @@ def setup(env, context):
             ev["folder"] = f
             if not ev.get("date"):
                 ev["date"] = str(m.get("date_string") or "")
-            ev["venue"] = "" if m.get("venue_tbc") else str(m.get("location_string") or ev.get("location") or "")
+            ev["venue"] = "" if m.get("venue_tbc") else once(str(m.get("location_string") or ev.get("location") or ""))
             ev["city"] = str(m.get("city_name") or "")
             loc = str(m.get("location_string") or ev.get("location") or "")
             ev["region"] = REGION.get(loc.split(",")[-1].strip().lower(), "EU")   # the lead form's region for this event

@@ -318,6 +318,7 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
         c.classList.add('deck-deal');
         c.addEventListener('animationend', function () { c.classList.remove('deck-deal'); c.style.animationDelay = ''; if (window.splashQueue) splashQueue.kick(); }, { once: true });
       });
+      if (typeof equalizeAmb === 'function') equalizeAmb();
       if (typeof glowIntensity === 'function') glowIntensity();
     }
     function pastHidden(deck) { return [].filter.call(deck.children, function (c) { return !c.offsetParent; }); }
@@ -729,16 +730,19 @@ window.addEventListener('resize', function () {
     layoutStories();
   }, 160);
 });
-/* Every card in a row gets the row's tallest head, so closed cards line up */
+/* Cards side by side line up: closed ambassadors get the row's tallest head, event cards the row's tallest text (a long address takes two lines), the room goes above their buttons */
 function equalizeAmb() {
-  var heads = [].slice.call(document.querySelectorAll('.amb')).filter(function (c) { return c.offsetParent && !c.classList.contains('open'); })
-    .map(function (c) { return c.querySelector('.amb-head'); });
-  heads.forEach(function (h) { h.style.minHeight = ''; });
+  var set = [].slice.call(document.querySelectorAll('.amb, #events .card, #past-events .card')).filter(function (c) { return c.offsetParent && !c.classList.contains('open'); })
+    .map(function (c) { return { card: c, grow: c.querySelector('.amb-head, .card-text'), all: c.querySelector('.amb-head, .card-body') }; }).filter(function (s) { return s.grow; });
+  set.forEach(function (s) { s.grow.style.minHeight = ''; });
   var rows = {};
-  heads.forEach(function (h) { var k = 0; for (var e = h.parentNode; e; e = e.offsetParent) k += e.offsetTop; (rows[k] = rows[k] || []).push(h); });
+  set.forEach(function (s) {
+    var k = 0; for (var e = s.card; e; e = e.offsetParent) k += e.offsetTop;
+    s.own = s.grow.offsetHeight; s.h = s.all.offsetHeight; (rows[k] = rows[k] || []).push(s);
+  });
   Object.keys(rows).forEach(function (k) {
-    var m = Math.max.apply(null, rows[k].map(function (h) { return h.offsetHeight; }));
-    rows[k].forEach(function (h) { h.style.minHeight = m + 'px'; });
+    var m = Math.max.apply(null, rows[k].map(function (s) { return s.h; }));
+    if (rows[k].length > 1) rows[k].forEach(function (s) { s.grow.style.minHeight = s.own + m - s.h + 'px'; });
   });
 }
 document.addEventListener('DOMContentLoaded', equalizeAmb);
