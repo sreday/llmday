@@ -2,7 +2,15 @@
 
 {% block content %}
 
-<script>document.documentElement.classList.add('splash-js')</script>
+<script>
+/* An event card opens once its picture has loaded (.splash-js). Where that would move the page under the visitor, every card has its full height from the start and only the pictures come in later (.splash-all): in Safari, which does not hold the page still when something above grows, and when a link goes to a place on this page */
+(function (root) {
+  function all() { root.classList.add('splash-all'); }
+  root.classList.add('splash-js');
+  if (location.hash.length > 1 || !(window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'))) all();
+  window.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.hash.length > 1) all(); }, true);
+})(document.documentElement);
+</script>
 <div class="glow-band">
 <div class="glow-bg" aria-hidden="true"></div>
 {% include '_numbers_bar.html' %}
@@ -512,10 +520,12 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 /* splash slides in only once loaded (and only after every card above it); until then the card is a splash-less shard */
 .splash-js .card-splash { display: grid; grid-template-rows: 0fr; overflow: hidden;
   transition: grid-template-rows .55s cubic-bezier(.2,.8,.2,1); }
-.splash-js .card-splash > img { min-height: 0; opacity: 0; transform: translateY(-24px);
-  transition: opacity .45s ease .1s, transform .55s cubic-bezier(.2,.8,.2,1), filter .2s ease; }
+.splash-js .card-splash > img { min-height: 0; opacity: 0; }   /* never moved out of its frame while the card is shut: Safari does not load a waiting picture it cannot reach, and the card stays shut for good */
 .splash-js .card.splash-in .card-splash { grid-template-rows: 1fr; }
-.splash-js .card.splash-in .card-splash > img { opacity: 1; transform: none; }
+.splash-js .card.splash-in .card-splash > img { opacity: 1; }
+.splash-all .card-splash { grid-template-rows: 1fr; transition: none; }
+.splash-all .card:not(.splash-in) .card-splash { aspect-ratio: 2 / 1; }   /* the shape of every event picture */
+@media (prefers-reduced-motion: no-preference) { .splash-all #events .card-img-top, .splash-all #past-events .card-img-top { transition: opacity .35s ease, filter .2s ease; } }
 /* the two layers of an event card, over its picture in the same cell: the city, 5% wider on both sides, and the words (see shardTilt) */
 .splash-js .card-splash > img, .splash-js .card-splash > .pan { grid-area: 1 / 1; }
 .pan { position: relative; overflow: hidden; min-height: 0; transition: filter .2s ease; }
@@ -523,7 +533,7 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 .pan-city { left: -5%; width: 110%; }
 .pan-city img:first-child { top: calc(100% - 1px); transform: scaleY(-1); }   /* the mirror image of the ground, for the few pixels the city goes up; above it the still picture's sky shows */
 #events .card:hover .pan, #past-events .card:hover .pan { filter: brightness(1.05) contrast(.95); }
-@media (prefers-reduced-motion: reduce) { .splash-js .card-splash, .splash-js .card-splash > img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .splash-js .card-splash { transition: none; } }
 .amb-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2,.8,.2,1); }
 .amb-more > div { overflow: hidden; }
 .amb.open .amb-more { grid-template-rows: 1fr; }
