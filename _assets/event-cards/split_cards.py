@@ -1,4 +1,4 @@
-"""Split the event cards of the front page into two layers, so the city slides behind words that stand still (Marek 2026-12-23).
+"""Split the event cards of the front page into two layers, so the city moves behind words that stand still (Marek 2026-12-23).
 
     python _assets/event-cards/split_cards.py [card ...]          from the root of the repo; no name = every card
     python _assets/event-cards/split_cards.py --missing           only the cards that have no layers yet or whose picture changed. The Makefile runs this before every build, so a new card moves by itself
@@ -178,6 +178,16 @@ def edge(city, plain, side, sky):
     return out if side == 'right' else out.transpose(Image.FLIP_LEFT_RIGHT)
 
 
+def trim(city):
+    """A row at the very top or bottom that is nothing like the ones beside it (the card was cut a pixel too late) would be a line across the picture once the city moves up or down: it gets the row beside it."""
+    light = lambda y: ImageStat.Stat(city.crop((0, y, W, y + 1)).convert('L')).mean[0]
+    for y, step in ((0, 1), (H - 1, -1)):
+        beside = light(y + step)
+        if abs(light(y) - beside) > 40 and abs(beside - sum(light(y + step * k) for k in (3, 4, 5)) / 3) < 15:
+            city.paste(city.crop((0, y + step, W, y + step + 1)), (0, y))
+    return city
+
+
 def picture(path):
     """The card as the page shows it. The layers carry no colour profile, no holes and no turn, so a card with one of them would change under the mouse: it stays still."""
     im = Image.open(path)
@@ -236,7 +246,7 @@ def split(path, boxes=None, under=None, sky=None, gone=None):
         mask = Image.new('L', (W, H), 0); mask.paste(rim.resize((170, 130), Image.BOX), (ox, 0))
         badge = Image.composite(im, Image.new('RGB', (W, H), 'white'), round_mask(x, y, r - 3)).convert('RGBA'); badge.putalpha(mask)
         words = Image.alpha_composite(words, badge)
-    sky = sky or {}
+    sky = sky or {}; city = trim(city)
     wide = Image.new('RGB', (W + 2 * SIDE, H)); wide.paste(city, (SIDE, 0))
     wide.paste(edge(city, plain, 'left', sky.get('left') or []), (0, 0))
     wide.paste(edge(city, plain, 'right', sky.get('right') or []), (W + SIDE, 0))
