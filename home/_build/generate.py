@@ -97,6 +97,27 @@ for _e in (context.get("events") or []) + (context.get("events_past") or []):
     if _e and _e.get("youtube_playlist") and _u.startswith("./") and not _folder_videos_out(_u.strip("./").rstrip("/")):
         _e["youtube_playlist"] = None
 
+# EVENT CARDS "ON STAGE" (Marek 2026-12-23): the events in stage_cards.json have a card with the logo and four things from their city: a picture (photo_url, also the link preview) and the live card that
+# cards.js lays over it under the mouse. Both are made from the same numbers by _assets/stage-cards/make_cards.py; a card that shows another day than its event has to be made again.
+import json as _cards_json
+try:
+    with open("stage_cards.json", encoding="utf-8") as _f:
+        _stage_cards = _cards_json.load(_f)
+except (OSError, ValueError) as _err:
+    _stage_cards = {}
+    print("WARN: event cards on stage: %s" % _err)
+for _e in (context.get("events") or []) + (context.get("events_past") or []):
+    _u = str((_e or {}).get("url") or "").strip("./").rstrip("/")
+    if (_stage_cards.get(_u) or {}).get("at") and "/stage/cards/" in str(_e.get("photo_url") or ""):
+        _e["stage_card"] = _stage_cards[_u]
+        try:
+            with open("../" + _u + "/metadata.yml", encoding="utf-8") as _f:
+                _day = str((yaml.load(_f, Loader=yaml.FullLoader) or {}).get("date_string") or "")
+        except (OSError, yaml.YAMLError):
+            _day = ""
+        if _day and re.sub(r",?\s*\d{4}\s*$", "", _day) != _e["stage_card"].get("date"):
+            print("WARN: the card of %s says %s, the event is on %s: run _assets/stage-cards/make_cards.py %s" % (_u, _e["stage_card"].get("date"), _day, _u))
+
 # read the csv
 context["testimonials"] = read_csv("./_db/testimonials.csv")
 context["ambassadors"] = read_csv("./_db/ambassadors.csv")

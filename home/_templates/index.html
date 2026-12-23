@@ -31,7 +31,7 @@
       <div class="col-12 col-lg-6 mb-4">
         <div class="card rounded">
           <a href="{{ event.url }}" class="card-splash">
-            <img src="{{ event.photo_url }}" class="card-img-top rounded-top" alt=""{% if loop.index <= 2 %} fetchpriority="high"{% endif %}>
+            <img src="{{ event.photo_url }}" class="card-img-top rounded-top{% if event.stage_card %} hxk-pic{% endif %}" alt=""{% if loop.index <= 2 %} fetchpriority="high"{% endif %}>{% if event.stage_card %}{% with stage_card = event.stage_card %}<template>{% include "_stage_card.html" %}</template>{% endwith %}{% endif %}
           </a>
           <div class="card-body">
             <h5 class="card-title mb-2">{{ event.name }}</h5>
@@ -228,7 +228,7 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
       <div class="col-12 col-lg-6 mb-4">
         <div class="card rounded">
           <a href="{{ event.url }}" class="card-splash">
-            <img src="{{ event.photo_url }}" class="card-img-top rounded-top" alt="" loading="lazy" decoding="async">
+            <img src="{{ event.photo_url }}" class="card-img-top rounded-top{% if event.stage_card %} hxk-pic{% endif %}" alt="" loading="lazy" decoding="async">{% if event.stage_card %}{% with stage_card = event.stage_card %}<template>{% include "_stage_card.html" %}</template>{% endwith %}{% endif %}
           </a>
           <div class="card-body">
             <h5 class="card-title mb-2">{{ event.name }}</h5>
