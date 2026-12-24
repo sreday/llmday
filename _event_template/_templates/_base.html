@@ -44,14 +44,9 @@
 
 
 <script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
-<!-- Twitter conversion tracking base code -->
-<script>
-	!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
-	},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
-	a=t.getElementsByTagName(n)[0],_later(function(){a.parentNode.insertBefore(u,a)}))}(window,document,'script');
-	twq('config','{{ brand_twt_pixel }}');
-	</script>
-	<!-- End Twitter conversion tracking base code -->
+<!-- Cookie question: the statistics and advertising tags load only after a yes (assets/js/consent.js) -->
+<script>var ccq=[];function gtag(){ccq.push(['gtag',arguments])}function twq(){ccq.push(['twq',arguments])}function rdt(){ccq.push(['rdt',arguments])}</script>
+<script defer src="assets/js/consent.js" data-brand="llmday" data-ga="{{ brand_ga_id }}" data-aw="{{ brand_gads_id }}" data-x="{{ brand_twt_pixel }}"></script>
 	{% if page_jsonld %}<script type="application/ld+json">{{ page_jsonld | safe }}</script>{% endif %}
 	{% block head_extra %}{% endblock %}
 {% if event_state != 'after' and event_ends %}
@@ -63,24 +58,7 @@
 {% endif %}
 </head>
 
-<!-- Google tag (gtag.js) -->
-<script>_later(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id={{ brand_ga_id }}';document.head.appendChild(s)})</script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
 
-  gtag('config', '{{ brand_ga_id }}');
-</script>
-
-<!-- Google tag (gtag.js) -->
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', '{{ brand_gads_id }}');
-</script>
 
 <style>
 	.tinted {
