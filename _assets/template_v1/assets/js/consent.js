@@ -90,10 +90,11 @@
   var host, root, INK = CONF42 ? '51,94,234' : B.deep, INK_HOVER = CONF42 ? '23,70,224' : B.glow;
   var FONT_HEAD = CONF42 ? "600 14px/1 HKGroteskPro,'Plus Jakarta Sans',system-ui,sans-serif" : "800 15px/1 Montserrat,system-ui,sans-serif";
   var FONT_TEXT = CONF42 ? "500 15px/1.4 HKGroteskPro,'Plus Jakarta Sans',system-ui,sans-serif" : "600 15px/1.4 Montserrat,system-ui,sans-serif";
-  /* the corner card (Marek 2026-12-24: "corner it is, with 50% opacity"): bottom left, frosted white at half strength,
+  /* the corner card (Marek 2026-12-24: "corner it is, with 50% opacity", then "50% less transparent,
+     it's hard to read": white at 75%): bottom left, frosted white,
      a twin of the chat window in the other corner */
   var CSS = ':host{all:initial}*{box-sizing:border-box}\
-.box{position:fixed;z-index:1039;left:20px;bottom:20px;width:344px;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:20px 18px 18px;border-radius:22px;color:#1b2330;font:' + FONT_TEXT + ';background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 24px 48px -16px rgba(15,23,42,.4),0 4px 12px rgba(15,23,42,.12);opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s}\
+.box{position:fixed;z-index:1039;left:20px;bottom:20px;width:344px;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:20px 18px 18px;border-radius:22px;color:#1b2330;font:' + FONT_TEXT + ';background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 24px 48px -16px rgba(15,23,42,.4),0 4px 12px rgba(15,23,42,.12);opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s}\
 .box.on{opacity:1;transform:none}\
 p{margin:0;padding:0 4px;min-width:0;text-wrap:balance;color:#1b2330}\
 a{color:rgb(' + INK + ');font-weight:' + (CONF42 ? 700 : 800) + ';text-decoration:none;white-space:nowrap;transition:opacity .2s}\
