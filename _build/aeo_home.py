@@ -37,7 +37,7 @@ FAMILY = {
 LOGO_NAMES = {
     "aws": "AWS", "ibm": "IBM", "ing": "ING", "sap": "SAP", "hp": "HP", "hcltech": "HCLTech", "iacconf": "IaCConf",
     "cast_ai": "CAST AI", "pagerduty": "PagerDuty", "clickhouse": "ClickHouse", "datadog": "Datadog",
-    "openobserve": "OpenObserve", "maibornwolff": "MaibornWolff", "stormforge": "StormForge", "env0": "env0",
+    "openobserve": "OpenObserve", "maibornwolff": "MaibornWolff", "stormforge": "StormForge", "env0": "env zero", "densify": "Kubex",
     "posthog": "PostHog", "ilert": "iLert", "new relic": "New Relic", "monday": "Monday.com", "devit": "DevIT",
     "devitjobs": "DevITjobs", "victoriametrics": "VictoriaMetrics", "linearb": "LinearB",
     "cockroachlabs": "Cockroach Labs", "grafanalabs": "Grafana Labs", "houseofai": "House of AI", "incidentfox": "IncidentFox",
