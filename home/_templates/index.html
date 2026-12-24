@@ -569,7 +569,9 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 .logo-run:hover .logo-run-track { animation-play-state: paused; }
 @keyframes logo-run { to { transform: translate3d(-50%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .logo-run { overflow-x: auto; } .logo-run-track { animation: none; } }
-#partner.section { background: #fff; }   /* pure white, like the strip itself (Marek 2026-12-23) */
+#sponsor.section, #partner.section { background: #fff; }   /* pure white, like the strip itself (Marek 2026-12-23; Sponsor too since 2026-12-24) */
+#sponsor .btn-lead { background: #EC645E; color: #fff; }   /* on white the button is the one of the event pages */
+#sponsor .btn-lead:hover { background: #ea4e47; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
 /* ---- Decks: grids open with "Show more"; while closed they show a fixed number of rows per breakpoint ---- */
 .deck > .deck-hid { display: none !important; }
 #deck-amb.deck-closed > :nth-child(n+5) { display: none; }   /* ambassadors: 4 while closed (Marek 2026-12-12) */
@@ -842,8 +844,8 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
 {% endif %}
 
 
-<section id="sponsor" class="sponsors-section section theme-bg-primary text-white">
-  <h3 class="section-heading text-center text-white">Sponsor</h3>
+<section id="sponsor" class="sponsors-section section theme-bg-light">
+  <h3 class="section-heading text-center">Sponsor</h3>
   {% with logos = sponsor_logos %}{% include "_logo_run.html" %}{% endwith %}
   <div class="container">
     <div class="row gx-md-5">
@@ -865,7 +867,7 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
         </div>
         {% include '_lead_form_home.html' %}
         </div>
-        <div class="section-intro text-center text-white" style="margin-bottom:1rem;">or schedule a call below</div>
+        <div class="section-intro text-center" style="margin-bottom:1rem;">or schedule a call below</div>
         <div class="sponsors-cta text-center">
 <!-- Calendly inline widget begin -->
 <div class="calendly-inline-widget d-none d-md-block" id="calendly-inline" style="min-width:320px;height:700px;"></div>
@@ -881,7 +883,7 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
     document.getElementById('calendly-inline').appendChild(calF);
   }
 </script>
-<div class="d-none d-md-block mt-3"><a class="text-white" href="https://calendly.com/sreday/30min" target="_blank" rel="noopener noreferrer">Calendar not loading? Book the call on calendly.com</a></div>
+<div class="d-none d-md-block mt-3"><a style="color:var(--brand-ink)" href="https://calendly.com/sreday/30min" target="_blank" rel="noopener noreferrer">Calendar not loading? Book the call on calendly.com</a></div>
 <!-- Calendly inline widget end -->
         </div>
 
