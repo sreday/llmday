@@ -463,6 +463,10 @@ def cfp_is_open(url, event_state):
 
 context["cfp_open"] = cfp_is_open(context.get("cfp_url"), context.get("event_state"))
 
+# HEADER "ON STAGE" (stage_city in metadata.yml): the city's six things turn in 3D where it has their models (home/assets/stage/city/<city>/<city>.bin).
+# With the six pictures alone they stay flat and float, like on every phone (2026-12-24, the past events' cities)
+context['stage_3d'] = bool(context.get('stage_city')) and os.path.exists(os.path.join('..', 'home', 'assets', 'stage', 'city', str(context.get('stage_city')), '%s.bin' % context.get('stage_city')))
+
 # og:image / twitter:image — use this event's card image from home/metadata.yml
 # (the single source of truth for the events list), falling back to the first
 # hero picture when the event has no card yet

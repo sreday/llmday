@@ -45,15 +45,15 @@ make serve
     1. List the relevant ones in `2026-tokyo-q1/metadata.yaml`
 1. Add the conference to the home page
     1. Upload the splash screen
-        1. Put it in `assets/images/events/llmday-2026-tokyo-q1.jpeg`
+        1. Put it in `assets/images/events/llmday-2026-tokyo-q1.png`
     1. Modify the `home/metadata.yaml` file:
         1. Add a new item to the events list
         1. Make sure the url matches the format, e.g `2026-tokyo-q1`
         1. The `photo_url` card image is the event's card on the home page, its artwork on `/<event>/teasers/` (Media kit) and its splash card on the last Hello slide
         1. Under the mouse the city on the card slides behind its words. The two layers for that make themselves before every build; better run `python _assets/event-cards/split_cards.py <card> --sheet look.png`, look, and commit `home/assets/images/events/pan/` with the card
-1. The event's thumbnail makes itself (events from 2027 on): the link preview of all its pages (WhatsApp, Slack, LinkedIn ...) and a download on `/<event>/teasers/` (Media kit)
+1. The event's thumbnail makes itself (events from 2027 on; the older ones got theirs by hand on December 24 2026, see below for how): the link preview of all its pages (WhatsApp, Slack, LinkedIn ...) and a download on `/<event>/teasers/` (Media kit)
     1. Before every build `_assets/stage-cards/make_cards.py --missing` makes the ones that are missing, or that show an old day, from the event's `metadata.yml` (day, city, `registration_free`)
-    1. The four things on it come from the city's pieces (`home/assets/stage/city/<stage_city>/`); a city that has none shows our own (terminal, graph ...) until it has
+    1. The four things on it come from the city's pieces (`home/assets/stage/city/<stage_city>/`: six pictures, `0.webp` to `5.webp`, and `<stage_city>.bin` with their 3D models; without the `.bin` the header shows the pictures, floating, as it does on phones); a city that has none shows our own (terminal, graph ...) until it has
     1. To choose the things or the words: `python _assets/stage-cards/make_cards.py 2027-tokyo-q1`, edit its line in `home/stage_cards.json`, run it again, look at the picture, commit both
 
 ```yaml
@@ -61,7 +61,7 @@ events:
 
   - name: LLMday Tokyo 2026 Q1
     location: Tokyo, Japan
-    photo_url: ./assets/images/events/llmday-2026-tokyo-q1.jpeg
+    photo_url: ./assets/images/events/llmday-2026-tokyo-q1.png
     url: ./2026-tokyo-q1/
 ...
 ```

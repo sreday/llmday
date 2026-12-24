@@ -27,6 +27,7 @@
 
 	<!-- Theme CSS -->
 	<link id="theme-style" rel="stylesheet" href="assets/css/theme.css">
+	{% if stage_city and not noindex %}<link rel="stylesheet" href="/assets/stage/stage.css">{% endif %}
 
     <meta name="image" property="og:image" content="{{ og_image_url }}">
     <meta property="og:type" content="{{ og_type or 'website' }}"/>
@@ -207,6 +208,8 @@
 	</header><!--//header-->
 
 	{% block hero %}
+	{% if stage_city and not noindex %}{% include "_stage_header.html" %}
+	{% else %}
 	<div id="home" class="hero-block">
 		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
 			<div class="carousel-inner">
@@ -254,8 +257,10 @@
 		</div><!--//container-->
 
 	</div><!--//hero-block-->
+	{% endif %}
 	{% endblock %}
 
+	{% if noindex or not stage_city %}{# pages with the stage header have these numbers in the bar at the top of their light part: _numbers_bar.html #}
 	<div class="stats-block theme-bg-primary text-white py-4 text-center">
 		<div class="container">
 			<div class="row">
@@ -287,7 +292,7 @@
 				</div><!--//col-->
 			</div>
 		</div><!--//container-->
-	</div><!--//stats-block-->
+	</div><!--//stats-block-->{% endif %}
 
 
 <!-- CONTENT -->
@@ -329,6 +334,7 @@
 <script defer src="assets/plugins/smoothscroll.min.js"></script>
 <script defer src="assets/plugins/gumshoe/gumshoe.polyfills.min.js"></script>
 <script defer src="assets/js/main.js"></script>
+{% if stage_city and not noindex %}<script defer src="/assets/stage/stage.js"></script><script defer src="/assets/stage/bar.js"></script>{% endif %}
 <script defer src="assets/js/community.js" data-brand="llmday"></script>
 
 <script>

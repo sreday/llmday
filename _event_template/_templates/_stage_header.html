@@ -1,7 +1,7 @@
 {# Header "on stage" of the event pages (Marek 2026-12-22): the logo, six 3D things from the event's city, the venue and the date. The home page has the same header with other pieces
    and punchlines (home/_templates/_stage_header.html); both share the files in home/assets/stage/, served from /assets/stage/.
    Switched on per event by stage_city in metadata.yml; without it the page keeps the photo header. The city's things are in home/assets/stage/city/<city>/: six pictures (0 to 5, the places
-   .hx-c0 to .hx-c5 in stage.css) and the 3D models (<city>.bin).
+   .hx-c0 to .hx-c5 in stage.css) and the 3D models (<city>.bin). A city with the pictures alone keeps them flat: they only float (stage_3d, _build/generate.py).
    What is written here is a complete header; stage.js brings it to life afterwards, in 3D where the visitor's device copes with it. Everyone without 3D: data-3d="off";
    pictures that do not move: data-3d="still". To look at one version: ?header=3d, ?header=flat, ?header=still. Talk pages get the same header, lower (.hx-low). #}
 {# the big line is the place. Where it does not fit on one line it breaks after the venue; a very long venue gives its last word to the second line. .hx-long: two lines on a phone.
@@ -9,7 +9,7 @@
 {% macro em(t) %}{{ 0.682 * (t | length) + 0.129 * (t | select('in', 'MWOQGCDHNUmw&@') | list | length) - 0.353 * (t | select('in', "iljtfrIJ,.:;'’()- 1") | list | length) }}{% endmacro %}
 {% set _p = location_string.split(', ', 1) %}{% set _at = [_p[0] ~ ',', _p[1]] if _p | length > 1 else [location_string, ''] %}
 {% if em(_at[0]) | float > 15 and ' ' in _p[0] %}{% set _v = _p[0].rsplit(' ', 1) %}{% set _at = [_v[0], _v[1] ~ location_string[_p[0] | length:]] %}{% endif %}
-<div id="home" class="hero-block hx{% if talk %} hx-low{% endif %}{% if em(location_string) | float > 16 %} hx-long{% endif %}" data-brand="llmday" data-city="{{ stage_city }}" data-3d="on" style="--e1:{{ '%.2f' | format(em(location_string) | float) }};--e2:{{ '%.2f' | format([em(_at[0]) | float, em(_at[1]) | float] | max) }}">
+<div id="home" class="hero-block hx{% if talk %} hx-low{% endif %}{% if em(location_string) | float > 16 %} hx-long{% endif %}" data-brand="llmday" data-city="{{ stage_city }}" data-3d="{{ 'on' if stage_3d else 'off' }}" style="--e1:{{ '%.2f' | format(em(location_string) | float) }};--e2:{{ '%.2f' | format([em(_at[0]) | float, em(_at[1]) | float] | max) }}">
 	<div class="hx-stage">
 		{% for k in range(6) %}{% set _px = 480 if k in (0, 3) else 360 %}<img class="hx-p hx-c{{ k }}" src="/assets/stage/city/{{ stage_city }}/{{ k }}.webp" alt="" width="{{ _px }}" height="{{ _px }}" loading="eager">{% endfor %}
 		<img class="hx-p hx-logo" src="/assets/stage/home/logo.webp" alt="{{ brand_name }}" width="1200" height="1200" loading="eager" fetchpriority="high">
@@ -20,4 +20,4 @@
 	</div>
 </div><!--//hero-block-->
 {# what stage.js may load later; inside a template nothing is downloaded by itself (order: shared code, 3D, the logo's model, the city's models, what they are made of) #}
-<template id="hx-files"><script src="/assets/stage/stage-cards.js"></script><script src="/assets/stage/stage3d.js"></script><source src="/assets/stage/llmday.bin"><source src="/assets/stage/city/{{ stage_city }}/{{ stage_city }}.bin"><script src="/assets/stage/stage-city.js"></script></template>
+<template id="hx-files"><script src="/assets/stage/stage-cards.js"></script><script src="/assets/stage/stage3d.js"></script><source src="/assets/stage/llmday.bin">{% if stage_3d %}<source src="/assets/stage/city/{{ stage_city }}/{{ stage_city }}.bin">{% endif %}<script src="/assets/stage/stage-city.js"></script></template>

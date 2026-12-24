@@ -1,3 +1,6 @@
+{# The header "on stage" and the bar with the numbers, as on every event (Marek 2026-12-24), are written in this file for this event: see the note at CONTENT. The city's six things: home/assets/stage/city/london/ -#}
+{% set stage_city, stage_3d = 'london', true -%}
+{% if '/images/events/' in (og_image_url or '') %}{% set og_image_url = 'https://' ~ brand_domain ~ '/assets/stage/cards/llmday-2026-london-q4.jpg' %}{% endif -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,6 +25,7 @@
 
 	<!-- Theme CSS -->
 	<link id="theme-style" rel="stylesheet" href="assets/css/theme.css">
+	{% if not noindex %}<link rel="stylesheet" href="/assets/stage/stage.css">{% endif %}
 
     <meta name="image" property="og:image" content="{{ og_image_url }}">
     <meta property="og:type" content="{{ og_type or 'website' }}"/>
@@ -171,6 +175,33 @@
     .spk-glass .card-img-top { padding: 8px 8px 0; }
     .spk-glass .talk-content { background: rgba(248,248,250,.92); }
   }
+  /* the "what's next" strip, the same rules as in the event template's index.html (2026-12-24); this event's own index.html
+     is copied from the PEC site by its robot, so they stand here */
+  @media (max-width: 767.98px) {
+    /* phones: a vertical timeline - the line and dots on the left, a full-width card per event. The class stands
+       three times on purpose: theme.css lays the same strip out as a grid (.tl-v2.tl-v2, for wider screens), and
+       until 2026-12-24 that grid won here too and the country ran out of its card */
+    .idx-tl.idx-tl.idx-tl { max-width: 440px; padding: 4px 0 0 0; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-line { display: block; top: 8px; bottom: 8px; left: 11px; right: auto; width: 2px; height: auto;
+      background: linear-gradient(180deg, rgba(120,110,130,.25), color-mix(in srgb, var(--brand) 55%, transparent)); }
+    .idx-tl.idx-tl.idx-tl .idx-tl-events { display: flex; flex-direction: column; gap: 8px; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-event { flex-direction: row; align-items: center; gap: 14px; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-dot { display: block; margin: 0 0 0 5px; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-chip { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      column-gap: 10px; padding: 9px 16px; border-radius: 16px; text-align: left; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-chip:hover { transform: translateX(3px); }
+    .idx-tl.idx-tl.idx-tl .idx-tl-city { display: block; min-height: 0; font-size: .95rem; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-country { order: 3; flex-basis: 100%; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-date { order: 2; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-now { padding-left: 2px; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-pin { margin: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent;
+      border-left: 20px solid var(--brand-dark); border-right: 0; }   /* points right at the cards on the vertical line */
+  }
+  @media (min-width: 768px) and (max-width: 991px) {
+    /* tablets: theme.css lays the strip out in fours; the pin gets a row of its own between the past and the upcoming */
+    .idx-tl .idx-tl-now { grid-column: 1 / -1; justify-content: center; }
+    .idx-tl .idx-tl-pin { margin: 0; }
+  }
 </style>
 
 
@@ -218,6 +249,22 @@
 	</header><!--//header-->
 
 	{% block hero %}
+	{% if not noindex %}{# = _event_template/_templates/_stage_header.html #}
+{% macro em(t) %}{{ 0.682 * (t | length) + 0.129 * (t | select('in', 'MWOQGCDHNUmw&@') | list | length) - 0.353 * (t | select('in', "iljtfrIJ,.:;'’()- 1") | list | length) }}{% endmacro %}
+{% set _p = location_string.split(', ', 1) %}{% set _at = [_p[0] ~ ',', _p[1]] if _p | length > 1 else [location_string, ''] %}
+{% if em(_at[0]) | float > 15 and ' ' in _p[0] %}{% set _v = _p[0].rsplit(' ', 1) %}{% set _at = [_v[0], _v[1] ~ location_string[_p[0] | length:]] %}{% endif %}
+<div id="home" class="hero-block hx{% if talk %} hx-low{% endif %}{% if em(location_string) | float > 16 %} hx-long{% endif %}" data-brand="llmday" data-city="{{ stage_city }}" data-3d="{{ 'on' if stage_3d else 'off' }}" style="--e1:{{ '%.2f' | format(em(location_string) | float) }};--e2:{{ '%.2f' | format([em(_at[0]) | float, em(_at[1]) | float] | max) }}">
+	<div class="hx-stage">
+		{% for k in range(6) %}{% set _px = 480 if k in (0, 3) else 360 %}<img class="hx-p hx-c{{ k }}" src="/assets/stage/city/{{ stage_city }}/{{ k }}.webp" alt="" width="{{ _px }}" height="{{ _px }}" loading="eager">{% endfor %}
+		<img class="hx-p hx-logo" src="/assets/stage/home/logo.webp" alt="{{ brand_name }}" width="1200" height="1200" loading="eager" fetchpriority="high">
+	</div>
+	<div class="hx-copy">
+		<{{ 'p' if talk else 'h1' }} class="hx-h1"><span class="visually-hidden">{{ brand_name }} {{ city_name }}: {{ brand_tagline }}. At </span><span class="hx-at">{{ _at[0] }}</span> <span class="hx-at">{{ _at[1] }}</span></{{ 'p' if talk else 'h1' }}>
+		<p class="hx-sub">{{ date_string | replace(',', '') }}</p>
+	</div>
+</div><!--//hero-block-->
+<template id="hx-files"><script src="/assets/stage/stage-cards.js"></script><script src="/assets/stage/stage3d.js"></script><source src="/assets/stage/llmday.bin">{% if stage_3d %}<source src="/assets/stage/city/{{ stage_city }}/{{ stage_city }}.bin">{% endif %}<script src="/assets/stage/stage-city.js"></script></template>
+	{% else %}
 	<div id="home" class="hero-block">
 		<div id="hero-carousel" class="hero-carousel carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
 			<div class="carousel-inner">
@@ -265,8 +312,10 @@
 		</div><!--//container-->
 
 	</div><!--//hero-block-->
+	{% endif %}
 	{% endblock %}
 
+	{% if noindex %}
 	<div class="stats-block theme-bg-primary text-white py-4 text-center">
 		<div class="container">
 			<div class="row">
@@ -298,13 +347,43 @@
 				</div><!--//col-->
 			</div>
 		</div><!--//container-->
-	</div><!--//stats-block-->
+	</div><!--//stats-block-->{% endif %}
 
 
 <!-- CONTENT -->
 {# promptengineering.rocks copies this folder every 15 minutes, all but this file, _lead_form.html and sponsorship.html (its _build/twin.yml), and that
    site is paused (Marek 2026-12-23): what is new for this event is written here, and the rest of the folder stays as it was. #}
-{% set _page %}{% block content %}{% endblock %}{% endset %}{{ _page | replace('Full lineup and tickets</a>', 'Full lineup</a>') }}
+{# the bar = _event_template/_templates/_numbers_bar.html, put where index.html and talk.html of the other events have it #}
+{% set _bar %}
+{% set _up = './' if talk else '' %}{% set _spk = speakers_display if stats_final else speakers %}
+<div class="hxb hxb-event" data-brand="llmday">
+	<div class="hxb-bar">
+		<dl class="hxb-nums">
+			<div><dt>{{ "Day" if days == 1 else "Days" }}</dt><dd>{{ days }}</dd></div>
+			<div><dt>{{ "Speaker" if _spk == 1 else "Speakers" }}</dt><dd>{{ _spk }}</dd></div>
+			<div><dt>{{ "Track" if tracks_display <= 1 else "Tracks" }}</dt><dd>{{ tracks_display }}</dd></div>
+			<div><dt>{{ "Attendee" if attendees == 1 else "Attendees" }}</dt><dd>{% if stats_final %}{{ attendees_display }}{% else %}{{ attendees }}{% if '+' not in attendees|string %}+{% endif %}{% endif %}</dd></div>
+		</dl>
+		<nav class="hxb-go" aria-label="Take part">
+			{% if event_state != 'after' %}
+			<a class="hxb-b" href="{{ _up }}#sponsors">Sponsor</a>
+			<a class="hxb-b" href="{{ _up }}#tickets">Tickets</a>
+			{% if cfp_open and cfp_url %}<a class="hxb-b" href="{{ cfp_url }}" target="_blank" rel="noopener noreferrer" aria-label="Call for papers"><span class="hx-l">Call For Papers</span><span class="hx-s">CFP</span></a>
+			{% else %}<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>{% endif %}
+			{% else %}
+			<a class="hxb-b" href="/#events" aria-label="Upcoming events"><span class="hx-l">Upcoming Events</span><span class="hx-s">Events</span></a>
+			<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>
+			{% if youtube_playlist %}{% if videos_waiting %}<span class="hxb-b vr-soon vr-before" tabindex="0">Playlist</span>{% endif %}<a class="hxb-b{% if videos_waiting %} vr-after{% endif %}" href="{{ youtube_playlist }}" target="_blank" rel="noopener">Playlist</a>{% endif %}
+			{% endif %}
+		</nav>
+	</div>
+</div>
+{% endset %}
+{% set _page %}{% block content %}{% endblock %}{% endset %}{% set _page = _page | replace('Full lineup and tickets</a>', 'Full lineup</a>') %}
+{% if noindex %}{{ _page }}
+{% elif talk %}{% set _two = _page.split('<section id="speakers-section" class="speakers-section section spk-glass">', 1) %}
+{{- _two[0] }}{% if _two | length > 1 %}<section class="speakers-section section spk-glass hxb-top">{{ _two[1].replace('<div class="container">', _bar ~ '<div class="container" id="speakers-section">', 1) }}{% endif %}
+{% else %}{{ _page.replace('<div class="glass-run">', '<div class="glass-run">' ~ _bar, 1) }}{% endif %}
 
 
 
@@ -403,5 +482,6 @@
   })();
 </script>
 {% endif %}
+{% if not noindex %}<script defer src="/assets/stage/stage.js"></script><script defer src="/assets/stage/bar.js"></script>{% endif %}
 </body>
 </html>

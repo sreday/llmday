@@ -232,22 +232,29 @@
           border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 22px solid var(--brand-dark);
           filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--brand) 45%, transparent)); }
         @media (max-width: 767.98px) {
-          /* phones: a vertical timeline - the line and dots on the left, a full-width card per event */
-          .idx-tl { max-width: 440px; padding: 4px 0 0 0; }
-          .idx-tl-line { top: 8px; bottom: 8px; left: 11px; right: auto; width: 2px; height: auto;
+          /* phones: a vertical timeline - the line and dots on the left, a full-width card per event. The class stands
+             three times on purpose: theme.css lays the same strip out as a grid (.tl-v2.tl-v2, for wider screens), and
+             until 2026-12-24 that grid won here too and the country ran out of its card */
+          .idx-tl.idx-tl.idx-tl { max-width: 440px; padding: 4px 0 0 0; }
+          .idx-tl.idx-tl.idx-tl .idx-tl-line { display: block; top: 8px; bottom: 8px; left: 11px; right: auto; width: 2px; height: auto;
             background: linear-gradient(180deg, rgba(120,110,130,.25), color-mix(in srgb, var(--brand) 55%, transparent)); }
-          .idx-tl-events { flex-direction: column; gap: 10px; }
-          .idx-tl-event { flex-direction: row; align-items: center; gap: 14px; }
-          .idx-tl-dot { margin: 0 0 0 5px; }
-          .idx-tl-chip { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-            column-gap: 10px; padding: 10px 16px; border-radius: 16px; text-align: left; }
-          .idx-tl-chip:hover { transform: translateX(3px); }
-          .idx-tl-city { font-size: .95rem; }
-          .idx-tl-country { order: 3; flex-basis: 100%; }
-          .idx-tl-date { order: 2; }
-          .idx-tl-now { padding-left: 2px; }
-          .idx-tl-pin { margin: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent;
+          .idx-tl.idx-tl.idx-tl .idx-tl-events { display: flex; flex-direction: column; gap: 8px; }
+          .idx-tl.idx-tl.idx-tl .idx-tl-event { flex-direction: row; align-items: center; gap: 14px; }
+          .idx-tl.idx-tl.idx-tl .idx-tl-dot { display: block; margin: 0 0 0 5px; }
+          .idx-tl.idx-tl.idx-tl .idx-tl-chip { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+            column-gap: 10px; padding: 9px 16px; border-radius: 16px; text-align: left; }
+          .idx-tl.idx-tl.idx-tl .idx-tl-chip:hover { transform: translateX(3px); }
+          .idx-tl.idx-tl.idx-tl .idx-tl-city { display: block; min-height: 0; font-size: .95rem; }
+          .idx-tl.idx-tl.idx-tl .idx-tl-country { order: 3; flex-basis: 100%; }
+          .idx-tl.idx-tl.idx-tl .idx-tl-date { order: 2; }
+          .idx-tl.idx-tl.idx-tl .idx-tl-now { padding-left: 2px; }
+          .idx-tl.idx-tl.idx-tl .idx-tl-pin { margin: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent;
             border-left: 20px solid var(--brand-dark); border-right: 0; }   /* points right at the cards on the vertical line */
+        }
+        @media (min-width: 768px) and (max-width: 991px) {
+          /* tablets: theme.css lays the strip out in fours; the pin gets a row of its own between the past and the upcoming */
+          .idx-tl .idx-tl-now { grid-column: 1 / -1; justify-content: center; }
+          .idx-tl .idx-tl-pin { margin: 0; }
         }
       </style>
       <div class="idx-tl">

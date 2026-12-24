@@ -33,9 +33,11 @@
   .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
 </style>
 
-<section id="speakers-section" class="speakers-section section spk-glass">
+{% set _bar = stage_city and not noindex %}{# with the bar on top of the section, "Read more" still jumps to the talk itself #}
+<section{% if not _bar %} id="speakers-section"{% endif %} class="speakers-section section spk-glass{% if _bar %} hxb-top{% endif %}">
   <div class="spk-aurora" aria-hidden="true"></div>
-  <div class="container">
+  {% if _bar %}{% include '_numbers_bar.html' %}{% endif %}
+  <div class="container"{% if _bar %} id="speakers-section"{% endif %}>
     <h1 class="section-heading talk-title{% set _tl = (talk.title_display or talk.title or '') | length %}{% if _tl > 90 %} is-long{% elif _tl > 50 %} is-mid{% endif %} text-center mb-4">{% if talk.pill %}<span class="kn-pill">{{ talk.pill }}</span>{{ talk.title_display }}{% else %}{{ talk.title }}{% endif %}</h1>
     {% if talk_line %}<p class="talk-line aeo-hidden">{{ talk_line }}</p>{% endif %}
     <div class="row">

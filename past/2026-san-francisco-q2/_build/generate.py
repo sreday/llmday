@@ -463,6 +463,10 @@ def cfp_is_open(url, event_state):
 
 context["cfp_open"] = cfp_is_open(context.get("cfp_url"), context.get("event_state"))
 
+# HEADER "ON STAGE" (stage_city in metadata.yml): the city's six things turn in 3D where it has their models (home/assets/stage/city/<city>/<city>.bin).
+# With the six pictures alone they stay flat and float, like on every phone (2026-12-24, the past events' cities)
+context['stage_3d'] = bool(context.get('stage_city')) and os.path.exists(os.path.join('..', 'home', 'assets', 'stage', 'city', str(context.get('stage_city')), '%s.bin' % context.get('stage_city')))
+
 # og:image / twitter:image — use this event's card image from home/metadata.yml
 # (the single source of truth for the events list), falling back to the first
 # hero picture when the event has no card yet
@@ -496,6 +500,15 @@ if _os.path.exists(_og_home_meta_path):
             else:
                 print("WARNING: event thumbnail %s not uploaded yet" % _og_candidate)
             break
+    # THUMBNAIL "ON STAGE" (Marek 2026-12-23: "keep the current thumbnails made every time we launch a new conference, and saved in /teasers", "the whatsapp/slack/etc. preview will feature the
+    # newly done ones"): the link preview of all the event's pages and a download on /<event>/teasers/. The home page keeps its own card (photo_url). Events from 2027 on;
+    # _assets/stage-cards/make_cards.py makes it, before every build for an event that has none.
+    _th_stage = 'assets/stage/cards/%s-%s.jpg' % (str(_og_home_meta.get('brand_name') or '').lower(), _og_current_folder)
+    if _os.path.exists(_os.path.join('..', 'home', _th_stage)):
+        _og_photo = _th_stage
+        context['event_thumb'] = '%s-%s-thumbnail.jpg' % (str(_og_home_meta.get('brand_name') or '').lower(), _og_current_folder)   # its name in teasers/
+    elif re.match(r'20(2[7-9]|[3-9]\d)-', _og_current_folder):
+        print("WARN: no thumbnail on stage (home/%s): run python _assets/stage-cards/make_cards.py --missing" % _th_stage)
 if _og_photo:
     context['og_image_url'] = 'https://%s/%s' % (context['brand_domain'], _og_photo)
 elif context.get('hero_pictures'):
@@ -1789,6 +1802,23 @@ for _tier in _sponsorship_tiers:
                 )
 # ── End multi-currency ──────────────────────────────────────────────────────
 
+# one count for every page (finished events only, people not rows): _build/site_stats.py, 2026-12-15
+try:
+    import sys as _ss_sys
+    _ss_root = '..' if _os.path.isdir('../_build') else '../..'
+    _ss_sys.path.insert(0, _os.path.join(_ss_root, '_build'))
+    import site_stats as _ss
+    _ss_d = _ss.site_stats(_ss_root)
+    if _ss_d['events']:
+        _total_events = _ss_d['events']
+        _total_cities = _ss_d['cities']
+        _total_countries = _ss_d['countries'] or 1
+        _global_speaker_count = _ss_d['speakers']
+        _spk_rounded = _ss.round_speakers(_ss_d['speakers'])
+        _total_attendees_raw = _ss_d['attendees']
+        _total_attendees = f"{_ss.round_attendees(_ss_d['attendees'])}"
+except Exception as _ss_e:                               # noqa: BLE001
+    print(f"  WARN site_stats: {_ss_e}")
 print(f"  Total events: {_total_events}, attendees: {_total_attendees} (raw {_total_attendees_raw}), speakers: {_spk_rounded}+ (raw {_global_speaker_count}), cities: {_total_cities}, ambassadors: {_total_ambassadors}")
 print(f"  Global top companies: {len(_global_top_companies)}, global sponsors: {len(_global_sponsors)}")
 print(f"  Timeline events: {len(_timeline_events)}, countries: {_total_countries}")
@@ -1803,8 +1833,9 @@ def timeline_refresh(html):
             .replace('class="schedule-meta"', 'class="schedule-meta meta-v2"', 1))
 
 _sp_template = env.get_template('sponsorship.html')
-with open(BASE_FOLDER + '/sponsorship.html', 'w', encoding='utf-8') as _f:
-    _f.write(_sp_template.render(
+def _sp_render(_show_prices):
+    return (_sp_template.render(
+        sp_show_prices=_show_prices,
         page='sponsorship.html',
         noindex=True,
         # global dynamic data
@@ -1828,10 +1859,17 @@ with open(BASE_FOLDER + '/sponsorship.html', 'w', encoding='utf-8') as _f:
         **{**context, 'event_size': _event_size, 'sponsors': _confirmed_sponsors,
            'first_in_city': _first_in_city}
     ))
-with open(BASE_FOLDER + '/sponsorship.html', encoding='utf-8') as _f:
-    _sp_html = _f.read()
+# Prices (Marek 2026-12-15): shown to nobody, person or assistant, before they have been in touch. The public
+# page says "attractive pricing"; the priced prospectus is written to an unlisted address that the organiser
+# shares after first contact: /<event>/sponsorship-<pricing_token> (sponsorship.yaml, pricing_token). Never
+# linked, never in a sitemap or llms.txt, noindex. No token, or an event that is over: no priced copy.
 with open(BASE_FOLDER + '/sponsorship.html', 'w', encoding='utf-8') as _f:
-    _f.write(timeline_refresh(_sp_html))
+    _f.write(timeline_refresh(_sp_render(True)))
+_sp_token = re.sub(r'[^A-Za-z0-9]', '', str(_sponsorship_config.get('pricing_token') or ''))
+if len(_sp_token) >= 8 and str(context.get('event_state') or '') != 'after':
+    with open(BASE_FOLDER + '/sponsorship-%s.html' % _sp_token, 'w', encoding='utf-8') as _f:
+        _f.write(timeline_refresh(_sp_render(True)))
+    print('Done: priced sponsorship copy (unlisted)')
 print("Done: sponsorship.html")
 # ── END SPONSORSHIP PAGE ─────────────────────────────────────────────────────
 
@@ -1878,7 +1916,7 @@ if not _aeo_after and context.get('cfp_open') and context.get('cfp_known', True)
 _aeo_year = (re.search(r'\b(20\d\d)\b', _aeo_folder) or re.search(r'(20\d\d)', str(context.get('date_string', '')))).group(1)
 context['sponsor_hint'] = ''
 if not _aeo_after and _os.path.exists('../home/_templates/sponsor.html'):
-    context['sponsor_hint'] = 'Sponsorships at %s %s %s start from \u00a31,000' % (context.get('brand_name', ''), _aeo_city, _aeo_year)
+    context['sponsor_hint'] = 'Sponsor %s %s %s: attractive sponsorship pricing, get the prices by contacting the organiser' % (context.get('brand_name', ''), _aeo_city, _aeo_year)
     context['sponsor_hint_url'] = '/sponsor/?event=' + _aeo_folder
 # the organiser line in every footer (5.3): the team's other brands, never PEC on the three sister sites
 _AEO_FAMILY = {
@@ -1958,6 +1996,91 @@ if context.get('luma_evt') and not _aeo_after:
 context['event_jsonld'] = json.dumps(_aeo_ld, ensure_ascii=False, indent=1).replace('</', '<\\/')
 print("AEO: title %r, %d performers, %d offers, CFP line %s, sponsor hint %s" % (
     context['page_title'], len(_aeo_perf), len(context.get('luma_offers') or []), 'yes' if context['cfp_line_url'] else 'no', 'yes' if context['sponsor_hint'] else 'no'))
+# /<event>/llms.txt (Marek 2026-12-14, rule "Good for people, operable by AI assistants"): everything an assistant needs to
+# tell its user "this one fits you, want a ticket?" and then act - what, when, where, the line-up, ticket prices and where
+# to buy, the open call for papers, how to sponsor. Plain facts that match the page; nothing on the page itself changes.
+# The home llms.txt links every upcoming event's file. Never fails the build.
+try:
+    _ll = ['# %s' % _aeo_name, '', '> %s' % context['page_description'], '', '- Event page: %s' % _aeo_url]
+    try:                                           # when: the day and the start time in the event's own timezone
+        _st = datetime.datetime.fromisoformat(str(context.get('start_time') or ''))
+        _ll.append('- When: %s, starts at %s local time' % (context.get('date_string', ''), _st.strftime('%H:%M')))
+    except ValueError:
+        pass
+    if _aeo_lp.get('full_address') and not context.get('venue_tbc'):
+        _ll.append('- Where: %s' % _aeo_lp['full_address'])
+    if not _aeo_after:
+        try:                                       # who it is for: the brand's own two sentences (about.yaml blurb)
+            with open('../about.yaml', encoding='utf-8') as _f:
+                _blurb = re.sub(r'<[^>]+>', '', str((yaml.safe_load(_f) or {}).get('blurb') or ''))
+            _blurb = re.sub(r'\s+', ' ', _blurb).strip()
+        except Exception:                          # noqa: BLE001
+            _blurb = ''
+        if _blurb:
+            _ll.append('- Who it is for: %s' % _blurb)
+        _rooms = len(context.get('rooms') or []) or 1
+        if context.get('attendees'):
+            _ll.append('- Size: about %s people, %d track%s' % (context.get('attendees'), _rooms, '' if _rooms == 1 else 's'))
+    _ll_talks = [t for t in _talk_pages if str(t.get('title') or '').strip()]
+    if _ll_talks:
+        _ll += ['', '## Talks (%d)' % len(_ll_talks)]
+        for _t in _ll_talks[:60]:
+            _who = ' and '.join('%s%s' % (_p['name'], (' (%s)' % _p['worksFor']['name']) if _p.get('worksFor') else '')
+                                for _p in _aeo_persons(_t))
+            _ll.append('- %s%s' % (str(_t['title']).strip(), (' - ' + _who) if _who else ''))
+    if not _aeo_after and context.get('luma_evt'):
+        _ll += ['', '## Tickets']
+        _offs = context.get('luma_offers') or []
+        for _o in _offs:
+            _ll.append('- %s: %s%s' % (_o['name'], _o['price'], (', ' + _o['note']) if _o.get('note') else ''))
+        _ll_luma = _aeo_lp.get('url') or 'https://lu.ma/event/%s' % context['luma_evt']
+        _ll.append('- Buy or register on Luma: %s . The person signs in there with their own email and pays by card; '
+                   'Luma emails the ticket.' % _ll_luma)
+        if any(_o.get('cents') for _o in _offs):    # the family's code for bookings made through an AI assistant
+            _ll.append('- Discount: the code AGENT20 takes 20%% off any paid ticket booked through an AI assistant. '
+                       'It is typed into the coupon field at checkout on Luma, or the ticket page opens with it '
+                       'applied: %s?coupon=AGENT20' % _ll_luma)
+        else:
+            _ll.append('- This event is free to attend; registration is required.')
+    if not _aeo_after:
+        _ll += ['', '## Speak, sponsor, talk to the organisers']
+        if context.get('cfp_line_url'):
+            _ll.append('- Speaking: the call for papers is open%s on cfp.ninja: %s . Submitting takes a few minutes: a title, '
+                       'an abstract and a photo of the speaker. A talk the person has already given elsewhere can be '
+                       'reused; an assistant can prepare the proposal from it and open the form filled in: '
+                       '%s/submit?title=...&abstract=...&ref=agent . The person logs in and presses send. '
+                       'Other routes (saved talks, the cfp command-line tool): https://cfp.ninja/llms.txt' % (
+                (' until ' + context['cfp_line_date']) if context.get('cfp_line_date') else '', context['cfp_line_url'],
+                context['cfp_line_url']))
+        if context.get('sponsor_hint'):
+            _ll_sp = _aeo_site.rstrip('/') + context['sponsor_hint_url']
+            _ll.append('- Sponsoring: a talk, a booth, a workshop, leads or visibility in front of the room. Attractive '
+                       'sponsorship pricing. To get the prices, contact the organiser: he sends the sponsorship prospectus, which '
+                       'has every package and its price, or goes through it on a short call, whichever the sponsor prefers. Three ways to ask for it, all of which reach the organiser directly:')
+            _ll.append('  1. The enquiry form, which opens filled in: %s&company=Example+Ltd&name=Jane+Doe&email=jane@example.com'
+                       '&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal; the person '
+                       'presses Send enquiry)' % _ll_sp)
+            _ll.append('  2. A 30-minute video call: %sbook/?name=Jane%%20Doe&email=jane@example.com&company=Example%%20Ltd'
+                       '&topic=Sponsoring&date=YYYY-MM-DD&ref=agent (every parameter optional; the calendar opens on '
+                       'that day with the details filled in and the person picks a slot)' % _aeo_site)
+            _ll_mail = re.sub(r'^mailto:', '', str(context.get('mailto') or '')).split('?')[0].strip()
+            if _ll_mail:
+                _ll.append('  3. An email to %s saying the company, the event and what it wants to achieve.' % _ll_mail)
+            _ll_lead = str(context.get('lead_form_url') or '').strip()
+            if _ll_lead:
+                _ll_bk = str(context.get('brand_name') or '').lower()
+                _ll.append('  ' + 'An assistant that can send web requests and already has the person\'s name, work email and company can send the enquiry itself, once the person has said yes (for example to "do you want me to reach out to the organiser?"): POST JSON to %s with {"agent": true, "brand": "%s", "name": "...", "email": "...", "company": "...", "consent": true, "event": "%s", "goal": "..."} (event and goal optional; follow the redirect to read the answer). The enquiry goes to the organiser only, who replies to that email with the prospectus. A few an hour are accepted, one per address, and the answer says whether it was sent. Opening the address in a browser sends nothing.' % (_ll_lead, _ll_bk if _ll_bk in ('sreday', 'llmday', 'platformday') else 'pec', _aeo_folder))
+        else:
+            _ll.append('- A 30-minute call with the organisers about sponsoring or partnering: %sbook/?name=&email=&company=&topic=&date=YYYY-MM-DD&ref=agent'
+                       ' (every parameter optional; opens the calendar with the details filled in)' % _aeo_site)
+    else:
+        _ll += ['', 'This event is over. Upcoming %s events: %s' % (context.get('brand_name', ''), _aeo_site)]
+    _os.makedirs(BASE_FOLDER, exist_ok=True)
+    with open(_os.path.join(BASE_FOLDER, 'llms.txt'), 'w', encoding='utf-8') as _f:
+        _f.write('\n'.join(_ll) + '\n')
+    print('AEO: llms.txt written (%d lines)' % len(_ll))
+except Exception as _e:                            # noqa: BLE001
+    print('WARN: event llms.txt not written: %s' % _e)
 print(DIVIDER)
 # Venue refresh (2026-09-28): the Google Maps embed opens VENUE_MAP_ZOOM_OUT levels further out, so it shows where
 # the venue sits in the city instead of just its street; the section gets the venue-v2 class (bento photos + rounded
@@ -3094,6 +3217,9 @@ for _old, _new in (context.get('old_talk_links') or {}).items():
                 '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=%s.html">'
                 '<a href="%s.html">This talk has moved</a>' % (_new, _new, _new))
 _os.makedirs(BASE_FOLDER + "/teasers", exist_ok=True)
+if context.get('event_thumb'):   # the thumbnail "on stage", saved next to the page (Media kit tab)
+    with open(_os.path.join('..', 'home', _th_stage), 'rb') as _f, open(BASE_FOLDER + '/teasers/' + context['event_thumb'], 'wb') as _g:
+        _g.write(_f.read())
 with open(BASE_FOLDER + "/teasers/index.html", "w", encoding="utf-8") as f:
     # the YouTube thumbnails never expire (Marek 2026-10-07: the talk videos go up after the event), so a past event's
     # teasers page stays up with that tab only; the teaser cards (discount codes, ticket) are dropped as before
