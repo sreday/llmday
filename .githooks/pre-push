@@ -1,0 +1,10 @@
+#!/bin/sh
+# No sheet with people's email addresses or phone numbers leaves this computer: _build/check_sheets.py.
+# Turn this hook on once per clone with:  git config core.hooksPath .githooks
+for p in python3 python py; do
+  if "$p" -c "" >/dev/null 2>&1; then
+    exec "$p" "$(git rev-parse --show-toplevel)/_build/check_sheets.py" --pre-push
+  fi
+done
+echo "pre-push: no Python here, the sheets were not checked for email addresses" >&2
+exit 0

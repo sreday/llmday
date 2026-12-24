@@ -8,9 +8,7 @@
      The first makes gtag(), twq() and rdt() safe to call anywhere: until a yes they only fill a list in the page.
      data-ga = Google Analytics, data-aw = Google Ads, data-x = X pixel, data-reddit = Reddit pixel. Leave one out and
      that tag never loads.
-   - Who is asked: everybody, except visitors in the United States, where the law lets the tags load until somebody
-     switches them off. A US visitor is one whose clock is on a US time zone AND whom Cloudflare places in the US
-     (/cdn-cgi/trace on our own domain, nothing leaves the site). Any doubt: ask. data-ask="all" asks everybody.
+   - Who is asked: everybody, one rule for the world (Marek 2026-12-24; visitors in the US used to get the tags unasked).
    - A browser that sends "Global Privacy Control" has already said no: no question, no tags.
    - A browser driven by a program (navigator.webdriver: tests, AI assistants) gets no question and no tags (Marek
      2026-12-24). A yes has to be the person's own, so nothing here or in llms.txt tells an assistant to say yes.
@@ -156,20 +154,7 @@ button:focus-visible{outline:3px solid rgb(' + INK + ');outline-offset:2px}\
     if (t) { e.preventDefault(); ask(); }
   });
 
-  /* ---------- who is asked ---------- */
-  var US_ZONE = /^(America\/(New_York|Detroit|Kentucky\/|Indiana\/|Chicago|Menominee|North_Dakota\/|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak)|Pacific\/Honolulu|US\/)/;
-  function inUS(then) {
-    var zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    if (D.ask === 'all' || !US_ZONE.test(zone) || !window.fetch) return then(false);
-    var known = ''; try { known = sessionStorage.getItem('cc-loc') || ''; } catch (e) {}
-    if (known) return then(known === 'US');
-    fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
-      var loc = (/^loc=(\w+)/m.exec(t) || [])[1] || '?';
-      try { sessionStorage.setItem('cc-loc', loc); } catch (e) {}
-      then(loc === 'US');
-    }).catch(function () { then(false); });
-  }
-
+  /* ---------- who is asked: everybody (see the top) ---------- */
   function start() {
     footLink();
     var v = read();
@@ -177,7 +162,7 @@ button:focus-visible{outline:3px solid rgb(' + INK + ');outline-offset:2px}\
     if (v === 'no') return;
     if (navigator.globalPrivacyControl) return;        // the browser already said no
     if (navigator.webdriver && !D.preview) return;     // a browser driven by a program (a test, an AI assistant): no question in its way, no tags
-    inUS(function (us) { if (us) load(); else shown(ask); });
+    shown(ask);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

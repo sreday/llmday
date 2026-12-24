@@ -927,21 +927,35 @@ print(DIVIDER)
 _site_root = next((u.replace("status/", "") for b, u, c in _STATUS_BRANDS if b.lower() == _me.lower()), "https://" + _LINT_REPO + ".com/")
 _all_issues = [(r, x) for r in _status_rows for x in r["issues"]]
 _n_err_total = sum(1 for r, x in _all_issues if x["sev"] == "error")
+# The logs, annotations and summaries of a public repo are public (Marek 2026-12-24: counts there, never a speaker's name
+# next to what is wrong with them): a line per event, file and sponsor; a talk's own problems are counted only. The team's
+# status page, and a build on your own computer, list them one by one.
+def _log_issues(r):
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return r["issues"]
+    _rows = [x for x in r["issues"] if x["where"].startswith("row ")]
+    _rest = [x for x in r["issues"] if not x["where"].startswith("row ")]
+    if _rows:
+        _rest.append({"sev": "error" if any(x["sev"] == "error" for x in _rows) else "warn", "where": "talks.csv", "url": "/status/",
+                      "msg": "%d problem(s) in the talk rows, listed on the team's status page" % len(_rows)})
+    return _rest
+
+
 print("DATA CHECKS: %d errors, %d warnings across %d events" % (_n_err_total, len(_all_issues) - _n_err_total, len(_status_rows)))
 for r in _status_rows:
     if not r["issues"]:
         print("  OK   %s" % r["name"]); continue
     print("  %-4s %s: %d errors, %d warnings" % ("FAIL" if r["errors"] else "WARN", r["name"], r["errors"], r["warnings"]))
-    for x in r["issues"]:
+    for x in _log_issues(r):
         print("       %-5s %s: %s" % (x["sev"], x["where"], x["msg"]))
 print("DATA CHECKS, past events (2025+): %d of %d with issues" % (len(_status_past_dirty), len(_status_past)))
 for r in _status_past_dirty:
     print("  %-4s %s: %d errors, %d warnings" % ("FAIL" if r["errors"] else "WARN", r["name"], r["errors"], r["warnings"]))
-    for x in r["issues"]:
+    for x in _log_issues(r):
         print("       %-5s %s: %s" % (x["sev"], x["where"], x["msg"]))
 if os.environ.get("GITHUB_ACTIONS"):                # annotations for upcoming events only, past ones go to the summary
     _NL, _CR = chr(10), chr(13)
-    for r, x in _all_issues:
+    for r, x in [(r, x) for r in _status_rows for x in _log_issues(r)]:
         _file = r["folder"] + ("/metadata.yml" if x["where"].startswith(("metadata.yml", "sponsor ")) else "/_db/talks.csv")
         _msg = ("%s: %s: %s" % (r["name"], x["where"], x["msg"])).replace("%", "%25").replace(_CR, "%0D").replace(_NL, "%0A")
         print("::%s file=%s,title=Data check::%s" % ("error" if x["sev"] == "error" else "warning", _file, _msg))
@@ -952,7 +966,7 @@ if os.environ.get("GITHUB_ACTIONS"):                # annotations for upcoming e
             for r in _status_rows:
                 _badge = ":white_check_mark:" if not r["issues"] else (":x:" if r["errors"] else ":warning:")
                 _sf.write("### %s %s" % (_badge, r["name"]) + _NL)
-                for x in r["issues"]:
+                for x in _log_issues(r):
                     _link = x["url"] if x["url"].startswith("http") else _site_root.rstrip("/") + x["url"]
                     _sf.write("- %s [%s](%s): %s" % (":red_circle:" if x["sev"] == "error" else ":large_orange_circle:", x["where"], _link, x["msg"].replace("|", "/")) + _NL)
                 if r["issues_more"]:
@@ -1195,7 +1209,7 @@ _added_days, _added_window, _added_error, _added_warnings = _status_added_log(_s
 print("SPEAKERS ADDED / REMOVED (last %d days, %s): %d added or moved, %d removed" % (
     _ADDED_DAYS_MAX, _added_window, sum(1 for d in _added_days for e in d["entries"] if e["kind"] != "removed"),
     sum(1 for d in _added_days for e in d["entries"] if e["kind"] == "removed")))
-for d in _added_days:
+for d in ([] if os.environ.get("GITHUB_ACTIONS") else _added_days):   # who joined or left: not in a public log (2026-12-24)
     for e in d["entries"]:
         print("  %s %s  %-7s %s -> %s" % (d["iso"], e["time"], e["kind"].upper(), e["name"], e["event"]))
 if _added_error:

@@ -4,7 +4,7 @@
      3. a pointer to the event's /teasers/ page (its tabs, incl. the event art), 4. two ready-made posts (Personal / Professional) and 5. three message drafts
      (Coworker / Friend / Group), all fed by the event facts + the About panel, 6. a report of what they did with links and screenshots, posted as base64 JSON to
      communityhero_form_url (home/metadata.yml; backend llmday/_build/communityhero-form.gs = "Community hero"),
-     which emails Anna From the brand alias with the hero in Cc: "<Name> - Community Hero - <Event>".
+     which emails Anna From the brand alias (the hero gets a short fixed thank-you): "<Name> - Community Hero - <Event>".
      Identical in all four repos (brand colour from {{ brand_color }}). Never listed in the sitemap. ── #}
 <!DOCTYPE html>
 <html lang="en">
@@ -902,7 +902,7 @@ form.addEventListener('submit', function (ev) {
     .then(function (res) {
       if (timer) clearTimeout(timer);
       if (!res || !res.ok) { var e = new Error((res && res.error) || 'rejected'); e.res = res || {}; throw e; }
-      $('ch-done').innerHTML = '<strong>Thanks ' + first(val('name')).replace(/[<>&"]/g, '') + ', you are a hero.</strong> We got your report and you are in copy of the email. We&#39;ll reach out shortly.';
+      $('ch-done').innerHTML = '<strong>Thanks ' + first(val('name')).replace(/[<>&"]/g, '') + ', you are a hero.</strong> We got your report. We&#39;ll reach out shortly.';
       form.hidden = true; $('ch-done').hidden = false; $('ch-done').scrollIntoView({ behavior: 'smooth', block: 'start' });
     })
     .catch(function (err) {

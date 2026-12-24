@@ -5,7 +5,8 @@
  * facts built by _event_template/_build/generate.py). A person who applied for a Community Hero ticket (a
  * free seat in exchange for telling friends about the event) reports what they did: which actions, links to
  * their posts, screenshots of chats. The script emails ONE message From the brand alias, To anna@<brand>
- * (PEC: anna@llmday.com), Cc the hero, Reply-To the hero. Subject "<Name> - Community Hero - <Event>";
+ * (PEC: anna@llmday.com), Reply-To the hero. The hero gets a short fixed thank-you of their own (v7, 2026-12-24: anybody
+ * can type any address there, so nothing from the form goes to it: no text, no links, no pictures). Subject "<Name> - Community Hero - <Event>";
  * body = "<Name> says they have done this for <Event>:" + the action list with details + proof links +
  * the hero's details; screenshots attached raw, renamed "<Name> - proof N.<ext>". The thread is filed in
  * the Inbox unread + important under "Community hero". Anna replies to the thread by hand to confirm the
@@ -75,7 +76,7 @@ function doGet(e) {
     if (!token || String(p.token || '') !== token) return respond({ ok: false, error: 'forbidden' });
     return respond({ ok: true, rows: listHeroes() });
   }
-  return respond({ ok: true, service: 'communityhero', version: 6 });   // v6: email_sha in the list (Luma ticket match)
+  return respond({ ok: true, service: 'communityhero', version: 7 });   // v6: email_sha in the list (Luma ticket match); v7: fixed thank-you to the hero, report to us only
 }
 
 function doPost(e) {
@@ -110,26 +111,45 @@ function doPost(e) {
 
   var from = GmailApp.getAliases().indexOf(brand.from) !== -1 ? brand.from : Session.getEffectiveUser().getEmail();
   var to = TO_USER + '@' + (brand.mail_domain || brand.site);
-  var mail = composeReport(s, ev, brand, nShots, !!card);
+  var mail = composeReport(s, ev, brand, nShots, !!card), thanks = composeThanks();
   if (data.dry_run) {
-    return respond({ ok: true, dry_run: true, subject: mail.subject, from: from, to: to, cc: s.email, text: mail.text, html: mail.html,
+    return respond({ ok: true, dry_run: true, subject: mail.subject, from: from, to: to, text: mail.text, html: mail.html, thanks: thanks,
                      attachments: attachments.map(function (b) { return b.getName(); }) });
   }
   if (!dailyBudget()) return respond({ ok: false, error: 'too many today' });
 
-  var options = { name: SENDER_NAME, replyTo: s.email, cc: s.email, htmlBody: mail.html };
+  var options = { name: SENDER_NAME, replyTo: s.email, htmlBody: mail.html };
   if (attachments.length) options.attachments = attachments;
   if (from === brand.from) options.from = brand.from;
   var message = GmailApp.createDraft(to, mail.subject, mail.text, options).send();
   fileThread(message);
-  snapLog('communityhero', 'sent', { source: 'communityhero-form', brand: brandKey, event: ev.event_name, recipients: 2,
+  var thanked = sendThanks(thanks, s.email, from, brand);
+  snapLog('communityhero', 'sent', { source: 'communityhero-form', brand: brandKey, event: ev.event_name, recipients: thanked ? 2 : 1,
                                      subject: mail.subject, thread: threadOf(message), note: nShots + ' screenshot(s)' });
   recordHero(s, ev, brandKey, data.event || {}, nShots);
   Logger.log('Community hero: %s (%s) for %s -> %s, %d screenshots%s', s.name, s.email, ev.event_name, to, nShots, card ? ' + card' : '');
   return respond({ ok: true });
 }
 
-// ---- the email --------------------------------------------------------------------
+// ---- the emails -------------------------------------------------------------------
+
+// What the typed address gets: the same words every time, nothing from the form.
+function composeThanks() {
+  return { subject: 'Thank you, Community Hero',
+           text: 'Hey!\n\nThanks for being a Community Hero, we got your report.\n\nWe\'ll take a look and get back to you.\n\nMark\n' };
+}
+
+function sendThanks(thanks, email, from, brand) {
+  try {
+    var options = { name: SENDER_NAME };
+    if (from === brand.from) options.from = brand.from;
+    GmailApp.sendEmail(email, thanks.subject, thanks.text, options);
+    return true;
+  } catch (err) {
+    Logger.log('Report sent, but not the thank-you: ' + err);
+    return false;
+  }
+}
 
 // v5 (2026-09-28): Marek's letter to Anna - "Dear Anna", the hero's details first, then the heroic actions, what is
 // attached (their card + screenshots), the ask (paid: confirm the ticket; free event: thank them), signed Mark.
@@ -371,10 +391,10 @@ function testCommunityHero() {
   var tiny = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
   var e = { postData: { contents: JSON.stringify({
     dry_run: true, brand: 'sreday', consent: true,
-    name: 'Leon Lobo', email: 'hello@sreday.com', company: 'Oracle', role: 'Software Engineering Director',
-    linkedin: 'https://www.linkedin.com/in/leonlobo27/', why: 'I want to see how other teams run agents in production',
+    name: 'Test Hero', email: 'hello@sreday.com', company: 'Example Ltd', role: 'Test Engineer',
+    linkedin: 'https://www.linkedin.com/in/test-hero/', why: 'I want to see how other teams run agents in production',
     actions: { linkedin: { done: true, detail: '' }, social: { done: false, detail: '' }, community: { done: true, detail: '' }, invites: { done: true, detail: '' } },
-    other: 'Mentioned it in our team standup', proof: 'https://www.linkedin.com/posts/leonlobo27_sreday\nhttps://bsky.app/profile/leon/post/1\nhttps://example.com/thread',
+    other: 'Mentioned it in our team standup', proof: 'https://www.linkedin.com/posts/test-hero_sreday\nhttps://bsky.app/profile/test-hero/post/1\nhttps://example.com/thread',
     shots: [{ b64: tiny, type: 'image/png', name: 'slack.png' }], card: { b64: tiny, type: 'image/png' },
     event: { brand: 'sreday', brand_name: 'SREday', slug: '2026-london-q3', event_name: 'SREday London 2026 Q3', city: 'London', date: 'September 24, 2026', event_url: 'https://www.sreday.com/2026-london-q3/' }
   }) } };

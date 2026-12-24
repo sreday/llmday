@@ -10,17 +10,22 @@
  *      Fallback when the browser cannot reach the session (CORS): {action: "upload"} with the file as base64 (35 MB cap).
  *   2. {action: "finish"} - stamps the file's Drive description with JSON {brand, folder, short_url, speaker, title,
  *      ...}, trashes the older upload for the same talk (newest replaces older, Marek 2026-10-30; the Drive trash keeps
- *      it 30 days) and emails the speaker a receipt when they left an email.
+ *      it 30 days) and emails the speaker a receipt when they left an email. Anybody can type any address there, so the
+ *      receipt is a fixed text with nothing from the form in it (v9).
  *   3. GET ?list=1&token=<DECKDUMP_TOKEN> - the manifest for _build/deckdump_pull.py (GitHub Actions, every repo):
- *      every finished deck + a short-lived Drive access token so the job can download the files directly.
- *   4. {action: "report", token} - unused since 2026-10-31 (Marek wants no Deck dump emails); kept for manual use.
- *   5. {action: "scan", token, query} - decks already sitting in this mailbox (v2, 2026-10-31): returns only metadata
+ *      every finished deck. Until v8 it came with this script's own Google pass, which opens the whole mailbox and Drive;
+ *      since v9 (2026-12-24) the script hands over the files itself, and only files of the Deck Dump folder:
+ *      {action: "fetch", token, id, from} = one piece of a deck, base64; {action: "trash", token, id} = the quarterly clean-up.
+ *   4. {action: "report", admin} - unused since 2026-10-31 (Marek wants no Deck dump emails); kept for manual use.
+ *      Since v9 report, scan, import and convert (4-6) need a second key that the build jobs do not have: Script property
+ *      DECKDUMP_ADMIN_TOKEN, sent as "admin". Without that property they are switched off.
+ *   5. {action: "scan", admin, query} - decks already sitting in this mailbox (v2, 2026-10-31): returns only metadata
  *      (sender, subject, date, deck attachments, Drive/Slides links) so Claude can match them to talks cheaply;
- *      {action: "import", token, items} copies the matched ones into the folder server-side (Gmail attachment or Drive
+ *      {action: "import", admin, items} copies the matched ones into the folder server-side (Gmail attachment or Drive
  *      file; Google Slides exported to PDF), dated by the email, never replacing a newer upload for the same talk.
  *   6. PDFs only (v3, Marek 2026-10-31: "I want to have decks uploaded to the drive in PDF"): the page sends PDF only;
  *      imports convert PowerPoint/ODP to PDF through Google Slides (toPdf); Keynote cannot be converted and is reported.
- *      {action: "convert", token} converts the non-PDFs already in the folder once (original to the trash).
+ *      {action: "convert", admin} converts the non-PDFs already in the folder once (original to the trash).
  *   7. {action: "remind", token, ...} (v4, Marek 2026-11-27): conference day, 12:00 local - ONE email to the speakers
  *      with no deck yet (names from the pull job, addresses from the brand's WWW sheet). See remind() below.
  *      Setup: Script property WWW_SHEETS = {"sreday":"<sheet id>","llmday":"<id>","platformday":"<id>","pec":"<id>"}
@@ -72,11 +77,11 @@ var TYPES = {
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
-  if (p.list) {                      // the pull job: ?list=1&token=<DECKDUMP_TOKEN> -> decks + a Drive token, as JSON
+  if (p.list) {                      // the pull job: ?list=1&token=<DECKDUMP_TOKEN> -> the decks, as JSON
     if (!tokenOk(p.token)) return respond({ ok: false, error: 'forbidden' });
-    return respond({ ok: true, access_token: ScriptApp.getOAuthToken(), files: listDecks() });
+    return respond({ ok: true, version: 9, files: listDecks() });
   }
-  return respond({ ok: true, service: 'deckdump', version: 8 });   // v4: conference-day reminder; v5: late ask; v6: mark_sent; v7: inbox; v8: stricter inbox
+  return respond({ ok: true, service: 'deckdump', version: 9 });   // v4: conference-day reminder; v5: late ask; v6: mark_sent; v7: inbox; v8: stricter inbox; v9: hands over files, not its pass
 }
 
 function doPost(e) {
@@ -94,6 +99,8 @@ function doPost(e) {
   if (data.action === 'remind') return remind(data);
   if (data.action === 'mark_sent') return markSent(data);
   if (data.action === 'inbox') return inboxScan(data);
+  if (data.action === 'fetch') return fetchDeck(data);
+  if (data.action === 'trash') return trashDeck(data);
 
   var brandKey = String(data.brand || '').toLowerCase();
   var brand = BRANDS[brandKey];
@@ -261,12 +268,49 @@ function listDecks() {
   return out;
 }
 
+// ---- files for the pull job (v9, 2026-12-24) --------------------------------------------------
+// The job never gets a Google pass: it asks for a deck piece by piece, and only decks in the Deck Dump folder are given.
+var PIECE_BYTES = 8 * 1024 * 1024;
+
+function deckInFolder(id) {
+  if (!/^[\w-]{10,}$/.test(id)) return null;
+  try {
+    var f = DriveApp.getFileById(id), parents = f.getParents(), folderId = deckFolder().getId(), m = readMeta(f);
+    if (!m || m.status !== 'ok' || f.isTrashed()) return null;
+    while (parents.hasNext()) if (parents.next().getId() === folderId) return f;
+  } catch (err) {}
+  return null;
+}
+
+function fetchDeck(data) {
+  if (!tokenOk(data.token)) return respond({ ok: false, error: 'forbidden' });
+  var f = deckInFolder(String(data.id || ''));
+  if (!f) return respond({ ok: false, error: 'not a deck in the folder' });
+  var size = f.getSize(), from = Math.floor(Number(data.from) || 0);
+  if (from < 0 || from >= size) return respond({ ok: false, error: 'bad range' });
+  var to = Math.min(size, from + PIECE_BYTES) - 1;
+  var res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + f.getId() + '?alt=media&supportsAllDrives=true', {
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Range: 'bytes=' + from + '-' + to }, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 206 && res.getResponseCode() !== 200) return respond({ ok: false, error: 'drive ' + res.getResponseCode() });
+  var bytes = res.getContent();
+  if (bytes.length !== to - from + 1) return respond({ ok: false, error: 'short read' });
+  return respond({ ok: true, size: size, from: from, next: to + 1 < size ? to + 1 : 0, b64: Utilities.base64Encode(bytes) });
+}
+
+function trashDeck(data) {
+  if (!tokenOk(data.token)) return respond({ ok: false, error: 'forbidden' });
+  var f = deckInFolder(String(data.id || ''));
+  if (!f) return respond({ ok: false, error: 'not a deck in the folder' });
+  f.setTrashed(true);                                  // the Drive trash keeps it 30 days
+  return respond({ ok: true });
+}
+
 // ---- decks already in the inbox (v2) ------------------------------------------------------
 var DECK_EXT = /\.(pdf|pptx|key|odp)$/i;
 var LINK_RE = /https:\/\/(?:docs\.google\.com\/presentation\/d\/|drive\.google\.com\/file\/d\/|drive\.google\.com\/open\?id=)([-\w]{20,})/g;
 
 function scanInbox(data) {
-  if (!tokenOk(data.token)) return respond({ ok: false, error: 'forbidden' });
+  if (!adminOk(data.admin)) return respond({ ok: false, error: 'forbidden' });
   var query = String(data.query || ''), start = Number(data.start) || 0, max = Math.min(Number(data.max) || 100, 200);
   var threads = GmailApp.search(query, start, max), out = [];
   threads.forEach(function (t) {
@@ -293,7 +337,7 @@ function isDeckFile(f) {
 }
 
 function importDecks(data) {
-  if (!tokenOk(data.token)) return respond({ ok: false, error: 'forbidden' });
+  if (!adminOk(data.admin)) return respond({ ok: false, error: 'forbidden' });
   return respond({ ok: true, results: (data.items || []).slice(0, 15).map(importOne) });
 }
 
@@ -374,7 +418,7 @@ function toPdf(blob, name) {
 
 // one-off: every non-PDF already in the folder becomes a PDF with the same talk data; the original goes to the trash
 function convertFolder(data) {
-  if (!tokenOk(data.token)) return respond({ ok: false, error: 'forbidden' });
+  if (!adminOk(data.admin)) return respond({ ok: false, error: 'forbidden' });
   var out = [], started = Date.now();
   listDecks().forEach(function (x) {
     if (/\.pdf$/i.test(x.name) || Date.now() - started > 300000) return;     // stay inside the 6-minute limit; call again
@@ -405,17 +449,17 @@ function sender(brand) {
 
 function receipt(d, brand, meta) {
   try {
-    var first = meta.speaker.split(/\s*(?:&|,| and )\s*/)[0].split(/\s+/)[0];
-    var text = 'Hey ' + first + ',\n\n' +
-      'Thanks, we got your slides for ' + meta.event + '!\n\n' +
-      meta.title + '\n' + meta.original_name + '\n\n' +
+    // fixed on purpose (v9): the address is whatever was typed on the page, so nothing else from the form goes out
+    var subject = 'We got your slides';
+    var text = 'Hey!\n\n' +
+      'Thanks, we got your slides for ' + brand.name + '!\n\n' +
       'If you change anything, just upload again on the same page and the new version replaces this one.\n\n' +
       'See you there!\nMark';
     var from = sender(brand), options = { name: SENDER_NAME };
     if (from === brand.from) options.from = brand.from;
-    GmailApp.sendEmail(d.email, 'Your slides for ' + meta.event, text, options);
+    GmailApp.sendEmail(d.email, subject, text, options);
     snapLog('deckdump-receipt', 'sent', { source: 'deckdump-form', brand: meta.brand, event: meta.event, recipients: 1,
-                                          subject: 'Your slides for ' + meta.event });
+                                          subject: subject });
   } catch (err) {
     Logger.log('Saved, but could not send the receipt: ' + err);
     snapLog('deckdump-receipt', 'failed', { source: 'deckdump-form', brand: meta.brand, event: meta.event, recipients: 1, reason: err });
@@ -424,7 +468,7 @@ function receipt(d, brand, meta) {
 
 // the pull job's email to Mark: it composes the text, this script only sends it from the brand alias
 function report(data) {
-  if (!tokenOk(data.token)) return respond({ ok: false, error: 'forbidden' });
+  if (!adminOk(data.admin)) return respond({ ok: false, error: 'forbidden' });
   var brand = BRANDS[String(data.brand || '').toLowerCase()];
   if (!brand) return respond({ ok: false, error: 'bad brand' });
   var subject = clean(data.subject, 200), text = String(data.text || '').slice(0, 50000);
@@ -456,6 +500,12 @@ function props() { return PropertiesService.getScriptProperties(); }
 
 function tokenOk(t) {
   var token = props().getProperty('DECKDUMP_TOKEN') || '';
+  return !!token && String(t || '') === token;
+}
+
+// the second key (v9): for a person at a keyboard, never in a repo's secrets; no property = those actions are off
+function adminOk(t) {
+  var token = props().getProperty('DECKDUMP_ADMIN_TOKEN') || '';
   return !!token && String(t || '') === token;
 }
 
@@ -639,7 +689,7 @@ function fileQuietly(message) {
 function testRemind() {
   var e = { postData: { contents: JSON.stringify({
     action: 'remind', token: props().getProperty('DECKDUMP_TOKEN'), brand: 'llmday', folder: '2026-hamburg-q4',
-    event_name: 'LLMday Hamburg 2026 Q4', speakers: [{ name: 'Marcel Koert' }, { name: 'Nobody Here' }], dry: true
+    event_name: 'LLMday Hamburg 2026 Q4', speakers: [{ name: 'Test Speaker' }, { name: 'Nobody Here' }], dry: true
   }) } };
   Logger.log(doPost(e).getContent());
 }
@@ -832,7 +882,7 @@ function testInbox() {
     action: 'inbox', token: props().getProperty('DECKDUMP_TOKEN'), brand: 'llmday', days: 30, dry: true,
     events: [{ folder: '2026-hamburg-q4', event_name: 'LLMday Hamburg 2026 Q4', opens: '2026-10-28T00:00:00+01:00',
                closes: '2027-11-19T00:00:00+01:00', day1: '2026-11-18T00:00:00+01:00',
-               talks: [{ short_url: 'Test_talk_key', names: ['Marcel Koert'], title: 'Test talk' }] }]
+               talks: [{ short_url: 'Test_talk_key', names: ['Test Speaker'], title: 'Test talk' }] }]
   }) } };
   Logger.log(doPost(e).getContent());
 }

@@ -80,6 +80,17 @@ Older sheets keep working: `confirmed` (or anything containing it) = `talk`, any
 and a `Keynote:` title prefix still gives the pill on any live row. The rules live in `talk_kind()` in
 `_event_template/_build/generate.py`, `_talk_kind()` in `home/_build/generate.py` and `live()` in `_build/redflag.py`.
 
+## No email addresses in the sheets
+
+This repo is public, its history too. Take the email column out before a `talks.csv` goes up. Turn the check on once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+From then on `git push` stops when a `_db/*.csv` in it holds a contact column, an email address or a phone number
+(`_build/check_sheets.py`). It does not see files uploaded on github.com; those are only cleaned after they land.
+
 ## Home-page Sponsor and Partner strips
 
 Two rows of logos cross the whole window (`home/_templates/_logo_run.html`), the same ones on SREday, LLMday and PLATFORMday.

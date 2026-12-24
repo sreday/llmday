@@ -6,12 +6,12 @@ and PEC), a few times a day.
 For every event folder of this repo (top level and past/) whose last day ended (midnight after it, in the event's own
 timezone) less than WINDOW_DAYS ago:
   1. reads the manifest from DECKDUMP_FEED ("Deck dump" Apps Script, llmday/_build/deckdump-form.gs: exec URL +
-     ?list=1&token=...): every finished upload + a short-lived Drive access token;
+     ?list=1&token=...): every finished upload;
   2. skips decks already shipped (<event>/slides/.deckdump.json remembers Drive id + modified time; a newer upload
      replaces the shipped PDF);
   3. matches each deck to a talk by its key (the talk page file name, generate_talk_url in the event build); a talk
      retitled since the upload is found again by the speaker name; a deck whose talk left the lineup is reported;
-  4. downloads it straight from Drive, converts PPTX/ODP to PDF (LibreOffice), reports Keynote files (no converter);
+  4. downloads it (from the script, piece by piece; until the script is v9, from Drive with the pass it gives), converts PPTX/ODP to PDF (LibreOffice), reports Keynote files (no converter);
   5. fits it under 5 MB (Drive keeps the full-quality upload): a lossless pass first (qpdf, then Ghostscript without
      resampling), then images resampled at 300 / 220 / 150 / 110 dpi, keeping the FIRST step that fits; text, vectors
      and links stay. When 5 MB cannot be reached, the best version under 10 MB is shipped (Marek 2026-10-31); only
@@ -19,6 +19,8 @@ timezone) less than WINDOW_DAYS ago:
   6. writes <event>/slides/<key>.pdf. The event build shows "Download slides" on the talk page from the same moment
      (_slides_open in _event_template/_build/generate.py) and copies the PDF into static/ only then.
 Then it writes one report per event (shipped, needs a hand, speakers with no deck yet) to the Actions job summary.
+On GitHub, where the logs are public, the report is counts only (Marek 2026-12-24): run it by hand with --dry-run on your
+own computer to see the names and titles.
 No email (Marek 2026-10-31: "I don't want to get notifications on deck dumps to my email"); /deckdump shows the same.
 
 Usage: python _build/deckdump_pull.py [--dry-run] [--today YYYY-MM-DD] [--event <folder>]
@@ -30,6 +32,7 @@ Usage: python _build/deckdump_pull.py [--dry-run] [--today YYYY-MM-DD] [--event 
 Exit code 0 always unless the feed itself is broken (a bad deck never stops the others).
 """
 import argparse
+import base64
 import csv
 import datetime
 import glob
@@ -57,6 +60,7 @@ DPI_STEPS = (300, 220, 150, 110)
 FLAT_STEPS = (1920, 1600, 1280)  # last resort, page width in pixels: pages as images (text no longer selectable)
 BRAND_KEYS = {"SREday": "sreday", "LLMday": "llmday", "PLATFORMday": "platformday", "Prompt Engineering Conference": "pec"}
 LIVE_KINDS = ("talk", "keynote", "workshop")
+PUBLIC_LOG = bool(os.environ.get("GITHUB_ACTIONS"))   # the repos and their job logs are public: counts there, never a person
 TEST_FOLDER = "2026-deckdump-test"   # fake event for --selftest with real decks (upload them with this folder)
 
 
@@ -160,7 +164,30 @@ def snap_report(flow, outcome, source, **fields):
         print("Snap mail log: report not taken (%s)" % (getattr(e, "code", "") or type(e).__name__))
 
 
+def ask_script(action, file_id, **more):
+    """One request to the "Deck dump" script (v9) about one deck of the Deck Dump folder."""
+    url, _, query = os.environ.get("DECKDUMP_FEED", "").strip().partition("?")
+    key = (urllib.parse.parse_qs(query).get("token") or [""])[0]
+    res = http_json(url, data=dict(more, action=action, token=key, id=file_id), timeout=300)
+    if not res.get("ok"):
+        raise RuntimeError("the Deck dump script refused: %s" % res.get("error"))
+    return res
+
+
 def download(file_id, token, dest):
+    """token = the Google pass a script older than v9 still sends; without one the script hands the file over itself."""
+    if not token:
+        with open(dest, "wb") as out:
+            at = 0
+            while True:
+                res = ask_script("fetch", file_id, **{"from": at})
+                out.write(base64.b64decode(res["b64"]))
+                at = int(res.get("next") or 0)
+                if not at:
+                    break
+        if os.path.getsize(dest) != int(res["size"]):
+            raise RuntimeError("the deck did not arrive whole")
+        return
     req = urllib.request.Request("https://www.googleapis.com/drive/v3/files/%s?alt=media&supportsAllDrives=true" % urllib.parse.quote(file_id),
                                  headers={"Authorization": "Bearer " + token})
     with urllib.request.urlopen(req, timeout=600) as r, open(dest, "wb") as out:
@@ -344,7 +371,8 @@ def process_event(folder_path, meta, files, token, args):
         if key not in by_key:
             hits = [t for t in talks if norm_name(t["name"]) == norm_name(m.get("speaker"))]
             if len(hits) == 1:
-                print("  %s: talk key changed since the upload, matched by name -> %s" % (m.get("speaker"), hits[0]["key"]))
+                print("  one deck: talk key changed since the upload, matched by name" if PUBLIC_LOG else
+                      "  %s: talk key changed since the upload, matched by name -> %s" % (m.get("speaker"), hits[0]["key"]))
                 key = hits[0]["key"]
             else:
                 pid = "%s@%s" % (f["id"], f.get("modified"))
@@ -370,7 +398,8 @@ def process_event(folder_path, meta, files, token, args):
                                  "why": "Keynote file: please export it to PDF and drop it in %s/slides/%s.pdf" % (folder, key)})
             continue
         if args.dry_run:
-            print("  would ship %s (%s, %s) -> slides/%s.pdf" % (talk["name"], f.get("name"), mb(int(f.get("size") or 0)), key))
+            if not PUBLIC_LOG:
+                print("  would ship %s (%s, %s) -> slides/%s.pdf" % (talk["name"], f.get("name"), mb(int(f.get("size") or 0)), key))
             shipped.append({"speaker": talk["name"], "title": talk["title"], "step": "dry run", "bytes": int(f.get("size") or 0), "src": ext})
             continue
         work = tempfile.mkdtemp(prefix="deckdump-")
@@ -385,7 +414,7 @@ def process_event(folder_path, meta, files, token, args):
             shipped_state[key] = {"id": f["id"], "modified": f.get("modified"), "file": f.get("name"), "step": step, "bytes": size,
                                   "shipped": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
             shipped.append({"speaker": talk["name"], "title": talk["title"], "step": step, "bytes": size, "src": ext})
-            print("  shipped %s: %s %s -> %s (%s)" % (talk["name"], ext, mb(int(f.get("size") or 0)), mb(size), step))
+            print("  shipped %s: %s %s -> %s (%s)" % ("one deck" if PUBLIC_LOG else talk["name"], ext, mb(int(f.get("size") or 0)), mb(size), step))
             if step.startswith("flattened"):
                 problems.append({"pid": pid + ":flat", "speaker": talk["name"], "title": talk["title"], "file": f.get("name"),
                                  "why": "pages flattened to images to fit 5 MB (%s): text is not selectable on the site copy" % step})
@@ -393,7 +422,7 @@ def process_event(folder_path, meta, files, token, args):
                 problems.append({"pid": pid + ":big", "speaker": talk["name"], "title": talk["title"], "file": f.get("name"),
                                  "why": "still %s after every step, shipped anyway; a lighter export would help" % mb(size)})
         except Exception as e:   # one bad deck never stops the others
-            print("  FAILED %s: %s" % (talk["name"], e))
+            print("  FAILED one deck: %s" % type(e).__name__ if PUBLIC_LOG else "  FAILED %s: %s" % (talk["name"], e))
             if pid not in reported:
                 problems.append({"pid": pid, "speaker": talk["name"], "title": talk["title"], "file": f.get("name"), "why": "could not process: %s" % e})
         finally:
@@ -412,6 +441,9 @@ def process_event(folder_path, meta, files, token, args):
 
 def compose(event_name, site, folder, r):
     lines = ["Deck dump for %s: %d of %d talks have slides on the site now." % (event_name, r["with_deck"], r["talks"]), ""]
+    if PUBLIC_LOG:
+        lines += ["Shipped this run: %d" % len(r["shipped"]), "Needs a hand: %d" % len(r["problems"]), "No deck yet: %d" % len(r["missing"])]
+        return "\n".join(lines) + "\n"
     if r["shipped"]:
         lines.append("Shipped this run:")
         for s in r["shipped"]:
@@ -575,7 +607,8 @@ def remind_run(feed, home, brand, site, args):
         event_name = next((str(e.get("name")) for e in (home.get("events") or []) + (home.get("events_past") or [])
                            if str((e or {}).get("url") or "").strip("./").rstrip("/") == folder), folder)
         lines = ["%s: %d of %d talks have a deck, %d without one" % (event_name, len(talks) - len(missing), len(talks), len(missing))]
-        lines += ["- %s: %s" % (" & ".join(t["names"]), t["title"]) for t in missing]
+        if not PUBLIC_LOG:
+            lines += ["- %s: %s" % (" & ".join(t["names"]), t["title"]) for t in missing]
         if missing:
             body = {"action": "remind", "token": token, "brand": brand, "folder": folder, "event_name": event_name,
                     "speakers": [{"name": n, "title": t["title"]} for t in missing for n in t["names"]],
@@ -597,7 +630,8 @@ def remind_run(feed, home, brand, site, args):
                 lines.append("%s %d speaker(s) from sheet tab \"%s\"" % ("Would email" if r.get("dry") else "Emailed",
                                                                          r.get("recipients", 0), r.get("tab", "?")))
                 if r.get("unmatched"):
-                    lines.append("No email found in the sheet for: %s" % ", ".join(r["unmatched"]))
+                    lines.append("No email found in the sheet for: %s" % (
+                        "%d speaker(s)" % len(r["unmatched"]) if PUBLIC_LOG else ", ".join(r["unmatched"])))
                 if r.get("dry") and r.get("subject"):
                     lines += ["", "Subject: " + r["subject"], r.get("text", "")]
                 outcome = "dry" if r.get("dry") else "test" if args.test_to else "sent"
@@ -694,10 +728,13 @@ def inbox(feed, home, brand, args):
         return 0
     lines = ["Deck dump inbox: %d open events, %d talks without a deck, %d message(s) read from the last %s day(s)"
              % (len(payload), sum(len(e["talks"]) for e in payload), r.get("messages", 0), body["days"])]
-    for x in r.get("imported") or []:
+    if PUBLIC_LOG:
+        lines.append("%s: %d" % ("Would import" if r.get("dry") else "Imported", len(r.get("imported") or [])))
+        lines.append("Needs a hand: %d (Gmail label \"Deck dump/needs a hand\")" % len(r.get("needs_hand") or []))
+    for x in ([] if PUBLIC_LOG else r.get("imported") or []):
         lines.append("%s %s - %s (%s, %s)" % ("WOULD IMPORT" if r.get("dry") else "IMPORTED", names.get(x.get("folder"), x.get("folder")),
                                              x.get("speaker"), x.get("via"), x.get("date", "")[:10]))
-    for x in r.get("needs_hand") or []:
+    for x in ([] if PUBLIC_LOG else r.get("needs_hand") or []):
         lines.append("NEEDS A HAND %s - %s: %s" % (names.get(x.get("folder"), x.get("folder") or "?"), x.get("speaker"), x.get("reason")))
     text = "\n".join(lines) + "\n"
     print(text)
@@ -742,7 +779,7 @@ def selftest():
         print("selftest: %d real deck(s) in %s" % (len(real), TEST_FOLDER))
         keep = os.path.join(ROOT, "deckdump-selftest")
         os.makedirs(keep, exist_ok=True)
-        for f in real:
+        for nth, f in enumerate(real, 1):
             m, d = f["meta"], tempfile.mkdtemp(dir=work)
             ext = (m.get("ext") or "pdf").lower()
             try:
@@ -755,11 +792,11 @@ def selftest():
                 ok &= good
                 name = re.sub(r"[^\w .&-]+", "", m.get("original_name") or f["name"])
                 shutil.copyfile(out, os.path.join(keep, "shrunk - " + os.path.splitext(name)[0] + ".pdf"))
-                print("selftest real %s: %s -> %s, %d pages -> %d, step %s: %s" % (name, mb(int(f.get("size") or 0)), mb(os.path.getsize(out)),
+                print("selftest real %s: %s -> %s, %d pages -> %d, step %s: %s" % ("deck %d" % nth if PUBLIC_LOG else name, mb(int(f.get("size") or 0)), mb(os.path.getsize(out)),
                                                                                  n, pages(out), step, "OK" if good else "FAIL"))
             except Exception as e:
                 ok = False
-                print("selftest real %s: FAILED %s" % (f.get("name"), e))
+                print("selftest real deck %d: FAILED %s" % (nth, type(e).__name__) if PUBLIC_LOG else "selftest real %s: FAILED %s" % (f.get("name"), e))
     shutil.rmtree(work, ignore_errors=True)
     return 0 if ok else 1
 
@@ -810,7 +847,9 @@ def cleanup(feed, brand, events, args):
             pass
         keys = [k for k, v in state.items() if v.get("id") == f["id"]] + [m.get("short_url") or ""]
         if any(k and os.path.isfile(os.path.join(path, "slides", k + ".pdf")) for k in keys):
-            if not args.dry_run:
+            if not args.dry_run and not token:
+                ask_script("trash", f["id"])
+            elif not args.dry_run:
                 req = urllib.request.Request("https://www.googleapis.com/drive/v3/files/%s?supportsAllDrives=true" % urllib.parse.quote(f["id"]),
                                              data=b'{"trashed": true}', method="PATCH",
                                              headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
@@ -821,7 +860,8 @@ def cleanup(feed, brand, events, args):
     lines = ["Deck dump cleanup%s: %d upload(s) on the site %s, %d kept" % (
         " (dry run)" if args.dry_run else "", len(trashed),
         "would go to the Drive trash" if args.dry_run else "moved to the Drive trash", len(kept))]
-    lines += ["- trashed: %s" % n for n in trashed] + ["- kept: %s" % n for n in kept]
+    if not PUBLIC_LOG:
+        lines += ["- trashed: %s" % n for n in trashed] + ["- kept: %s" % n for n in kept]
     text = "\n".join(lines) + "\n"
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):

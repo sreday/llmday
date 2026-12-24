@@ -36,23 +36,22 @@ var MAX_IMAGE_BYTES = 10 * 1024 * 1024;   // the raw upload, same cap as the pag
 var LIMITS = { name: 80, company: 120, jobtitle: 120, email: 254, linkedin: 300, title: 160, abstract: 8000, bio: 4000, outreach: 80 };
 
 // Who did the speaker talk to? Aliases are matched after normalisation (lowercase, no diacritics,
-// letters only). route: '' = nobody extra in Cc; '{brand}' = the brand's mail domain (mail_domain, else site).
+// letters only). First names and nicknames only, no surnames: this repo is public. route: '' = nobody extra in Cc; '{brand}' = the brand's mail domain (mail_domain, else site).
 var TEAM = [
-  { name: 'Miko',       route: 'aleksandra@sreday.com', aliases: ['miko', 'mikolaj', 'mikko', 'micko', 'mico', 'meeko', 'miku', 'mikus', 'mikey', 'mikolay', 'mikolai', 'mikkolaj', 'mikolaj pawlikowski', 'miko pawlikowski', 'nick', 'nicholas', 'nicolas', 'nikolaj', 'nikolai', 'mikolaj p', 'miko p', 'mikola', 'micolaj', 'mickolaj', 'mikkolai', 'mykola', 'mykolaj', 'nikolas', 'niko', 'mikolaj pawlikowsky', 'miko from sreday'] },
-  { name: 'Mark',       route: 'aleksandra@sreday.com', aliases: ['mark', 'marek', 'marc', 'marko', 'markus', 'marcus', 'mareczek', 'marecki', 'mareq', 'marek p', 'mark p', 'mark pawlikowski', 'marek pawlikowski', 'marek pawlikowsky', 'mark pawlikowsky', 'marik', 'marck', 'mrk', 'markp', 'marekp', 'marek pawl', 'mark pavlikowski', 'marek pavlikovski', 'marek pawlikowskii', 'mark from sreday', 'marek from sreday', 'mark from llmday'] },
-  { name: 'Aleksandra', route: 'aleksandra@sreday.com', aliases: ['aleksandra', 'alexandra', 'oleksandra', 'alessandra', 'aleksandr', 'ola', 'olka', 'olcia', 'olenka', 'aleks', 'alex', 'alexa', 'alexia', 'sandra', 'sasha', 'sacha', 'los', 'ola los', 'aleksandra los', 'alexandra los', 'aleksandra l', 'ola l', 'alexsandra', 'aleksandera', 'aleksndra', 'oleksandra los', 'olla', 'olusia', 'sandy', 'alexandria', 'aleksa', 'ola from sreday'] },
-  { name: 'Petras',     route: '',                      aliases: ['petras', 'peter', 'piotr', 'piotrek', 'pete', 'petr', 'petar', 'petros', 'pietro', 'pedro', 'petrus', 'petra', 'bazdaras', 'petras bazdaras', 'peter bazdaras', 'petras b', 'petras bazdaris', 'bazdaras petras', 'petras bzdaras', 'petrass', 'petraz', 'pertras', 'peteras', 'peter b', 'piotr b', 'pyotr', 'pjotr', 'petras from sreday'] },
-  { name: 'Magdalena',  route: '',                      aliases: ['magdalena', 'magda', 'madga', 'magdalene', 'magdalen', 'magdalenka', 'madzia', 'magdusia', 'maggie', 'maggy', 'lena', 'marcinkiewicz', 'magdalena marcinkiewicz', 'magda marcinkiewicz', 'magda m', 'magdalena marcinkiewic', 'magda marcinkiewic', 'marcinkiewic', 'marcinkievicz', 'magdalenna', 'magdalna', 'magdaline', 'magdolna', 'magdi', 'magdaa', 'magdalena marc', 'magda from sreday'] },
-  { name: 'Emilia',     route: '',                      aliases: ['emilia', 'emilka', 'emily', 'emilie', 'emilly', 'emi', 'emmy', 'milka', 'emilja', 'emillia', 'emilia s', 'emilka s', 'emiliya', 'emilija', 'emilya', 'emili', 'emmilia', 'mila', 'emy', 'emmie', 'emilia from sreday', 'emilia from llmday'] },
-  { name: 'Anna',       route: 'anna@{brand}',          aliases: ['anna', 'ania', 'anya', 'anka', 'anja', 'ann', 'annie', 'hanna', 'hania', 'anusia', 'anechka', 'andriushchenko', 'andrushchenko', 'andriuschenko', 'anna andriushchenko', 'anna a', 'anna andriuschenko', 'anna andryushchenko', 'andryushchenko', 'anna andriushenko', 'anutka', 'annushka', 'anneta', 'anny', 'anaa', 'ana', 'anna from sreday', 'anna from llmday'] },
-  { name: 'Blanka',     route: 'anna@{brand}',          aliases: ['blanka', 'blanca', 'bianca', 'blanche', 'blanki', 'blankah', 'blanka pawlikowska', 'blanka pawlikowska michalak', 'blanka michalak', 'michalak', 'blanka p', 'blanka m', 'blanka pavlikowska', 'blanka michalak pawlikowska', 'michalak pawlikowska', 'blancka', 'blanaka', 'blankaa', 'blanka pawlikowsk', 'blanka from sreday', 'blanka from llmday'] },
-  { name: 'Sylwia',     route: 'anna@{brand}',          aliases: ['sylwia', 'sylvia', 'sylvie', 'silvia', 'silvie', 'sylwka', 'sylwunia', 'syl', 'sylwia pawlikowska', 'sylvia pawlikowska', 'sylwia p', 'sylwia pawlikowsk', 'sylwia pavlikowska', 'sylvia p', 'silwia', 'sylwiaa', 'sylvi', 'sylwya', 'silvya', 'sylwie', 'sylwia pawlik', 'sylwia from sreday', 'sylwia from llmday'] }
+  { name: 'Miko',       route: 'aleksandra@sreday.com', aliases: ['miko', 'mikolaj', 'mikko', 'micko', 'mico', 'meeko', 'miku', 'mikus', 'mikey', 'mikolay', 'mikolai', 'mikkolaj', 'nick', 'nicholas', 'nicolas', 'nikolaj', 'nikolai', 'mikola', 'micolaj', 'mickolaj', 'mikkolai', 'mykola', 'mykolaj', 'nikolas', 'niko', 'miko from sreday'] },
+  { name: 'Mark',       route: 'aleksandra@sreday.com', aliases: ['mark', 'marek', 'marc', 'marko', 'markus', 'marcus', 'mareczek', 'marecki', 'mareq', 'marik', 'marck', 'mrk', 'mark from sreday', 'marek from sreday', 'mark from llmday'] },
+  { name: 'Aleksandra', route: 'aleksandra@sreday.com', aliases: ['aleksandra', 'alexandra', 'oleksandra', 'alessandra', 'aleksandr', 'ola', 'olka', 'olcia', 'olenka', 'aleks', 'alex', 'alexa', 'alexia', 'sandra', 'sasha', 'sacha', 'alexsandra', 'aleksandera', 'aleksndra', 'olla', 'olusia', 'sandy', 'alexandria', 'aleksa', 'ola from sreday'] },
+  { name: 'Petras',     route: '',                      aliases: ['petras', 'peter', 'piotr', 'piotrek', 'pete', 'petr', 'petar', 'petros', 'pietro', 'pedro', 'petrus', 'petra', 'petrass', 'petraz', 'pertras', 'peteras', 'pyotr', 'pjotr', 'petras from sreday'] },
+  { name: 'Magdalena',  route: '',                      aliases: ['magdalena', 'magda', 'madga', 'magdalene', 'magdalen', 'magdalenka', 'madzia', 'magdusia', 'maggie', 'maggy', 'lena', 'magdalenna', 'magdalna', 'magdaline', 'magdolna', 'magdi', 'magdaa', 'magda from sreday'] },
+  { name: 'Emilia',     route: '',                      aliases: ['emilia', 'emilka', 'emily', 'emilie', 'emilly', 'emi', 'emmy', 'milka', 'emilja', 'emillia', 'emiliya', 'emilija', 'emilya', 'emili', 'emmilia', 'mila', 'emy', 'emmie', 'emilia from sreday', 'emilia from llmday'] },
+  { name: 'Anna',       route: 'anna@{brand}',          aliases: ['anna', 'ania', 'anya', 'anka', 'anja', 'ann', 'annie', 'hanna', 'hania', 'anusia', 'anechka', 'anutka', 'annushka', 'anneta', 'anny', 'anaa', 'ana', 'anna from sreday', 'anna from llmday'] },
+  { name: 'Blanka',     route: 'anna@{brand}',          aliases: ['blanka', 'blanca', 'bianca', 'blanche', 'blanki', 'blankah', 'blancka', 'blanaka', 'blankaa', 'blanka from sreday', 'blanka from llmday'] },
+  { name: 'Sylwia',     route: 'anna@{brand}',          aliases: ['sylwia', 'sylvia', 'sylvie', 'silvia', 'silvie', 'sylwka', 'sylwunia', 'syl', 'silwia', 'sylwiaa', 'sylvi', 'sylwya', 'silvya', 'sylwie', 'sylwia from sreday', 'sylwia from llmday'] }
 ];
 
 function doGet() {
-  // Health + the alias table, so the page can show a live "sounds like Magdalena" hint from one source of truth.
-  return respond({ ok: true, service: 'fasttrack', version: 13,
-                   team: TEAM.map(function (t) { return { name: t.name, aliases: t.aliases }; }) });
+  // Health only: who is in the team is nobody else's business (the pages never used the list).
+  return respond({ ok: true, service: 'fasttrack', version: 14 });
 }
 
 function doPost(e) {
@@ -347,11 +346,11 @@ function testFasttrack() {
   var tiny = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
   var e = { postData: { contents: JSON.stringify({
     dry_run: true, brand: 'sreday', outreach: 'Magda', consent: true,
-    name: 'Leon Lobo', company: 'Oracle', jobtitle: 'Software Engineering Director', email: 'hello@sreday.com',
-    linkedin: 'https://www.linkedin.com/in/leonlobo27/', title: 'Designing Hybrid Intelligence for Enterprise Finance',
-    abstract: 'AI agents in Enterprise finance products improve user experiences.\n\nHowever, finance processes also depend on strict rules.\nThis session explores the balance.',
-    bio: 'Leon Lobo is a Software Engineering Director at Oracle with 15+ years of experience.',
-    photo_b64: tiny, photo_type: 'image/png', photo_name: 'leon.png',
+    name: 'Test Speaker', company: 'Example Ltd', jobtitle: 'Test Engineer', email: 'hello@sreday.com',
+    linkedin: 'https://www.linkedin.com/in/test-speaker/', title: 'A test talk',
+    abstract: 'First paragraph.\n\nSecond paragraph.\nIts second line.',
+    bio: 'Test Speaker is made up.',
+    photo_b64: tiny, photo_type: 'image/png', photo_name: 'test.png',
     event: { brand: 'sreday', brand_name: 'SREday', slug: '2026-london-q3', event_name: 'SREday London 2026 Q3', city: 'London', date: 'September 24, 2026', event_url: 'https://www.sreday.com/2026-london-q3/' }
   }) } };
   Logger.log(doPost(e).getContent());
