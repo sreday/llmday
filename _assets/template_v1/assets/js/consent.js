@@ -25,7 +25,7 @@
   var BRANDS = {
     sreday: { deep: '113,50,96', glow: '153,66,124', privacy: '/assets/privacy.pdf' },
     llmday: { deep: '18,128,88', glow: '44,172,120', privacy: '/assets/privacy.pdf' },
-    platformday: { deep: '190,94,14', glow: '234,124,29', privacy: '/assets/privacy.pdf' },
+    platformday: { deep: '190,94,14', glow: '234,124,29', btn: '226,151,29', btnHover: '204,133,18', privacy: '/assets/privacy.pdf' },
     conf42: { deep: '27,42,78', glow: '51,94,234', privacy: '/privacy-policy.pdf' }
   };
   var B = BRANDS[D.brand] || BRANDS.sreday, CONF42 = D.brand === 'conf42';
@@ -88,6 +88,7 @@
 
   /* ---------- the question ---------- */
   var host, root, INK = CONF42 ? '51,94,234' : B.deep, INK_HOVER = CONF42 ? '23,70,224' : B.glow;
+  var BTN = B.btn || INK, BTN_HOVER = B.btnHover || INK_HOVER;   // PLATFORMday's buttons carry the logo's own orange, #E2971D (Marek 2026-12-24)
   var FONT_HEAD = CONF42 ? "600 14px/1 HKGroteskPro,'Plus Jakarta Sans',system-ui,sans-serif" : "800 15px/1 Montserrat,system-ui,sans-serif";
   var FONT_TEXT = CONF42 ? "500 15px/1.4 HKGroteskPro,'Plus Jakarta Sans',system-ui,sans-serif" : "600 15px/1.4 Montserrat,system-ui,sans-serif";
   /* the corner card (Marek 2026-12-24: "corner it is, with 50% opacity", then "50% less transparent,
@@ -100,9 +101,9 @@ p{margin:0;padding:0 4px;min-width:0;text-wrap:balance;color:#1b2330}\
 a{color:rgb(' + INK + ');font-weight:' + (CONF42 ? 700 : 800) + ';text-decoration:none;white-space:nowrap;transition:opacity .2s}\
 a:hover{text-decoration:none;opacity:.75}\
 .go{display:flex;gap:10px}\
-button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;height:44px;padding:0 20px;border-radius:999px;color:#fff;background:rgb(' + INK + ');font:' + FONT_HEAD + ';white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background-color .25s,transform .25s}\
+button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;height:44px;padding:0 20px;border-radius:999px;color:#fff;background:rgb(' + BTN + ');font:' + FONT_HEAD + ';white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background-color .25s,transform .25s}\
 button:focus-visible{outline:3px solid rgb(' + INK + ');outline-offset:2px}\
-@media (hover:hover){button:hover{background:rgb(' + INK_HOVER + ')' + (CONF42 ? ';transform:translateY(-2px)' : '') + '}}\
+@media (hover:hover){button:hover{background:rgb(' + BTN_HOVER + ')' + (CONF42 ? ';transform:translateY(-2px)' : '') + '}}\
 @media (max-width:575px){.box{left:12px;right:12px;bottom:12px;width:auto}}\
 @media (prefers-reduced-motion:reduce){.box,button{transition:none}}\
 @media print{.box{display:none}}';
