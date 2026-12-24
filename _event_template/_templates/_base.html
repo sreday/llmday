@@ -335,10 +335,14 @@
         {# AEO (2026-12-12): the organiser line linking the family, and where to submit a talk - never on the sponsorship page #}
         <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
           .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }
-          @media (max-width:640.98px){.footer{padding-bottom:6.25rem!important}}</style>
+          @media (max-width:640.98px){.footer{padding-bottom:6.25rem!important}}
+          .footer-company { color: rgba(255,255,255,.85); font-size: .75rem; line-height: 1.55; max-width: 38rem; margin-left: auto; margin-right: auto; text-wrap: balance; } .footer-company > span { display: block; }
+          @media (min-width:641px){.footer-company{max-width:min(38rem,calc(100vw - 13rem))}}</style>
         {# 2026-12-13: two lines - other brands, then T&C / privacy / llms.txt #}
         {% if family_links %}<p class="footer-family mb-2">Our other brands: {{ family_links | safe }}</p>{% endif %}
         <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        {# 2026-12-24 (Marek: "Change now with the date Jan 1 2027"): who runs the site, as UK law asks of a company's website - registered name, number, where it is registered, registered office. On every page with this footer, the sponsorship page too #}
+        <p class="footer-company mb-4"><span>{{ brand_name }} is run by SREDAY&nbsp;LIMITED, a company registered in England&nbsp;and&nbsp;Wales, number&nbsp;15179465.</span> <span>Registered&nbsp;office:&nbsp;3rd&nbsp;Floor, <span class="text-nowrap">86-90 Paul Street</span>, London, EC2A&nbsp;4NE.</span></p>
         {# the mascot's GIF stood here, hidden 2026-12-23 (Marek: "hide gifs on the bottom"). To bring it back: <div class="py-4 text-center"><img src="assets/images/llama-gif.gif" alt="LLMday Llama" style="height:400px;"></div> #}
 
 
