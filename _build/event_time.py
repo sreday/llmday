@@ -37,18 +37,24 @@ def over(meta):
 
 
 def videos_at(meta):
-    """The moment the talk videos open: video_release in metadata.yml (an ISO time, the LIVE factory writes it), else 35 days
-    after the first day at 09:00 in the event's own timezone. None when there is no date to count from."""
-    try:
-        release = str(meta.get("video_release") or "").strip()
-        if release:
-            at = datetime.datetime.fromisoformat(release.replace("Z", "+00:00"))
-            return at if at.tzinfo else at.replace(tzinfo=datetime.timezone.utc)
-        start = datetime.datetime.fromisoformat(str(meta.get("start_time") or ""))
-    except ValueError:
-        return None
-    return datetime.datetime.combine(start.date() + datetime.timedelta(days=35), datetime.time(9, 0),
-                                     start.tzinfo or datetime.timezone.utc)
+    """The moment the talk videos open: 35 days after the first day at 09:00 in the event's own timezone. video_release in
+    metadata.yml (an ISO time, the LIVE factory writes it) gives the exact minute or an earlier day, never a later one (Marek
+    2026-12-25: "it's always 5 weeks after the conference date, not after upload date. So an event that waits months to be
+    uploaded, jumps straight in"). None when there is no date to count from."""
+    def read(key):
+        try:
+            return datetime.datetime.fromisoformat(str(meta.get(key) or "").strip().replace("Z", "+00:00"))
+        except ValueError:
+            return None
+
+    start, release = read("start_time"), read("video_release")
+    due = start and datetime.datetime.combine(start.date() + datetime.timedelta(days=35), datetime.time(9, 0),
+                                              start.tzinfo or datetime.timezone.utc)
+    if release and not release.tzinfo:
+        release = release.replace(tzinfo=datetime.timezone.utc)
+    if release and (not due or release.astimezone(due.tzinfo).date() <= due.date()):
+        return release
+    return due
 
 
 def playlist(links, title):
