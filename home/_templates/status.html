@@ -445,7 +445,7 @@
   <nav class="tabs" aria-label="Status sections">
     <button type="button" data-tab="regs" aria-selected="false">Registrations</button>
     <button type="button" data-tab="waitlist" aria-selected="false">Waitlist</button>
-    <button type="button" data-tab="heroes" aria-selected="false">Heroes</button>
+    {% if not status_heroes_parked %}<button type="button" data-tab="heroes" aria-selected="false">Heroes</button>{% endif %}
     <button type="button" data-tab="sponsors" aria-selected="false">Sponsors</button>
     <button type="button" data-tab="speakers" aria-selected="false">Builds</button>
     <button type="button" data-tab="checks" aria-selected="false">Data checks</button>
@@ -553,7 +553,7 @@
     </div>
     {% elif not status_waitlist_note %}<div class="allclear"><span class="count ok">Nobody is waiting &#128077;</span></div>{% endif %}
   </section>
-  <section class="heroes">
+  {% if not status_heroes_parked %}<section class="heroes">
     <h2>Heroes</h2>
     <div class="sub">Community Heroes: the <strong>ticket</strong> comes from Luma (a "Community Hero" ticket pending = <em>Ticket requested</em>, approved = <em>Ticket granted</em>), the <strong>form</strong> from the /communityhero/ page (Luma's "registration pending" email sends it, so <em>Hero received the form</em> the moment the ticket is requested; a report = <em>All completed!</em>). No report {{ hero_sleep_hours }} h after receiving the form = <strong class="hr-red">Sleeping Hero</strong>. Hero tickets requested since 1 Sep 2026 (when the form started); earlier heroes and rejected tickets are in the lists below. Free events have no heroes. A hero who becomes a speaker leaves these lists; someone with several hero tickets is listed once, by the freshest. Times in your time zone.</div>
     {% if status_heroes_note %}<div class="added-note">{{ status_heroes_note }}</div>{% endif %}
@@ -599,7 +599,7 @@
     </details>
     {% endif %}
     {% endfor %}
-  </section>
+  </section>{% endif %}
   <section class="spons">
     <h2>Sponsors</h2>
     <div class="sub">Confirmed sponsors added to the website{% if status_rows %}: <strong>{{ status_rows | sum(attribute='sponsors') }}</strong> across {{ status_rows | length }} upcoming events{% endif %}.</div>

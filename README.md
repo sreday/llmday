@@ -111,6 +111,8 @@ A logo file is a 400x400 square with the logo in the middle and nothing (transpa
 
 ## Community heroes on /status/
 
+**Parked since December 25 2026** (`communityhero_parked: true` in home/metadata.yml). Set it to false to bring back the tab and the pages.
+
 The Heroes tab tracks two measurable things per hero, for hero tickets requested since 1 Sep 2026 (when the form flow started; the ticket type is older):
 
 - **Ticket (Luma):** a guest holding a "Community Hero" ticket. Pending/waitlist = *Ticket requested*, approved = *Ticket granted*.

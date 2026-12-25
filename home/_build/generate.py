@@ -369,7 +369,7 @@ for page in pages:
 
 # CLEAN-URL PAGES — served from /<folder>/, so _base.html's relative asset paths must become root-absolute
 print(DIVIDER)
-for _page, _folder in (("host.html", "host"), ("ambassadorship.html", "ambassadorship"), ("headshots.html", "headshots")):   # headshots: hidden tool, not in the sitemap
+for _page, _folder in (("host.html", "host"), ("ambassadorship.html", "ambassadorship"), ("headshots.html", "headshots"), ("code-of-conduct.html", "code-of-conduct")):   # headshots: hidden tool, not in the sitemap
     print(f"Generating clean-url page: {_folder}/index.html")
     os.makedirs(BASE_FOLDER + "/" + _folder, exist_ok=True)
     _html = env.get_template(_page).render(page=_page, **context)
@@ -2058,8 +2058,9 @@ def _hero_build():
     return rows, past, fallen, note, counts
 
 
+_heroes_parked = bool(context.get("communityhero_parked"))      # home/metadata.yml: no tab, nothing asked of Luma
 try:
-    _hero_rows, _hero_past, _hero_fallen, _hero_note, _hero_counts = _hero_build()
+    _hero_rows, _hero_past, _hero_fallen, _hero_note, _hero_counts = ([], [], [], "parked", {}) if _heroes_parked else _hero_build()
 except Exception as _hb_e:                                   # the status page must build no matter what
     _hero_rows, _hero_past, _hero_fallen, _hero_note, _hero_counts = [], [], [], "Community heroes could not be built (%s)." % _hb_e.__class__.__name__, {}
 print("Community heroes: %d requested · %d granted · %d all completed · %d sleeping | %d past (before %s) · %d fallen · %d became speakers · %d on free events left out%s" % (
@@ -2078,7 +2079,7 @@ with open(BASE_FOLDER + "/status/redflags.json", "w", encoding="utf-8") as f:
 _status_html = env.get_template("status.html").render(
         status_rows=_status_rows, status_slots=_SLOTS_PER_TRACK, status_announce_days=_ANNOUNCE_DAYS, status_past=_status_past, status_past_dirty=_status_past_dirty,
         status_added_days=_added_days, status_added_n=_ADDED_DAYS, status_added_max=_ADDED_DAYS_MAX, status_flap_days=_ADDED_FLAP_DAYS, status_added_window=_added_window, status_added_tz=_added_window.rsplit(", ", 1)[-1],
-        status_redflags=_redflags, status_added_error=_added_error, status_added_warnings=_added_warnings, status_luma_note=_luma_note, status_luma_keys=_luma_key_notes, status_waitlist=_wl_rows, status_waitlist_note=_wl_note, status_waitlist_waiting=_wl_waiting, status_waitlist_placed=_wl_placed, status_heroes=_hero_rows, status_heroes_note=_hero_note, status_hero_counts=_hero_counts, status_hero_past=_hero_past, status_hero_fallen=_hero_fallen, hero_sleep_hours=_HERO_SLEEP_HOURS,
+        status_redflags=_redflags, status_added_error=_added_error, status_added_warnings=_added_warnings, status_luma_note=_luma_note, status_luma_keys=_luma_key_notes, status_waitlist=_wl_rows, status_waitlist_note=_wl_note, status_waitlist_waiting=_wl_waiting, status_waitlist_placed=_wl_placed, status_heroes_parked=_heroes_parked, status_heroes=_hero_rows, status_heroes_note=_hero_note, status_hero_counts=_hero_counts, status_hero_past=_hero_past, status_hero_fallen=_hero_fallen, hero_sleep_hours=_HERO_SLEEP_HOURS,
         status_luma_overall=_luma_overall, status_generated_iso=datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),
         status_color=next((c for b, u, c in _STATUS_BRANDS if b.lower() == _me.lower()), "#333"),
         status_sisters=[{"name": b, "url": u, "color": c} for b, u, c in _STATUS_BRANDS if b.lower() != _me.lower()],

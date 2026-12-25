@@ -2580,7 +2580,12 @@ context['hero_event'] = {
 }
 _os.makedirs(BASE_FOLDER + "/communityhero", exist_ok=True)
 with open(BASE_FOLDER + "/communityhero/index.html", "w", encoding="utf-8") as f:
-    f.write(_hidden_page("communityhero.html"))
+    if (_og_home_meta or {}).get('communityhero_parked'):   # parked (home/metadata.yml): the old link leads to the event
+        f.write('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">'
+                '<meta http-equiv="refresh" content="0; url=../"><title>%s</title><p><a href="../">%s</a></p></html>'
+                % ((__import__('html').escape(str(context['hero_event']['event_name'])),) * 2))
+    else:
+        f.write(_hidden_page("communityhero.html"))
 print("Writing out communityhero/index.html (hidden, not in sitemap)")
 # ── END COMMUNITY HERO ──────────────────────────────────────────────────────
 

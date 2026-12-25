@@ -25,6 +25,8 @@
     .ch-title { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.9rem; margin: 0 0 6px; line-height: 1.2; }
     .ch-sub { color: #555; font-size: .95rem; margin-bottom: 14px; }
     .ch-sub a { color: var(--ch-ink); }
+    .ch-hint.ch-legal { margin-top: 14px; }
+    .ch-legal a { color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
     .ch-intro { color: #333; font-size: 1rem; line-height: 1.6; margin-bottom: 26px; }
     .ch-card { background: #fff; border: 1px solid #e6e6e6; border-radius: 16px; padding: 28px 32px; box-shadow: 0 4px 20px rgba(0,0,0,.06); margin-bottom: 22px; border-left: 4px solid var(--ch-accent); }
     .ch-step { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
@@ -267,6 +269,7 @@
       <label class="ch-consent" id="ch-applied-wrap"><input type="checkbox" name="applied" value="yes"><span>{% if hero_event.is_free %}I already registered <a href="{{ hero_event.luma_url }}" target="_blank" rel="noopener">here</a>{% else %}I already applied for the free ticket <a href="{{ hero_event.luma_url }}" target="_blank" rel="noopener">here</a>{% endif %}, sharing this form to show my Heroic actions!</span></label>
       <div class="ch-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <div class="ch-row"><button type="submit" class="btn-ch" id="ch-send">Become a Community Hero</button><span class="ch-hint">Our team will review this and get back to you ASAP!</span><div class="ch-error" id="ch-error" hidden></div></div>
+      <div class="ch-hint ch-legal">SREDAY LIMITED uses your details to review your entry and get back to you. <a href="/assets/privacy.pdf" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/assets/tnc.pdf" target="_blank" rel="noopener">Terms</a></div>
     </div>
     </div><!-- /#ch-rest -->
   </form>
