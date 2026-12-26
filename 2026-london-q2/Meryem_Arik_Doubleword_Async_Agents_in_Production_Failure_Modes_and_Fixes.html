@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Meryem Arik: Async Agents in Production: Failure Modes and Fixes | LLMday London 2026 Q2</title>
+	<link rel="canonical" href="https://llmday.com/2026-london-q2/Meryem_Arik_Doubleword_Async_Agents_in_Production_Failure_Modes_and_Fixes">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Meryem Arik: Async Agents in Production: Failure Modes and Fixes | LLMday London">
+	<meta property="og:description" content="As models improve, we are starting to build long-running, asynchronous agents such as deep research agents and browser agents that can execute multi-step workflows autonomously. These systems unlock...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-london-q2/Meryem_Arik_Doubleword_Async_Agents_in_Production_Failure_Modes_and_Fixes">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/c1c167752b679211.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/c1c167752b679211.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Meryem Arik: Async Agents in Production: Failure Modes and Fixes | LLMday London">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Meryem Arik: Async Agents in Production: Failure Modes and Fixes | LLMday London">
+	<meta name="twitter:description" content="As models improve, we are starting to build long-running, asynchronous agents such as deep research agents and browser agents that can execute multi-step workflows autonomously. These systems unlock...">
+	<meta name="twitter:image" content="https://llmday.com/og/c1c167752b679211.jpg">
+	<meta name="twitter:image:alt" content="Meryem Arik: Async Agents in Production: Failure Modes and Fixes | LLMday London">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="As models improve, we are starting to build long-running, asynchronous agents such as deep research agents and browser agents that can execute multi-step workflows autonomously. These systems unlock...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+	<link rel="stylesheet" href="/assets/stage/stage.css?v=06f2672f51">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Cookie question: the statistics and advertising tags load only after a yes (/assets/js/consent.js) -->
+<script>var ccq=[];function gtag(){ccq.push(['gtag',arguments])}function twq(){ccq.push(['twq',arguments])}function rdt(){ccq.push(['rdt',arguments])}</script>
+<script defer src="/assets/js/consent.js?v=2d7e613184" data-brand="llmday" data-ga="G-CQ2KV6LK8G" data-aw="AW-17496979257" data-x="ofo1h"></script>
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Async Agents in Production: Failure Modes and Fixes",
+ "description": "As models improve, we are starting to build long-running, asynchronous agents such as deep research agents and browser agents that can execute multi-step workflows autonomously. These systems unlock new use cases, but they fail in ways that short-lived agents do not. The longer an agent runs, the more early mistakes compound, and the more token usage grows through extended reasoning, retries, and tool calls. Patterns that work for request-response agents often break down, leading to unreliable behaviour and unpredictable costs. This talk is aimed at use case developers, with secondary relevance for platform engineers. It covers the most common failure modes in async agents and practical design patterns for reducing error compounding and keeping token costs bounded in production.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-london-q2/teasers/Meryem%20Arik.png",
+  "https://i.ytimg.com/vi/iK3pDxUpNX8/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/iK3pDxUpNX8",
+ "url": "https://llmday.com/2026-london-q2/Meryem_Arik_Doubleword_Async_Agents_in_Production_Failure_Modes_and_Fixes.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-07-02T09:00:00+00:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-london-q2/#event",
+  "name": "LLMday London 2026 Q2",
+  "url": "https://llmday.com/2026-london-q2/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "Everyman Canary Wharf",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "London",
+    "streetAddress": "Everyman, 1 Canada Square, London E14 5AR, UK",
+    "addressCountry": "United Kingdom"
+   }
+  },
+  "startDate": "2026-05-28T09:00:00+00:00",
+  "endDate": "2026-05-28T16:00:00+00:00"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Meryem Arik",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Doubleword"
+   },
+   "sameAs": "https://www.linkedin.com/in/meryemarik/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday London 2026 Q2"
+ ],
+ "transcript": "The My name is Maryam. I am the co-founder and CEO of Double Word. I find it funny that there's now events called LLM day. When we first started working at Inference, it was called NLP. I don't know if anyone remembers that back then. And then it was GenAI for a bit, and then LLM, and I guess next time it'll be like agent day or whatever. But, today I'm here to talk to you about inference for async agents. I work in inference. I work in the process of how you can actually run these models, and how you can run them at scale for much less money. And I'm going to talk about a use case that we've been seeing a lot, which is running inference for agents, and what this entails. So, maybe it's helpful to kind of give a bit of a a tour of where we've seen this space going over the last 4 years or so, and describe the trend that we see in terms of AI applications. So, when we first started in the space, your AI applications were very simple. They were maybe predictors, or maybe auto complete type models, and they were very simple in terms of the number of tokens that they took to use, and then also the number of tokens they gave back to you. As the models got smarter and smarter, we could trust them to run independently for a bit longer. So, we then got sort of the chatbot era, where we could give them a more complex question, maybe give them a question with a couple hundred tokens, and it would respond with maybe a couple hundred or a thousand tokens. And then we got to reasoning models, where they could run independently, maybe with a kind of deep research for 10 minutes at a time. And now we are at the stage where the models are so good, we can trust them to run for really long periods of time by themselves. So, we can trust them to run for hours, if not days, by themselves, pretty uninterrupted. And so, we're moving from a very much a human-in-the-loop methodology to treating these people, not these people, God. Maybe they are. Treating these things more like employees, where you give them a task, and then they come back a day or two later with the task finished. And this tracks really nicely to the quality improvements that we're seeing, and I think the best way that we've seen to measure quality is not by benchmarks, but it's actually by this meter analysis. Hands up if you've ever seen this graph before. Okay, it's a very popular one to show at conferences cuz it gets like me very excited. And this is a really great way to explain why I think we're going to get to AGI, although this is not a talk about that. On the x-axis, you can see over time and all the different models that have been released, the frontier models. GPT-2, GPT-3 is what we used to call it NLP, and then it's also transitioning. And on the y-axis, they don't do evals or benchmarks in this analysis by performance on a score on a test. The way they do it instead is they try and categorize tasks by how long it would take a human to do that task, which essentially is a metric for complexity of that task, and they see what is the longest task that one of these AI models can do. And so back in the day, GPT-2 maybe could do next word completion, which would maybe take a human a couple of seconds. Then we got to GPT-4, which could maybe do something that would take me 3 or 4 minutes to Google. And now we're getting to the point, this was, I think earlier this year, we've got Opus 4.6, it can do a task that would otherwise take a human 10 hours. So it can do incredibly complex coding tasks, for example, can do incredibly complex reasoning tasks. The exciting thing about this graph, and this is a slight diversion, is that about 2019 until about 2025, the length of task that a model could do doubled roughly every 7 months. So about every 7 months, if it could do a 2-hour task, 7 months later it could do a 4-hour task. The exciting thing is that rate of progress is accelerating. And over the last, I guess since like mid-2024 onwards, it's actually been every 4 months. So every 4 months, model capabilities are doubling in terms of the length of task they can do. And so in about a month or two, we would do a model that can do a 20-hour task, which it looks like Methuselah can do internally. But going back to Anyway, the progress that I was saying of how we're going from a more simple AI systems to more complex AI systems is is being driven by the quality that they that they're able to put out. And this unlocking brand new use cases that otherwise wouldn't have been possible. So, it's no surprise that over the last kind of 12 months, we've seen properly new agentic applications that we didn't see before. So, Claude Code really started being very powerful and agentic in about December time, which is when we reached a threshold of ability. And it's no surprise that Open Claude took off this year. Open Claude took off this year because we finally had the model capabilities for it to be trustworthy over longer periods of time. So, from an inference standpoint, what changes when you move from chat to async agents? So, there's kind of four main things that change from an inference standpoint. So, one is your token count. The number of tokens that I'm generating if a model is reasoning or looping for 10 hours is pretty insane. Pretty much constantly during that 10 hours, it is generating tokens. I'll talk more more about that in a bit. The context that it is working with accumulates pretty significantly. So, when I used to work with chatbots, I would give it a message, it would give me a response. The message was the all the context it needed. Maybe it would do a Google search or something. But now it has context that grows pretty monotonically, which which is hard to manage. You have tool calls. These agents, unlike previous previous generations of systems, are able to use tools in very sophisticated ways that add to the complexity. And finally, the wall clock time. But let's start with the token count. So, this is a screenshot from Jensen Huang, Nvidia CEO's keynote in GTC this year, and he had a very similar slide to a slide that I used to have, which was as we went from ChatGPT to reasoning models to Claude Code, we've seen this ex- exponential increase in the number of tokens it takes to do a query. It used to take maybe a couple hundred tokens in the ChatGPT era to now taking hundreds of thousands of tokens, sometimes millions of tokens for a single request with something like Claude code. On the second issue of con- uh context and this adds to the problem of token count. It used to be the case that I would get a question and I'd get a response back. This is a trace of the input tokens, as you can see on the Y axis, that I'm might be putting into my model over time. And because these agentic loops, they're not just like taking they're not just like taking a request and giving you a response, they're doing a lot of internal reasoning and they're using a lot of internal tools. And so, every time they reason or loop, they're adding more context to they're adding more information to their context and so the number of input tokens for every single request that it does goes up pretty significantly. This is also additive to the fact that often you have sub-agents being spawned up and for example, I might have a sub-agent that does a small part of my task, which spawns up very quickly, rapidly accumulates input tokens and then goes on from there. So this context increase is a very difficult thing to manage in inference with these. The next thing I'm going to talk about is tool calls very quickly. It used to be that when I had a chatbot, I would give it a question, it would give you a response, I'd give it a question, give you a response. We had a very simple, linear, predictable way of the models using tools. In fact, they normally didn't. Now with agentic inference, it's pretty chaotic actually as a system. So, I might kick it off or I will kick it off with a particular request, but I have no idea what that model's going to do next. I don't know if it's going to reason, I don't know if it's going to use a tool. If it uses a tool, I don't know which tool it's going to use. I don't know if that tool's going to work or fail and I don't know like how long it's going to work with that for. And that makes it a very chaotic system that's difficult to plan around. And then finally, the wall clock time goes from being many hour- many sec- many seconds like 10 seconds with chat to now being potentially many hours. This all leads to some problems, what I call the token problem. So, inference of async agents and background agents run up against a couple of issues. So, you have this problem of cost, you have this problem of rate limiting, and you have this problem of compute. I'll take each in turn. Tokens cost money. The more tokens I'm using, the more I'm spending, and that is compounded with the fact that the models that are typically good enough to do these use cases are the more expensive models. I'm constantly going to get hit by rate limits if I'm using doing like a gigantic workflow because of the number of requests that I'm sending to the model. And finally, the reason why there is a massive kind of stock market boom at the moment is because of compute. We are extremely compute limited as an industry. I can give you some evidence to this. First, you can look at Nvidia's stock price, but secondly, I can tell you that for us to rent GPUs, the price has doubled in 2 and 1/2 months. So, and that was already from like a pretty mature price. And the 2 and 1/2 month gap, what's changed is the fact that people are running short agents to now running long long agents. That's the only difference, and now our price has doubled. It's expected to continue going up until probably around end of '27 when we're going to see more compute hit. And this problem of cost translate it means you have a really interesting dynamic that you've never really had in software before. So, in previous generations of software, the software didn't cost anything really. So, part of the reason SaaS businesses have always been so attractive is like they have very high margins cuz the software itself is very cheap. But for the first time ever, the cost is becoming really important in this piece of technology or in this piece of software. And this is a quote from François Chollet, who's a very famous commentator in the space. He talks about the fact that for the first time in the history of software, marginal cost is becoming very important because these things cost so much, and because the more money we put into them the better outputs that we get out. So, it's very important we get good marginal costs. So, this token problem that I've alluded to, very simply can be stated as the number of tokens multiplied by the cost of that token. And I'll talk about a couple levers that you can pull as practitioners to either decrease the number of tokens that you're using for a fixed request or to decrease the average cost of that token that you are using. So, I'm going to talk about three different techniques that you can use as someone building or working with agents which translate to reducing the number of tokens, which is our context management lever, model routing, which is one of our cost per token levers, and our inference stack design, which is another one of our cost per token levers. So, let's talk about context management. So, you know how I talked before about one of the problems of async and long-running and background agents is the context grows pretty exponentially. Oh, actually it's not that's not grows monotonically and that growth may means it's very expensive cuz every extra turn that I have makes it even more expensive than all of the other turns. And so, we need to figure out ways that we can keep context small. So, what can we do to take this kind of graph and if possible smooth it out or lower it even further. And there's a couple of techniques that we can use. So, one is this technique called compaction. If I like a naive way of building an an async agent would be that every single piece of context that's happened in every single step before, I just put into my next prompt. And then basically it just keeps all of the context of everything that's happened before. However, that is not the best thing to do because there's a bunch of redundant information there. Maybe there's information that's repeated. Maybe there's information that's actually not relevant anymore cuz it was just relevant for that particular tool. And that keeps accumulating over time. And so, what we can do is this process called compaction, which is where we summarize or remove or strip out kind of any unnecessary information from the prompts and to then massively reduce our token count. And so you can see in this graph, and you could see it in the previous graph as well, when it had that big it got to the top and then came all the way down, that's what we call the compaction event and we reduce the amount of context we're putting into the next agent. You you might have seen this if you're using something like Claude. Claude in particular does this a lot where it's like, \"Do you want to start a new chat to clear your kind of history?\" This is like a form of that's a form of aggressive compaction. The other thing you can do is tool result clearing and so another naive thing to do would be with my tools, I just put all of the results of my tools into the next prompt. That's typically not relevant. And the final thing you can do is memory. So, you could, one way to build it would be to put all of the information in memory that it needs into the prompts and into kind of the context itself. Actually, what you can do is instead put it in a store and then give the model the ability to look up into that store, like the concept of rag that we were doing over the last couple years. So, that will keep our context small. The other thing that we can do is use caching. So, most model providers will offer you a discounted price for cached tokens versus un-cached tokens. And so, let's say I'm sending a prompt and 50% of my prompt I repeat in my next prompt, let's say it's like kind of base instructions. If I'm not using caching, then I'm going to have to pay for all of those 50% of the tokens again and again. However, if most model [snorts] providers give you the ability, if you send within a certain period of time, for you to tell them to cache those tokens and then you don't you only pay for those tokens once. And this becomes really helpful in agentic use cases. So, I have this diagram here and I have this line which is the amount of input tokens that I'm giving, it's the amount of context. I don't know how good the definition is, but the green and the blue are the difference between the cash tokens and the uncash tokens. You can see by the end about here, the majority of the tokens that are going into my prompt are actually cash tokens and not uncash tokens. And I don't really care if I have a lot of input tokens that are cash tokens cuz those tokens are basically free to me. So, this, even though it looks like a big increase, is actually not that bad when it comes to how much I spend cuz the cash tokens are basically invisible. The second lever that you can do is the model choice. So, there are lots of different models, and many models are more expensive than others. Basically, anything that's Anthropic attached is going to be about five times more expensive than anything else. For example, Claude Opus 4 7 Max is a much more expensive model than GPT 5.5 Max. So, anything Anthropic attached is very expensive. The reason why is interesting. It's not interesting. The reason why is because they didn't buy enough compute. And so, they've just increased their prices a lot because they don't have enough compute, and if they lower their prices anymore, then they wouldn't be able to serve anyone. I think most people think they could double their prices and demand wouldn't drop. But, going back to this, there's a bunch of different models, all different price points. And there's some that are proprietary models, i.e., closed weight models. Those are the ones in black. And there's some that are open weight models. These are the ones in blues. And this is a graph taken from artificial analysis. They do independent benchmarking of AI models. And you can see here that actually, if we look at the higher end, closed model weights almost always beat open model weights. They typically, I'd say, about 3 months ahead. However, the open model weights are exceptionally good. For example, Kimmy K 2.6, which is a great model, we use it a lot, is as good, no, is much better than Claude Sonic 4.6, which is Anthropic's second best model, which is brand new. It's also much better than Anthropic's best ever model that they had 4 months ago. And so, what we talk about with our customers is if you are happy with the quality of Anthropic or Open AI models 3 months ago, then you're probably going to be happy with the quality of an open-source model now. And the reason why I'm doing about that is because there is a much more attractive trade-off curve for open-source than closed-source. So, this is another graph from these independent bench markers, and it's a trade-off graph between the intelligence index and the price per token. And this top left, the green quadrant is my most attractive quadrant. A60A, every single dot in that green quadrant is an open-source model. It has by far the most attractive trade-off. I think there's one GPT in there, but most of the other things are open-source. It's a very, very attractive trade-off curve. And so, if you don't need whatever the difference between this and this is, whatever that intelligence gap is in your use case, you can save that much money, which is very significant. What this translates to you, what I've done is I've taken for the same intelligence model, I can go from about 18K to spending less than 4K for the same number of tokens, for the same intelligence, if not better intelligence of model. And you can use the fact that you get more intelligence for the same money either to save a lot of money, or you can use it to actually build better applications. So, I can give you an example of how you can use using open-source models to actually build a better application than otherwise. GitHub Copilot has this PR review feature. We've used it for years and years, and it's fine. But, one of our engineers decided as a side project that he would try and create kind of a PR review bot using open-source models that we host on our platform. And what we found was actually very interesting. So, we were hoping to match this kind of quality that we got with GitHub Copilot, which uses a frontier open AI model. But actually, we found that we were able to beat the quality of that model. And our bot very regularly picks up many more kind of issues and contacts than the GitHub Copilot one does. And the reason why is because we used an open-source model, we can afford to give that model way, way more context, allow it to do reasoning for longer, allow it to research for longer, allow it to look at more parts of our code base than GitHub Copilot was looking at. And so, because it was getting more information and reasoning for longer, it actually ended up being a better solution and being a higher performance for us than GitHub Copilot, even with on paper what was a a worse performing model. And so, you can use this trade-off curve either to save money or to do more inference and get better results. Yeah, so this is the cost analysis. So, if we were doing the exact same number of tokens, for GPT-3.5 real time, it would have cost us about $6 per review, and it costs us like 30 cents per review or whatever that is. It's a pretty significant difference. So, another thing I'm going to talk about is the how do you reduce the cost of token by designing "
+}</script>
+	
+
+<meta name="build" content="70e270112c68">
+</head>
+
+
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	
+	.theme-bg-primary { --l: 9,141,207; --r: 255,193,7; --la: .42; --ra: .48; --gx: 35%; --gw: 42% 125%;
+	  --ll: rgba(var(--l),var(--la)), rgba(var(--l),calc(var(--la)*.42)) 45%, rgba(var(--l),0); --rl: rgba(var(--r),var(--ra)), rgba(var(--r),calc(var(--ra)*.42)) 45%, rgba(var(--r),0);
+	  background: radial-gradient(var(--gw) at var(--gx) 42%, var(--ll)), radial-gradient(var(--gw) at calc(100% - var(--gx)) 42%, var(--rl)),
+	    radial-gradient(50% 80% at 3% 97%, rgba(var(--l),calc(var(--la)*.45)), rgba(var(--l),0)), radial-gradient(46% 76% at 98% 93%, rgba(var(--r),calc(var(--ra)*.45)), rgba(var(--r),0)), #05050b; }
+	.section.theme-bg-primary { --la: .5; --ra: .55; --gh: clamp(360px, 40vw, 760px); --gt: calc(var(--gh)*1.6); --gw: 46% var(--gh); --gx: 26%;
+	  background: radial-gradient(var(--gw) at var(--gx) 50%, var(--ll)) 0 calc(var(--gh)*-.5) / 100% var(--gt) repeat-y,
+	    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; background-color: #05050b; }   /* once more by itself: a browser that cannot read the line above still gets the dark, not white on white */
+	footer.theme-bg-primary { box-shadow: 0 2px #05050b; }
+	@media (max-width: 640.98px) { .theme-bg-primary { --gx: 20%; --gw: 72% 70%; } .section.theme-bg-primary { --gw: 85% var(--gh); --gx: 12%; } }
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+		
+		--brand-ink: #1B7A53;
+	}
+	
+	a:hover { text-decoration: none; }    a.schedule-abstract-read-more:hover { text-decoration: underline; }
+	.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: #087db7; }
+	.btn-secondary:hover, .btn-secondary:focus, .btn-secondary:active { background: #ea4e47; }
+	.btn-danger { --bs-btn-hover-bg: #cc3140; --bs-btn-hover-border-color: #c6303e; }
+	.venue-section .figure img:hover, .logo-item img:hover { filter: brightness(1.05) contrast(.95); }
+	.btn:focus-visible, .btn-lead:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(20,28,37,.65); }   
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand-ink); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.855); color: var(--brand-ink); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html"></a>
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+							
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	
+
+
+
+
+<div id="home" class="hero-block hx hx-low hx-long" data-brand="llmday" data-city="london" data-3d="on" style="--e1:19.49;--e2:12.92">
+	<div class="hx-stage">
+		<img class="hx-p hx-c0" src="/assets/stage/city/london/0.webp?v=06664cb059" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c1" src="/assets/stage/city/london/1.webp?v=86e368ab5f" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c2" src="/assets/stage/city/london/2.webp?v=8a06ed4968" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c3" src="/assets/stage/city/london/3.webp?v=c91ba27eb5" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c4" src="/assets/stage/city/london/4.webp?v=1099f7d54c" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c5" src="/assets/stage/city/london/5.webp?v=f19aa31ba9" alt="" width="360" height="360" loading="eager">
+		<img class="hx-p hx-logo" src="/assets/stage/home/logo.webp?v=35a7b0f018" alt="LLMday" width="1200" height="1200" loading="eager" fetchpriority="high">
+	</div>
+	<div class="hx-copy">
+		<p class="hx-h1"><span class="visually-hidden">LLMday London: Large Language Models, Agents & AI Systems. At </span><span class="hx-at">Everyman Canary Wharf,</span> <span class="hx-at">London, UK</span></p>
+		<p class="hx-sub">May 28 2026</p>
+	</div>
+</div><!--//hero-block-->
+
+<template id="hx-files"><script src="/assets/stage/stage-cards.js?v=de6ef3d362"></script><script src="/assets/stage/stage3d.js?v=342260e538"></script><source src="/assets/stage/llmday.bin?v=5898d9c168"><source src="/assets/stage/city/london/london.bin?v=00a20195dd"><script src="/assets/stage/stage-city.js?v=a31d71b92d"></script></template>
+	
+	
+
+	
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+
+<section class="speakers-section section spk-glass hxb-top">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  
+
+<div class="hxb hxb-event" data-brand="llmday">
+	<div class="hxb-bar">
+		<dl class="hxb-nums">
+			<div><dt>Day</dt><dd>1</dd></div>
+			<div><dt>Speakers</dt><dd>35</dd></div>
+			<div><dt>Tracks</dt><dd>3</dd></div>
+			<div><dt>Attendees</dt><dd>140</dd></div>
+		</dl>
+		<nav class="hxb-go" aria-label="Take part">
+			
+			<a class="hxb-b" href="/#events" aria-label="Upcoming events"><span class="hx-l">Upcoming Events</span><span class="hx-s">Events</span></a>
+			<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>
+			<a class="hxb-b" href="https://www.youtube.com/playlist?list=PLacushtZhEMs" target="_blank" rel="noopener">Playlist</a>
+			
+		</nav>
+	</div>
+</div>
+  <div class="container" id="speakers-section">
+    <h1 class="section-heading talk-title is-mid text-center mb-4">Async Agents in Production: Failure Modes and Fixes</h1>
+    <p class="talk-line aeo-hidden">Talk by Meryem Arik (Doubleword) at LLMday London 2026 Q2, May 28, 2026, London.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Meryem Arik.webp?v=a73972b71d" class="card-img-top rounded-0" alt="Meryem Arik"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/meryemarik/" aria-label="Meryem Arik on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Meryem Arik</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Doubleword</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=0" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:00</a> The My name is Maryam. I am the co-founder and CEO of Double Word. I find it funny that there's now events called LLM day. When we first started working at Inference, it was called NLP. I don't know if anyone remembers that back then. And then it was GenAI for a bit, and then LLM, and I guess next time it'll be like agent day or whatever. But, today I'm here to talk to you about inference for async agents. I work in inference. I work in the process of how you can actually run these models, and how you can run them at scale for much less money. And I'm going to talk about a use case that we've been seeing a lot, which is running inference for agents, and what this entails. So, maybe it's helpful to kind of give a bit of a a tour of where we've seen this space going over the last 4 years or so, and describe the trend that we see in terms of AI applications. So, when we first started in the space, your AI applications were very simple. They were maybe predictors, or maybe auto complete type models, and they were very simple in terms of the number of tokens that they took to use, and then also the number of tokens they gave back to you.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=65" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:05</a> As the models got smarter and smarter, we could trust them to run independently for a bit longer. So, we then got sort of the chatbot era, where we could give them a more complex question, maybe give them a question with a couple hundred tokens, and it would respond with maybe a couple hundred or a thousand tokens. And then we got to reasoning models, where they could run independently, maybe with a kind of deep research for 10 minutes at a time. And now we are at the stage where the models are so good, we can trust them to run for really long periods of time by themselves. So, we can trust them to run for hours, if not days, by themselves, pretty uninterrupted. And so, we're moving from a very much a human-in-the-loop methodology to treating these people, not these people, God. Maybe they are.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=109" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:49</a> Treating these things more like employees, where you give them a task, and then they come back a day or two later with the task finished. And this tracks really nicely to the quality improvements that we're seeing, and I think the best way that we've seen to measure quality is not by benchmarks, but it's actually by this meter analysis. Hands up if you've ever seen this graph before. Okay, it's a very popular one to show at conferences cuz it gets like me very excited. And this is a really great way to explain why I think we're going to get to AGI, although this is not a talk about that. On the x-axis, you can see over time and all the different models that have been released, the frontier models. GPT-2, GPT-3 is what we used to call it NLP, and then it's also transitioning. And on the y-axis, they don't do evals or benchmarks in this analysis by performance on a score on a test. The way they do it instead is they try and categorize tasks by how long it would take a human to do that task, which essentially is a metric for complexity of that task, and they see what is the longest task that one of these AI models can do.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=172" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:52</a> And so back in the day, GPT-2 maybe could do next word completion, which would maybe take a human a couple of seconds. Then we got to GPT-4, which could maybe do something that would take me 3 or 4 minutes to Google. And now we're getting to the point, this was, I think earlier this year, we've got Opus 4.6, it can do a task that would otherwise take a human 10 hours. So it can do incredibly complex coding tasks, for example, can do incredibly complex reasoning tasks. The exciting thing about this graph, and this is a slight diversion, is that about 2019 until about 2025, the length of task that a model could do doubled roughly every 7 months.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=215" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:35</a> So about every 7 months, if it could do a 2-hour task, 7 months later it could do a 4-hour task. The exciting thing is that rate of progress is accelerating. And over the last, I guess since like mid-2024 onwards, it's actually been every 4 months. So every 4 months, model capabilities are doubling in terms of the length of task they can do. And so in about a month or two, we would do a model that can do a 20-hour task, which it looks like Methuselah can do internally. But going back to Anyway, the progress that I was saying of how we're going from a more simple AI systems to more complex AI systems is is being driven by the quality that they that they're able to put out. And this unlocking brand new use cases that otherwise wouldn't have been possible. So, it's no surprise that over the last kind of 12 months, we've seen properly new agentic applications that we didn't see before. So, Claude Code really started being very powerful and agentic in about December time, which is when we reached a threshold of ability.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=274" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:34</a> And it's no surprise that Open Claude took off this year. Open Claude took off this year because we finally had the model capabilities for it to be trustworthy over longer periods of time. So, from an inference standpoint, what changes when you move from chat to async agents? So, there's kind of four main things that change from an inference standpoint. So, one is your token count. The number of tokens that I'm generating if a model is reasoning or looping for 10 hours is pretty insane. Pretty much constantly during that 10 hours, it is generating tokens. I'll talk more more about that in a bit. The context that it is working with accumulates pretty significantly. So, when I used to work with chatbots, I would give it a message, it would give me a response.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=317" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:17</a> The message was the all the context it needed. Maybe it would do a Google search or something. But now it has context that grows pretty monotonically, which which is hard to manage. You have tool calls. These agents, unlike previous previous generations of systems, are able to use tools in very sophisticated ways that add to the complexity. And finally, the wall clock time. But let's start with the token count. So, this is a screenshot from Jensen Huang, Nvidia CEO's keynote in GTC this year, and he had a very similar slide to a slide that I used to have, which was as we went from ChatGPT to reasoning models to Claude Code, we've seen this ex- exponential increase in the number of tokens it takes to do a query. It used to take maybe a couple hundred tokens in the ChatGPT era to now taking hundreds of thousands of tokens, sometimes millions of tokens for a single request with something like Claude code.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=370" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:10</a> On the second issue of con- uh context and this adds to the problem of token count. It used to be the case that I would get a question and I'd get a response back. This is a trace of the input tokens, as you can see on the Y axis, that I'm might be putting into my model over time. And because these agentic loops, they're not just like taking they're not just like taking a request and giving you a response, they're doing a lot of internal reasoning and they're using a lot of internal tools. And so, every time they reason or loop, they're adding more context to they're adding more information to their context and so the number of input tokens for every single request that it does goes up pretty significantly. This is also additive to the fact that often you have sub-agents being spawned up and for example, I might have a sub-agent that does a small part of my task, which spawns up very quickly, rapidly accumulates input tokens and then goes on from there.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=426" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:06</a> So this context increase is a very difficult thing to manage in inference with these. The next thing I'm going to talk about is tool calls very quickly. It used to be that when I had a chatbot, I would give it a question, it would give you a response, I'd give it a question, give you a response. We had a very simple, linear, predictable way of the models using tools. In fact, they normally didn't. Now with agentic inference, it's pretty chaotic actually as a system. So, I might kick it off or I will kick it off with a particular request, but I have no idea what that model's going to do next. I don't know if it's going to reason, I don't know if it's going to use a tool. If it uses a tool, I don't know which tool it's going to use. I don't know if that tool's going to work or fail and I don't know like how long it's going to work with that for. And that makes it a very chaotic system that's difficult to plan around.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=473" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:53</a> And then finally, the wall clock time goes from being many hour- many sec- many seconds like 10 seconds with chat to now being potentially many hours. This all leads to some problems, what I call the token problem. So, inference of async agents and background agents run up against a couple of issues. So, you have this problem of cost, you have this problem of rate limiting, and you have this problem of compute. I'll take each in turn. Tokens cost money. The more tokens I'm using, the more I'm spending, and that is compounded with the fact that the models that are typically good enough to do these use cases are the more expensive models. I'm constantly going to get hit by rate limits if I'm using doing like a gigantic workflow because of the number of requests that I'm sending to the model.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=522" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:42</a> And finally, the reason why there is a massive kind of stock market boom at the moment is because of compute. We are extremely compute limited as an industry. I can give you some evidence to this. First, you can look at Nvidia's stock price, but secondly, I can tell you that for us to rent GPUs, the price has doubled in 2 and 1/2 months. So, and that was already from like a pretty mature price. And the 2 and 1/2 month gap, what's changed is the fact that people are running short agents to now running long long agents. That's the only difference, and now our price has doubled. It's expected to continue going up until probably around end of '27 when we're going to see more compute hit. And this problem of cost translate it means you have a really interesting dynamic that you've never really had in software before. So, in previous generations of software, the software didn't cost anything really. So, part of the reason SaaS businesses have always been so attractive is like they have very high margins cuz the software itself is very cheap.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=582" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:42</a> But for the first time ever, the cost is becoming really important in this piece of technology or in this piece of software. And this is a quote from François Chollet, who's a very famous commentator in the space. He talks about the fact that for the first time in the history of software, marginal cost is becoming very important because these things cost so much, and because the more money we put into them the better outputs that we get out. So, it's very important we get good marginal costs. So, this token problem that I've alluded to, very simply can be stated as the number of tokens multiplied by the cost of that token. And I'll talk about a couple levers that you can pull as practitioners to either decrease the number of tokens that you're using for a fixed request or to decrease the average cost of that token that you are using.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=631" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:31</a> So, I'm going to talk about three different techniques that you can use as someone building or working with agents which translate to reducing the number of tokens, which is our context management lever, model routing, which is one of our cost per token levers, and our inference stack design, which is another one of our cost per token levers. So, let's talk about context management. So, you know how I talked before about one of the problems of async and long-running and background agents is the context grows pretty exponentially. Oh, actually it's not that's not grows monotonically and that growth may means it's very expensive cuz every extra turn that I have makes it even more expensive than all of the other turns.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=674" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:14</a> And so, we need to figure out ways that we can keep context small. So, what can we do to take this kind of graph and if possible smooth it out or lower it even further. And there's a couple of techniques that we can use. So, one is this technique called compaction. If I like a naive way of building an an async agent would be that every single piece of context that's happened in every single step before, I just put into my next prompt. And then basically it just keeps all of the context of everything that's happened before. However, that is not the best thing to do because there's a bunch of redundant information there. Maybe there's information that's repeated. Maybe there's information that's actually not relevant anymore cuz it was just relevant for that particular tool. And that keeps accumulating over time. And so, what we can do is this process called compaction, which is where we summarize or remove or strip out kind of any unnecessary information from the prompts and to then massively reduce our token count.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=737" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:17</a> And so you can see in this graph, and you could see it in the previous graph as well, when it had that big it got to the top and then came all the way down, that's what we call the compaction event and we reduce the amount of context we're putting into the next agent. You you might have seen this if you're using something like Claude. Claude in particular does this a lot where it's like, "Do you want to start a new chat to clear your kind of history?" This is like a form of that's a form of aggressive compaction. The other thing you can do is tool result clearing and so another naive thing to do would be with my tools, I just put all of the results of my tools into the next prompt. That's typically not relevant. And the final thing you can do is memory. So, you could, one way to build it would be to put all of the information in memory that it needs into the prompts and into kind of the context itself.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=789" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:09</a> Actually, what you can do is instead put it in a store and then give the model the ability to look up into that store, like the concept of rag that we were doing over the last couple years. So, that will keep our context small. The other thing that we can do is use caching. So, most model providers will offer you a discounted price for cached tokens versus un-cached tokens. And so, let's say I'm sending a prompt and 50% of my prompt I repeat in my next prompt, let's say it's like kind of base instructions. If I'm not using caching, then I'm going to have to pay for all of those 50% of the tokens again and again. However, if most model [snorts] providers give you the ability, if you send within a certain period of time, for you to tell them to cache those tokens and then you don't you only pay for those tokens once. And this becomes really helpful in agentic use cases. So, I have this diagram here and I have this line which is the amount of input tokens that I'm giving, it's the amount of context. I don't know how good the definition is, but the green and the blue are the difference between the cash tokens and the uncash tokens.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=857" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:17</a> You can see by the end about here, the majority of the tokens that are going into my prompt are actually cash tokens and not uncash tokens. And I don't really care if I have a lot of input tokens that are cash tokens cuz those tokens are basically free to me. So, this, even though it looks like a big increase, is actually not that bad when it comes to how much I spend cuz the cash tokens are basically invisible. The second lever that you can do is the model choice. So, there are lots of different models, and many models are more expensive than others. Basically, anything that's Anthropic attached is going to be about five times more expensive than anything else. For example, Claude Opus 4 7 Max is a much more expensive model than GPT 5.5 Max.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=903" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:03</a> So, anything Anthropic attached is very expensive. The reason why is interesting. It's not interesting. The reason why is because they didn't buy enough compute. And so, they've just increased their prices a lot because they don't have enough compute, and if they lower their prices anymore, then they wouldn't be able to serve anyone. I think most people think they could double their prices and demand wouldn't drop. But, going back to this, there's a bunch of different models, all different price points. And there's some that are proprietary models, i.e., closed weight models. Those are the ones in black. And there's some that are open weight models. These are the ones in blues. And this is a graph taken from artificial analysis. They do independent benchmarking of AI models.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=945" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:45</a> And you can see here that actually, if we look at the higher end, closed model weights almost always beat open model weights. They typically, I'd say, about 3 months ahead. However, the open model weights are exceptionally good. For example, Kimmy K 2.6, which is a great model, we use it a lot, is as good, no, is much better than Claude Sonic 4.6, which is Anthropic's second best model, which is brand new. It's also much better than Anthropic's best ever model that they had 4 months ago.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=989" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:29</a> And so, what we talk about with our customers is if you are happy with the quality of Anthropic or Open AI models 3 months ago, then you're probably going to be happy with the quality of an open-source model now. And the reason why I'm doing about that is because there is a much more attractive trade-off curve for open-source than closed-source. So, this is another graph from these independent bench markers, and it's a trade-off graph between the intelligence index and the price per token. And this top left, the green quadrant is my most attractive quadrant. A60A, every single dot in that green quadrant is an open-source model. It has by far the most attractive trade-off. I think there's one GPT in there, but most of the other things are open-source. It's a very, very attractive trade-off curve. And so, if you don't need whatever the difference between this and this is, whatever that intelligence gap is in your use case, you can save that much money, which is very significant.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=1053" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:33</a> What this translates to you, what I've done is I've taken for the same intelligence model, I can go from about 18K to spending less than 4K for the same number of tokens, for the same intelligence, if not better intelligence of model. And you can use the fact that you get more intelligence for the same money either to save a lot of money, or you can use it to actually build better applications. So, I can give you an example of how you can use using open-source models to actually build a better application than otherwise. GitHub Copilot has this PR review feature. We've used it for years and years, and it's fine. But, one of our engineers decided as a side project that he would try and create kind of a PR review bot using open-source models that we host on our platform.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=1099" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:19</a> And what we found was actually very interesting. So, we were hoping to match this kind of quality that we got with GitHub Copilot, which uses a frontier open AI model. But actually, we found that we were able to beat the quality of that model. And our bot very regularly picks up many more kind of issues and contacts than the GitHub Copilot one does. And the reason why is because we used an open-source model, we can afford to give that model way, way more context, allow it to do reasoning for longer, allow it to research for longer, allow it to look at more parts of our code base than GitHub Copilot was looking at. And so, because it was getting more information and reasoning for longer, it actually ended up being a better solution and being a higher performance for us than GitHub Copilot, even with on paper what was a a worse performing model. And so, you can use this trade-off curve either to save money or to do more inference and get better results.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=1156" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:16</a> Yeah, so this is the cost analysis. So, if we were doing the exact same number of tokens, for GPT-3.5 real time, it would have cost us about $6 per review, and it costs us like 30 cents per review or whatever that is. It's a pretty significant difference. So, another thing I'm going to talk about is the how do you reduce the cost of token by designing your inference stack a bit better. So, inference, and this is not that well understood by people who aren't in the inference game, but actually, this idea will be very familiar for those in kind of software engineering more generally. Inference, like most of software engineering, is a trade-off game. And the thing that you trade off in inference is you trade off interactivity with cost.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=1200" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:00</a> And so, if I want really interactive tokens, so I want my tokens coming back to me really quickly, I can get that, but it's going to be very expensive. An example of a company or a chip that's at this end is Cerebras. So, they IPO'd, I think, last week or the week before. They are the most fast talk tokens on the market, they're also the most expensive. At the other end, you can have low interactivity, low cost tokens. So, this is when you're essentially optimizing for throughput rather than latency. And as a result, you get much much cheaper tokens. My belief is that as we move away from human interactivity, so as we move away from humans being in the loop and constantly checking work, we don't care as much about interactivity, and I care way more about the amount of work done. I care way more about the number of tokens generated. And you can think of it like the analogy of us moving to AIs more as digital assistants or employees rather than as a chatbot. I don't care if my colleague takes 10 hours to do the work or 8 hours to do the work, I'm still going to look at it tomorrow. And so, we go more on the end of I just need it to be done, I need it to be good.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=1274" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:14</a> And you can optimize for throughput above latency at every single layer of the stack. So, at the hardware level, for example, don't pick Reboots, pick probably AMD or Nvidia chips. At the model level, you can pick different models. You can write things at the inference engine and kernel level, which is what we specialize in. You can do different scheduling and orchestration. So, one of the most expensive things about running models is keeping 100% GPU utilization. That's a skill and a very difficult thing to do. And then also, you can build your APIs so they can be more focused around throughput above latency. I'm not going to go into exactly what we do at each level, but essentially what we do at Double Word is we optimize for throughput above latency. We have a high throughput inference endpoints. That means, for example, for data generation workloads, we're about 94% cheaper than others, which is nice.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/iK3pDxUpNX8?t=1321" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:01</a> And I'm running out of time, but we offer different SLAs depending on your use case. So, most inference providers will just give you a really fast real-time one. We give you a fast real-time one if your use case depends on it. But actually, if you're running a background agent or maybe a classification task or a content generation task or a data labeling task, we give you batch endpoints and async endpoints that are much much cheaper. Cool. This is my TLDR. And if you want to try out kind of high throughput endpoints, you can scan this and I'll give you some free tokens when I see you come through.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Abstract</h5>
+                <p><p>As models improve, we are starting to build long-running, asynchronous agents such as deep research agents and browser agents that can execute multi-step workflows autonomously. These systems unlock new use cases, but they fail in ways that short-lived agents do not.
+The longer an agent runs, the more early mistakes compound, and the more token usage grows through extended reasoning, retries, and tool calls. Patterns that work for request-response agents often break down, leading to unreliable behaviour and unpredictable costs.
+This talk is aimed at use case developers, with secondary relevance for platform engineers. It covers the most common failure modes in async agents and practical design patterns for reducing error compounding and keeping token costs bounded in production.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Bio</h5>
+                <p><p>Meryem Arik is the co-founder and CEO of Doubleword, where she works on large-scale LLM inference and production AI systems. She studied theoretical physics and philosophy at the University of Oxford. Meryem is a frequent conference speaker, including a TEDx speaker and a four-time highly rated speaker at QCon conferences. She was named to the Forbes 30 Under 30 list for her work in AI infrastructure.</p></p>
+              </div>
+              
+
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/iK3pDxUpNX8?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/iK3pDxUpNX8/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/iK3pDxUpNX8" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://altinity.com/" target="_blank"><img src="../sponsors/altinity.webp?v=fda19a50cd" style="--trim:35%" alt="Altinity"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://withjamie.co.uk/" target="_blank"><img src="../sponsors/withjamie.webp?v=b3654df81f" style="--trim:38%" alt="withjamie"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://devitjobs.uk" target="_blank"><img src="../sponsors/DevIT_black.webp?v=fee921ed36" style="--trim:29%" alt="DevIT"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://ksug.ai/?ref=sre" target="_blank"><img src="../sponsors/ksug.ai.webp?v=33e0d40f65" style="--trim:29%" alt="KSUG.AI"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://dev.events/EU/GB" target="_blank"><img src="../sponsors/devevents.webp?v=c142d864ae" style="--trim:18%" alt="dev.events"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US"><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK" checked><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU"><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget" data-b="0"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="1"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="2"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="3"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="4"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="5"><span></span></label>
+          
+          <script>/* budget labels are written here, for people; they are not in the page text */(function(p){var s=[1,5,10,25];p.querySelectorAll('input[data-b]').forEach(function(i){var n=+i.getAttribute('data-b');if(!n)return;var t=n===1?'Under $'+s[0]+'K':n===5?'$'+s[3]+'K+':'$'+s[n-2]+'K-'+s[n-1]+'K';i.value=t;i.nextElementSibling.textContent=t;});})(document.currentScript.parentNode);</script>
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2aa372; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #ea4e47; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: none; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer theme-bg-primary py-5">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }
+          @media (max-width:640.98px){.footer{padding-bottom:6.25rem!important}}
+          .footer-company { color: rgba(255,255,255,.85); font-size: .75rem; line-height: 1.55; max-width: 38rem; margin-left: auto; margin-right: auto; text-wrap: balance; } .footer-company > span { display: block; }
+          @media (min-width:641px){.footer-company{max-width:min(38rem,calc(100vw - 13rem))}}</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        
+        <p class="footer-company mb-4"><span>LLMday is run by SREDAY&nbsp;LIMITED, a company registered in England&nbsp;and&nbsp;Wales, number&nbsp;15179465.</span> <span>Registered&nbsp;office:&nbsp;3rd&nbsp;Floor, <span class="text-nowrap">86-90 Paul Street</span>, London, EC2A&nbsp;4NE.</span></p>
+        
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=f9ad7965b1"></script>
+<script defer src="/assets/stage/stage.js?v=c7f286fb59"></script><script defer src="/assets/stage/bar.js?v=d00353d97b"></script>
+<script defer src="/assets/js/community.js?v=c6a256170a" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

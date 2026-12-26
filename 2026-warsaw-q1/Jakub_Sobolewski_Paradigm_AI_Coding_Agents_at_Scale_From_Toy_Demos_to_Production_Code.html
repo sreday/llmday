@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Jakub Sobolewski: AI Coding Agents at Scale: From Toy Demos to Production Code | LLMday Warsaw 2026 Q1</title>
+	<link rel="canonical" href="https://llmday.com/2026-warsaw-q1/Jakub_Sobolewski_Paradigm_AI_Coding_Agents_at_Scale_From_Toy_Demos_to_Production_Code">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Jakub Sobolewski: AI Coding Agents at Scale: From Toy Demos to Production Code | LLMday Warsaw">
+	<meta property="og:description" content="Coding agents work well in small demos, but production repositories introduce complexity: dependencies, legacy code, constraints, and hidden coupling. This talk covers why **vibe coding** fails at...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-warsaw-q1/Jakub_Sobolewski_Paradigm_AI_Coding_Agents_at_Scale_From_Toy_Demos_to_Production_Code">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/9dbd95faefd9ac3b.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/9dbd95faefd9ac3b.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Jakub Sobolewski: AI Coding Agents at Scale: From Toy Demos to Production Code | LLMday Warsaw">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Jakub Sobolewski: AI Coding Agents at Scale: From Toy Demos to Production Code | LLMday Warsaw">
+	<meta name="twitter:description" content="Coding agents work well in small demos, but production repositories introduce complexity: dependencies, legacy code, constraints, and hidden coupling. This talk covers why **vibe coding** fails at...">
+	<meta name="twitter:image" content="https://llmday.com/og/9dbd95faefd9ac3b.jpg">
+	<meta name="twitter:image:alt" content="Jakub Sobolewski: AI Coding Agents at Scale: From Toy Demos to Production Code | LLMday Warsaw">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Coding agents work well in small demos, but production repositories introduce complexity: dependencies, legacy code, constraints, and hidden coupling. This talk covers why **vibe coding** fails at...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+	<link rel="stylesheet" href="/assets/stage/stage.css?v=06f2672f51">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Cookie question: the statistics and advertising tags load only after a yes (/assets/js/consent.js) -->
+<script>var ccq=[];function gtag(){ccq.push(['gtag',arguments])}function twq(){ccq.push(['twq',arguments])}function rdt(){ccq.push(['rdt',arguments])}</script>
+<script defer src="/assets/js/consent.js?v=2d7e613184" data-brand="llmday" data-ga="G-CQ2KV6LK8G" data-aw="AW-17496979257" data-x="ofo1h"></script>
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "AI Coding Agents at Scale: From Toy Demos to Production Code",
+ "description": "Coding agents work well in small demos, but production repositories introduce complexity: dependencies, legacy code, constraints, and hidden coupling. This talk covers why vibe coding fails at scale and what patterns - context structuring, execution boundaries, and verification layers are needed to make AI coding agents usable in real software engineering teams.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-warsaw-q1/teasers/Jakub%20Sobolewski.png",
+  "https://i.ytimg.com/vi/Co39ucg7Ojc/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/Co39ucg7Ojc",
+ "url": "https://llmday.com/2026-warsaw-q1/Jakub_Sobolewski_Paradigm_AI_Coding_Agents_at_Scale_From_Toy_Demos_to_Production_Code.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-03-19T09:00:00+01:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-warsaw-q1/#event",
+  "name": "LLMday Warsaw 2026 Q1",
+  "url": "https://llmday.com/2026-warsaw-q1/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "CIC Warsaw",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Warsaw",
+    "streetAddress": "CIC Warsaw, Chmielna 73, 00-801 Warszawa, Poland",
+    "addressCountry": "Poland"
+   }
+  },
+  "startDate": "2026-02-12T09:00:00+01:00",
+  "endDate": "2026-02-12T16:00:00+01:00"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Jakub Sobolewski",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Paradigm"
+   },
+   "sameAs": "https://www.linkedin.com/in/qba-sobolewski/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday Warsaw 2026 Q1"
+ ],
+ "transcript": "Okay, thank you. I think we can start. So, my name is Jakob. I'm building paradigm and today I would like to tell you about coding with AI. So, I'll start a bit with a quick introduction to V coding which you probably already know well and its limitation, how coding agents see code, how we interact with code right now and what is next. So right now we see that we actually don't read code because AI agents are so good at coding that we don't have to do this anymore. And how do we hang handle that actually because it's like good to know what actually happens in the code. So some people say my code reviews just got better. I have AI reviewing my code. Other people say that I don't read code but I everything else. I take a look at every error, every explanation, how agents work and what happens like the whole orchestration and it kind of works. This is an example of a project that I've built in just few hours on a hackathon one week ago. It was a fully functioning app that was telling you which event to attend based on your preferences. It was scraping Luma and then if you needed a new site that you scraped events from, you just created a plugin and it was literally being vipcoded, one-shoted by agents. So this is incredible what you can build and we even managed to deploy that. The we did another app that was doing the VIP GTM. So basically doing lead enrichment based on scraping a lot of internet to know what your like selling persons are. And it's also worked and it was fully VIP coded which is incredible. But the problem is that it breaks at scale. If you want to deliver something to production, you cannot just blindly click enter and yeah, let's do it. So the problem is that when the complexity of the of your project increases, it's much harder and harder for your agents and for you to navigate it and we should do something about it. But more on that later. So but but why does it happen? Why our agents break at scale and are not as good and the quality decreases. So the problem is context rot. The bigger the context for your agent, the worse the output is. And this is one of the benchmarks that I found. So with the increase in the input length, the performance drops significantly. And this happens consistently for all of the models that we have. This is another benchmark basically the same story. So how coding agents actually see code for cloth this is done via grap agent tries to figure out what is the correct pattern to find a thing that you are looking for. And it turns out that this works very very well. But as you can imagine grap doesn't like semantically actually knows what happens. It's just trying to match a keyword correctly. So it's always misses something and you have to iterate and iterate to to find what you actually want to find. Cursor does something a bit different. It also does grab but also on top of that it also indexes your code base like in classic rack and this is a visualization of how embeddings actually look on in a 2D space. So the problem with code is that code is kind of similar to to itself like how one function is different from the another and uh when you try to look at this the all of the dots are actually quite close to each other and already these clusters are very nice but usually it's it's not as nice as here so but but actually we should do this differently right like code has its structure you have cataloges folders functions classes calls and AI agent completely AI I just completely ignore that and don't look at it and do this in a naive way and there is a structure that you can extract from code but yeah more on the structure later so what we are doing right now I think is the horseless carriage approach so when car cars came to to were were created the first name for them was horseless carriage so we used to ride carriages being powered by horses and then we attached a motor onto it and somehow it became nicer and I think right Now we are in the era of horseless carriages for coding and the same story happened with Maria Kiris Kodsovska which you probably know. So when she found out the pollen and the random particles they put it into everything like oh yeah hell yeah throw AI everywhere it would solve every problem and it actually works surprisingly well in in many many places. However it's like nice to think if we actually need this in in this place. So like the old saying before LMS for was that if you are a great ML engineer you know when to say hey you don't need AI for that and I think we we forgot about it a bit these days. So how we code with AI right now I would like to give you a brief overview of how I see we are doing this today. So for code review and like this missing puzzle for understanding code, there are a few companies that do code review for for you and highlight all of the things that agents might have missed. I think the most common one common ones are code rabbit and grabile and they can extract some stuff for you. Yeah, you you can try out if you if you haven't. So the next thing is that okay, but how my workflow for coding actually should look like? You probably has have heard about Bor's journey. If you don't know he's the creator of cloud code and recently he shared what is his workflow for coding like basically what is the most important is that he works with agents in parallel and yeah and and a lot of stuff I won't go over it step by step but yeah you should read it if you haven't and like one of the things he said that okay we can work in parallel but how to actually achieve it well so people right now say that okay work trees is the way to go and this is a bit difficult for many people or some people find it hard and there is an application for that for example it's a conductor it creates a work tree for you by a click of a button and then integrates seamlessly into your g workflow so this is much much easier to see and like this is one of the ways to solve it but if you know this guy he's creator of open claw he said oh actually I don't care about any fancy things I just pull my repo into few folders I always work on main I just ship stuff and basically p push it to to my repo and I want to make my workflow as simple as possible. So basically I would summarize it that like many people say oh I just vibe code and it doesn't work and this is like a stupid person approach. Some people say oh you have to make your workload very very complex you have to have specs you have to use this for your code review you have to use work trees and like the super intelligent person will be say oh I just vibe code I just want to ship code and I absolutely don't care. So basically what I'm trying to say is that we are still very early and people are trying to figure it out and like people have many many different opinions and what is most important is what works for you and like the next funny thing that I have seen recently you probably have all seen a post from Andre Karpathy about VIP coding and he kind of in invented the the phrase and we started with VIP coding last year and everyone was like oh yeah this is the future we have to use it and you could have you could build like simple apps with it. And then people said, \"Okay, so now we want to make something more complex. So how do we actually scale this AI to to work for us and to to ship production code?\" So we then switched into a approach that is more structured. For example, this is one that I actually quite like which basically says you have you have to do first research of your codebase, then you have to do the plan and then go with the implementation. And there are many different approaches to like make your workflow a bit more complex. But again, what I have seen recently is that oh yeah, just wipe code stuff and ship it to production. And more and more people are doing this and it kind of works. So last week I was talking to a team that creates Codex and I asked them, \"Hey guys, do you wipe code?\" And they said, \"Oh yeah, like Codex app is fully vipcoded.\" Like maybe not fully but in a big part is I I just put a prompt implement a feature and it goes to production. 2 minutes later guy came to him saying, \"Hey, my Codex Codex app actually doesn't work. I can scaling doesn't work.\" And so yeah, that that was funny that even open AI and people who allegedly knows very well what they are doing and should be very serious about apps that they ship to millions of people like oh yeah we just vip them which is funny. So still coming back to the to the meme like basically we care about shipping a lot of code that is high quality. So like what's next like this seems a bit messy and I show some counterintuitive things or at least contradictory to each other. So how I see we should move in the future to like make our coding with AI and agents more scalable. So I asked this very question Greg Brockman he's co-founder of open AI. So should would agents basically become so so good at it that me as a developer I would be substituted by coding agent and then I'm becoming my boss or even boss of my bosses. AI gets better and better. And he said that yeah probably this is possible. we can squeeze so much more from AI and this might work. But then I asked him okay so shouldn't we like actually use the structure of the code that we have here like I was saying the files functions function calls classes and so on or should we just throw it in? He said like oh yeah I don't know we we will see but maybe this is just we should do the mix of it. So yeah I guess even at open I don't don't know exactly the answer. And uh which is very interesting, a GitHub CEO just raised $60 million to build his new startups, his new startup because he sees that right now we are producing so much code that it's very hard to trace how this code was actually created and he wants to build many products on top of that. And the first thing that he's building is basically a new kind of G blame which shows how this line was created. What was the prompt? What was the context and everything about the change that we tried to ship with this very line of code and this is to some extent open source. You can also see for yourself how does it work. So I do think that the basically we are in the horseless carriage era and we should think about what we are doing differently and kind of redesign our workflow. So I think for humans we shouldn't read code but we should understand what is happening and be able to manage it and verify it and for agents it's all about context engineering. The better context the better output and context for agent always should be as small as possible. So for humans there is a web application where you can put in your code and you can see a full call graph of your repository filter out the stuff that is not that necessary and now on this bird's eye view you can select a module that you're interested in and you can see which part of the codebase is responsible for which feature. So for example this is fast API library. Maybe I'll zoom it in. Okay, a bit bigger. And here you have listed all of the modules, functional features that your codebase does. For example, endpoint orchestrator, endpoint dependency engine. And then on the graph, you can see which part of the codebase, which functions are actually responsible for implementing this feature. So you can basically see what is the scope of it and then you can put this to your AI agent so that it can navigate your codebase a bit better and now okay this is a highle view but what if I care about the logic how this is actually implemented so then you can do a deep dive and select the process that you're interested in basically this is the list of the same processes that you have seen there previously and you have a complete flow diagram showing the business logic of your application starting from the entry point and here on the diagram every every element of it maps directly back to the code. So you can verify it yourself but focus on the functionality itself and then if you want to dive even deeper how something work you can just double click it and explore another diagram that shows you how this works. So this is the way to to to see the the flow and how things actually work. But our coding agents if we let them free they are very eager to make mistakes in your repository. So what we can do about this? So this is improvements tab which shows what you can change in your codebase to make it better from many points of view. For example, here we have that code listing all all of the functions that are not called by any function. So basically not needed anywhere. High complexity functions that are very complex. So have many many ifs, for loops and so on. AI agents are very eager to implement those and very long functions. You have also probably seen this. This this one is like 900 lines long. So yeah, good luck trying to understand that. And uh you can try the for yourself as that use paradigm and throw in your repository either zip or via URL. And I'm basically experimenting how we can understand code bases better. So this was for humans but what we can do for our agents because we care to actually ship stuff. So cloth tells us that if our codebase is becoming more complex and messy, all you have to do is basically spin up more agents, use more tokens and they will explore it and come back to you and yeah this scales to some extent but still it takes a lot of time and it feels like you know putting AI in the places where you don't actually have to do this. Then there are LSPs and Antropic also added pyate LSP for example for Python into cloud code and this is kind of some sort of a way to make agents navigate code bases a bit better. But this is very very limited in in possibilities because this only allows agent to see from which places a given function is being called and then see which functions are called by by the function we are in. Then there are another plugins like Serena which is a bit more complex LSP usage. It also allows to edit stuff a bit more efficiently and so on. But still there are no comprehensive ways to give your agents a view of your codebase. But how can we actually then give the structure like this that we have here? So I've made an experiment and I asked CL how does this repo worked and after 1 minute and 23 seconds it gave me this answer. this repository was still quite small and it even to even if it was when it's small it took cloth quite some time to actually explore it properly and then I did exactly the same question with paradigm MCP and it was able to tell us basically the same information within 10 seconds so already we see a great improvement and it was also much much much less prompts this is like very basic experiment I'm working on some more complex benchmarks so don't don't worry And yeah, you can check it out for yourself. So in summary, I see that we are still very early in the process of putting AI coding agents into our workflows and using them efficiently every day and scaling even to the complex production applications that we have. And I'm trying to figure out what is the proper way to to do this and how can we manage code as we get more and more of it shipped with AI. So I'm looking for feedback design partners and if you are trying to figure out how to implement better AI coding into your workflow at workflow at your company or anywhere I'm happy to talk and help you with that and here's a link to paradigm that I have shown you and this is my LinkedIn thanks if you have good comment two questions. How expensive is it to like do the whole analysis of the code base? For example, for for fast API, I'm not sure if you know the amount of lines of code that the library has. And the second one is how long does it take to do it? So how expensive and how long? >> Mhm. So from the pure AI cost, if you use the best best model, which you probably don't have to, it's like $1 per 10,000 lines of code, but this could be much much cheaper and optimized. And yeah, the second question was how big is fast API? Yeah, >> how long does Sorry. So right now we just implemented parser for Python that is able to parse 800,000 lines of code in 10 seconds. So it becomes very very efficient and once you on board it you just have to onboard the changes. So when you are making a PR, it's super quick and then actually what is like the biggest use case when you have a PR you actually care to see which module it change changes and if it how does it fit into rest of your codebase if your change is like very very low level and encapsulated or is it like changing a fundamental things the and the way your codebase work and then you also see this in the in in the diagram. Okay, one more question then. Typescript when? >> Ah, soon very soon. Like literally I have it working locally not yet deployed. Do you have any kind of MCP? I see that like for this kind of project I'm imagining that you can easily feed it to cloud code to understand your codebase better than like a simple search. >> Yes, exactly. MCP is not yet published but that was literally the experiment that I did here w with this two searches. So yeah I completely agree that cloth code and or any coding agents for instance should be able to know that you have these modules in your codebase and those are actually the functions that are used to implement this module. >> I have a question that is maybe less technical. We all vibe code probably here and we know it works sometimes but there are maybe a bit more regulated industries where you want to serve maybe certain enterprise customers you need to have some certifications like so 2 and essentially you need to do code review because it's the best practice and do you have any insights on will that change will the industry as a whole move towards like not doing code reviews just trusting the agents or how will that work? >> Yeah. So like what is the reason of code review? So one of the main reasons right now is to sync your colleagues with the changes that you have made. But this is completely use useless right now and code review should look completely differently. So the interface when you have a green the new changes and the deleted part red is like completely outdated right now. So that's the first thing we should do this completely differently. The second one for regulated industries I'm a afraid that they would actually made more regulations because people will use even in the banks which is actually quite difficult to to get AI agents there for for you to code stuff. I think we'll get some regulations that would prompt people to to to like verify it manually or what we actually care about is that we we we want to make sure that the code we ship is correct, has no bugs, has no security issues and if we would be able to somehow verify it properly, I think then we can get rid of code review and some people actually get there on a like smaller scale in their in their toy projects. So some people say oh I have tests that's good enough for me and I guess this really depends on the application that you are building but test-driven development is good for that. So especially when you start with the business logic that you want to test and completely don't think about the technical implementation because if you start with code and would say oh give me test to that you would completely fail. Sorry. Yeah. >> Yes. I have a question about the benchmarks that you did for code exploration. So I I I'm curious have you tried to use like there there are default architectures for the services at least for backend services like I'm biased here. I'm backend engineer and we have like standardized kind of standardized way of building services. So this should reduce the discovery time dramatically. So have you tried that in your test or you had like some general graphs or right now it's very general but I think you touched on a very important thing and uh I think this might happen that w"
+}</script>
+	
+
+<meta name="build" content="c8ec4fba8930">
+</head>
+
+
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	
+	.theme-bg-primary { --l: 9,141,207; --r: 255,193,7; --la: .42; --ra: .48; --gx: 35%; --gw: 42% 125%;
+	  --ll: rgba(var(--l),var(--la)), rgba(var(--l),calc(var(--la)*.42)) 45%, rgba(var(--l),0); --rl: rgba(var(--r),var(--ra)), rgba(var(--r),calc(var(--ra)*.42)) 45%, rgba(var(--r),0);
+	  background: radial-gradient(var(--gw) at var(--gx) 42%, var(--ll)), radial-gradient(var(--gw) at calc(100% - var(--gx)) 42%, var(--rl)),
+	    radial-gradient(50% 80% at 3% 97%, rgba(var(--l),calc(var(--la)*.45)), rgba(var(--l),0)), radial-gradient(46% 76% at 98% 93%, rgba(var(--r),calc(var(--ra)*.45)), rgba(var(--r),0)), #05050b; }
+	.section.theme-bg-primary { --la: .5; --ra: .55; --gh: clamp(360px, 40vw, 760px); --gt: calc(var(--gh)*1.6); --gw: 46% var(--gh); --gx: 26%;
+	  background: radial-gradient(var(--gw) at var(--gx) 50%, var(--ll)) 0 calc(var(--gh)*-.5) / 100% var(--gt) repeat-y,
+	    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; background-color: #05050b; }   /* once more by itself: a browser that cannot read the line above still gets the dark, not white on white */
+	footer.theme-bg-primary { box-shadow: 0 2px #05050b; }
+	@media (max-width: 640.98px) { .theme-bg-primary { --gx: 20%; --gw: 72% 70%; } .section.theme-bg-primary { --gw: 85% var(--gh); --gx: 12%; } }
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+		
+		--brand-ink: #1B7A53;
+	}
+	
+	a:hover { text-decoration: none; }    a.schedule-abstract-read-more:hover { text-decoration: underline; }
+	.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: #087db7; }
+	.btn-secondary:hover, .btn-secondary:focus, .btn-secondary:active { background: #ea4e47; }
+	.btn-danger { --bs-btn-hover-bg: #cc3140; --bs-btn-hover-border-color: #c6303e; }
+	.venue-section .figure img:hover, .logo-item img:hover { filter: brightness(1.05) contrast(.95); }
+	.btn:focus-visible, .btn-lead:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(20,28,37,.65); }   
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand-ink); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.855); color: var(--brand-ink); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html"></a>
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+							
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	
+
+
+
+
+<div id="home" class="hero-block hx hx-low" data-brand="llmday" data-city="warsaw" data-3d="on" style="--e1:10.67;--e2:6.61">
+	<div class="hx-stage">
+		<img class="hx-p hx-c0" src="/assets/stage/city/warsaw/0.webp?v=b8c3381678" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c1" src="/assets/stage/city/warsaw/1.webp?v=5dea6696c0" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c2" src="/assets/stage/city/warsaw/2.webp?v=8510314b3b" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c3" src="/assets/stage/city/warsaw/3.webp?v=ea03669f6a" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c4" src="/assets/stage/city/warsaw/4.webp?v=12bf8a8fad" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c5" src="/assets/stage/city/warsaw/5.webp?v=0b05716b30" alt="" width="360" height="360" loading="eager">
+		<img class="hx-p hx-logo" src="/assets/stage/home/logo.webp?v=35a7b0f018" alt="LLMday" width="1200" height="1200" loading="eager" fetchpriority="high">
+	</div>
+	<div class="hx-copy">
+		<p class="hx-h1"><span class="visually-hidden">LLMday Warsaw: Large Language Models, Agents & AI Systems. At </span><span class="hx-at">CIC Warsaw,</span> <span class="hx-at">Poland</span></p>
+		<p class="hx-sub">February 12 2026</p>
+	</div>
+</div><!--//hero-block-->
+
+<template id="hx-files"><script src="/assets/stage/stage-cards.js?v=de6ef3d362"></script><script src="/assets/stage/stage3d.js?v=342260e538"></script><source src="/assets/stage/llmday.bin?v=5898d9c168"><source src="/assets/stage/city/warsaw/warsaw.bin?v=0cf40e66ec"><script src="/assets/stage/stage-city.js?v=a31d71b92d"></script></template>
+	
+	
+
+	
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+
+<section class="speakers-section section spk-glass hxb-top">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  
+
+<div class="hxb hxb-event" data-brand="llmday">
+	<div class="hxb-bar">
+		<dl class="hxb-nums">
+			<div><dt>Day</dt><dd>1</dd></div>
+			<div><dt>Speakers</dt><dd>29</dd></div>
+			<div><dt>Tracks</dt><dd>2</dd></div>
+			<div><dt>Attendees</dt><dd>150+</dd></div>
+		</dl>
+		<nav class="hxb-go" aria-label="Take part">
+			
+			<a class="hxb-b" href="/#events" aria-label="Upcoming events"><span class="hx-l">Upcoming Events</span><span class="hx-s">Events</span></a>
+			<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>
+			<a class="hxb-b" href="https://www.youtube.com/playlist?list=PLABWk6YlOnWmcsTPJ9wTDtLbx99Y6RT5L" target="_blank" rel="noopener">Playlist</a>
+			
+		</nav>
+	</div>
+</div>
+  <div class="container" id="speakers-section">
+    <h1 class="section-heading talk-title is-mid text-center mb-4">AI Coding Agents at Scale: From Toy Demos to Production Code</h1>
+    <p class="talk-line aeo-hidden">Talk by Jakub Sobolewski (Paradigm) at LLMday Warsaw 2026 Q1, February 12, 2026, Warsaw.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Jakub Sobolewski.webp?v=35666b012d" class="card-img-top rounded-0" alt="Jakub Sobolewski"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/qba-sobolewski/" aria-label="Jakub Sobolewski on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Jakub Sobolewski</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Paradigm</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=2" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:02</a> Okay, thank you. I think we can start. So, my name is Jakob. I'm building paradigm and today I would like to tell you about coding with AI. So, I'll start a bit with a quick introduction to V coding which you probably already know well and its limitation, how coding agents see code, how we interact with code right now and what is next. So right now we see that we actually don't read code because AI agents are so good at coding that we don't have to do this anymore. And how do we hang handle that actually because it's like good to know what actually happens in the code. So some people say my code reviews just got better. I have AI reviewing my code. Other people say that I don't read code but I everything else. I take a look at every error, every explanation, how agents work and what happens like the whole orchestration and it kind of works. This is an example of a project that I've built in just few hours on a hackathon one week ago. It was a fully functioning app that was telling you which event to attend based on your preferences. It was scraping Luma and then if you needed a new site that you scraped events from, you just created a plugin and it was literally being vipcoded, one-shoted by agents. So this is incredible what you can build and we even managed to deploy that. The we did another app that was doing the VIP GTM.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=85" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:25</a> So basically doing lead enrichment based on scraping a lot of internet to know what your like selling persons are. And it's also worked and it was fully VIP coded which is incredible. But the problem is that it breaks at scale. If you want to deliver something to production, you cannot just blindly click enter and yeah, let's do it. So the problem is that when the complexity of the of your project increases, it's much harder and harder for your agents and for you to navigate it and we should do something about it. But more on that later. So but but why does it happen? Why our agents break at scale and are not as good and the quality decreases. So the problem is context rot. The bigger the context for your agent, the worse the output is. And this is one of the benchmarks that I found. So with the increase in the input length, the performance drops significantly. And this happens consistently for all of the models that we have. This is another benchmark basically the same story.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=156" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:36</a> So how coding agents actually see code for cloth this is done via grap agent tries to figure out what is the correct pattern to find a thing that you are looking for. And it turns out that this works very very well. But as you can imagine grap doesn't like semantically actually knows what happens. It's just trying to match a keyword correctly. So it's always misses something and you have to iterate and iterate to to find what you actually want to find. Cursor does something a bit different. It also does grab but also on top of that it also indexes your code base like in classic rack and this is a visualization of how embeddings actually look on in a 2D space. So the problem with code is that code is kind of similar to to itself like how one function is different from the another and uh when you try to look at this the all of the dots are actually quite close to each other and already these clusters are very nice but usually it's it's not as nice as here so but but actually we should do this differently right like code has its structure you have cataloges folders functions classes calls and AI agent completely AI I just completely ignore that and don't look at it and do this in a naive way and there is a structure that you can extract from code but yeah more on the structure later so what we are doing right now I think is the horseless carriage approach so when car cars came to to were were created the first name for them was horseless carriage so we used to ride</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=250" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:10</a> carriages being powered by horses and then we attached a motor onto it and somehow it became nicer and I think right Now we are in the era of horseless carriages for coding and the same story happened with Maria Kiris Kodsovska which you probably know. So when she found out the pollen and the random particles they put it into everything like oh yeah hell yeah throw AI everywhere it would solve every problem and it actually works surprisingly well in in many many places. However it's like nice to think if we actually need this in in this place. So like the old saying before LMS for was that if you are a great ML engineer you know when to say hey you don't need AI for that and I think we we forgot about it a bit these days. So how we code with AI right now I would like to give you a brief overview of how I see we are doing this today. So for code review and like this missing puzzle for understanding code, there are a few companies that do code review for for you and highlight all of the things that agents might have missed. I think the most common one common ones are code rabbit and grabile and they can extract some stuff for you. Yeah, you you can try out if you if you haven't. So the next thing is that okay, but how my workflow for coding actually should look like? You probably has have heard about Bor's journey. If you don't know he's the creator of cloud code and recently he shared what is his workflow for coding like basically what is the most</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=344" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:44</a> important is that he works with agents in parallel and yeah and and a lot of stuff I won't go over it step by step but yeah you should read it if you haven't and like one of the things he said that okay we can work in parallel but how to actually achieve it well so people right now say that okay work trees is the way to go and this is a bit difficult for many people or some people find it hard and there is an application for that for example it's a conductor it creates a work tree for you by a click of a button and then integrates seamlessly into your g workflow so this is much much easier to see and like this is one of the ways to solve it but if you know this guy he's creator of open claw he said oh actually I don't care about any fancy things I just pull my repo into few folders I always work on main I just ship stuff and basically p push it to to my repo and I want to make my workflow as simple as possible. So basically I would summarize it that like many people say oh I just vibe code and it doesn't work and this is like a stupid person approach. Some people say oh you have to make your workload very very complex you have to have specs you have to use this for your code review you have to use work trees and like the super intelligent person will be say oh I just vibe code I just want to ship code and I absolutely don't care. So basically what I'm trying to say is that we are still very early and people are trying to figure it out and like people have many many different opinions and</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=439" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:19</a> what is most important is what works for you and like the next funny thing that I have seen recently you probably have all seen a post from Andre Karpathy about VIP coding and he kind of in invented the the phrase and we started with VIP coding last year and everyone was like oh yeah this is the future we have to use it and you could have you could build like simple apps with it. And then people said, "Okay, so now we want to make something more complex. So how do we actually scale this AI to to work for us and to to ship production code?" So we then switched into a approach that is more structured. For example, this is one that I actually quite like which basically says you have you have to do first research of your codebase, then you have to do the plan and then go with the implementation. And there are many different approaches to like make your workflow a bit more complex. But again, what I have seen recently is that oh yeah, just wipe code stuff and ship it to production. And more and more people are doing this and it kind of works. So last week I was talking to a team that creates Codex and I asked them, "Hey guys, do you wipe code?" And they said, "Oh yeah, like Codex app is fully vipcoded." Like maybe not fully but in a big part is I I just put a prompt implement a feature and it goes to production. 2 minutes later guy came to him saying, "Hey, my Codex Codex app actually doesn't work. I can scaling doesn't work." And so yeah, that that was funny that even open AI and people who allegedly knows very well what they</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=533" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:53</a> are doing and should be very serious about apps that they ship to millions of people like oh yeah we just vip them which is funny. So still coming back to the to the meme like basically we care about shipping a lot of code that is high quality. So like what's next like this seems a bit messy and I show some counterintuitive things or at least contradictory to each other. So how I see we should move in the future to like make our coding with AI and agents more scalable. So I asked this very question Greg Brockman he's co-founder of open AI. So should would agents basically become so so good at it that me as a developer I would be substituted by coding agent and then I'm becoming my boss or even boss of my bosses. AI gets better and better. And he said that yeah probably this is possible. we can squeeze so much more from AI and this might work. But then I asked him okay so shouldn't we like actually use the structure of the code that we have here like I was saying the files functions function calls classes and so on or should we just throw it in? He said like oh yeah I don't know we we will see but maybe this is just we should do the mix of it. So yeah I guess even at open I don't don't know exactly the answer. And uh which is very interesting, a GitHub CEO just raised $60 million to build his new startups, his new startup because he sees that right now we are producing so much code that it's very hard to trace how this code was actually created and</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=628" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:28</a> he wants to build many products on top of that. And the first thing that he's building is basically a new kind of G blame which shows how this line was created. What was the prompt? What was the context and everything about the change that we tried to ship with this very line of code and this is to some extent open source. You can also see for yourself how does it work. So I do think that the basically we are in the horseless carriage era and we should think about what we are doing differently and kind of redesign our workflow. So I think for humans we shouldn't read code but we should understand what is happening and be able to manage it and verify it and for agents it's all about context engineering. The better context the better output and context for agent always should be as small as possible.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=687" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:27</a> So for humans there is a web application where you can put in your code and you can see a full call graph of your repository filter out the stuff that is not that necessary and now on this bird's eye view you can select a module that you're interested in and you can see which part of the codebase is responsible for which feature. So for example this is fast API library. Maybe I'll zoom it in. Okay, a bit bigger. And here you have listed all of the modules, functional features that your codebase does. For example, endpoint orchestrator, endpoint dependency engine. And then on the graph, you can see which part of the codebase, which functions are actually responsible for implementing this feature. So you can basically see what is the scope of it and then you can put this to your AI agent so that it can navigate your codebase a bit better and now okay this is a highle view but what if I care about the logic how this is actually implemented so then you can do a deep dive and select the process that you're interested in basically this is the list of the same processes that you have seen there previously and you have a complete flow diagram showing the business logic of your application starting from the entry point and here on the diagram every every element of it maps directly back to the code. So you can verify it yourself but focus on the functionality itself and then if you</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=782" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:02</a> want to dive even deeper how something work you can just double click it and explore another diagram that shows you how this works. So this is the way to to to see the the flow and how things actually work. But our coding agents if we let them free they are very eager to make mistakes in your repository. So what we can do about this? So this is improvements tab which shows what you can change in your codebase to make it better from many points of view. For example, here we have that code listing all all of the functions that are not called by any function. So basically not needed anywhere. High complexity functions that are very complex. So have many many ifs, for loops and so on. AI agents are very eager to implement those and very long functions. You have also probably seen this. This this one is like 900 lines long. So yeah, good luck trying to understand that. And uh you can try the for yourself as that use paradigm and throw in your repository either zip or via URL. And I'm basically experimenting how we can understand code bases better. So this was for humans but what we can do for our agents because we care to actually ship stuff. So cloth tells us that if our codebase is becoming more complex and messy, all you have to do is basically spin up more agents, use more tokens and they will explore it and come back to you and yeah this scales to some extent but still it takes a lot of time and it feels like</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=875" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:35</a> you know putting AI in the places where you don't actually have to do this. Then there are LSPs and Antropic also added pyate LSP for example for Python into cloud code and this is kind of some sort of a way to make agents navigate code bases a bit better. But this is very very limited in in possibilities because this only allows agent to see from which places a given function is being called and then see which functions are called by by the function we are in. Then there are another plugins like Serena which is a bit more complex LSP usage. It also allows to edit stuff a bit more efficiently and so on. But still there are no comprehensive ways to give your agents a view of your codebase. But how can we actually then give the structure like this that we have here? So I've made an experiment and I asked CL how does this repo worked and after 1 minute and 23 seconds it gave me this answer. this repository was still quite small and it even to even if it was when it's small it took cloth quite some time to actually explore it properly and then I did exactly the same question with paradigm MCP and it was able to tell us basically the same information within 10 seconds so already we see a great improvement and it was also much much much less prompts this is like very basic experiment I'm working on some more complex benchmarks so don't don't worry And yeah, you can check it</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=970" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:10</a> out for yourself. So in summary, I see that we are still very early in the process of putting AI coding agents into our workflows and using them efficiently every day and scaling even to the complex production applications that we have. And I'm trying to figure out what is the proper way to to do this and how can we manage code as we get more and more of it shipped with AI. So I'm looking for feedback design partners and if you are trying to figure out how to implement better AI coding into your workflow at workflow at your company or anywhere I'm happy to talk and help you with that and here's a link to paradigm that I have shown you and this is my LinkedIn thanks if you have good comment two questions.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1035" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:15</a> How expensive is it to like do the whole analysis of the code base? For example, for for fast API, I'm not sure if you know the amount of lines of code that the library has. And the second one is how long does it take to do it? So how expensive and how long? &gt;&gt; Mhm. So from the pure AI cost, if you use the best best model, which you probably don't have to, it's like $1 per 10,000 lines of code, but this could be much much cheaper and optimized. And yeah, the second question was how big is fast API? Yeah, &gt;&gt; how long does Sorry. So right now we just implemented parser for Python that is able to parse 800,000 lines of code in 10 seconds. So it becomes very very efficient and once you on board it you just have to onboard the changes. So when you are making a PR, it's super quick and then actually what is like the biggest use case when you have a PR you actually care to see which module it change changes and if it how does it fit into rest of your codebase if your change is like very very low level and encapsulated or is it like changing a fundamental things the and the way your codebase work and then you also see this in the in in the diagram.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1120" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:40</a> Okay, one more question then. Typescript when? &gt;&gt; Ah, soon very soon. Like literally I have it working locally not yet deployed. Do you have any kind of MCP? I see that like for this kind of project I'm imagining that you can easily feed it to cloud code to understand your codebase better than like a simple search. &gt;&gt; Yes, exactly. MCP is not yet published but that was literally the experiment that I did here w with this two searches. So yeah I completely agree that cloth code and or any coding agents for instance should be able to know that you have these modules in your codebase and those are actually the functions that are used to implement this module.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1172" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:32</a> &gt;&gt; I have a question that is maybe less technical. We all vibe code probably here and we know it works sometimes but there are maybe a bit more regulated industries where you want to serve maybe certain enterprise customers you need to have some certifications like so 2 and essentially you need to do code review because it's the best practice and do you have any insights on will that change will the industry as a whole move towards like not doing code reviews just trusting the agents or how will that work? &gt;&gt; Yeah. So like what is the reason of code review? So one of the main reasons right now is to sync your colleagues with the changes that you have made. But this is completely use useless right now and code review should look completely differently. So the interface when you have a green the new changes and the deleted part red is like completely outdated right now. So that's the first thing we should do this completely differently. The second one for regulated industries I'm a afraid that they would actually made more regulations because people will use even in the banks which is actually quite difficult to to get AI agents there for for you to code stuff. I think we'll get some regulations that would prompt people to to to like verify it manually or what we actually care about is that we we we want to make sure that the code we ship is correct, has no bugs, has no security issues and if we would be able</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1267" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:07</a> to somehow verify it properly, I think then we can get rid of code review and some people actually get there on a like smaller scale in their in their toy projects. So some people say oh I have tests that's good enough for me and I guess this really depends on the application that you are building but test-driven development is good for that. So especially when you start with the business logic that you want to test and completely don't think about the technical implementation because if you start with code and would say oh give me test to that you would completely fail. Sorry.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1312" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:52</a> Yeah. &gt;&gt; Yes. I have a question about the benchmarks that you did for code exploration. So I I I'm curious have you tried to use like there there are default architectures for the services at least for backend services like I'm biased here. I'm backend engineer and we have like standardized kind of standardized way of building services. So this should reduce the discovery time dramatically. So have you tried that in your test or you had like some general graphs or right now it's very general but I think you touched on a very important thing and uh I think this might happen that we would see like less patterns for implementing stuff. We would just say okay those are two ways to implement back end and we always do this this way.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1361" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:41</a> So then your agents would be able to explore it like more efficiently and this would be easier for humans to understand because right now every team usually does it completely differently and every company wants to have standards that they stick to and this what makes them scalable. &gt;&gt; Yeah. And to add to that sorry quickly uh so there are already standards like in the industry so is it possible to adopt them and taught agents to work in that architectures I mean like I don't know clean architecture everyone heard about it some of us use it and everyone sticks to it perfectly we skip all not important parts but what I'm trying to say is like if we taught agents to work in that architecture so can we like stop VIP coding and VIP is the proper architecture for the app.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1413" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:33</a> &gt;&gt; Yeah, like literally this is the data that you have there on the internet like what is the clean architecture and a lot of code that is implemented in this manner. So I would say that already agents are very biased into implementing that but because they don't have a holistic view of your codebase then don't they don't see all of the modules that there are they are not able to do this as efficiently maybe if we get a bigger context windows this would get better but then still bigger context window context rot and quality actually goes down. &gt;&gt; Thanks. &gt;&gt; Thanks. Yeah. Uh I had a question. Uh so like I I see how the graph structure really helps to understand the code for humans but what's the format in which the code is presented for the engine in the MCP and like what's the I don't get this part.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1472" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">24:32</a> &gt;&gt; Yeah. Yeah. So basically how to &gt;&gt; more efficient way put this graph into context of agent efficiency. So the most naive way is to say hey this is the name of the module this is the description of the module and those are these functions but and and this is already a big improvement from what we have and like putting to to to the context of your agent all of the edges that there are is probably not the best idea. So it's also then good to look at the actual structure of this graph and then you can actually tell which nodes are more important and which are less important. For example, it seems that this one calls many functions and this one is not called by anyone. So this is probably the one that we start the process from.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1516" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">25:16</a> So maybe let's say that this is the most important one. We start from here. Start your exploration from here and then explore it that way. And those like that are only called once we probably don't have to look at all. Oh actually this is the the start of the process. So chat. So we'd say that okay first take a look at chat and then explore the rest of the graph. So the point is gra graph structure is better than similarity search on embeddings to explore the codebase right &gt;&gt; that that's like the hypothesis &gt;&gt; yeah yeah yeah &gt;&gt; interesting &gt;&gt; I mean especially if you want to give a very very high quality scope of each feature because if you would do grap and you say oh how does my chat work it would probably find this function and this one because it has chat but it would completely forget about I don't know get annotations and this might be important. Yeah.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1592" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">26:32</a> &gt;&gt; I had a I had a similar question. And I was wondering how how agent will consume the the data because I mean it's think I am thinking as some sort of maybe knowledge graph and some sort of querying the knowledge graph because it's just hopping from one node to another and I'm wondering how how this is like planned to be solved and also following up on the other question yes I believe it is a necessary layer for agent to understand what's what's the code base about. But without pairing this with the embeddings, it will lose some part of potentially very important context as well, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1642" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">27:22</a> because you might have a similar pattern or similar way of solving the same problem in a in a completely other side of the graph because it's it's a different feature but for some reason it is it is relevant and you not don't know it up front. Yeah. So first thing for example cloud code is pretty good. It doesn't use embeddings. We probably don't need to have them. And then to like answer the question, what if there is like similar functionality already in the codebase, you can just put the list of all of the modules that you have there with a description of what is happening within those modules and then if it's needed maybe explore the actual like structure of it and the most important functions first. So this gives you like this full view and then you don't have to do embeddings. And I think if any embeddings were to be actually made, I think we have to rethink them and like use the graph structure also to do the embedding. I I think this would be a very interesting experiment.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1707" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">28:27</a> &gt;&gt; Yeah. If you what you're saying is that we'll need the kind of what is it supposed to do? But that's text. So it's easier to mod. &gt;&gt; Yeah, I mean that that's also doable. But I think if any I would embed this description of a module and this could be much stronger signal than Yeah. just embedding code, right? Because code is so similar and if you would put the business meaning why you have this module the embeddings would be much much richer.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1761" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">29:21</a> &gt;&gt; Yeah. Do you have any idea how to track the like the motivation for the changes for example because along the evolution of the code? Yeah, people know it work. It's very different like &gt;&gt; Yeah, absolutely. And that's why we humans are still needed because we know Jira and we have the full business understanding you because we were on this meetings two months ago for example and I think that this data that that you mentioned also should be included in this graph and that's also something I'm working on but in the in the future right but like literally we should have information about this module and oh you had 20 J tickets related to it five meetings and some legal documentation also related to it. So now I have full picture and this module exists because of XYZ.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1828" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">30:28</a> Yeah question in back. Thank you for the presentation. I have a question about uh what are the best practices to keep documentation in the era of agentic coding, VIP coding whatever. So what I mean is that how we should keep docs in in the code base and and the there was a question on another session today that maybe we don't need docs because agents can read everything but then the the outcome was that actually for large code bases the the agent can eat up all the context on exploring the database and I wonder how your tool can help with that and if if that could be a replacement of the documentation and if not then how to keep docs and one more thing is that still in many enterprises documentation is kept in some internal wiki pages. So should they be moved to codes code bases and or maybe they should be still accessed by some MCPS?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1895" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">31:35</a> Yeah, that's that's that's it. I think MCP is the answer. So getting it basically from your internal source. Let's not like change everything people are doing right now because then we'll probably fail. And for the documentation itself, I think that yeah, just doing the the most naive way. So for like every function and so on like we have it right here, you you get it for free. But it's the what we actually should use because like you mentioned it would clog up all all of your code context is to leverage the graph structure and have documentation also in a hierarchical manner. So first you would have a description of the whole codebase. Then you would have a description of a individual module and then you would take a look at the description of a given subm module so that you don't clog up the context because once you explore the codebase once you can look at the insights that you already extracted and this is true that on like every level of abstraction in your codebase you actually care about different stuff. So you should have a different documentation for that so that your agent doesn't have to like reexplore the codebase all over again or cloth spinning up 50 agents to explore some part of your codebase.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/Co39ucg7Ojc?t=1978" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">32:58</a> &gt;&gt; Thank you. We unfortunately we run off out of times for this presentation. So thank you very much. Thank you.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Abstract</h5>
+                <p><p>Coding agents work well in small demos, but production repositories introduce complexity: dependencies, legacy code, constraints, and hidden coupling. This talk covers why <strong>vibe coding</strong> fails at scale and what patterns - context structuring, execution boundaries, and verification layers are needed to make AI coding agents usable in real software engineering teams.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Bio</h5>
+                <p><p>Jakub Sobolewski is an AI Team Lead at Accenture and founder of Paradigm, with a background in machine learning, applied research, and competitive hackathons. He holds a Master’s degree in Artificial Intelligence from Warsaw University of Technology and has published research in IEEE journals on radar imaging and signal processing. His work focuses on building practical AI systems at the intersection of research and real world deployment.</p></p>
+              </div>
+              
+
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/Co39ucg7Ojc?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/Co39ucg7Ojc/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/Co39ucg7Ojc" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://monday.com/" target="_blank"><img src="../sponsors/monday.webp?v=4fea2d5a09" style="--trim:25%" alt="Monday.com"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://quesma.com/" target="_blank"><img src="../sponsors/quesma.webp?v=f48384cceb" style="--trim:34%" alt="Quesma"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://posthog.com/ai" target="_blank"><img src="../sponsors/posthog.webp?v=39a9491f28" style="--trim:20%" alt="PostHog"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://filmforum.pl/en/filmforum-x-llmday-creativity-education-in-the-age-of-ai/" target="_blank"><img src="../sponsors/filmforum.webp?v=70283153d7" style="--trim:18%" alt="Filmforum"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://luma.com/UHub" target="_blank"><img src="../sponsors/uhub.png?v=9fa62d92aa" style="--trim:37%" alt="Uhub"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US"><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU" checked><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget" data-b="0"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="1"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="2"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="3"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="4"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="5"><span></span></label>
+          
+          <script>/* budget labels are written here, for people; they are not in the page text */(function(p){var s=[1,5,10,25];p.querySelectorAll('input[data-b]').forEach(function(i){var n=+i.getAttribute('data-b');if(!n)return;var t=n===1?'Under $'+s[0]+'K':n===5?'$'+s[3]+'K+':'$'+s[n-2]+'K-'+s[n-1]+'K';i.value=t;i.nextElementSibling.textContent=t;});})(document.currentScript.parentNode);</script>
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2aa372; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #ea4e47; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: none; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer theme-bg-primary py-5">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }
+          @media (max-width:640.98px){.footer{padding-bottom:6.25rem!important}}
+          .footer-company { color: rgba(255,255,255,.85); font-size: .75rem; line-height: 1.55; max-width: 38rem; margin-left: auto; margin-right: auto; text-wrap: balance; } .footer-company > span { display: block; }
+          @media (min-width:641px){.footer-company{max-width:min(38rem,calc(100vw - 13rem))}}</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        
+        <p class="footer-company mb-4"><span>LLMday is run by SREDAY&nbsp;LIMITED, a company registered in England&nbsp;and&nbsp;Wales, number&nbsp;15179465.</span> <span>Registered&nbsp;office:&nbsp;3rd&nbsp;Floor, <span class="text-nowrap">86-90 Paul Street</span>, London, EC2A&nbsp;4NE.</span></p>
+        
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=f9ad7965b1"></script>
+<script defer src="/assets/stage/stage.js?v=c7f286fb59"></script><script defer src="/assets/stage/bar.js?v=d00353d97b"></script>
+<script defer src="/assets/js/community.js?v=c6a256170a" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

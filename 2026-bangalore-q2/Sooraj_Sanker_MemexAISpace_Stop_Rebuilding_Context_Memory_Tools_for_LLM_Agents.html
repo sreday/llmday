@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Sooraj Sanker: Stop Rebuilding Context: Memory Tools for LLM Agents | LLMday Bangalore 2026 Q2</title>
+	<link rel="canonical" href="https://llmday.com/2026-bangalore-q2/Sooraj_Sanker_MemexAISpace_Stop_Rebuilding_Context_Memory_Tools_for_LLM_Agents">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Sooraj Sanker: Stop Rebuilding Context: Memory Tools for LLM Agents | LLMday Bangalore">
+	<meta property="og:description" content="Every LLM agent prototype starts with the same uncomfortable workaround: rebuild the user&#x27;s context, stuff more into the prompt, retrieve a few documents, and hope the next turn has enough...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-bangalore-q2/Sooraj_Sanker_MemexAISpace_Stop_Rebuilding_Context_Memory_Tools_for_LLM_Agents">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/7c150c315b3843a5.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/7c150c315b3843a5.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Sooraj Sanker: Stop Rebuilding Context: Memory Tools for LLM Agents | LLMday Bangalore">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Sooraj Sanker: Stop Rebuilding Context: Memory Tools for LLM Agents | LLMday Bangalore">
+	<meta name="twitter:description" content="Every LLM agent prototype starts with the same uncomfortable workaround: rebuild the user&#x27;s context, stuff more into the prompt, retrieve a few documents, and hope the next turn has enough...">
+	<meta name="twitter:image" content="https://llmday.com/og/7c150c315b3843a5.jpg">
+	<meta name="twitter:image:alt" content="Sooraj Sanker: Stop Rebuilding Context: Memory Tools for LLM Agents | LLMday Bangalore">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Every LLM agent prototype starts with the same uncomfortable workaround: rebuild the user's context, stuff more into the prompt, retrieve a few documents, and hope the next turn has enough...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+	<link rel="stylesheet" href="/assets/stage/stage.css?v=06f2672f51">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Cookie question: the statistics and advertising tags load only after a yes (/assets/js/consent.js) -->
+<script>var ccq=[];function gtag(){ccq.push(['gtag',arguments])}function twq(){ccq.push(['twq',arguments])}function rdt(){ccq.push(['rdt',arguments])}</script>
+<script defer src="/assets/js/consent.js?v=2d7e613184" data-brand="llmday" data-ga="G-CQ2KV6LK8G" data-aw="AW-17496979257" data-x="ofo1h"></script>
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Stop Rebuilding Context: Memory Tools for LLM Agents",
+ "description": "Every LLM agent prototype starts with the same uncomfortable workaround: rebuild the user's context, stuff more into the prompt, retrieve a few documents, and hope the next turn has enough information. That works for demos, but it breaks down when agents need to return to the same user, remember preferences, reuse shared knowledge, and keep state across sessions. This talk shows a practical memory-tool pattern for LLM agents. We will look at where chat history, prompt stuffing, and ad hoc retrieval fall short, then walk through an explicit memory layer where agents can list, read, write, patch, and search durable memory as part of their normal tool loop. The demo will use MemexAI, an open-source Postgres-backed memory layer, but the goal is to leave attendees with a reusable design pattern they can adapt to LangChain, Vercel AI SDK, LlamaIndex, or their own agent stack. Attendees will learn: - How to separate retrieval, chat history, and durable agent memory. - How to design memory tools with scoped user/shared state, revisions, and inspectable writes. - How to inject memory back into the model context without hiding state inside opaque prompts.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-bangalore-q2/teasers/Sooraj%20Sanker.png",
+  "https://i.ytimg.com/vi/raCWgSeZ2_Q/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/raCWgSeZ2_Q",
+ "url": "https://llmday.com/2026-bangalore-q2/Sooraj_Sanker_MemexAISpace_Stop_Rebuilding_Context_Memory_Tools_for_LLM_Agents.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-07-24T09:00:00+05:30",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-bangalore-q2/#event",
+  "name": "LLMday Bangalore 2026 Q2",
+  "url": "https://llmday.com/2026-bangalore-q2/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "Harness.io R&D Labs",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Bangalore",
+    "streetAddress": "Harness.io R&D Labs, Urban Vault, Garden Layout, Sector 2, HSR Layout, Bengaluru, Karnataka 560102, India",
+    "addressCountry": "India"
+   }
+  },
+  "startDate": "2026-06-19T14:00:00+05:30",
+  "endDate": "2026-06-19T18:30:00+05:30"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Sooraj Sanker",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "MemexAI.Space"
+   },
+   "sameAs": "https://www.linkedin.com/in/soorajsanker/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday Bangalore 2026 Q2"
+ ],
+ "transcript": "Hey everyone, how many of you have actually tried to build an agent and then running it on production? Just trying to understand. How many of you have tried making it personal? Awesome. So what I'm trying to do is trying to define what should memory look like and basically how you should think about memory when it comes to building an agent, right? So I'll basically try to split the talk into two, the problems I faced and you know what worked well for me. So now the problem. So I was trying to build a real estate agent which is quite similar in no broker. No broker the way it works is if you pay for no broker and then if you are you know if you're trying to buy a property, what happens is half of the product life cycle is actually on the telemarketing team. It's not a software what they sell. So what I tried to do is I was trying to convert that telemarketing team effort into an agentic motion so that you get a personalized assistant that works for you throughout your property search journey. And to build this kind of an agent, it is very necessary to make it very personal because without hyper personalization, it can't feel like an agent that you can trust, right? It can't feel like a agent that knows you or understand your priority and work for you. So that's the motivation behind me looking into the memory. I built a bunch of agents and then I kind of felt like none of the memory tools were actually solving my problems because I had a bunch of issues to talk about. I'll come to that. So I want to I want to take this talk with an example. So you think of a person called Priya. Priya is trying to buy an apartment, right? So maybe Priya is trying to buy an apartment with a budget of 1.5 CR and then looking at area, 3BHK, whatever the priorities. Now the property agent will try to onboard the user and then try to make a user profile out of it, right? Try to define who is Priya, what all are her priorities and preferences and things like that. Now when you run it for a demo or maybe like a POC kind of a thing, it works well because you all that you have to do is you gathered some information and then you have connected some tools and then make it work well enough. But how does it actually work when run it for a while, right? Maybe you are assisting this particular user for more than a month, right? Her priorities changes. Maybe over the time her vision or maybe like financial planning everything changes, right? So how do you make it updated and make sure that you're delivering a private or personalized experience, right? So now a lot of us would have read about these concepts like LLM Wiki or maybe like having this MD files catering towards a memory kind of a layer, right? Plot code does it like any coding assistance. It basically keeps all the files, MD files to make a knowledge graph kind of a thing and then reason on top of it, right? It works to an extent, but there are problems. First of all, it is not a structured storage. When you think about like a log file kind of an approach like agent is writing everything onto the file or maybe like multiple files, you need more structure, right? You imagine like you are running no broker and then you want to shape a memory of a particular user in a way that benefit to most of them, right? It's it shouldn't be like it is going into the wild and then user is storing something which is not at all necessary because when you think about evals for an agent, it is not always like prompt or system prompts that you're evaluating. It is a lot dependent on the memory because memory can decide which trajectory to go for and then how to behave altogether. So the whole agentic behavior is now dependent on the memory. So you really need a structure and schema to guide the agent to get some meaningful outcomes. So let's say the first session is all about okay hey my preference is this. Agent try to record it. Maybe in the previous section Priya mentioned hey I have got a 2.2 CR pre-approved for my bank. Now my preference changed. So the next day she comes to the platform and then trying to understand hey what is what is the what are the properties I can look into. It shouldn't recommend something which is stale right. So now it should respect the latest and temporal it should bring in the temporal insights or whatever is the latest insight into the agent context and then work upon. And also when you think about a consumer app it is very important because every turn or maybe every moment is precious because if your agent feels like some robot your users will go to a different platform. It shouldn't be like I told you my budget I went up three day three weeks ago. It shouldn't be like that. I call this the turn tax because every turn in the agent is costly because every turn you are you know spending time spending token and you are trying to resolve some meaningful insight. So it should be like as quick as trying to resolve for some data and then you are getting some meaningful information upfront. And also from an agentic behavioral point of view it should be like we know you right. So without that an agent can't be like personal. Each forgotten fact is a bill turn and a trust withdrawal. That's the principle I felt is important. And if you look at the root cause this is not a bug. This is this is the architecture right. This is the architecture where we need to think deep into. This is actually not a chat history log right. You can't put all the conversations down to the memory and then expect it to magically work. So it should be like you as a agent builder need to design the memory schema so that okay here are the things I want the user to memorize and here are the things I don't want the user to memorize or something right the memory should be like as hot as possible so that you can keep some relevant informations in. A lot of people have would have tried these approaches like dumping all the conversation history onto the memory and then letting agent to figure out. Maybe it works for code right code may need more contextual retrieval you might not know what commit gone in maybe it is updated but maybe it is not then you can still burn some tokens and then try to understand because code is really vast but when it comes to a consumer app this cannot be done. You might have noticed chat GPT or perplexity is very different from Codex or cloud code because if you ask a question cloud code or Codex will take take its own time to go and retrieve and then come back. But chat GPT cannot afford that because it's a very consumer you know focused application perplexity also does the same you ask a question one shot it try to resolve as much as context possible and then resolve the end report. And also people who have tried in the last few turns or even conversations and then try to put it in the conversation new conversation and then resolve it that also cannot be worked. Because it will not have a relevant information summarizing is also another way it can work in some use cases but it cannot be worked every time. Vector search I personally don't find it very useful when it comes to memory at least because memory is more like your brain right. It has to be like structured you when you think about something maybe you think about yesterday you immediately connect certain places right and then you immediately connect with certain time. And then maybe a few incidents that happened yesterday is very much important for you. So this is the same pattern that we need to think about that needs to happen when an agent try to reason for. So vector search when it comes to semantic retrieval doesn't give you that kind of freedom to look into. So the next thing is the second freer mode, I would say, is is more on the shared memory. Because everything that I spoke till now is more towards like a user level personalization, right? And now the important piece is when two or more people are collectively trying to improve a memory layer, how does it look like and what are the problems that can come up when you are designing this kind of a solution, right? So let's take the same example. Maybe Priya is asking a question, hey, I was I was shortlisting certain properties and maybe like Sarjapur area or maybe specifically Ramal Ram sort of area found very interesting for me. But you as a service provider are trying to make this the service that you're giving to your end user as interesting as possible, as valuable as possible. So what you would possibly do is you'll keep the shared memory updated as as maybe like a cron job or maybe with some some other insights flowing into the system, things like that. What I meant by that is maybe you run a web search and then keep the memory keep the shared memory hot so that there is a latest news kind of a section that tells, hey, there is a flood sort of situation that can happen in Kamal Ram based on some recent survey or something. So these things can affect a lot when it comes to a property buying decision, right? So when the user is asking something, maybe it is be in between the conversations, it still should reason that, okay, there is a new insight coming in. I should be able to contain this in my conversation and then make an informed decision. So usually when you have a simple log file kind of a thing, Priya can't catch this, right? Priya will be surprised, okay, why this happened? Yesterday you told me that this property is good and today you are telling me that this property is not good, right? So that's not an experience that we want to give to the user. So then the agent has to be like capable enough to tell, okay, this was the latest insight this happened yesterday the server came out yesterday and now my agent should be able to tell this particular property is belonging to this particular news affected area and then I shouldn't promote this. So now what the agent believes right it's not it's not like property data because usually property data comes from a database. That's not what I'm talking about I'm talking about the memory that keeps the system updated. So this could be like behavioral roles live signals that are generated by background processes and corns and things like that. So basically these live signal kind of things are going into the shared memory and then there is user level memory so these all things combine to form up a good memory layer. So if if you are a agent developer trying to debug what is going on you might end up if you have a plain text you might end up in a situation that why was this conversation behaving unnaturally right maybe then you will get clearly into a situation maybe you're running an eval post a conversation thing and then you're evaluating the conversational chats and everything to to make some eval report then it makes no sense at all because first it said something and then it said something so my point is it should clearly tell which version of the memory was responsible to make this particular decision. You cannot get this insight from a tool angle because tool response may have some insight but that insight might have come up come up from combined memory logic right. So you need the full snapshot of the memory to reason for this. It cannot be just a tool called trace. Another failure mode is you said car okay this I probably have covered already. The system prompt is not logged area signal can't tell which version was read chat history claim is there source is gone right the the data is already updated. Okay now what did the agent think it knew? And when did it stop being true? Right? That's very important. And yeah, I think this also I covered, but I'll quickly run through. So if you are designing something like a memory tool and memorize and recall kind of a solution, this can't be worked because simply having this kind of a thing will not give you an audit level in information, neither share data when it was updated, who did it, when it did it, what are the scopes, who can update what, right? That kind of things, permissions. You cannot inspect as well. Now another thing is even if you're not doing anything, the memory can degrade. Right? Maybe your preference is red. Maybe like an after a week you'd have thought something else or maybe your preference is Jaipur and then you gone to a friend's place, you felt okay, that other area feels more interesting, right? So what you eventually need is a memory system that that can evolve on its own. So the problem here is usually whoever is building upon the memory layer, I have seen that teams build the right path, right? Whenever something comes in, you write it to memory. It feels like a stack. You're pushing all the informations down to the stack and then expecting it to work magically. That's not how it should be. Okay, now we have talked enough about the problems. I want to share some of the solutions that work for me. One, we need to clearly look at the the memory as a separate entity. What I meant by that is retrieval is separate, chat history is separate and durable memory is separate. And my my talk is mostly sitting on this layer. And if you think about chat history, maybe your agent needs previous raw conversation history to look into, but that's not always the case. Most of the cases you want something even more smarter than that, then you're looking at the curable memory layer. Now, one thing that really works for me is having this scope separation. You clearly have a user scope. You also have a shared scope. So which means user level memory is multi-tenant. So if user one is storing something that goes into their stack, but the agent, if you are building an agent, if you think about cloud code kind of a thing, agent feels that it is simply writing to user/preference.md. It doesn't know about the multi-tenancy and all those complexities. From an agentic eye point of view, it should be like as simple as hey, you write some user level preferences. And usually the shared memory is protected that way. That's what worked me the most. What that means is you as a agent builder, you clearly have something to define. It could be like some behavioral rules. It could be like some documentation kind of a thing. It could be like memory schema or anything. So those all things will go into the right protected memory space. And another thing what goes into the memory and how to how to reason about these are the three, four, yeah, four keys that I felt really important. It should clearly tell what the actor who wrote this, why they wrote, why they made a change and what is the diff, right? And it should also have a timestamp kind of a thing because agent will then be able to tell hey, yesterday I suggested caramel because there was no news. Today there is another insight came in so that I cannot recommend that anymore. Now, these all things to should be like pretty auditable because when you actually ship it to production, you need to know if you think about the brain and if you think about the magical visualization where each nodes are like some bullets, just imagine, you should be able to understand which part of the brain is getting more hits, right? Maybe the user preference is the layer which are getting read a lot. Maybe some location preferences or maybe like unrelated color preferences or something is not something the users are making full use of. Because when it comes to property recommendation, certain things might not really makes a lot of sense. There is also an interesting use case when it comes to cold start kind of problem. I would define it like a cold start problem because for the first turn if you're asking ChatGPT or something, it doesn't take two turns to come up with who this user is and then trying to understand and then reason upon. It will immediately have a user profile ready and then pass with the first turn itself. So what does that mean is it doesn't really need another turn or time or token to consume and come up with this kind of an insult. Another thing that really worked when it comes to consumer experiences when you want the agent to read something or when you want the agent to search for something, you try to include something like you try to include something like a token budget for each tool call. So your memory system is smart enough to understand, hey, if the user is asking about preferences, maybe for preferences is four or five lines. So it shouldn't take a turn to come back and say, hey, my location preference is on this on a different file. So it should be intelligent enough to understand, hey, my token budget is already maybe 5K or something and then I should resolve the other files too in one single shot. So that what happens is the memory retrieval act like very fast and then it will get you some meaningful insight. And then search is a pattern when it comes to memory, not always, but if the user is asking very random questions, sometimes you may need to search through the memory and then come up with something insightful. What I've done is like you can use a BM25 scan and then you can also optionally combine with a vector search and then do a reverse ranking fusion to merge the data and then get some ranked outputs. Another thing is this is pretty getting validated in the in the space. If you look at the LLM wiki from Andrej Karpathy or I think day before Google has also published something called OKF, open knowledge file or something so which is quite similar to how you would treat MD files in a structured way. So they all are suggesting that this kind of a file structure can make the memory more accessible in a graph sort of manner. And then you can have like often nodes, broken references, coverage gaps and all which can be audited and fixed. The next thing is when you think about memory, you don't think of vector store dumping everything which I already covered so I'll pass it quickly. Another thing is make memory more inspectable. Even if you're writing something anything other than the four things I mentioned like timestamp, actor and reason you may have something custom that needs to be like sent to your memory and then locked. So now you can think of version B as a good practice compared to version A. Another good thing is when it comes to when it comes to hot and cold memory, right? So this is so as admins you may want to think about how the user is thinking or memorizing certain things and then you can think about what is the cold files and maybe these are the insights that you may not really you know wanting to keep up. Maybe it is like some older temporal insights. You might also find something very interesting around large files. Okay, I'll go fast. Another interesting thing is dreaming. Dreaming is something that Anthropic and even Open Claw and all have it in in the system. So you have a schema and then your memory will keep evolving. It's not a simple curd. You define a schema and then it's updated all the time. Now you have a clear governance layer. When it comes to shared memory, this is this makes a lot of sense and then you also have certain actors to write upon to your memory. Agents can write to users, background jobs can write to shared memory or whatever humans or operations folks can write to everything. Memory health is another insight. You can observe what layer is getting more hits, what are the stale rate, stainless rate and write frequency and things like that. This is also how to retrieve and combine the memory insights. Okay, to summarize, when you think about memory, think about these three things, separate this memory into three layers, retrieval history and retrieval history and durable memory. And also you think about inject proactively, make it budget aware so that your experience is much faster than taking multiple turns and design the maintenance loop. Yeah, for the context, after building a few agents, I've created something called memxai.space, which is a drop in memory layer to get all th"
+}</script>
+	
+
+<meta name="build" content="b0ecf5f0b32b">
+</head>
+
+
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	
+	.theme-bg-primary { --l: 9,141,207; --r: 255,193,7; --la: .42; --ra: .48; --gx: 35%; --gw: 42% 125%;
+	  --ll: rgba(var(--l),var(--la)), rgba(var(--l),calc(var(--la)*.42)) 45%, rgba(var(--l),0); --rl: rgba(var(--r),var(--ra)), rgba(var(--r),calc(var(--ra)*.42)) 45%, rgba(var(--r),0);
+	  background: radial-gradient(var(--gw) at var(--gx) 42%, var(--ll)), radial-gradient(var(--gw) at calc(100% - var(--gx)) 42%, var(--rl)),
+	    radial-gradient(50% 80% at 3% 97%, rgba(var(--l),calc(var(--la)*.45)), rgba(var(--l),0)), radial-gradient(46% 76% at 98% 93%, rgba(var(--r),calc(var(--ra)*.45)), rgba(var(--r),0)), #05050b; }
+	.section.theme-bg-primary { --la: .5; --ra: .55; --gh: clamp(360px, 40vw, 760px); --gt: calc(var(--gh)*1.6); --gw: 46% var(--gh); --gx: 26%;
+	  background: radial-gradient(var(--gw) at var(--gx) 50%, var(--ll)) 0 calc(var(--gh)*-.5) / 100% var(--gt) repeat-y,
+	    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; background-color: #05050b; }   /* once more by itself: a browser that cannot read the line above still gets the dark, not white on white */
+	footer.theme-bg-primary { box-shadow: 0 2px #05050b; }
+	@media (max-width: 640.98px) { .theme-bg-primary { --gx: 20%; --gw: 72% 70%; } .section.theme-bg-primary { --gw: 85% var(--gh); --gx: 12%; } }
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+		
+		--brand-ink: #1B7A53;
+	}
+	
+	a:hover { text-decoration: none; }    a.schedule-abstract-read-more:hover { text-decoration: underline; }
+	.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: #087db7; }
+	.btn-secondary:hover, .btn-secondary:focus, .btn-secondary:active { background: #ea4e47; }
+	.btn-danger { --bs-btn-hover-bg: #cc3140; --bs-btn-hover-border-color: #c6303e; }
+	.venue-section .figure img:hover, .logo-item img:hover { filter: brightness(1.05) contrast(.95); }
+	.btn:focus-visible, .btn-lead:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(20,28,37,.65); }   
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand-ink); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.855); color: var(--brand-ink); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html"></a>
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+							
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	
+
+
+
+
+<div id="home" class="hero-block hx hx-low" data-brand="llmday" data-city="bangalore" data-3d="on" style="--e1:14.00;--e2:8.79">
+	<div class="hx-stage">
+		<img class="hx-p hx-c0" src="/assets/stage/city/bangalore/0.webp?v=0b5a7dfc12" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c1" src="/assets/stage/city/bangalore/1.webp?v=a93aa3b4fa" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c2" src="/assets/stage/city/bangalore/2.webp?v=7210d44632" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c3" src="/assets/stage/city/bangalore/3.webp?v=95bdd4b111" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c4" src="/assets/stage/city/bangalore/4.webp?v=f4ff2db505" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c5" src="/assets/stage/city/bangalore/5.webp?v=91152c1e05" alt="" width="360" height="360" loading="eager">
+		<img class="hx-p hx-logo" src="/assets/stage/home/logo.webp?v=35a7b0f018" alt="LLMday" width="1200" height="1200" loading="eager" fetchpriority="high">
+	</div>
+	<div class="hx-copy">
+		<p class="hx-h1"><span class="visually-hidden">LLMday Bangalore: Large Language Models, Agents & AI Systems. At </span><span class="hx-at">Harness,</span> <span class="hx-at">Bangalore, India</span></p>
+		<p class="hx-sub">June 19 2026</p>
+	</div>
+</div><!--//hero-block-->
+
+<template id="hx-files"><script src="/assets/stage/stage-cards.js?v=de6ef3d362"></script><script src="/assets/stage/stage3d.js?v=342260e538"></script><source src="/assets/stage/llmday.bin?v=5898d9c168"><source src="/assets/stage/city/bangalore/bangalore.bin?v=c20c437db0"><script src="/assets/stage/stage-city.js?v=a31d71b92d"></script></template>
+	
+	
+
+	
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+
+<section class="speakers-section section spk-glass hxb-top">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  
+
+<div class="hxb hxb-event" data-brand="llmday">
+	<div class="hxb-bar">
+		<dl class="hxb-nums">
+			<div><dt>Day</dt><dd>1</dd></div>
+			<div><dt>Speakers</dt><dd>8</dd></div>
+			<div><dt>Track</dt><dd>1</dd></div>
+			<div><dt>Attendees</dt><dd>230</dd></div>
+		</dl>
+		<nav class="hxb-go" aria-label="Take part">
+			
+			<a class="hxb-b" href="/#events" aria-label="Upcoming events"><span class="hx-l">Upcoming Events</span><span class="hx-s">Events</span></a>
+			<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>
+			<a class="hxb-b" href="https://www.youtube.com/playlist?list=PLMYxMpPsmJIA" target="_blank" rel="noopener">Playlist</a>
+			
+		</nav>
+	</div>
+</div>
+  <div class="container" id="speakers-section">
+    <h1 class="section-heading talk-title is-mid text-center mb-4">Stop Rebuilding Context: Memory Tools for LLM Agents</h1>
+    <p class="talk-line aeo-hidden">Talk by Sooraj Sanker (MemexAI.Space) at LLMday Bangalore 2026 Q2, June 19, 2026, Bangalore.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Sooraj Sanker.webp?v=e14a5fc8f9" class="card-img-top rounded-0" alt="Sooraj Sanker"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/soorajsanker/" aria-label="Sooraj Sanker on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Sooraj Sanker</h5>
+            <div class="card-text mb-3">
+              <div class="meta">MemexAI.Space</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=1" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:01</a> Hey everyone, how many of you have actually tried to build an agent and then running it on production? Just trying to understand. How many of you have tried making it personal? Awesome. So what I'm trying to do is trying to define what should memory look like and basically how you should think about memory when it comes to building an agent, right? So I'll basically try to split the talk into two, the problems I faced and you know what worked well for me. So now the problem. So I was trying to build a real estate agent which is quite similar in no broker. No broker the way it works is if you pay for no broker and then if you are you know if you're trying to buy a property, what happens is half of the product life cycle is actually on the telemarketing team.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=57" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:57</a> It's not a software what they sell. So what I tried to do is I was trying to convert that telemarketing team effort into an agentic motion so that you get a personalized assistant that works for you throughout your property search journey. And to build this kind of an agent, it is very necessary to make it very personal because without hyper personalization, it can't feel like an agent that you can trust, right? It can't feel like a agent that knows you or understand your priority and work for you. So that's the motivation behind me looking into the memory. I built a bunch of agents and then I kind of felt like none of the memory tools were actually solving my problems because I had a bunch of issues to talk about.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=103" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:43</a> I'll come to that. So I want to I want to take this talk with an example. So you think of a person called Priya. Priya is trying to buy an apartment, right? So maybe Priya is trying to buy an apartment with a budget of 1.5 CR and then looking at area, 3BHK, whatever the priorities. Now the property agent will try to onboard the user and then try to make a user profile out of it, right? Try to define who is Priya, what all are her priorities and preferences and things like that. Now when you run it for a demo or maybe like a POC kind of a thing, it works well because you all that you have to do is you gathered some information and then you have connected some tools and then make it work well enough. But how does it actually work when run it for a while, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=154" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:34</a> Maybe you are assisting this particular user for more than a month, right? Her priorities changes. Maybe over the time her vision or maybe like financial planning everything changes, right? So how do you make it updated and make sure that you're delivering a private or personalized experience, right? So now a lot of us would have read about these concepts like LLM Wiki or maybe like having this MD files catering towards a memory kind of a layer, right? Plot code does it like any coding assistance. It basically keeps all the files, MD files to make a knowledge graph kind of a thing and then reason on top of it, right? It works to an extent, but there are problems. First of all, it is not a structured storage.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=197" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:17</a> When you think about like a log file kind of an approach like agent is writing everything onto the file or maybe like multiple files, you need more structure, right? You imagine like you are running no broker and then you want to shape a memory of a particular user in a way that benefit to most of them, right? It's it shouldn't be like it is going into the wild and then user is storing something which is not at all necessary because when you think about evals for an agent, it is not always like prompt or system prompts that you're evaluating. It is a lot dependent on the memory because memory can decide which trajectory to go for and then how to behave altogether. So the whole agentic behavior is now dependent on the memory.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=242" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:02</a> So you really need a structure and schema to guide the agent to get some meaningful outcomes. So let's say the first session is all about okay hey my preference is this. Agent try to record it. Maybe in the previous section Priya mentioned hey I have got a 2.2 CR pre-approved for my bank. Now my preference changed. So the next day she comes to the platform and then trying to understand hey what is what is the what are the properties I can look into. It shouldn't recommend something which is stale right. So now it should respect the latest and temporal it should bring in the temporal insights or whatever is the latest insight into the agent context and then work upon. And also when you think about a consumer app it is very important because every turn or maybe every moment is precious because if your agent feels like some robot your users will go to a different platform.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=299" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:59</a> It shouldn't be like I told you my budget I went up three day three weeks ago. It shouldn't be like that. I call this the turn tax because every turn in the agent is costly because every turn you are you know spending time spending token and you are trying to resolve some meaningful insight. So it should be like as quick as trying to resolve for some data and then you are getting some meaningful information upfront. And also from an agentic behavioral point of view it should be like we know you right. So without that an agent can't be like personal. Each forgotten fact is a bill turn and a trust withdrawal. That's the principle I felt is important.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=343" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:43</a> And if you look at the root cause this is not a bug. This is this is the architecture right. This is the architecture where we need to think deep into. This is actually not a chat history log right. You can't put all the conversations down to the memory and then expect it to magically work. So it should be like you as a agent builder need to design the memory schema so that okay here are the things I want the user to memorize and here are the things I don't want the user to memorize or something right the memory should be like as hot as possible so that you can keep some relevant informations in. A lot of people have would have tried these approaches like dumping all the conversation history onto the memory and then letting agent to figure out. Maybe it works for code right code may need more contextual retrieval you might not know what commit gone in maybe it is updated but maybe it is not then you can still burn some tokens and then try to understand because code is really vast but when it comes to a consumer app this cannot be done.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=407" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:47</a> You might have noticed chat GPT or perplexity is very different from Codex or cloud code because if you ask a question cloud code or Codex will take take its own time to go and retrieve and then come back. But chat GPT cannot afford that because it's a very consumer you know focused application perplexity also does the same you ask a question one shot it try to resolve as much as context possible and then resolve the end report. And also people who have tried in the last few turns or even conversations and then try to put it in the conversation new conversation and then resolve it that also cannot be worked. Because it will not have a relevant information summarizing is also another way it can work in some use cases but it cannot be worked every time. Vector search I personally don't find it very useful when it comes to memory at least because memory is more like your brain right.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=460" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:40</a> It has to be like structured you when you think about something maybe you think about yesterday you immediately connect certain places right and then you immediately connect with certain time. And then maybe a few incidents that happened yesterday is very much important for you. So this is the same pattern that we need to think about that needs to happen when an agent try to reason for. So vector search when it comes to semantic retrieval doesn't give you that kind of freedom to look into. So the next thing is the second freer mode, I would say, is is more on the shared memory. Because everything that I spoke till now is more towards like a user level personalization, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=503" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:23</a> And now the important piece is when two or more people are collectively trying to improve a memory layer, how does it look like and what are the problems that can come up when you are designing this kind of a solution, right? So let's take the same example. Maybe Priya is asking a question, hey, I was I was shortlisting certain properties and maybe like Sarjapur area or maybe specifically Ramal Ram sort of area found very interesting for me. But you as a service provider are trying to make this the service that you're giving to your end user as interesting as possible, as valuable as possible. So what you would possibly do is you'll keep the shared memory updated as as maybe like a cron job or maybe with some some other insights flowing into the system, things like that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=552" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:12</a> What I meant by that is maybe you run a web search and then keep the memory keep the shared memory hot so that there is a latest news kind of a section that tells, hey, there is a flood sort of situation that can happen in Kamal Ram based on some recent survey or something. So these things can affect a lot when it comes to a property buying decision, right? So when the user is asking something, maybe it is be in between the conversations, it still should reason that, okay, there is a new insight coming in. I should be able to contain this in my conversation and then make an informed decision. So usually when you have a simple log file kind of a thing, Priya can't catch this, right? Priya will be surprised, okay, why this happened? Yesterday you told me that this property is good and today you are telling me that this property is not good, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=602" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:02</a> So that's not an experience that we want to give to the user. So then the agent has to be like capable enough to tell, okay, this was the latest insight this happened yesterday the server came out yesterday and now my agent should be able to tell this particular property is belonging to this particular news affected area and then I shouldn't promote this. So now what the agent believes right it's not it's not like property data because usually property data comes from a database. That's not what I'm talking about I'm talking about the memory that keeps the system updated. So this could be like behavioral roles live signals that are generated by background processes and corns and things like that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=648" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:48</a> So basically these live signal kind of things are going into the shared memory and then there is user level memory so these all things combine to form up a good memory layer. So if if you are a agent developer trying to debug what is going on you might end up if you have a plain text you might end up in a situation that why was this conversation behaving unnaturally right maybe then you will get clearly into a situation maybe you're running an eval post a conversation thing and then you're evaluating the conversational chats and everything to to make some eval report then it makes no sense at all because first it said something and then it said something so my point is it should clearly tell which version of the memory was responsible to make this particular decision. You cannot get this insight from a tool angle because tool response may have some insight but that insight might have come up come up from combined memory logic right.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=709" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:49</a> So you need the full snapshot of the memory to reason for this. It cannot be just a tool called trace. Another failure mode is you said car okay this I probably have covered already. The system prompt is not logged area signal can't tell which version was read chat history claim is there source is gone right the the data is already updated. Okay now what did the agent think it knew? And when did it stop being true? Right? That's very important. And yeah, I think this also I covered, but I'll quickly run through. So if you are designing something like a memory tool and memorize and recall kind of a solution, this can't be worked because simply having this kind of a thing will not give you an audit level in information, neither share data when it was updated, who did it, when it did it, what are the scopes, who can update what, right? That kind of things, permissions.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=767" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:47</a> You cannot inspect as well. Now another thing is even if you're not doing anything, the memory can degrade. Right? Maybe your preference is red. Maybe like an after a week you'd have thought something else or maybe your preference is Jaipur and then you gone to a friend's place, you felt okay, that other area feels more interesting, right? So what you eventually need is a memory system that that can evolve on its own. So the problem here is usually whoever is building upon the memory layer, I have seen that teams build the right path, right? Whenever something comes in, you write it to memory. It feels like a stack. You're pushing all the informations down to the stack and then expecting it to work magically.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=814" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:34</a> That's not how it should be. Okay, now we have talked enough about the problems. I want to share some of the solutions that work for me. One, we need to clearly look at the the memory as a separate entity. What I meant by that is retrieval is separate, chat history is separate and durable memory is separate. And my my talk is mostly sitting on this layer. And if you think about chat history, maybe your agent needs previous raw conversation history to look into, but that's not always the case. Most of the cases you want something even more smarter than that, then you're looking at the curable memory layer.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=857" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:17</a> Now, one thing that really works for me is having this scope separation. You clearly have a user scope. You also have a shared scope. So which means user level memory is multi-tenant. So if user one is storing something that goes into their stack, but the agent, if you are building an agent, if you think about cloud code kind of a thing, agent feels that it is simply writing to user/preference.md. It doesn't know about the multi-tenancy and all those complexities. From an agentic eye point of view, it should be like as simple as hey, you write some user level preferences. And usually the shared memory is protected that way. That's what worked me the most.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=900" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:00</a> What that means is you as a agent builder, you clearly have something to define. It could be like some behavioral rules. It could be like some documentation kind of a thing. It could be like memory schema or anything. So those all things will go into the right protected memory space. And another thing what goes into the memory and how to how to reason about these are the three, four, yeah, four keys that I felt really important. It should clearly tell what the actor who wrote this, why they wrote, why they made a change and what is the diff, right? And it should also have a timestamp kind of a thing because agent will then be able to tell hey, yesterday I suggested caramel because there was no news. Today there is another insight came in so that I cannot recommend that anymore.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=951" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:51</a> Now, these all things to should be like pretty auditable because when you actually ship it to production, you need to know if you think about the brain and if you think about the magical visualization where each nodes are like some bullets, just imagine, you should be able to understand which part of the brain is getting more hits, right? Maybe the user preference is the layer which are getting read a lot. Maybe some location preferences or maybe like unrelated color preferences or something is not something the users are making full use of. Because when it comes to property recommendation, certain things might not really makes a lot of sense.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=995" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:35</a> There is also an interesting use case when it comes to cold start kind of problem. I would define it like a cold start problem because for the first turn if you're asking ChatGPT or something, it doesn't take two turns to come up with who this user is and then trying to understand and then reason upon. It will immediately have a user profile ready and then pass with the first turn itself. So what does that mean is it doesn't really need another turn or time or token to consume and come up with this kind of an insult. Another thing that really worked when it comes to consumer experiences when you want the agent to read something or when you want the agent to search for something, you try to include something like you try to include something like a token budget for each tool call. So your memory system is smart enough to understand, hey, if the user is asking about preferences, maybe for preferences is four or five lines.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=1051" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:31</a> So it shouldn't take a turn to come back and say, hey, my location preference is on this on a different file. So it should be intelligent enough to understand, hey, my token budget is already maybe 5K or something and then I should resolve the other files too in one single shot. So that what happens is the memory retrieval act like very fast and then it will get you some meaningful insight. And then search is a pattern when it comes to memory, not always, but if the user is asking very random questions, sometimes you may need to search through the memory and then come up with something insightful. What I've done is like you can use a BM25 scan and then you can also optionally combine with a vector search and then do a reverse ranking fusion to merge the data and then get some ranked outputs.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=1098" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:18</a> Another thing is this is pretty getting validated in the in the space. If you look at the LLM wiki from Andrej Karpathy or I think day before Google has also published something called OKF, open knowledge file or something so which is quite similar to how you would treat MD files in a structured way. So they all are suggesting that this kind of a file structure can make the memory more accessible in a graph sort of manner. And then you can have like often nodes, broken references, coverage gaps and all which can be audited and fixed. The next thing is when you think about memory, you don't think of vector store dumping everything which I already covered so I'll pass it quickly.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=1141" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:01</a> Another thing is make memory more inspectable. Even if you're writing something anything other than the four things I mentioned like timestamp, actor and reason you may have something custom that needs to be like sent to your memory and then locked. So now you can think of version B as a good practice compared to version A. Another good thing is when it comes to when it comes to hot and cold memory, right? So this is so as admins you may want to think about how the user is thinking or memorizing certain things and then you can think about what is the cold files and maybe these are the insights that you may not really you know wanting to keep up.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=1184" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:44</a> Maybe it is like some older temporal insights. You might also find something very interesting around large files. Okay, I'll go fast. Another interesting thing is dreaming. Dreaming is something that Anthropic and even Open Claw and all have it in in the system. So you have a schema and then your memory will keep evolving. It's not a simple curd. You define a schema and then it's updated all the time. Now you have a clear governance layer. When it comes to shared memory, this is this makes a lot of sense and then you also have certain actors to write upon to your memory. Agents can write to users, background jobs can write to shared memory or whatever humans or operations folks can write to everything.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=1228" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:28</a> Memory health is another insight. You can observe what layer is getting more hits, what are the stale rate, stainless rate and write frequency and things like that. This is also how to retrieve and combine the memory insights. Okay, to summarize, when you think about memory, think about these three things, separate this memory into three layers, retrieval history and retrieval history and durable memory. And also you think about inject proactively, make it budget aware so that your experience is much faster than taking multiple turns and design the maintenance loop. Yeah, for the context, after building a few agents, I've created something called memxai.space, which is a drop in memory layer to get all these things covered if you're building a multi-tenant user memory space.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/raCWgSeZ2_Q?t=1276" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:16</a> Do hit me on LinkedIn or even come to this website and request a call. I can talk to any of your memory solutions if you are trying to figure this out. Thanks folks.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Abstract</h5>
+                <p><p>Every LLM agent prototype starts with the same uncomfortable workaround: rebuild the user's context, stuff more into the prompt, retrieve a few documents, and hope the next turn has enough information. That works for demos, but it breaks down when agents need to return to the same user, remember preferences, reuse shared knowledge, and keep state across sessions. This talk shows a practical memory-tool pattern for LLM agents. We will look at where chat history, prompt stuffing, and ad hoc retrieval fall short, then walk through an explicit memory layer where agents can list, read, write, patch, and search durable memory as part of their normal tool loop. The demo will use MemexAI, an open-source Postgres-backed memory layer, but the goal is to leave attendees with a reusable design pattern they can adapt to LangChain, Vercel AI SDK, LlamaIndex, or their own agent stack. Attendees will learn: - How to separate retrieval, chat history, and durable agent memory. - How to design memory tools with scoped user/shared state, revisions, and inspectable writes. - How to inject memory back into the model context without hiding state inside opaque prompts.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Bio</h5>
+                <p><p>Sooraj Sanker is a Bengaluru-based fullstack and AI engineer, and the founder of MemexAI, an open-source Postgres-backed memory layer for long-horizon AI agents. He spent roughly six years at Hasura and PromptQL, where he worked on conversational analytics, AI agent interfaces, tool-based workflows, artifact-aware chat, and state management for distributed agent execution. His work sits at the intersection of agent infrastructure, context engineering, data UX, and production reliability.</p></p>
+              </div>
+              
+
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/raCWgSeZ2_Q?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/raCWgSeZ2_Q/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/raCWgSeZ2_Q" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US"><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU"><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA" checked><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget" data-b="0"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="1"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="2"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="3"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="4"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="5"><span></span></label>
+          
+          <script>/* budget labels are written here, for people; they are not in the page text */(function(p){var s=[1,5,10,25];p.querySelectorAll('input[data-b]').forEach(function(i){var n=+i.getAttribute('data-b');if(!n)return;var t=n===1?'Under $'+s[0]+'K':n===5?'$'+s[3]+'K+':'$'+s[n-2]+'K-'+s[n-1]+'K';i.value=t;i.nextElementSibling.textContent=t;});})(document.currentScript.parentNode);</script>
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2aa372; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #ea4e47; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: none; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer theme-bg-primary py-5">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }
+          @media (max-width:640.98px){.footer{padding-bottom:6.25rem!important}}
+          .footer-company { color: rgba(255,255,255,.85); font-size: .75rem; line-height: 1.55; max-width: 38rem; margin-left: auto; margin-right: auto; text-wrap: balance; } .footer-company > span { display: block; }
+          @media (min-width:641px){.footer-company{max-width:min(38rem,calc(100vw - 13rem))}}</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        
+        <p class="footer-company mb-4"><span>LLMday is run by SREDAY&nbsp;LIMITED, a company registered in England&nbsp;and&nbsp;Wales, number&nbsp;15179465.</span> <span>Registered&nbsp;office:&nbsp;3rd&nbsp;Floor, <span class="text-nowrap">86-90 Paul Street</span>, London, EC2A&nbsp;4NE.</span></p>
+        
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=f9ad7965b1"></script>
+<script defer src="/assets/stage/stage.js?v=c7f286fb59"></script><script defer src="/assets/stage/bar.js?v=d00353d97b"></script>
+<script defer src="/assets/js/community.js?v=c6a256170a" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Sanghamitra Deb: Building Production Multi-Agent Systems: Memory, Orchestration & Evaluation at Scale | LLMday San Francisco 2026 Q2</title>
+	<link rel="canonical" href="https://llmday.com/2026-san-francisco-q2/Sanghamitra_Deb_Adobe_Building_Production_MultiAgent_Systems_Memory__Orchestration__Evaluation_at_Sc">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Sanghamitra Deb: Building Production Multi-Agent Systems: Memory, Orchestration &amp; Evaluation at Scale | LLMday San Francisco">
+	<meta property="og:description" content="Most multi-agent demos look impressive, but production systems often fail – not because of model quality, but due to orchestration, context handling, tool access, and evaluation. This talk presents a...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-san-francisco-q2/Sanghamitra_Deb_Adobe_Building_Production_MultiAgent_Systems_Memory__Orchestration__Evaluation_at_Sc">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/86717c42d18f5b1e.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/86717c42d18f5b1e.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Sanghamitra Deb: Building Production Multi-Agent Systems: Memory, Orchestration &amp; Evaluation at Scale | LLMday San Francisco">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Sanghamitra Deb: Building Production Multi-Agent Systems: Memory, Orchestration &amp; Evaluation at Scale | LLMday San Francisco">
+	<meta name="twitter:description" content="Most multi-agent demos look impressive, but production systems often fail – not because of model quality, but due to orchestration, context handling, tool access, and evaluation. This talk presents a...">
+	<meta name="twitter:image" content="https://llmday.com/og/86717c42d18f5b1e.jpg">
+	<meta name="twitter:image:alt" content="Sanghamitra Deb: Building Production Multi-Agent Systems: Memory, Orchestration &amp; Evaluation at Scale | LLMday San Francisco">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Most multi-agent demos look impressive, but production systems often fail – not because of model quality, but due to orchestration, context handling, tool access, and evaluation. This talk presents a...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+	<link rel="stylesheet" href="/assets/stage/stage.css?v=06f2672f51">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Cookie question: the statistics and advertising tags load only after a yes (/assets/js/consent.js) -->
+<script>var ccq=[];function gtag(){ccq.push(['gtag',arguments])}function twq(){ccq.push(['twq',arguments])}function rdt(){ccq.push(['rdt',arguments])}</script>
+<script defer src="/assets/js/consent.js?v=2d7e613184" data-brand="llmday" data-ga="G-CQ2KV6LK8G" data-aw="AW-17496979257" data-x="ofo1h"></script>
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Building Production Multi-Agent Systems: Memory, Orchestration & Evaluation at Scale",
+ "description": "Most multi-agent demos look impressive, but production systems often fail – not because of model quality, but due to orchestration, context handling, tool access, and evaluation. This talk presents a real-world multi-agent system for enterprise B2B marketing, including transparent agent routing, multi-level memory (session, user, org), and two key workflows: plan-and-execute and discover-and-create. It also shows how the Model Context Protocol (MCP) standardizes tool access and reduces integration complexity. A core focus is evaluation: even high-performing agents can fail together due to cascading errors. A composable evaluation framework and the “compositionality gap” are introduced to diagnose system performance. Finally, lessons on building teams are shared – emphasizing hybrid ML-engineering roles, cross-functional evaluation, and embedding trust and governance from the start.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-san-francisco-q2/teasers/Sanghamitra%20Deb.png",
+  "https://i.ytimg.com/vi/DSZOs3hmSuk/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/DSZOs3hmSuk",
+ "url": "https://llmday.com/2026-san-francisco-q2/Sanghamitra_Deb_Adobe_Building_Production_MultiAgent_Systems_Memory__Orchestration__Evaluation_at_Sc.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-05-21T09:00:00+08:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-san-francisco-q2/#event",
+  "name": "LLMday San Francisco 2026 Q2",
+  "url": "https://llmday.com/2026-san-francisco-q2/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "Harness.io HQ",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "San Francisco",
+    "streetAddress": "55 Stockton St, San Francisco, CA 94108, USA",
+    "addressCountry": "United States"
+   }
+  },
+  "startDate": "2026-04-16T09:00:00+08:00",
+  "endDate": "2026-04-16"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Sanghamitra Deb",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Adobe"
+   },
+   "sameAs": "https://www.linkedin.com/in/sanghamitra-deb-ml/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday San Francisco 2026 Q2"
+ ],
+ "transcript": "Hi everyone. Uh I go by Sangho. I lead an AI ML team at Adobe and we are building multi- aent systems for our customers and I work in the space of B2B marketing. So we're building these things for marketers. Before working at Adobe, I've worked in education and before that I've dealt a little bit in healthcare as well. So as I go through the slides, I'll probably go back and forth between examples and all the domains I've worked in. A lot of the things I will talk about might be repetitions of what you've heard before because I guess every day the whole day people have been talking about agents but I'll try to see which slides have more value and spend more time in them. Oh, I need to be close to okay never mind. So before before I start with the entire architecture of a multi- aent system why do we even care about agents right and specifically for marketing? So I wanted to give one example. There are like multiple examples and this is an example where marketers want to send emails to several tens of thousands of leads about their product and they want to send the email in a way such that the people actually open the emails, read the content and it should be personalized. It should be people who are only interested in certain products should get the emails about those products so that it's interesting to them. Now in order to do that traditionally what marketers did was they went into this app. It's a product that we have and there is tons and tons of configurations. So there's configurations where you set a character limit on the subject line. There's configurations where you set what the email template should be. The email body itself has 10 or 15 configurations. And you want to stay within these configurations because this is like how the marketing practice works. So you don't want it to be like completely free and open because this is a constrained space. And then once you've had this conf configurations, you also want to go and do things like AB testing or rollouts to different types of customer segments. And even for this there's another set of configurations. And finally like all of this data like whether someone opened an email or not or someone listened to a webinar or not needs to flow into the salespeople so that they know which who are the people who are primed and they can go and sell their data. So that there's another set of configurations again to make sure that the data flows in the right place. So what an agent does is it actually does all of this for you in an automated way. But now this is a part where the previous talk becomes really important is just because the agent can set the configurations and send emails to 50,000 people. Should it do it? And the answer is definitely no. You use past behavior of of the individual marketer of the marketer for that particular for marketers for that particular company and you make a suggestion for what these settings should be what the configuration should be but you still get a human review by the marketer and at least at this point it's really important because you're sending 50,000 emails. Now, this is not a credit card transaction or it's not a medical thing that it's going to really cause a huge havoc. But at the same time, you don't want your brand to not work. An example could be for some reason the configuration was said that you're sending these emails to unsubscribe people and that's a bad example, right? Maybe the agent did something and incorrect and got there. So it's important to have the human review in the process, but it still saves hours of going into a website and clicking on different things and setting these configurations yourself and it's also something that improves as users keep using it and giving feedback on how these configurations are being done by the agents and this is a particular example. There are like different directions in which it agents are being used in marketing and that's why we need a multi- aent system as opposed to a single agent that's running campaigns. So next I want to go into the agent orchestrator and specialized agent architecture. So this is the architecture we follow for the multi- aent system. So if you have a multi- aent system, you need an orchestrator. You need someone to tell say which which prompt which which request from the user goes to which agent. You also need this orchestrator to plan out if you're asking for if you're asking for something like create a workflow for me. There needs to be a plan. Workflow does not arise out of vacuum. There are different steps of the plan. You show that plan to the user. They can approve of the plan. Uh and this flow is similar to how if you're using plot code or cursor in the plan mode, they show all the plan and it could be step two. I don't like it. I don't think I want to do this. You can again get the plan. Uh and then the other thing that that the agent orchestrator layer provides is a single SDK for all of the agents to be built. And the nice thing about this is that in that case the individual agents that are being built don't have to worry about tracing or don't have to worry about a lot of the infrastructure. The infrastructure comes from the orchestrator and very importantly this also has a part that okay this doesn't work so well maybe I need to be closer uh but from here I can't see. So very importantly like the last part which is tracing every part of the conversation is traced and those traces are analyzed constantly and I'll talk about evaluations and other things and that becomes a feedback loop into improving both the orchestrator and the individual agents. I've put in some specialized agents. We have a suite of many more. I've put in the work ones that I'm more closely connected to. So we have an agent that lets you discover your data. This is more you're retrieving data from the databases. So it tells you about which leads are interested in which products or so it gives you the interest of the people that you may be wanting to send an email to. It tells you about you can ask different types of questions but it it tells you about their geography like where do they live or what kind of job title do they have or things like that. So it it basically gives you a lot of information about the leads and sometimes the marketers want that. They want to discover what's in their data. At other times they might want a structured plan and that might might also come up and that also comes partly from discovery but then the structured plan would also have after the discovery typically you have a list and you want to create a workflow for that list. The other agents that that are here are like a question answering agent which is mainly the knowledge agent kind of a thing which answers questions from documentation. It goes it uses rag and vector databases and so on and so forth. I think I have a more detailed slide on this and going ahead other agents are like wanting to create customer support tickets because some things are not working. So the customer support ticket you might be using your regular web page and creating those 100 configurations because you're used to it and then the customer support agent would come up and if something is not working you can have a session and create the customer support tickets and campaign I I've been talking about the campaign agent as well. It will just set configurations and show them to you. What's interesting, some of the things that are interesting here are like the workflow agent essentially creates a graph and within your workflow agent you need to make sure that the graph is valid and if you don't do that and it can be invalid because your LLM is creating the graph on the fly and sometimes LLM salucinate. So internally you need to have mechanisms to check is this graph valid. Now if your graph is invalid, what will happen is once you create the workflow, it'll plug into somewhere real and actually create a workflow where different nodes in the workflow are doing different things and that API call or that tool call will fail and your whole system would break. So these are like some checks and balances you need to develop within each of the agents. Going further, the next thing I really want to talk about is closing the demo to production gap. So when you're doing a demo, you have the agent orchestrator, you have a preconfigured prompt that you have tested a lot, it goes to the right agent, you get the right answer and it all looks very good. But then when you let it out in the real world, humans are fairly creative with language and they can ask the same thing in so many different ways that hallucinations are quite common. going to the wrong agent is also common because you might be having two agents that are retrieving data but they're retrieving data on completely different things. So it's important to control for these. So how do we do that? This is something to think about where play things go wrong is agent selection context preservation. So when you're in workflow agent very often you will need some information from the agent before to create that graph and if you don't maintain that context then you're going to or if you there's one part maintaining that context there's another part if you send too much information from that agent you could also create a graph that makes [clears throat] no sense so you need to focus the context as well for creating the graph I just need the these three pieces of data make sure only those three pieces of data go through tool access agents can share different kinds of tools and you could easily call the wrong tool have a perfectly valid answer but the wrong answer to whatever the question is and then observability is tracing end to end. One good way of thinking about this is not all parts of the agent are conversational but a lot of this data is free form. So keep your data in a NoSQL database Dynamo DB something like that and then you want to build metrics on top of that data. So build metrics on top of the data and put it in a SQL kind of database and then you can connect that to a dashboard and you can see how all your metrics are performing. So that's where the observability really comes in. What else is here? Okay. Yeah, the golden data set. That's a very important point as you're building the agent. I think someone else also mentioned this that you should have an eval harness before you even let it out in the wild. So that's like the golden data set that is the prompts, the multi-turn conversations. It could be something as simple like as build a campaign for me and maybe the person doesn't want to have a conversation after that. He just wants to see what's the campaign itself. But have that golden data set. You have product managers, volunteer users, volunteer customers use the product and create it. And this golden data set is something that's alive. It's not fixed in time. So every two weeks there should be bug bashes and human human in the loop interactions. And this data set keeps increasing and against this data set you can constantly compute metrics and compute how your agent is doing. One way of doing this it would be synthetic monitoring where you send your golden data set let's say every hour or every 15 minutes depending on your use case or twice a day. It really depends on your use case and how much tokens you're willing to spend and you compute all the metrics that you get. Typically your metrics some of them will be very toolbased error handling and all of that. Some of them will be like LLM as a judge where you define metrics, give positive examples, negative examples and then constantly monitor the the metrics. If you get alerts then you know something is wrong. You have to go back and check what's going on. You might need to switch an agent off which is fine. The orchestrator would handle it and say this use case is not handled right now. So all of this needs to be there. Another very important point is agents are as you have a multi- aent system a lot things could go wrong in a lot of different ways and you would think okay my orchestrator has 90% accuracy my agent has 90% accuracy so for everything every use case I should get about 80% right because it it multiplies but it's not that simple and it's not that simple because you're first you go to the discovery agent you do something you get some information then you're supposed to send that information to the workflow agent. Maybe from the workflow agent, you send something else to the Q&A agent and many other directions. Now let's say if your data is not very well preserved in this part, then even if your individual agents are working really well, there could be like your final agent might be performing at 40%, because not all the correct data got transferred or a lot more data got transferred than it should have been. the other agent went and looked at the wrong part of the data and created something that was not correct. So it's important to test end to end and it's important to test the whole ecosystem and not just one agent. Now I'm saying this particularly because sometimes different teams will build different agents and there will be a period when they will be doing testing in a siloed fashion because they have to build their agent and they have to take their agent to 90%. But it needs to be planned out that at time X we are going to measure the entire system as opposed to just a single agent. Another thing to really think about and it was there in the previous slide is the way agent orchestrator works is that it looks at the agent card of each of the agents which basically gives you skills of the agent. It also gives example prompts and decides whether to send this prompt to that agent. So that agent card constantly needs to be updated. Typically what happens is you start with an agent then you get more product requirements and the skills of your agents increase. So there needs to be like an automated process maybe like another like a claw automated cloud agent something that goes and checks against maybe weekly or maybe against some number of PRs that has a new skill been introduced. If a new skill has been introduced then it can recommend update the agent card. Now the agent card should not be updated automatically. It's it's a very it's a central part of the multi- aent system. It should be a PR and then multiple people should review that PR including PMS because PMs are very often define the skills uh of the agent and then once there's enough review the agent card update should be locked in. The next thing I want to talk about is we've been talking about agents so far. So we should get an agentic environment that helps us improve the agents themselves. And if you look at it, there are these two ideas that are floating around over the past few weeks or maybe Jeppa has been around for a while now. So the full form of Japa is generalized parita surface. And what it does is it looks through the trace and it looks through all the logs and then it analyzes using LLM's natural language that what improvements should be there. Once it analyzes it, suggests the improvements. It also suggests improvements in a way that multiple use cases can be improved and that's like the parita surface and you can combine. Let's say you have one prompt and there is or one question from the user and there is an improvement that's corresponding to that question. There is another question and there's an improvement compared for that question. The first one may be a simple one. The second one may be a complex SQL join or something like this. By using the Japa framework, you combine both of those and you ma make the improvement. And this is something you optimize for during the day. So it's not something that happens while you're sleeping. It's it's recommendations that you get. You get the traces for all of the recommendations. You choose the best recommendations you want. Auto research which has been making rounds for the past few weeks. I think the original post by Cararpathy was for building an M machine learning model and it had these three three files the MD file the train.py and the prepare.py and the idea there was your agent goes in there's a model it modifies the parameters runs an experiment and gives the result for that experiment and constantly keeps doing it throughout the night while you're asleep and anything that anything that leads to improvement is pushed into git. Anything that does not lead to improvement is reverted. And when you wake up in the morning, you see all of this and you decide what to keep and what not to. In the agentic world, it is a little bit different. So for this to work as a human, you really have to know what are the metrics, what to put in the MD file, which is true for all auto research projects. But you need quite a bit of human expertise here to define that you're going to improve against this metric. This is the golden data set. So if you don't have them very fixed, this is a little harder to do. You can still do it, but you might want more manual intervention in the results to decide whether you want to keep it or not. But these are some ways your agents can improve themselves. And you can get to higher accuracy in the metrics that you're choosing. Of course, choosing the metrics is another very it's not such an easy process. Even with the LLM as a judge, the metrics that you choose need to be highly correlated to positive results. That is when your customers are when your PMS are using a system, the ones that they are giving a feedback as this is a successful one whereas this is an unsuccessful one. You need to go back and define your metrics such that the successful ones when they say something successful, the metrics should go high corresponding to those data sets and when they say something is unsuccessful, it should go low. And sometimes the metrics do not behave that way. doing audits on metrics is really important. The next thing that I want to talk about is data. You have cloth, you have open AI, you have Gemini, Quen, Deepseek, like all of these models and in principle your user can directly go to these models and get what they want with some some innovative prompting. So why should they come to you? So that your differentiator is your user data. So you we have this behavioral data on people who are interested in these products. We have different kinds of metadata. We have other activities that these users are doing. So from all of this data there's a lot of conclusions that are happening. And in the past this this data was used for predicting churn recommendation system and all of that. And we should still be doing those models by the way and saving that that information in your databases so the agents get access to them. But this data is your differentiating factor. Most of the time frontier models do not have this kind of detailed data on a particular domain. So use that data and then your customer experience will not be generic. It would be personalized. You would know things about them that other other providers won't. And this is where it makes a real difference. And of course as the agent is grounded in data, it generates new user activity. this new user act new user activity enriches the ML models that you're building. You enrich your database with all that information and then the agent can work on it. So now that I'm talking about data, I will go into a little bit of to the next step and does it make sense to build small models instead of and use them instead of the large language models. So when you're building very fast it does not you you use the AP external API do your classification do your NE do all other kinds of predictions that you want with the frontier models but then once you've once you've done those use cases you know that for some cases it's very easy to build a distilled ML model and for classification for instance you could use dist bir"
+}</script>
+	
+
+<meta name="build" content="80088ec80bdf">
+</head>
+
+
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	
+	.theme-bg-primary { --l: 9,141,207; --r: 255,193,7; --la: .42; --ra: .48; --gx: 35%; --gw: 42% 125%;
+	  --ll: rgba(var(--l),var(--la)), rgba(var(--l),calc(var(--la)*.42)) 45%, rgba(var(--l),0); --rl: rgba(var(--r),var(--ra)), rgba(var(--r),calc(var(--ra)*.42)) 45%, rgba(var(--r),0);
+	  background: radial-gradient(var(--gw) at var(--gx) 42%, var(--ll)), radial-gradient(var(--gw) at calc(100% - var(--gx)) 42%, var(--rl)),
+	    radial-gradient(50% 80% at 3% 97%, rgba(var(--l),calc(var(--la)*.45)), rgba(var(--l),0)), radial-gradient(46% 76% at 98% 93%, rgba(var(--r),calc(var(--ra)*.45)), rgba(var(--r),0)), #05050b; }
+	.section.theme-bg-primary { --la: .5; --ra: .55; --gh: clamp(360px, 40vw, 760px); --gt: calc(var(--gh)*1.6); --gw: 46% var(--gh); --gx: 26%;
+	  background: radial-gradient(var(--gw) at var(--gx) 50%, var(--ll)) 0 calc(var(--gh)*-.5) / 100% var(--gt) repeat-y,
+	    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; background-color: #05050b; }   /* once more by itself: a browser that cannot read the line above still gets the dark, not white on white */
+	footer.theme-bg-primary { box-shadow: 0 2px #05050b; }
+	@media (max-width: 640.98px) { .theme-bg-primary { --gx: 20%; --gw: 72% 70%; } .section.theme-bg-primary { --gw: 85% var(--gh); --gx: 12%; } }
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+		
+		--brand-ink: #1B7A53;
+	}
+	
+	a:hover { text-decoration: none; }    a.schedule-abstract-read-more:hover { text-decoration: underline; }
+	.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: #087db7; }
+	.btn-secondary:hover, .btn-secondary:focus, .btn-secondary:active { background: #ea4e47; }
+	.btn-danger { --bs-btn-hover-bg: #cc3140; --bs-btn-hover-border-color: #c6303e; }
+	.venue-section .figure img:hover, .logo-item img:hover { filter: brightness(1.05) contrast(.95); }
+	.btn:focus-visible, .btn-lead:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(20,28,37,.65); }   
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand-ink); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.855); color: var(--brand-ink); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html"></a>
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+							
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	
+
+
+
+
+<div id="home" class="hero-block hx hx-low hx-long" data-brand="llmday" data-city="san-francisco" data-3d="on" style="--e1:20.90;--e2:15.70">
+	<div class="hx-stage">
+		<img class="hx-p hx-c0" src="/assets/stage/city/san-francisco/0.webp?v=e727e4dd47" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c1" src="/assets/stage/city/san-francisco/1.webp?v=f73ac4be62" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c2" src="/assets/stage/city/san-francisco/2.webp?v=a844d58f11" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c3" src="/assets/stage/city/san-francisco/3.webp?v=6512aa32b8" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c4" src="/assets/stage/city/san-francisco/4.webp?v=3e786ebcfa" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c5" src="/assets/stage/city/san-francisco/5.webp?v=1256fcf91c" alt="" width="360" height="360" loading="eager">
+		<img class="hx-p hx-logo" src="/assets/stage/home/logo.webp?v=35a7b0f018" alt="LLMday" width="1200" height="1200" loading="eager" fetchpriority="high">
+	</div>
+	<div class="hx-copy">
+		<p class="hx-h1"><span class="visually-hidden">LLMday San Francisco: Large Language Models, Agents & AI Systems. At </span><span class="hx-at">Harness,</span> <span class="hx-at">San Francisco, United States</span></p>
+		<p class="hx-sub">April 16 2026</p>
+	</div>
+</div><!--//hero-block-->
+
+<template id="hx-files"><script src="/assets/stage/stage-cards.js?v=de6ef3d362"></script><script src="/assets/stage/stage3d.js?v=342260e538"></script><source src="/assets/stage/llmday.bin?v=5898d9c168"><source src="/assets/stage/city/san-francisco/san-francisco.bin?v=e51b60078d"><script src="/assets/stage/stage-city.js?v=a31d71b92d"></script></template>
+	
+	
+
+	
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+
+<section class="speakers-section section spk-glass hxb-top">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  
+
+<div class="hxb hxb-event" data-brand="llmday">
+	<div class="hxb-bar">
+		<dl class="hxb-nums">
+			<div><dt>Day</dt><dd>1</dd></div>
+			<div><dt>Speakers</dt><dd>28</dd></div>
+			<div><dt>Tracks</dt><dd>2</dd></div>
+			<div><dt>Attendees</dt><dd>130</dd></div>
+		</dl>
+		<nav class="hxb-go" aria-label="Take part">
+			
+			<a class="hxb-b" href="/#events" aria-label="Upcoming events"><span class="hx-l">Upcoming Events</span><span class="hx-s">Events</span></a>
+			<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>
+			<a class="hxb-b" href="https://www.youtube.com/playlist?list=PLZxJmhybxtbc" target="_blank" rel="noopener">Playlist</a>
+			
+		</nav>
+	</div>
+</div>
+  <div class="container" id="speakers-section">
+    <h1 class="section-heading talk-title is-mid text-center mb-4">Building Production Multi-Agent Systems: Memory, Orchestration & Evaluation at Scale</h1>
+    <p class="talk-line aeo-hidden">Talk by Sanghamitra Deb (Adobe) at LLMday San Francisco 2026 Q2, April 16, 2026, San Francisco.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Sanghamitra Deb.webp?v=2c272cd0e8" class="card-img-top rounded-0" alt="Sanghamitra Deb"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/sanghamitra-deb-ml/" aria-label="Sanghamitra Deb on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Sanghamitra Deb</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Adobe</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=0" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:00</a> Hi everyone. Uh I go by Sangho. I lead an AI ML team at Adobe and we are building multi- aent systems for our customers and I work in the space of B2B marketing. So we're building these things for marketers. Before working at Adobe, I've worked in education and before that I've dealt a little bit in healthcare as well. So as I go through the slides, I'll probably go back and forth between examples and all the domains I've worked in. A lot of the things I will talk about might be repetitions of what you've heard before because I guess every day the whole day people have been talking about agents but I'll try to see which slides have more value and spend more time in them.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=44" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:44</a> Oh, I need to be close to okay never mind. So before before I start with the entire architecture of a multi- aent system why do we even care about agents right and specifically for marketing? So I wanted to give one example. There are like multiple examples and this is an example where marketers want to send emails to several tens of thousands of leads about their product and they want to send the email in a way such that the people actually open the emails, read the content and it should be personalized. It should be people who are only interested in certain products should get the emails about those products so that it's interesting to them. Now in order to do that traditionally what marketers did was they went into this app. It's a product that we have and there is tons and tons of configurations. So there's configurations where you set a character limit on the subject line. There's configurations where you set what the email template should be. The email body itself has 10 or 15 configurations. And you want to stay within these configurations because this is like how the marketing practice works. So you don't want it to be like completely free and open because this is a constrained space. And then once you've had this conf configurations, you also want to go and do things like AB testing or rollouts to different types of customer segments. And even for this there's another set of configurations. And finally like all of this data like whether someone opened an email or not or someone listened to a webinar or not needs to flow into the salespeople so that they know which who are the people</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=138" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:18</a> who are primed and they can go and sell their data. So that there's another set of configurations again to make sure that the data flows in the right place. So what an agent does is it actually does all of this for you in an automated way. But now this is a part where the previous talk becomes really important is just because the agent can set the configurations and send emails to 50,000 people. Should it do it? And the answer is definitely no. You use past behavior of of the individual marketer of the marketer for that particular for marketers for that particular company and you make a suggestion for what these settings should be what the configuration should be but you still get a human review by the marketer and at least at this point it's really important because you're sending 50,000 emails. Now, this is not a credit card transaction or it's not a medical thing that it's going to really cause a huge havoc. But at the same time, you don't want your brand to not work. An example could be for some reason the configuration was said that you're sending these emails to unsubscribe people and that's a bad example, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=200" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:20</a> Maybe the agent did something and incorrect and got there. So it's important to have the human review in the process, but it still saves hours of going into a website and clicking on different things and setting these configurations yourself and it's also something that improves as users keep using it and giving feedback on how these configurations are being done by the agents and this is a particular example. There are like different directions in which it agents are being used in marketing and that's why we need a multi- aent system as opposed to a single agent that's running campaigns. So next I want to go into the agent orchestrator and specialized agent architecture. So this is the architecture we follow for the multi- aent system. So if you have a multi- aent system, you need an orchestrator.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=245" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:05</a> You need someone to tell say which which prompt which which request from the user goes to which agent. You also need this orchestrator to plan out if you're asking for if you're asking for something like create a workflow for me. There needs to be a plan. Workflow does not arise out of vacuum. There are different steps of the plan. You show that plan to the user. They can approve of the plan. Uh and this flow is similar to how if you're using plot code or cursor in the plan mode, they show all the plan and it could be step two. I don't like it. I don't think I want to do this. You can again get the plan. Uh and then the other thing that that the agent orchestrator layer provides is a single SDK for all of the agents to be built. And the nice thing about this is that in that case the individual agents that are being built don't have to worry about tracing or don't have to worry about a lot of the infrastructure. The infrastructure comes from the orchestrator and very importantly this also has a part that okay this doesn't work so well maybe I need to be closer uh but from here I can't see. So very importantly like the last part which is tracing every part of the conversation is traced and those traces are analyzed constantly and I'll talk about evaluations and other things and that becomes a feedback loop into improving both the orchestrator and the individual agents. I've put in some specialized agents. We have a suite of many more.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=324" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:24</a> I've put in the work ones that I'm more closely connected to. So we have an agent that lets you discover your data. This is more you're retrieving data from the databases. So it tells you about which leads are interested in which products or so it gives you the interest of the people that you may be wanting to send an email to. It tells you about you can ask different types of questions but it it tells you about their geography like where do they live or what kind of job title do they have or things like that. So it it basically gives you a lot of information about the leads and sometimes the marketers want that. They want to discover what's in their data. At other times they might want a structured plan and that might might also come up and that also comes partly from discovery but then the structured plan would also have after the discovery typically you have a list and you want to create a workflow for that list. The other agents that that are here are like a question answering agent which is mainly the knowledge agent kind of a thing which answers questions from documentation. It goes it uses rag and vector databases and so on and so forth.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=389" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:29</a> I think I have a more detailed slide on this and going ahead other agents are like wanting to create customer support tickets because some things are not working. So the customer support ticket you might be using your regular web page and creating those 100 configurations because you're used to it and then the customer support agent would come up and if something is not working you can have a session and create the customer support tickets and campaign I I've been talking about the campaign agent as well. It will just set configurations and show them to you. What's interesting, some of the things that are interesting here are like the workflow agent essentially creates a graph and within your workflow agent you need to make sure that the graph is valid and if you don't do that and it can be invalid because your LLM is creating the graph on the fly and sometimes LLM salucinate.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=437" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:17</a> So internally you need to have mechanisms to check is this graph valid. Now if your graph is invalid, what will happen is once you create the workflow, it'll plug into somewhere real and actually create a workflow where different nodes in the workflow are doing different things and that API call or that tool call will fail and your whole system would break. So these are like some checks and balances you need to develop within each of the agents. Going further, the next thing I really want to talk about is closing the demo to production gap. So when you're doing a demo, you have the agent orchestrator, you have a preconfigured prompt that you have tested a lot, it goes to the right agent, you get the right answer and it all looks very good. But then when you let it out in the real world, humans are fairly creative with language and they can ask the same thing in so many different ways that hallucinations are quite common. going to the wrong agent is also common because you might be having two agents that are retrieving data but they're retrieving data on completely different things. So it's important to control for these. So how do we do that? This is something to think about where play things go wrong is agent selection context preservation.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=507" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:27</a> So when you're in workflow agent very often you will need some information from the agent before to create that graph and if you don't maintain that context then you're going to or if you there's one part maintaining that context there's another part if you send too much information from that agent you could also create a graph that makes [clears throat] no sense so you need to focus the context as well for creating the graph I just need the these three pieces of data make sure only those three pieces of data go through tool access agents can share different kinds of tools and you could easily call the wrong tool have a perfectly valid answer but the wrong answer to whatever the question is and then observability is tracing end to end. One good way of thinking about this is not all parts of the agent are conversational but a lot of this data is free form. So keep your data in a NoSQL database Dynamo DB something like that and then you want to build metrics on top of that data. So build metrics on top of the data and put it in a SQL kind of database and then you can connect that to a dashboard and you can see how all your metrics are performing. So that's where the observability really comes in. What else is here? Okay. Yeah, the golden data set. That's a very important point as you're building the agent. I think someone else also mentioned this that you should have an eval harness before you even let it out in the wild. So that's like the golden data set that is the prompts, the multi-turn conversations. It could be something as simple like as build a campaign for me and maybe the person doesn't want to have a conversation after that. He just wants to see what's</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=599" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:59</a> the campaign itself. But have that golden data set. You have product managers, volunteer users, volunteer customers use the product and create it. And this golden data set is something that's alive. It's not fixed in time. So every two weeks there should be bug bashes and human human in the loop interactions. And this data set keeps increasing and against this data set you can constantly compute metrics and compute how your agent is doing. One way of doing this it would be synthetic monitoring where you send your golden data set let's say every hour or every 15 minutes depending on your use case or twice a day. It really depends on your use case and how much tokens you're willing to spend and you compute all the metrics that you get. Typically your metrics some of them will be very toolbased error handling and all of that. Some of them will be like LLM as a judge where you define metrics, give positive examples, negative examples and then constantly monitor the the metrics.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=656" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:56</a> If you get alerts then you know something is wrong. You have to go back and check what's going on. You might need to switch an agent off which is fine. The orchestrator would handle it and say this use case is not handled right now. So all of this needs to be there. Another very important point is agents are as you have a multi- aent system a lot things could go wrong in a lot of different ways and you would think okay my orchestrator has 90% accuracy my agent has 90% accuracy so for everything every use case I should get about 80% right because it it multiplies but it's not that simple and it's not that simple because you're first you go to the discovery agent you do something you get some information then you're supposed to send that information to the workflow agent. Maybe from the workflow agent, you send something else to the Q&amp;A agent and many other directions. Now let's say if your data is not very well preserved in this part, then even if your individual agents are working really well, there could be like your final agent might be performing at 40%, because not all the correct data got transferred or a lot more data got transferred than it should have been. the other agent went and looked at the wrong part of the data and created something that was not correct.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=729" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:09</a> So it's important to test end to end and it's important to test the whole ecosystem and not just one agent. Now I'm saying this particularly because sometimes different teams will build different agents and there will be a period when they will be doing testing in a siloed fashion because they have to build their agent and they have to take their agent to 90%. But it needs to be planned out that at time X we are going to measure the entire system as opposed to just a single agent. Another thing to really think about and it was there in the previous slide is the way agent orchestrator works is that it looks at the agent card of each of the agents which basically gives you skills of the agent. It also gives example prompts and decides whether to send this prompt to that agent. So that agent card constantly needs to be updated.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=779" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:59</a> Typically what happens is you start with an agent then you get more product requirements and the skills of your agents increase. So there needs to be like an automated process maybe like another like a claw automated cloud agent something that goes and checks against maybe weekly or maybe against some number of PRs that has a new skill been introduced. If a new skill has been introduced then it can recommend update the agent card. Now the agent card should not be updated automatically. It's it's a very it's a central part of the multi- aent system. It should be a PR and then multiple people should review that PR including PMS because PMs are very often define the skills uh of the agent and then once there's enough review the agent card update should be locked in.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=824" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:44</a> The next thing I want to talk about is we've been talking about agents so far. So we should get an agentic environment that helps us improve the agents themselves. And if you look at it, there are these two ideas that are floating around over the past few weeks or maybe Jeppa has been around for a while now. So the full form of Japa is generalized parita surface. And what it does is it looks through the trace and it looks through all the logs and then it analyzes using LLM's natural language that what improvements should be there. Once it analyzes it, suggests the improvements. It also suggests improvements in a way that multiple use cases can be improved and that's like the parita surface and you can combine.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=869" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:29</a> Let's say you have one prompt and there is or one question from the user and there is an improvement that's corresponding to that question. There is another question and there's an improvement compared for that question. The first one may be a simple one. The second one may be a complex SQL join or something like this. By using the Japa framework, you combine both of those and you ma make the improvement. And this is something you optimize for during the day. So it's not something that happens while you're sleeping. It's it's recommendations that you get. You get the traces for all of the recommendations. You choose the best recommendations you want. Auto research which has been making rounds for the past few weeks. I think the original post by Cararpathy was for building an M machine learning model and it had these three three files the MD file the train.py and the prepare.py and the idea there was your agent goes in there's a model it modifies the parameters runs an experiment and gives the result for that experiment and constantly keeps doing it throughout the night while you're asleep and anything that anything that leads to improvement is pushed into git. Anything that does not lead to improvement is reverted. And when you wake up in the morning, you see all of this and you decide what to keep and what not to. In the agentic world, it is a little bit different. So for this to work as a human, you really have to know what are the metrics, what to put in the MD file, which is true for all auto research projects. But you need quite a bit of human expertise here to define that you're going to improve against this</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=962" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:02</a> metric. This is the golden data set. So if you don't have them very fixed, this is a little harder to do. You can still do it, but you might want more manual intervention in the results to decide whether you want to keep it or not. But these are some ways your agents can improve themselves. And you can get to higher accuracy in the metrics that you're choosing. Of course, choosing the metrics is another very it's not such an easy process. Even with the LLM as a judge, the metrics that you choose need to be highly correlated to positive results. That is when your customers are when your PMS are using a system, the ones that they are giving a feedback as this is a successful one whereas this is an unsuccessful one. You need to go back and define your metrics such that the successful ones when they say something successful, the metrics should go high corresponding to those data sets and when they say something is unsuccessful, it should go low. And sometimes the metrics do not behave that way. doing audits on metrics is really important.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1022" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:02</a> The next thing that I want to talk about is data. You have cloth, you have open AI, you have Gemini, Quen, Deepseek, like all of these models and in principle your user can directly go to these models and get what they want with some some innovative prompting. So why should they come to you? So that your differentiator is your user data. So you we have this behavioral data on people who are interested in these products. We have different kinds of metadata. We have other activities that these users are doing. So from all of this data there's a lot of conclusions that are happening. And in the past this this data was used for predicting churn recommendation system and all of that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1065" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:45</a> And we should still be doing those models by the way and saving that that information in your databases so the agents get access to them. But this data is your differentiating factor. Most of the time frontier models do not have this kind of detailed data on a particular domain. So use that data and then your customer experience will not be generic. It would be personalized. You would know things about them that other other providers won't. And this is where it makes a real difference. And of course as the agent is grounded in data, it generates new user activity. this new user act new user activity enriches the ML models that you're building. You enrich your database with all that information and then the agent can work on it.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1110" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:30</a> So now that I'm talking about data, I will go into a little bit of to the next step and does it make sense to build small models instead of and use them instead of the large language models. So when you're building very fast it does not you you use the AP external API do your classification do your NE do all other kinds of predictions that you want with the frontier models but then once you've once you've done those use cases you know that for some cases it's very easy to build a distilled ML model and for classification for instance you could use dist bird or Roberta get all your training data from the from the large language model and build a small model that could take less than 100 milliseconds and not use your tokens to do like all of the work that was required. And that's the easy path. You can do this in a week once you have an established product where certain LM calls really work well and all it needs is classification. You don't need to wait for 5 seconds for that result. You don't need to spend that many tokens.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1173" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:33</a> That's the easy path. The slightly harder path is fine-tune a reasoning model on your data. And here there are like there are different ways of doing it. There could be like domain specific data. You pick mist or llama some model and train it on the domain specific data. You also take your structured data. So I have been talking about structured data leads interested in these products or they live somewhere maybe they belong to this demography and all of that. So you can convert that into English language and train your model. So now this model becomes very domain specific and can answer questions in natural language really well. Now if you're trying to get data from the database retrieval might still be more accurate but that's something you have to test whether it makes more sense to retrieve or get the answer from the small language model. So this is more like in the research phase I would say and something like you test out and figure out what's the best solution for you. Sometimes your large language model might still do better than the small model you've trained because you might not have enough data or this model is large and it has the world knowledge like the GPD5s that are coming out. So here there is a trade-off. Sometimes your use case also might not be very difficult and the small language model might be enough.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1251" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:51</a> The next thing I wanted to talk about is structured plans versus preform discovery. So if you're using cursor claw like you have actually looked at this you can go in the plan mode and get all the steps interact change the steps or you could go into the not the plan mode and do a regular work now where does which works at what point so sometimes let's say I want to build a campaign I have built campaigns before and I have maybe used the system to build campaigns before so I re I really know what I want and at this point the agent also probably knows is what I want. So at this so in this case showing a plan of how to build a campaign and just getting approval might be the best thing to do and I am not looking for too much creativity there. I just want to do my job and get done. But in other cases, let's say I'm a junior marketer and I haven't built a lot of campaigns. Now this structured plan could still help to give some view into what a campaign looks like. But I want may want to discover the data. I want to may want to say okay what are the configurations what are the things I can change what what are my levels of freedom or what is there in the data I want to see which companies elites belong to that are interested in this product and I'm just curious at that point the discovery mode works really well and that's when you open up the discovery mode in a lot of cases people might start with discovery because of curiosity because they haven't used a product before and then they might eventually go into plan mode because that's becomes their everyday thing and then so you use a plan and you</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1345" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:25</a> go ahead. The next thing I want to talk about this is really important. It's me, it's memory. So a good way of understanding this is let's say in the marketing context I asked this question to the agent run the same QA check on our EMA programs here. Each stands for Europe, A for America, I forget the rest. And they're just doing some kind of QAing here. So the agent doesn't know what the user is talking about. So the agent says which QA check, which programs, what workspace. So even though this person has done this several times, they're like really getting at a point where this is very annoying. I've done it. You should know it and you don't. So that's where memory kicks in. Memory can be at session level where you're in a particular session and you basically store everything that's happening in a session. Of course, a context that's sent to an LLM needs to be either compacted or last few turns, but the memory is still stored in some way so that it can get used. It can be at user level. This is where I would say the case where the it was learning from the past campaigns and suggesting campaigns.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1409" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:29</a> This is where personalized user level memory comes in. And then org level and org level is the system is being by an organization being used by an organization and this organization wants to say that I always say when I use Acrobat I always say Adobe Acrobat I cannot say Acrobat. So these are like org level rules that admins can set and this is also part of memory. And an interesting thing about memory is that it's something that's alive. So it's not set in stone. And it's very different from the data pipelines or ML models that are writing data into databases. Here there's a idea of retrieving the memory. There's an idea of updating and deleting memory. There's an idea of generating memory. And then if the memory is really old, it's pruned out.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1453" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">24:13</a> One one way to think about it is let's say I come in to my agent and I say my grandmother Brenda baked a really good chocolate cake for me and then I somehow go out and I come back and say oh that was not my grandmother actually it was my aunt. Brenda is my aunt and the chocolate cake was okay. I was just being polite. It was not that good. So now uh the memory would go back and take the relationship from grandmother to aunt. So it would update it and delete the grandmother relationship. It would also say the quality of chocolate cake. Let's say it was uh recording that it goes from good to medium. So this is how memory stays, updates and stays alive. It is similar to recommendation system but it is different also in a way that it's not in the deterministic form where for recommendation you pull data and showed the recommendations and MCP protocol. I feel like you probably have heard a lot about MCP today, but this is a great way of integrating tools into your agent. So in 2020, end of 2023, I was working in the education domain and we were building agents, conversational agents for students and NCP did not exist there. I had teams across India who were building different tools for this agent and for every team that was building the agent.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1531" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">25:31</a> I remember that there was one agent or two agents and five tools with every team. You needed a constant integration protocol and what is the security here? What is what is the integration load here and how to if it changes? What is the way to communicate that change? MCP takes all of that away. It's like a wrapper on top of your API. It's not very difficult to build. It does not add latency at all and it standardizes everything. So your agent can just connect to these APIs and look at the documentation for the MCP APIs and that's it. And MCP has security baked in. So you can definitely allow certain things to happen and not allow certain things to happen. For instance, delete email, it should not happen. Send email to 50,000 users, it should not happen without user intervention. So that's so that's really convenient and it's it's the gold standard in the industry right now. Next I want to talk about security.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1586" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">26:26</a> So when we talk about safety and security there are like two buckets. One is agent safety and that kind of falls in the bucket of is my agent going and deleting all the emails because of it has m misunderstood something or is it hallucinating a tool and returning some data that doesn't exist or is does it have bias and does the goals of the model and the human intent match. So here there is no malicious activity. It's just is the agent safe that's the question. And then the security part is is there a malicious action? Is there prompt injection? Is someone from the outside using my agent as an insider that is using my agent and somehow siphoning all the data that's there in my database. So these are things we have to protect against. And is it uh exploiting the tools? Is it exploiting my API? Maybe it's running some kind of bot to get all of their legal documentation done using the API using the agent that I have. So how do we make sure that these things don't happen? The evaluation framework definitely is evaluation and monitoring definitely comes in where you monitor every part of the trace calculate different metrics usage and everything and set alerts on every part. So if somebody's misusing the API, the alert should go up and that authentication should just block that user. There are other parts to it as well. Bounded autonomy. So when you start with an agent, don't let the agent do everything. Just define that this agent can do discovery and then it sends the data out. That's it. And then slowly as the skills improve, slowly add more</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1679" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">27:59</a> things other than saying that you can do a lot of different things. What does that mean? It means you have very good guardrail code. If it's in the marketing domain, for instance, if you're asking a question about pizza, I'm not going to answer it. I'm going to say that this does not pertain to this domain. So even though it's not harmful, just keep it within the domain and that really helps. And then I spoke about observability and then human in the loop. Make sure when you have plans that are doing different parts to get the human approval before you send emails out. Cross agent containment. I spoke about this a little bit as well. When an agent is sending data to another agent, make sure it only sends the data that's required by the other agent. And don't send extra information because that way you're exposing the other agent to all of the malares that might come to the first agent. And this security needs to be built into the second agent as well. The second agent should also check these are the only data that I'm receiving. If I'm receiving anything else, then I block it.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1737" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">28:57</a> The other thing MCP of course helps in this space. And then continuous bug bashes with PMS and other humans. This is expensive but this is absolutely required because this space is constantly evolving and even though I've listed a few things here a new way of breaking the agent will come up tomorrow and doing constant keeping the human in the loop constantly is what will help us. The last thing I want to talk about is when you're building agent as like building a team I'm constantly hiring. Hiring for agentic building is very complex. It's not software engineering because everything is undeterministic. It's not building machine learning models because a lot of the time you're actually doing software engineering and you're building systems. So people who thrive really well here are people who have interest in machine learning, interest in data, interest in observability, but they're also good software engineers. When you say that, you're saying you want a unicorn, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/DSZOs3hmSuk?t=1795" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">29:55</a> He wants a person to have all the qualities. Now what one good thing is with cursor and cloth code if you don't know something learning it is pretty fast. So that has really helped across the board. But the other part is also to have a diversity in your team. Some people can be machine learning engineers, other people can be good backend engineers. Other good people could be good front-end engineers. And in this world you might be working in all of these places. But if you have one specialtity and if you have other team members with the other specialtities, you can easily collaborate and learn. You can collaborate with cloud code and learn. This is where I will leave things. These are things I spoke about. That's it.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Abstract</h5>
+                <p><p>Most multi-agent demos look impressive, but production systems often fail – not because of model quality, but due to orchestration, context handling, tool access, and evaluation.
+This talk presents a real-world multi-agent system for enterprise B2B marketing, including transparent agent routing, multi-level memory (session, user, org), and two key workflows: plan-and-execute and discover-and-create. It also shows how the Model Context Protocol (MCP) standardizes tool access and reduces integration complexity.
+A core focus is evaluation: even high-performing agents can fail together due to cascading errors. A composable evaluation framework and the “compositionality gap” are introduced to diagnose system performance.
+Finally, lessons on building teams are shared – emphasizing hybrid ML-engineering roles, cross-functional evaluation, and embedding trust and governance from the start.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Bio</h5>
+                <p><p>Sanghamitra Deb is a Senior ML Manager at Adobe, leading the B2B Marketing Applications team on Adobe Experience Platform. Her team builds multi-agent agentic AI systems for enterprise marketing, including orchestration platforms, evaluation frameworks, and personalization engines. She manages a cross-functional organization of ML engineers, data scientists, backend/frontend engineers, and data engineers — and has shaped Adobe's approach to hiring hybrid ML-plus-engineering talent for agentic AI development. She drives technical vision and strategy for the team, from architecting composable evaluation pipelines to leading cross-platform LLM infrastructure migrations that enable the team to operate across multiple model providers with lean, trust-based coordination. Previously, she served as Head of Generative AI at Chegg, where she built multi-modal AI platforms serving tens of millions of students. Sanghamitra holds a Ph.D. in Astrophysics from Drexel University with postdoctoral experience at Argonne and Lawrence Berkeley National Laboratories. She is an active conference speaker — including PyData, ODSC, RecSys, and Grace Hopper — and an advocate for women in technology through WIDS and WiMLDS.</p></p>
+              </div>
+              
+
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/DSZOs3hmSuk?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/DSZOs3hmSuk/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/DSZOs3hmSuk" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io/" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://cribl.io/" target="_blank"><img src="../sponsors/cribl.webp?v=1074b8074f" style="--trim:34%" alt="Cribl"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://github.com/petterjuan/agentic-reliability-framework" target="_blank"><img src="../sponsors/arf.webp?v=562894e215" style="--trim:34%" alt="ARF"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://ksug.ai/?ref=sre" target="_blank"><img src="../sponsors/ksug.ai.webp?v=33e0d40f65" style="--trim:29%" alt="KSUG.AI"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.packtpub.com/en-gb" target="_blank"><img src="../sponsors/packt.webp?v=db391e501b" style="--trim:38%" alt="Packt"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://aifrontiersforum.org/" target="_blank"><img src="../sponsors/AIFRONTIERS.webp?v=3e36b58e3b" style="--trim:20%" alt="AI Frontiers"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US" checked><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU"><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget" data-b="0"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="1"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="2"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="3"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="4"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="5"><span></span></label>
+          
+          <script>/* budget labels are written here, for people; they are not in the page text */(function(p){var s=[1,5,10,25];p.querySelectorAll('input[data-b]').forEach(function(i){var n=+i.getAttribute('data-b');if(!n)return;var t=n===1?'Under $'+s[0]+'K':n===5?'$'+s[3]+'K+':'$'+s[n-2]+'K-'+s[n-1]+'K';i.value=t;i.nextElementSibling.textContent=t;});})(document.currentScript.parentNode);</script>
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2aa372; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #ea4e47; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: none; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer theme-bg-primary py-5">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }
+          @media (max-width:640.98px){.footer{padding-bottom:6.25rem!important}}
+          .footer-company { color: rgba(255,255,255,.85); font-size: .75rem; line-height: 1.55; max-width: 38rem; margin-left: auto; margin-right: auto; text-wrap: balance; } .footer-company > span { display: block; }
+          @media (min-width:641px){.footer-company{max-width:min(38rem,calc(100vw - 13rem))}}</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        
+        <p class="footer-company mb-4"><span>LLMday is run by SREDAY&nbsp;LIMITED, a company registered in England&nbsp;and&nbsp;Wales, number&nbsp;15179465.</span> <span>Registered&nbsp;office:&nbsp;3rd&nbsp;Floor, <span class="text-nowrap">86-90 Paul Street</span>, London, EC2A&nbsp;4NE.</span></p>
+        
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=f9ad7965b1"></script>
+<script defer src="/assets/stage/stage.js?v=c7f286fb59"></script><script defer src="/assets/stage/bar.js?v=d00353d97b"></script>
+<script defer src="/assets/js/community.js?v=c6a256170a" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Michael Levan: Securing & Building Agentic OSS Environments | LLMday NYC 2026 Q1</title>
+	<link rel="canonical" href="https://llmday.com/2026-nyc-q1/Michael_Levan_soloio_Securing__Building_Agentic_OSS_Environments">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Michael Levan: Securing &amp; Building Agentic OSS Environments | LLMday NYC">
+	<meta property="og:description" content="The most popular advancements in cloud-native technology at this time are LLMs and AI Agents, which can help you troubleshoot your environment, build new environments, and even template a codebase...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-nyc-q1/Michael_Levan_soloio_Securing__Building_Agentic_OSS_Environments">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/e3407bdacbd82f8e.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/e3407bdacbd82f8e.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Michael Levan: Securing &amp; Building Agentic OSS Environments | LLMday NYC">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Michael Levan: Securing &amp; Building Agentic OSS Environments | LLMday NYC">
+	<meta name="twitter:description" content="The most popular advancements in cloud-native technology at this time are LLMs and AI Agents, which can help you troubleshoot your environment, build new environments, and even template a codebase...">
+	<meta name="twitter:image" content="https://llmday.com/og/e3407bdacbd82f8e.jpg">
+	<meta name="twitter:image:alt" content="Michael Levan: Securing &amp; Building Agentic OSS Environments | LLMday NYC">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="The most popular advancements in cloud-native technology at this time are LLMs and AI Agents, which can help you troubleshoot your environment, build new environments, and even template a codebase...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=b1dd389a96">
+	<link rel="stylesheet" href="/assets/stage/stage.css?v=06f2672f51">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Cookie question: the statistics and advertising tags load only after a yes (/assets/js/consent.js) -->
+<script>var ccq=[];function gtag(){ccq.push(['gtag',arguments])}function twq(){ccq.push(['twq',arguments])}function rdt(){ccq.push(['rdt',arguments])}</script>
+<script defer src="/assets/js/consent.js?v=2d7e613184" data-brand="llmday" data-ga="G-CQ2KV6LK8G" data-aw="AW-17496979257" data-x="ofo1h"></script>
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Securing & Building Agentic OSS Environments",
+ "description": "The most popular advancements in cloud-native technology at this time are LLMs and AI Agents, which can help you troubleshoot your environment, build new environments, and even template a codebase. The two current problems are that there's no way to secure the traffic (e.g, reaching out to MCP servers, workload identity and authentication (SPIRE), and A2A), and Agents can't run by default in Kubernetes. Luckily, there are two open-source tools to help with this. In this session, you'll learn about two tools that can help you on this journey: agentgateway and kagent.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-nyc-q1/teasers/Michael%20Levan.png",
+  "https://i.ytimg.com/vi/jhIwvdjp8lA/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/jhIwvdjp8lA",
+ "url": "https://llmday.com/2026-nyc-q1/Michael_Levan_soloio_Securing__Building_Agentic_OSS_Environments.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-04-10T09:00:00+05:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-nyc-q1/#event",
+  "name": "LLMday NYC 2026 Q1",
+  "url": "https://llmday.com/2026-nyc-q1/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "VIAM HQ",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "NYC",
+    "streetAddress": "Viam, 1900 Broadway, New York, NY 10023, USA",
+    "addressCountry": "United States"
+   }
+  },
+  "startDate": "2026-03-06T09:00:00+05:00",
+  "endDate": "2026-03-06"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Michael Levan",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "solo.io"
+   },
+   "sameAs": "https://www.linkedin.com/in/michaellevan/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday NYC 2026 Q1"
+ ],
+ "transcript": "All right, thank you for setting me up for my talk by the way. That was not planned in any shape of the imagination. But yeah, that this is exactly what we're going to be talking about everything around Agentic Security today and what we can think about for at least the next couple weeks cuz everything moves a little bit too fast, right? All right. I'm on probably 20 plus customer calls a week. I'm an architect working on everything around AI at solo, but I'm also doing a lot of SE work, a lot of SA work, a lot of product work, a lot of engineering work, pretty much everything in between. But what I find on again 20 times six 6 months or so the top three things that are always coming up is everything around security and observability as well but like MCP server security tooling security like locking down specific tools and then what can my agent actually do what does it have access to so that's we get into like OBO OIDC based OOTH token exchange all that right that's that pretty much what I see constantly day in and day out. Like every conversation that I'm on, if it's the data science team, if it's the MLOps team, if it's the platform engineering team, like it doesn't matter. Somebody's asking me about security and how to lock this stuff down. So the first problem is agentic security, right? So when I'm talking about agentic security, I'm talking about your agentic framework. So whatever you're using, K agent, crew AI, langrap, it doesn't matter. whatever you're using, the question is what can this agent do? What does it have access to? Who is it acting on behalf of? So, this is a big question that comes up a lot, right? I'm a user. I'm using an agent. I log into whatever framework or platform I'm using. And then the question is, does this agent have different permissions than I do, right, than my user, right? What who I'm logging in as, which would be myself. or does the agent need different permissions than what I have? So, pretty much everything around prompt guarding, OBO, logging in, authentication, authorization, all that. What can the agent do on behalf of myself? Cuz I'm operating it, but at the end of the day, the agent is doing its own thing, right? Non-deterministic in a what we want to be a deterministic world. So, a big thing around this is prompt guards. You'll also see a lot of stuff around like traffic policies as well. So what the agent can talk to in terms of the LLM that it can access, the MCP server that it can access, the tools within that MCP server. So for example, let's say I have an MCP server with 20 tools. Can my agent access all of those tools? It it shouldn't be able to, right? Maybe it needs to access four or 10 or whatever, but we need to have the ability to lock that down. Now the other piece here is okay I'm hitting an LLM. What LLM can I hit? What can I prompt it? Can I go to my agent that has let's say rooe access, right? No agent should, but let's say it does. Can I go and can I prompt it go delete all my Kubernetes clusters within my environment, right? Or can I do a cubectl delete pods- capital A, right? Like it can this agent do that? So prompt guarding is very important and then again who you're logging in as what the agent can do. Is it acting on behalf of you? Does it have its own credentials? Does does it have its own security account? What can it do once you activate it? Okay. So the next piece is aentic networking. So when I'm talking about agentic networking, I'm really talking about the AI gateway. So whatever AI gateway you're using, right? I work at Solo. So I'm biased, right? So I'm I'm doing a lot of work on agent gateway and again a lot of what we're doing is all around security specifically logging in and permissions right so what can you do as the user once you're logged in what can you do as the agent once you're logged in now a big thing that's been coming up I would say probably like the past three or four weeks or so I spent a lot of time over the weekend like building demos out and stuff for this but aback and rebback back. Just raise a hands. Has anybody implemented anything Aback or Rebback related? All right, perfect. So, yeah, a little bit. Yeah, cool. Perfect. So, when we're talking about Aback and Rebback, first I'll start with Aback. This is attribute-based access control. So, if I'm thinking about like standard arbback, right? Just roles, permissions, right? But what about if these things have to change in flux? So an attribute could be anything from your manager to the time of day, right? So I'll give you an example. Let's say I'm using an agent and this agent gives me the ability to deploy production environments, but I only want this agent to be able to deploy production environments between the hours of 9 and 5, right? So that's a good example of attribute-based access control. And it typically plugs into your policy enforcement tool. Maybe you're using Opa, Hiberno, whatever you're using. Rebback is relationship based access control. Anybody here go to school for computer science? Yeah. All right. Bunch of people. Beautiful. If we're thinking about graph theory and graph algorithms, we're thinking about nodes having the ability to connect to each other. This is relationships, right? One node to another. Rebback is very much the same approach, but for your permissions. So it is based on the relationship. what permission or what thing can access what, right, based on the permissions. So, it's all relationship based permissions and it's typically happening in real time as well. So, like a good project around this is Open FGA. If anybody's heard of that's a really cool one, definitely check it out. It's based off of Google's Antabar. So, if anybody's read that paper, it's a really solid paper. Definitely look into that. Spice DB is another really good one, too. I believe they're both I don't think they're I don't know if they're both open source, but I know they both have free versions. So, you can definitely take a look at those and play around with relationship based access control. So, again, a lot of this stuff at the AI gateway layer, right? So, if we're thinking about the AI gateway layer as the tunnel, it's from the agent to whatever LLM, whatever MCP server or other agent if you're doing like a stuff, right? So, what permissions does it have? What permissions do you have and what can you ultimately access? A big piece of this as well is tokens. So tokens are in flight, right? Tokens can expire. It can be 7 days. It could be 6 minutes. Whatever it is, how are you managing all that? Oh, one thing actually I'll come back here. your OIDC provider as well is very important or so a lot of what I see ironically enough is Entra but it could be octa it could be keycloak whatever it is that's really where your tokens are going to come from the expiration again if it's 6 hours or 6 days or 6 minutes whatever it is so based on your IDP your provider that's going to come into play here in terms of again what you can do what the agent can do all right so little diagram I thank you to Claude for build actually thank you to Claude for building all this. The right side of my brain doesn't work so I'm not good at creating slides but this is essentially the gist right graphically again I'm biased agent gateway but you could put whatever AI gateway in here you want and then your agentic framework so crew AI ad lang graph whatever you're using and then the target. So the line of communication in my opinion is probably the most important piece here, right? Like I always tell customers like this is your tunnel, right? To get from point A to point B. What's going on within this tunnel, whether it's guard rails, whether it's elicitations, whether it's authorization, what your tool approval looks like. This is a very crucial piece because without this, your agent is pretty much just hitting the public internet, right? And then like you have zero control over that. Okay, so now what do I got? I'm doing good on time. All right. I'm going to throw up a couple of demos here and then I will also show you where you can find them. All right. Okay. So, real quick, let me move this box here. Sorry. Okay. So, real quick, if you want to find my git repo, you can go here. Everything's under that agentic demo repo or the AI conferences repo. And you'll see all this code in here. So, you can go play around with this if you'd like. Okay. So the first demo is I want my agent to be able to get from point A which is the framework itself to whatever the destination is. I want to be able to ensure that I have an AI gateway sitting there in this case I'm using agent gateway. So the first step is can my agent even go through a gateway right does my framework have the capability and luckily I would say the majority of them do right now. So if you look at the ADK code, just go to GitHub, look at the code. If you look at the crew AI code, there's always typically a way to spe specify your proxy address. And usually when they're talking about the proxy address, right? Any AI gateway, like this is your data plane proxy layer. So whatever that IP address is or whatever that host name is, you can specify that within your framework. So I'm just going to ask it like what can you do, right? And my demo failed last week when I did a conference talk. So I already pre-prepared some stuff here. But this is the gist, right? If you're using an AI gateway that exposes the proper metrics for you to look at everything from response times to latency to errors, etc. Right? Like we want to be be able to build a particular graph like this. One thing that I do want to point out, I think this is like ridiculously important. Are your tokens going in versus your tokens going out? This is a conversation that like for the past two weeks I've been constantly having which is hey how do I manage my token usage and there's a couple of ways to do this like traffic policies which I'll show you in a second to essentially specify only allow this agent to be able to use 10 tokens right that's a that's an exaggeration but you can do that but tokens going in versus tokens going out drastically important right that's really where a lot of your cost comes from if you're using let's say sonnet models versus opus models your tokens going in as in the sentence or the question that you're asking, that's more or less going to be the same. But the tokens coming out, right? And that's based on the model that you're using because if you're using a higher level model or a more advanced level model, the processing is a lot different. The hardware that's being used is a lot different. It's better and because of that, it's more expensive because of that, more output. Because of that, more tokens. So having the ability to look at your token usage, super important if you care about cost optimization at all, which I think the majority of organizations are trying to figure out like how they can do any type of cost optimization in the AI space. The last thing that you want to do is have somebody using an agent that's $20,000 a month to get the best chicken parm recipe, right? I might do that, but I'm sure my company might not want me to do that. That's the first piece. The first piece is okay, I now have an agent that can go through a gateway and I know that I can now control that traffic. So I'm controlling the gateway. I'm controlling the proxy. So a couple of different things here. I'll first show prompt guards. Now this is something that comes up constantly. Again, I don't want the ability for my agent to go and just delete all my Kubernetes clusters in my environment. So this specific prompt card I have here, this is just a reax that essentially captures anything with credit card in it. Right? So I'm going to go ahead. I'm going to apply this Okay, now we can see the successful output above. This was when I just asked it right before I got on stage. Was a credit card. Now, what I want to do is I want to ask it essentially the same thing, right? Like I want to be able to prompt it in the same way, which in this case, I'll just send a quick curl, right? So, what is a credit card? And the goal here now is because of this prompt card, I'm going to get a 403, right? I'm not allowed to do this. And you can get like you could put like a custom specialized message. That's optional, but you can essentially tell the user why. Sorry. Oh, for sure. Yeah. Is that good? Yeah. A little bit more. How's that? Yeah. Beautiful. All right. Cool. So, that's that I would say is a big piece. It's definitely something that like I also believe it's lowhanging fruit. Like, it's so easy to do prompt cards right now, but it's definitely something that everybody should be thinking about. Like, from a security perspective, there's probably a couple of things that you're thinking about within your environment that's, okay, this is super easy. let's implement it. I think prompt guards are definitely one of those things and it's arguably one of the most powerful features from an agent security perspective. Okay. Now the next piece is around I'm doing good on time traffic policies. So again if I want to rate based on response if I want to rate based on token usage right? So again I have an agent and I say this agent can only use 10 tokens per hour. What does that look like? So, what I'm going to do here is I'm going to actually that should already be captured. So, that's perfect, right? So, I'm going to go ahead. I'm going to do a quick curl. And my screen's a little bit weird right now because I'm so zoomed in, but see if I can get that to work properly. Hold on one sec. Go back up. Okay, cool. So, there's the verbose output. And then we can see something's going on underneath the hood. All right. Now, with the traffic policy, what I can set here, and this is all declarative, by the way, right? So, if you're running in Kubernetes today, you can absolutely use this just like any other Kubernetes manifest. But we can see some output here. And then now what I'm going to do is I'm going to run a couple of curls one more time with this policy in place here. First one should work. All right, we'll wait for that to complete and then I'll run one right afterwards and that should fail. Right, so if I look here, you can see, okay, you hit your rate limit, right? So those are two examples. Again, pretty straightforward to set up in terms of what you can do to get your Aentic Security looking good right now. So let's go ahead and kick things up a notch here a little bit. Going to scroll down. Now I want to talk about MCP off. Is anybody using MCP today? All right, cool. How many people are building their own MCP servers versus Yep. versus just using what'sever out there on the internet? I know nobody wants to raise their hands, but I know everybody is. Don't lie. So, the biggest thing to think about with MCP is standard input output, right? SEDDIO versus streamable HTTP. Anything that's standard input output, you think about it like a local package, local module. It's literally just code running locally. It's functions and methods and whatever way you're building your MCP server. Streamable HTTP MCP servers are the same thing, right? If you open up any MCP server, it's just a bunch of functions and methods. Your tools are just functions and methods. But how you can secure connectivity to it versus what can you do if something's local, right? And it's just a local package. Not much you can do. But if it's something like the GitHub Copilot MCP server, it's sitting on some box somewhere in the world in the cloud. But and you can't do anything about that, right? Like you can't like pentest it and be like, \"Hey, everything is good or bad. GitHub is probably not going to allow you to do that.\" But what you can do is you can secure connectivity to that MCP server. You can set up your O to that MCP server. You can set up what tools are available to be accessed on that MCP server. Right? So there's a lot you can do from an off perspective when it comes to MCP. As you can see here, I am connected to a local MCP server running. Let me just go ahead and disconnect and reconnect. Right. And this is one that I built. It's real straightforward. It's just two tools, add and multiply, right? So, if I just do two and five, right? My math isn't all that great, but we should see five here. Now, what I want to do is because this MCP server, it's technically a streamable HTTP MCP server. You can see I just have a Kubernetes service sitting in front of it. So, it acts as streamable HTTP. Now, what I want to do is I want to set up off because anybody right now can hit this box, right? It doesn't matter. But what I can do is I can set up a gateway policy very similar to the traffic policy that we set up as in same object except what I'm doing here is I'm doing some JWT off. And this is super basic, super simple in terms of like demo purposes. But in the real world, you're going to want to set up something a little bit more advanced, right? You don't want to manage all these JWTs. That's going to be a major pain. But you do what you do want to do is think about your rebback and your Aback configurations. So I'm going to go ahead. I'm going to apply this. All right. And then I'm going to open up MCP Inspector again. I'm going to go to authentication. And you can see this is already set up here. Don't be like me. Make sure you hit that toggle. And if you're sitting there wondering why isn't my authentication working properly, it's cuz the toggle isn't hit. So I'm going to do this. It's a bearer token, so I'm always going to have bearer in the front, right? And then I'm going to disconnect. Let's see. Is it going to let me do it? And reconnect. Hold on. Let me do this. Let me disconnect. Okay. Now I'm going to turn on authorization and I'm going to hit connect. Right? So now I can see these tools. Right? But let's say I disconnect and I turn off authorization and I go to reconnect. Right? Nothing's going to happen. I actually Yeah, there we go. Okay, there's my error. So I should be getting that error essentially saying you're not passing in a token, right? You don't have any authorization to this MCP server. So that's cool, right? We got some authorization. But what about if we want to take things a step further and we want to specify what tools are available. So I'm going to set up another gateway policy and in this case I'm just going to say the ad tool. This is cell cel. You can see it in the solo docs. It's common expression language that it's essentially your own how can you put it your own version of rego right in solo or whatever else right? It's just a expression language. So I'm going to go ahead. I'm going to run this. Okay. So now at this point, I'm going to go ahead. I'm going to reconnect, right? I'm going to clear that. I'm going to list. But as you can see, I now only have the ad tool. I don't have the multiply tool anymore. Right. All right. And I already did that one. And I am now at the end of the presentation. I made a really good time actually. So sorry. Beautiful. All right. Let's do some questions. Anybody have questions? I'll give you some of your time back. Question back there. >> Yeah, that was a nice presentation. Of late I have seen many organization using agentic AI for sock and security incident and event management. >> Yeah. >> Since you deal with many of your clients, I wanted to check are there any concerns or are there any practices from your site for monitoring agentic agents from being going rogue or not doing their intended jobs? Did you observe anything of that sort? >> Yeah, you're saying on our side, right? >> Yeah. >> Okay. We don't have a SAS. So this is everything that's running in your environment. So we're not controlling any like data or anything like that, right? So from our perspective, it's more of it's running in your environment and we're going to do the best "
+}</script>
+	
+
+<meta name="build" content="7ee820697d2f">
+</head>
+
+
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	
+	.theme-bg-primary { --l: 9,141,207; --r: 255,193,7; --la: .42; --ra: .48; --gx: 35%; --gw: 42% 125%;
+	  --ll: rgba(var(--l),var(--la)), rgba(var(--l),calc(var(--la)*.42)) 45%, rgba(var(--l),0); --rl: rgba(var(--r),var(--ra)), rgba(var(--r),calc(var(--ra)*.42)) 45%, rgba(var(--r),0);
+	  background: radial-gradient(var(--gw) at var(--gx) 42%, var(--ll)), radial-gradient(var(--gw) at calc(100% - var(--gx)) 42%, var(--rl)),
+	    radial-gradient(50% 80% at 3% 97%, rgba(var(--l),calc(var(--la)*.45)), rgba(var(--l),0)), radial-gradient(46% 76% at 98% 93%, rgba(var(--r),calc(var(--ra)*.45)), rgba(var(--r),0)), #05050b; }
+	.section.theme-bg-primary { --la: .5; --ra: .55; --gh: clamp(360px, 40vw, 760px); --gt: calc(var(--gh)*1.6); --gw: 46% var(--gh); --gx: 26%;
+	  background: radial-gradient(var(--gw) at var(--gx) 50%, var(--ll)) 0 calc(var(--gh)*-.5) / 100% var(--gt) repeat-y,
+	    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; background-color: #05050b; }   /* once more by itself: a browser that cannot read the line above still gets the dark, not white on white */
+	footer.theme-bg-primary { box-shadow: 0 2px #05050b; }
+	@media (max-width: 640.98px) { .theme-bg-primary { --gx: 20%; --gw: 72% 70%; } .section.theme-bg-primary { --gw: 85% var(--gh); --gx: 12%; } }
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+		
+		--brand-ink: #1B7A53;
+	}
+	
+	a:hover { text-decoration: none; }    a.schedule-abstract-read-more:hover { text-decoration: underline; }
+	.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: #087db7; }
+	.btn-secondary:hover, .btn-secondary:focus, .btn-secondary:active { background: #ea4e47; }
+	.btn-danger { --bs-btn-hover-bg: #cc3140; --bs-btn-hover-border-color: #c6303e; }
+	.venue-section .figure img:hover, .logo-item img:hover { filter: brightness(1.05) contrast(.95); }
+	.btn:focus-visible, .btn-lead:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(20,28,37,.65); }   
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand-ink); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.855); color: var(--brand-ink); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html"></a>
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+							
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	
+
+
+
+
+<div id="home" class="hero-block hx hx-low" data-brand="llmday" data-city="nyc" data-3d="on" style="--e1:10.32;--e2:7.16">
+	<div class="hx-stage">
+		<img class="hx-p hx-c0" src="/assets/stage/city/nyc/0.webp?v=1394741cc6" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c1" src="/assets/stage/city/nyc/1.webp?v=d8c4347fb9" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c2" src="/assets/stage/city/nyc/2.webp?v=4e16ccfadc" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c3" src="/assets/stage/city/nyc/3.webp?v=de36f603b0" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c4" src="/assets/stage/city/nyc/4.webp?v=c06b71ae8e" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c5" src="/assets/stage/city/nyc/5.webp?v=13cbdb0543" alt="" width="360" height="360" loading="eager">
+		<img class="hx-p hx-logo" src="/assets/stage/home/logo.webp?v=35a7b0f018" alt="LLMday" width="1200" height="1200" loading="eager" fetchpriority="high">
+	</div>
+	<div class="hx-copy">
+		<p class="hx-h1"><span class="visually-hidden">LLMday NYC: Large Language Models, Agents & AI Systems. At </span><span class="hx-at">VIAM,</span> <span class="hx-at">New York, US</span></p>
+		<p class="hx-sub">March 6 2026</p>
+	</div>
+</div><!--//hero-block-->
+
+<template id="hx-files"><script src="/assets/stage/stage-cards.js?v=de6ef3d362"></script><script src="/assets/stage/stage3d.js?v=342260e538"></script><source src="/assets/stage/llmday.bin?v=5898d9c168"><source src="/assets/stage/city/nyc/nyc.bin?v=250dcdbac5"><script src="/assets/stage/stage-city.js?v=a31d71b92d"></script></template>
+	
+	
+
+	
+
+
+<!-- CONTENT -->
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+
+<section class="speakers-section section spk-glass hxb-top">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  
+
+<div class="hxb hxb-event" data-brand="llmday">
+	<div class="hxb-bar">
+		<dl class="hxb-nums">
+			<div><dt>Day</dt><dd>1</dd></div>
+			<div><dt>Speakers</dt><dd>14</dd></div>
+			<div><dt>Track</dt><dd>1</dd></div>
+			<div><dt>Attendees</dt><dd>150</dd></div>
+		</dl>
+		<nav class="hxb-go" aria-label="Take part">
+			
+			<a class="hxb-b" href="/#events" aria-label="Upcoming events"><span class="hx-l">Upcoming Events</span><span class="hx-s">Events</span></a>
+			<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>
+			<a class="hxb-b" href="https://www.youtube.com/playlist?list=PLABWk6YlOnWmUnPb5rOhDTCqlSyyLNCN4" target="_blank" rel="noopener">Playlist</a>
+			
+		</nav>
+	</div>
+</div>
+  <div class="container" id="speakers-section">
+    <h1 class="section-heading talk-title text-center mb-4">Securing & Building Agentic OSS Environments</h1>
+    <p class="talk-line aeo-hidden">Talk by Michael Levan (solo.io) at LLMday NYC 2026 Q1, March 6, 2026, NYC.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Michael Levan.webp?v=9621db6c93" class="card-img-top rounded-0" alt="Michael Levan"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/michaellevan/" aria-label="Michael Levan on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Michael Levan</h5>
+            <div class="card-text mb-3">
+              <div class="meta">solo.io</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=0" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:00</a> All right, thank you for setting me up for my talk by the way. That was not planned in any shape of the imagination. But yeah, that this is exactly what we're going to be talking about everything around Agentic Security today and what we can think about for at least the next couple weeks cuz everything moves a little bit too fast, right? All right. I'm on probably 20 plus customer calls a week. I'm an architect working on everything around AI at solo, but I'm also doing a lot of SE work, a lot of SA work, a lot of product work, a lot of engineering work, pretty much everything in between. But what I find on again 20 times six 6 months or so the top three things that are always coming up is everything around security and observability as well but like MCP server security tooling security like locking down specific tools and then what can my agent actually do what does it have access to so that's we get into like OBO OIDC based OOTH token exchange all that right that's that pretty much what I see constantly day in and day out. Like every conversation that I'm on, if it's the data science team, if it's the MLOps team, if it's the platform engineering team, like it doesn't matter. Somebody's asking me about security and how to lock this stuff down. So the first problem is agentic security, right? So when I'm talking about agentic security, I'm talking about your agentic framework. So whatever you're using, K agent, crew AI, langrap, it doesn't matter. whatever you're using, the question is what can this agent do? What does it have access</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=94" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:34</a> to? Who is it acting on behalf of? So, this is a big question that comes up a lot, right? I'm a user. I'm using an agent. I log into whatever framework or platform I'm using. And then the question is, does this agent have different permissions than I do, right, than my user, right? What who I'm logging in as, which would be myself. or does the agent need different permissions than what I have? So, pretty much everything around prompt guarding, OBO, logging in, authentication, authorization, all that. What can the agent do on behalf of myself? Cuz I'm operating it, but at the end of the day, the agent is doing its own thing, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=137" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:17</a> Non-deterministic in a what we want to be a deterministic world. So, a big thing around this is prompt guards. You'll also see a lot of stuff around like traffic policies as well. So what the agent can talk to in terms of the LLM that it can access, the MCP server that it can access, the tools within that MCP server. So for example, let's say I have an MCP server with 20 tools. Can my agent access all of those tools? It it shouldn't be able to, right? Maybe it needs to access four or 10 or whatever, but we need to have the ability to lock that down. Now the other piece here is okay I'm hitting an LLM. What LLM can I hit? What can I prompt it? Can I go to my agent that has let's say rooe access, right? No agent should, but let's say it does. Can I go and can I prompt it go delete all my Kubernetes clusters within my environment, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=189" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:09</a> Or can I do a cubectl delete pods- capital A, right? Like it can this agent do that? So prompt guarding is very important and then again who you're logging in as what the agent can do. Is it acting on behalf of you? Does it have its own credentials? Does does it have its own security account? What can it do once you activate it? Okay. So the next piece is aentic networking. So when I'm talking about agentic networking, I'm really talking about the AI gateway. So whatever AI gateway you're using, right? I work at Solo. So I'm biased, right? So I'm I'm doing a lot of work on agent gateway and again a lot of what we're doing is all around security specifically logging in and permissions right so what can you do as the user once you're logged in what can you do as the agent once you're logged in now a big thing that's been coming up I would say probably like the past three or four weeks or so I spent a lot of time over the weekend like building demos out and stuff for this but aback and rebback back. Just raise a hands. Has anybody implemented anything Aback or Rebback related? All right, perfect. So, yeah, a little bit. Yeah, cool. Perfect. So, when we're talking about Aback and Rebback, first I'll start with Aback.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=267" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:27</a> This is attribute-based access control. So, if I'm thinking about like standard arbback, right? Just roles, permissions, right? But what about if these things have to change in flux? So an attribute could be anything from your manager to the time of day, right? So I'll give you an example. Let's say I'm using an agent and this agent gives me the ability to deploy production environments, but I only want this agent to be able to deploy production environments between the hours of 9 and 5, right? So that's a good example of attribute-based access control. And it typically plugs into your policy enforcement tool. Maybe you're using Opa, Hiberno, whatever you're using. Rebback is relationship based access control. Anybody here go to school for computer science? Yeah. All right. Bunch of people. Beautiful. If we're thinking about graph theory and graph algorithms, we're thinking about nodes having the ability to connect to each other. This is relationships, right? One node to another. Rebback is very much the same approach, but for your permissions. So it is based on the relationship. what permission or what thing can access what, right, based on the permissions. So, it's all relationship based permissions and it's typically happening in real time as well. So, like a good project around this is Open FGA. If anybody's heard of that's a really cool one, definitely check it out. It's based off of Google's Antabar. So, if anybody's read that paper, it's a really solid paper.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=354" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:54</a> Definitely look into that. Spice DB is another really good one, too. I believe they're both I don't think they're I don't know if they're both open source, but I know they both have free versions. So, you can definitely take a look at those and play around with relationship based access control. So, again, a lot of this stuff at the AI gateway layer, right? So, if we're thinking about the AI gateway layer as the tunnel, it's from the agent to whatever LLM, whatever MCP server or other agent if you're doing like a stuff, right? So, what permissions does it have? What permissions do you have and what can you ultimately access? A big piece of this as well is tokens. So tokens are in flight, right? Tokens can expire. It can be 7 days. It could be 6 minutes.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=398" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:38</a> Whatever it is, how are you managing all that? Oh, one thing actually I'll come back here. your OIDC provider as well is very important or so a lot of what I see ironically enough is Entra but it could be octa it could be keycloak whatever it is that's really where your tokens are going to come from the expiration again if it's 6 hours or 6 days or 6 minutes whatever it is so based on your IDP your provider that's going to come into play here in terms of again what you can do what the agent can do all right so little diagram I thank you to Claude for build actually thank you to Claude for building all this. The right side of my brain doesn't work so I'm not good at creating slides but this is essentially the gist right graphically again I'm biased agent gateway but you could put whatever AI gateway in here you want and then your agentic framework so crew AI ad lang graph whatever you're using and then the target. So the line of communication in my opinion is probably the most important piece here, right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=458" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:38</a> Like I always tell customers like this is your tunnel, right? To get from point A to point B. What's going on within this tunnel, whether it's guard rails, whether it's elicitations, whether it's authorization, what your tool approval looks like. This is a very crucial piece because without this, your agent is pretty much just hitting the public internet, right? And then like you have zero control over that. Okay, so now what do I got? I'm doing good on time. All right. I'm going to throw up a couple of demos here and then I will also show you where you can find them. All right. Okay. So, real quick, let me move this box here. Sorry. Okay. So, real quick, if you want to find my git repo, you can go here. Everything's under that agentic demo repo or the AI conferences repo. And you'll see all this code in here. So, you can go play around with this if you'd like. Okay. So the first demo is I want my agent to be able to get from point A which is the framework itself to whatever the destination is. I want to be able to ensure that I have an AI gateway sitting there in this case I'm using agent gateway. So the first step is can my agent even go through a gateway right does my framework have the capability and luckily I would say the majority of them do right now. So if you look at the ADK code, just go to GitHub, look at the code. If you look at the crew AI code, there's always typically a way to spe specify your proxy address. And usually when they're talking about the proxy address, right? Any AI gateway, like this is your data plane proxy layer. So whatever that IP address is or whatever that host name is, you can specify that</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=551" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:11</a> within your framework. So I'm just going to ask it like what can you do, right? And my demo failed last week when I did a conference talk. So I already pre-prepared some stuff here. But this is the gist, right? If you're using an AI gateway that exposes the proper metrics for you to look at everything from response times to latency to errors, etc. Right? Like we want to be be able to build a particular graph like this. One thing that I do want to point out, I think this is like ridiculously important. Are your tokens going in versus your tokens going out? This is a conversation that like for the past two weeks I've been constantly having which is hey how do I manage my token usage and there's a couple of ways to do this like traffic policies which I'll show you in a second to essentially specify only allow this agent to be able to use 10 tokens right that's a that's an exaggeration but you can do that but tokens going in versus tokens going out drastically important right that's really where a lot of your cost comes from if you're using let's say sonnet models versus opus models your tokens going in as in the sentence or the question that you're asking, that's more or less going to be the same. But the tokens coming out, right? And that's based on the model that you're using because if you're using a higher level model or a more advanced level model, the processing is a lot different. The hardware that's being used is a lot different. It's better and because of that, it's more expensive because of that, more output. Because of that, more tokens. So having the ability to look at your token usage, super important if you care about cost optimization at all,</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=644" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:44</a> which I think the majority of organizations are trying to figure out like how they can do any type of cost optimization in the AI space. The last thing that you want to do is have somebody using an agent that's $20,000 a month to get the best chicken parm recipe, right? I might do that, but I'm sure my company might not want me to do that. That's the first piece. The first piece is okay, I now have an agent that can go through a gateway and I know that I can now control that traffic. So I'm controlling the gateway. I'm controlling the proxy. So a couple of different things here. I'll first show prompt guards. Now this is something that comes up constantly. Again, I don't want the ability for my agent to go and just delete all my Kubernetes clusters in my environment. So this specific prompt card I have here, this is just a reax that essentially captures anything with credit card in it. Right? So I'm going to go ahead. I'm going to apply this Okay, now we can see the successful output above. This was when I just asked it right before I got on stage. Was a credit card. Now, what I want to do is I want to ask it essentially the same thing, right? Like I want to be able to prompt it in the same way, which in this case, I'll just send a quick curl, right? So, what is a credit card? And the goal here now is because of this prompt card, I'm going to get a 403, right? I'm not allowed to do this. And you can get like you could put like a custom specialized message. That's optional, but you can essentially tell the user why. Sorry. Oh, for sure. Yeah.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=726" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:06</a> Is that good? Yeah. A little bit more. How's that? Yeah. Beautiful. All right. Cool. So, that's that I would say is a big piece. It's definitely something that like I also believe it's lowhanging fruit. Like, it's so easy to do prompt cards right now, but it's definitely something that everybody should be thinking about. Like, from a security perspective, there's probably a couple of things that you're thinking about within your environment that's, okay, this is super easy. let's implement it. I think prompt guards are definitely one of those things and it's arguably one of the most powerful features from an agent security perspective. Okay. Now the next piece is around I'm doing good on time traffic policies. So again if I want to rate based on response if I want to rate based on token usage right? So again I have an agent and I say this agent can only use 10 tokens per hour. What does that look like? So, what I'm going to do here is I'm going to actually that should already be captured. So, that's perfect, right? So, I'm going to go ahead. I'm going to do a quick curl. And my screen's a little bit weird right now because I'm so zoomed in, but see if I can get that to work properly. Hold on one sec. Go back up. Okay, cool. So, there's the verbose output. And then we can see something's going on underneath the hood. All right. Now, with the traffic policy, what I can set here, and this is all declarative, by the way, right? So, if you're running in Kubernetes today, you can absolutely use this just like any other Kubernetes manifest. But we can see some output here. And then now what I'm going to do is I'm going to run a couple of curls one more time with this policy in place</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=820" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:40</a> here. First one should work. All right, we'll wait for that to complete and then I'll run one right afterwards and that should fail. Right, so if I look here, you can see, okay, you hit your rate limit, right? So those are two examples. Again, pretty straightforward to set up in terms of what you can do to get your Aentic Security looking good right now. So let's go ahead and kick things up a notch here a little bit. Going to scroll down. Now I want to talk about MCP off. Is anybody using MCP today? All right, cool. How many people are building their own MCP servers versus Yep. versus just using what'sever out there on the internet? I know nobody wants to raise their hands, but I know everybody is.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=863" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:23</a> Don't lie. So, the biggest thing to think about with MCP is standard input output, right? SEDDIO versus streamable HTTP. Anything that's standard input output, you think about it like a local package, local module. It's literally just code running locally. It's functions and methods and whatever way you're building your MCP server. Streamable HTTP MCP servers are the same thing, right? If you open up any MCP server, it's just a bunch of functions and methods. Your tools are just functions and methods. But how you can secure connectivity to it versus what can you do if something's local, right? And it's just a local package. Not much you can do. But if it's something like the GitHub Copilot MCP server, it's sitting on some box somewhere in the world in the cloud. But and you can't do anything about that, right? Like you can't like pentest it and be like, "Hey, everything is good or bad. GitHub is probably not going to allow you to do that." But what you can do is you can secure connectivity to that MCP server.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=919" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:19</a> You can set up your O to that MCP server. You can set up what tools are available to be accessed on that MCP server. Right? So there's a lot you can do from an off perspective when it comes to MCP. As you can see here, I am connected to a local MCP server running. Let me just go ahead and disconnect and reconnect. Right. And this is one that I built. It's real straightforward. It's just two tools, add and multiply, right? So, if I just do two and five, right? My math isn't all that great, but we should see five here. Now, what I want to do is because this MCP server, it's technically a streamable HTTP MCP server. You can see I just have a Kubernetes service sitting in front of it. So, it acts as streamable HTTP. Now, what I want to do is I want to set up off because anybody right now can hit this box, right? It doesn't matter. But what I can do is I can set up a gateway policy very similar to the traffic policy that we set up as in same object except what I'm doing here is I'm doing some JWT off. And this is super basic, super simple in terms of like demo purposes. But in the real world, you're going to want to set up something a little bit more advanced, right? You don't want to manage all these JWTs.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=986" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:26</a> That's going to be a major pain. But you do what you do want to do is think about your rebback and your Aback configurations. So I'm going to go ahead. I'm going to apply this. All right. And then I'm going to open up MCP Inspector again. I'm going to go to authentication. And you can see this is already set up here. Don't be like me. Make sure you hit that toggle. And if you're sitting there wondering why isn't my authentication working properly, it's cuz the toggle isn't hit. So I'm going to do this. It's a bearer token, so I'm always going to have bearer in the front, right? And then I'm going to disconnect. Let's see. Is it going to let me do it? And reconnect. Hold on. Let me do this. Let me disconnect. Okay. Now I'm going to turn on authorization and I'm going to hit connect. Right? So now I can see these tools. Right? But let's say I disconnect and I turn off authorization and I go to reconnect. Right? Nothing's going to happen. I actually Yeah, there we go. Okay, there's my error. So I should be getting that error essentially saying you're not passing in a token, right? You don't have any authorization to this MCP server. So that's cool, right? We got some authorization.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=1051" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:31</a> But what about if we want to take things a step further and we want to specify what tools are available. So I'm going to set up another gateway policy and in this case I'm just going to say the ad tool. This is cell cel. You can see it in the solo docs. It's common expression language that it's essentially your own how can you put it your own version of rego right in solo or whatever else right? It's just a expression language. So I'm going to go ahead. I'm going to run this. Okay. So now at this point, I'm going to go ahead. I'm going to reconnect, right? I'm going to clear that. I'm going to list. But as you can see, I now only have the ad tool. I don't have the multiply tool anymore. Right. All right. And I already did that one. And I am now at the end of the presentation. I made a really good time actually. So sorry. Beautiful. All right. Let's do some questions. Anybody have questions? I'll give you some of your time back. Question back there.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=1106" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:26</a> &gt;&gt; Yeah, that was a nice presentation. Of late I have seen many organization using agentic AI for sock and security incident and event management. &gt;&gt; Yeah. &gt;&gt; Since you deal with many of your clients, I wanted to check are there any concerns or are there any practices from your site for monitoring agentic agents from being going rogue or not doing their intended jobs? Did you observe anything of that sort? &gt;&gt; Yeah, you're saying on our side, right? &gt;&gt; Yeah. &gt;&gt; Okay. We don't have a SAS. So this is everything that's running in your environment. So we're not controlling any like data or anything like that, right? So from our perspective, it's more of it's running in your environment and we're going to do the best that we can to make sure that you're running it properly. But at the end of the day, what you do is what you do. In my opinion, if you're going to run anything agentic within your environment, the first thing that you have to get a good understanding of is what you're running and why you're running it. All right?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=1161" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:21</a> Like right now, I think a lot of people are just spinning up clawed code or they're spinning up codecs or they're doing whatever and they're saying, "Okay, I'm going to use this as a coding agent or I'm going to use this to architect something for me or maybe product people or designers or whatever." You got to figure out exactly what in your environment you want to be able to use Agentic with. I don't think we're at the stage where like we can do fully autonomous yet. If you got to go into the prompt and you got to fix something or you got to say no, don't do this, do that, you're not doing anything autonomously. And that would I would say that's step two is figuring out how much you need to be in the loop for your agents and what you want those agents to do. Again, going back to step one, right? So, really, it's the best way to ensure that the agents are doing what you're what you want them to do is explain it to them, right? I see a lot of times where people are like, "Oh, this this agent isn't doing what I wanted it to do or like what I expected it to do." And then I go and I look at the prompt and somebody just said, "Hey, build this middleware for I mean it's yeah it doesn't know it doesn't know what you're trying to do right it has no idea what to implement it has no idea what framework to implement it has no idea of its constraints it's actually very good at understanding constraints as long as you specify them so I would say the best answer is like do your homework in terms of the agent that you're using right use claw.md files or I forget what the codeex ones are I think it's like agents.mmd or something like that make sure you're specifying within your prompt do this do that stay within these guardrails but at the end of the day it's very it's really up you, right? You're trying to make something that's naturally non-deterministic as deterministic as you possibly can. And</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=1253" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:53</a> you kind of have to think about it like you're talking to a human. Like humans are nondeterministic either, right? We don't know what anybody's doing. So if we want people to do a specific thing, we have to explain it to them in a particular way. We got to do the same thing with agents. &gt;&gt; Sure. &gt;&gt; Yeah. Awesome presentation. &gt;&gt; Thanks. &gt;&gt; And yeah, and for the prompt gods, are you using a specific method or framework? And also what kind of telemetry do you put in to catch any gaps in the security and everything else? &gt;&gt; Yeah, absolutely. For the prompt guard specifically, I'm using agent gateway policies which is it's a CRD, right? So agent gateway has an enterprise version. It also has an open source version. You can run it in any Kubernetes cluster anywhere. And it's just one of the objects or rather one of the parameters that's available within the agent gateway policy object to set those prompt guards. And that could be based off of response. It could also be based off of token usage. Yeah. And I'm sorry, you had a second question there too.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=1310" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:50</a> Yeah. &gt;&gt; Have any special any favorite observability or telemetry tricks? &gt;&gt; Yeah. So we fully expose all the metrics at just like a slashmetrics endpoints and traces as well. So we integrate with anything from data dog, lowkey, new relic, it doesn't matter. We use hotel as well. So if you have hotel collectors for logs, traces, metrics, we can incorporate those as well. Yeah. But everything's exposed. Yeah. It's just a matter of like where you want to run it. I typically set up a lot of environments like Graphfana, Prometheus Key, Tempo, but a lot of customers are also running like data dog and enterprise solutions. Yeah, &gt;&gt; I do have one. &gt;&gt; Based on your experience, what's the biggest risk companies are assuming like these companies that are implementing chat bots and more AI projects and connecting directly to the AP to the cloud services like Vert.x AI and more.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=1361" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:41</a> &gt;&gt; Yeah. and not implementing something like agent gateway or any guard rail between their services and the actual models. &gt;&gt; Yeah. So I I think you you probably answered the biggest risk is not doing any of it. Uh but and again I'm biased, right? So I would say agent gateway, but like in reality, whatever AI gateway you want to use, I don't care, right? Whatever agentic framework you want to use, I don't care. Just make sure that you're putting something in place to hit the lowhanging fruit, right? Nobody should be able to just prompt an agent whatever they want to prompt the agent. There needs to be rate limits in place, right? You shouldn't have be using hundreds of thousands of tokens every 10 minutes to do something that you're not supposed to be doing within your organization, right? Or whatever your particular job is. From a security perspective, it's actually stuff that like we've been doing for a very long time. Like when I started my career, I was a Windows CIS admin and one of the biggest things that we did was like active directory implementation, right? Authentication and authorization. like we're literally taking the same stuff that we've been working on for 15 plus years and just enabling it in the Agentic space and some things a little bit different right until Agentic I didn't see a lot of like reback and Aback stuff it was more arbback and standard roles and permissions and stuff so things are changing but like the primitives are still there right there's always the underlying piece that's always there networks are still networks and infrastructure is still infrastructure &gt;&gt; I I work in a company where we do the SAS side of the work for the AI &gt;&gt; and you are mostly on the encryption sorry encryption in transit side of the things right</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=1452" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">24:12</a> &gt;&gt; for agent gateway like a lot of the security pieces and stuff a lot of the observability &gt;&gt; so glue AI is one of the &gt;&gt; sorry &gt;&gt; glue AI is one of the products that you have &gt;&gt; so we rebranded recently there's no more glue it's just solo enterprise for whatever but yeah yeah you're right &gt;&gt; all right how do you handle the handoff from the static evaluators to the transit ones are do you define any standards do you have any handoff best practices that you work with from the people who send you the &gt;&gt; Yeah. So when you say handoff, I just want to confirm. Are you referring to like how do we get running in customer environments or &gt;&gt; or how do you evaluate how the customers are building it and sending the data correctly instead of dumping data in?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=1495" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">24:55</a> &gt;&gt; Yeah, good question. So I would say the majority of I apologize if I'm repeating myself. I think I said this in the beginning, but the majority of conversations that I have are like more or less the same at this point. It differences and variations of course, but like a lot of them are how do I secure this thing? How do I get my agent to talk to this thing? And I would say we're anybody that's in the agentic realm right now, like any organization that you're working in, you're in a very good position because not a lot of people know how to do this stuff, right? So you're in a very good position to be the whatever you want to call it the thought leader or the whatever within your organization to set up those frameworks. So what you're saying is like what frameworks are you using and the question and the answer is I go a lot based off of what the specs look like right there's an MCP server security spec right and I go off of those specs but those specs also veer off. So a good example is a lot of MCP clients hoot MCP JM MCP inspector VS code or whatever they're implementing OIDC but they're not implementing the entire OIDC spec right so based on the client that's being used you have to be able to like tell go tell the client hey this is why this is what you should be doing so I also don't think that there is a specific framework that is this is the thing and it's not changing right now I think it's really based on what the customer wants to do and how you're going to get them there. I don't think there's a golden path right now is what I'm saying.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=1581" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">26:21</a> &gt;&gt; Yeah. &gt;&gt; One last followup question on that. You mentioned that you worked with different companies for architecture, right? Yeah. &gt;&gt; So, do have you seen any differences between say a healthcare company and a financial company like HIPPA compliance and deliver PC compliance? &gt;&gt; The answer surprisingly enough is no. And like the customers that I'm working with like I'm working with the largest financial institutions in the world. I'm working with a lot of three-letter organizations. I'm working with arguably the largest telecom provider in the world. So we're talking like Super Bowl ads, iPhone launches, all of it. And so these are like very different organizations, right? Very different types of organizations. And I would say in the standard like DevOps platform engineering world, like you're talking to different teams based on a different tool, a specific tool and a specific product. And to your point, it's like these organizations typically do this stuff. These organizations typically do this stuff. With AI right now, it's it doesn't matter who the organization is.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/jhIwvdjp8lA?t=1636" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">27:16</a> Everybody's trying to do the same thing. Yeah.</p></div></details>
+</div><!--//card-->
+          
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Abstract</h5>
+                <p><p>The most popular advancements in cloud-native technology at this time are LLMs and AI Agents, which can help you troubleshoot your environment, build new environments, and even template a codebase.</p>
+<p>The two current problems are that there's no way to secure the traffic (e.g, reaching out to MCP servers, workload identity and authentication (SPIRE), and A2A), and Agents can't run by default in Kubernetes.</p>
+<p>Luckily, there are two open-source tools to help with this.</p>
+<p>In this session, you'll learn about two tools that can help you on this journey: agentgateway and kagent.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Bio</h5>
+                <p><p>Michael Levan is an AI architect and principal solutions engineer at Solo.io, focused on building high performing agentic and Kubernetes environments. A CNCF Ambassador, published author, and frequent speaker, he works at the intersection of platform engineering, cloud native infrastructure, and applied AI. Based in the New York City area, Michael is known for translating complex systems into practical architectures that deliver clear business value.</p></p>
+              </div>
+              
+
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand-ink);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/jhIwvdjp8lA?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/jhIwvdjp8lA/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/jhIwvdjp8lA" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.viam.com/" target="_blank"><img src="../sponsors/viam.png?v=e3eb4f7f58" style="--trim:38%" alt="Viam"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.harness.io" target="_blank"><img src="../sponsors/harness.webp?v=6144c22e52" style="--trim:36%" alt="Harness"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://github.com/petterjuan/agentic-reliability-framework" target="_blank"><img src="../sponsors/arf.webp?v=562894e215" style="--trim:34%" alt="ARF"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US" checked><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK"><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU"><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget" data-b="0"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="1"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="2"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="3"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="4"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="5"><span></span></label>
+          
+          <script>/* budget labels are written here, for people; they are not in the page text */(function(p){var s=[1,5,10,25];p.querySelectorAll('input[data-b]').forEach(function(i){var n=+i.getAttribute('data-b');if(!n)return;var t=n===1?'Under $'+s[0]+'K':n===5?'$'+s[3]+'K+':'$'+s[n-2]+'K-'+s[n-1]+'K';i.value=t;i.nextElementSibling.textContent=t;});})(document.currentScript.parentNode);</script>
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      <div class="lead-group lead-consent" data-group="consent">
+        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
+        <div class="lead-group-hint">Required</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <a href="mailto:hello@llmday.com?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2aa372; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #ea4e47; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 700px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
+.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: none; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* ── dark variant for event pages (white page background) ── */
+.lead-inner { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.lead-title { color: #fff; }
+.lead-sub { color: #cfcfcf; }
+.lead-field > span, .lead-group-label { color: #e6e6e6; }
+.lead-group-label em { color: #b5b5b5; }
+.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
+.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
+.lead-group-hint, .lead-error { color: #ffb3ad; }
+.lead-error a { color: #f0b95a; }
+.lead-consent-label { color: #f2f2f2; }
+.lead-consent-label input { border-color: #777; background: #e9e9e9; }
+.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
+.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
+.lead-mailto-link { color: #cfcfcf; }
+.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-done { color: #f2f2f2; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   fd.get('consent') === 'yes',
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      leadFit();
+    })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Send';
+      leadShowError("Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+<footer class="footer theme-bg-primary py-5">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }
+          @media (max-width:640.98px){.footer{padding-bottom:6.25rem!important}}
+          .footer-company { color: rgba(255,255,255,.85); font-size: .75rem; line-height: 1.55; max-width: 38rem; margin-left: auto; margin-right: auto; text-wrap: balance; } .footer-company > span { display: block; }
+          @media (min-width:641px){.footer-company{max-width:min(38rem,calc(100vw - 13rem))}}</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        
+        <p class="footer-company mb-4"><span>LLMday is run by SREDAY&nbsp;LIMITED, a company registered in England&nbsp;and&nbsp;Wales, number&nbsp;15179465.</span> <span>Registered&nbsp;office:&nbsp;3rd&nbsp;Floor, <span class="text-nowrap">86-90 Paul Street</span>, London, EC2A&nbsp;4NE.</span></p>
+        
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=f9ad7965b1"></script>
+<script defer src="/assets/stage/stage.js?v=c7f286fb59"></script><script defer src="/assets/stage/bar.js?v=d00353d97b"></script>
+<script defer src="/assets/js/community.js?v=c6a256170a" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>

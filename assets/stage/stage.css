@@ -1,0 +1,210 @@
+/* Home header "on stage" (2026-12-22): SREday, LLMday, PLATFORMday share this file.
+   The header is text and seven flat pictures, placed here and nowhere else. stage.js, next to this file, may bring them to life on
+   devices that can take it; without it, or if anything goes wrong, this is what the visitor sees and keeps.
+   A piece sits --px from the middle (--x in % of the width) and --y % from the top (plus --dy, share of --u); it is --s high and --a times as wide.
+   Sizes follow the free space: the logo goes by --u, the floating pieces by --pu, which grows with the width when the window is wider than it needs to be.
+   The words stand --gap (share of --hh) under the logo: --ly is where its middle is, --lh its height, --lb where its visible edge ends. All three brands and all punchlines keep the words in the same place.
+   The backlight has two colours, --l from the left and --r from the right. --mx and --my (-1 to 1) are where the mouse is, set by stage.js; a piece follows it by its --d (share of --us). */
+.hero-block.hx{--hh:max(100vh,700px);--u:min(var(--hh),76vw);--un:var(--hh);--pu:min(82vw,max(calc(var(--hh)*1.056),min(66vw,calc(var(--hh)*1.38))));--us:min(var(--hh),76vw);--sw:min(44px,calc(var(--u)*.055));--ux:1%;--f:clamp(37px,min(5.3vw,8.4vh),78px);--ly:39.5;--lh:.667;--gap:.08;--gx:35%;--gy:41%;--gw:40% 56%;position:relative;height:auto;min-height:var(--hh)!important;padding:0!important;overflow:hidden;isolation:isolate;display:flex;color:#fff;background-color:#05050b;
+  background-image:radial-gradient(var(--gw) at var(--gx) var(--gy),rgba(var(--l),var(--la)),rgba(var(--l),calc(var(--la)*.42)) 45%,rgba(var(--l),0)),radial-gradient(var(--gw) at calc(100% - var(--gx)) var(--gy),rgba(var(--r),var(--ra)),rgba(var(--r),calc(var(--ra)*.42)) 45%,rgba(var(--r),0)),radial-gradient(50% 44% at 3% 97%,rgba(var(--l),calc(var(--la)*.5)),rgba(var(--l),0)),radial-gradient(46% 42% at 98% 93%,rgba(var(--r),calc(var(--ra)*.5)),rgba(var(--r),0))}
+@supports (height:1svh){.hero-block.hx{--hh:max(100svh,700px)}}
+.hx[data-brand=sreday]{--l:231,56,48;--r:9,141,207;--la:.32;--ra:.34;--lb:.35}
+.hx[data-brand=llmday]{--l:9,141,207;--r:255,193,7;--la:.38;--ra:.45;--sub:4.4vw;--lb:.303}
+.hx[data-brand=platformday]{--l:231,56,48;--r:255,193,7;--la:.36;--ra:.42;--sub:3.62vw;--lb:.355}
+.hx::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,rgba(5,5,11,.85));pointer-events:none}
+.hx-stage{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hx-gl{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}
+.hx-p,.hx-mark{--s:calc(var(--h)*var(--pu));--px:calc(var(--x)*var(--ux));--py:calc(var(--y)*var(--hh)/100 + var(--dy,0)*var(--u))}
+.hx-p{position:absolute;max-width:none;width:calc(var(--s)*var(--a));height:var(--s);left:calc(50% + var(--px));top:var(--py);margin:calc(var(--s)/-2) 0 0 calc(var(--s)*var(--a)/-2);user-select:none;-webkit-user-drag:none;--sx:calc(var(--mx,0)*var(--d)*var(--us)*-.0224);--sy:calc(var(--my,0)*var(--d)*var(--us)*.015);translate:var(--sx) var(--sy)}
+.hx-follow .hx-p{will-change:translate}
+.hx-logo{--d:.5;--b:.016;--t:18s;--a:1;--x:0;--y:var(--ly);--s:calc(var(--lh)*var(--u));--dy:calc(var(--lh)*(.35 - var(--lb)));translate:var(--sx) min(0px,var(--sy))}
+.hx-left,.hx-mark{--d:.95;--b:.026;--t:9.5s;--a:1;--x:-40.4;--y:74;--h:.15}
+.hx-right{--d:1.4;--b:-.026;--t:8.7s;--a:1;--x:26.1;--y:28.6;--h:.134}
+.hx-card{--tf:perspective(calc(var(--hh)*1.87)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform:var(--tf)}
+.hx-terminal{--d:1.4;--b:.024;--t:10.3s;--a:1.55;--x:-32.8;--y:42.5;--h:.2157;--rx:2.3deg;--ry:19.5deg}
+.hx-chart{--d:.5;--b:-.024;--t:9.2s;--a:1.5;--x:34.4;--y:52;--h:.148;--rx:2.3deg;--ry:-21.8deg}
+.hx-ring{--d:.95;--b:.024;--t:8.5s;--a:1;--x:38;--y:75;--h:.1;--ry:-17.2deg}
+.hx-bar{--d:.95;--b:.024;--t:8.5s;--a:6;--x:37.6;--y:18.4;--h:.04;--ry:-17.2deg} /* LLMday has a usage bar instead of the ring. It stands top right, across from the pill, and moves by itself: under the chart the two looked stitched together */
+:where([data-brand=llmday]) .hx-right{--y:34}:where([data-brand=llmday]) .hx-chart{--x:35.6;--y:58} /* so there the other two on the right stand lower (:where: the rules for small screens below still win) */
+.hx-pill{--d:1.4;--b:-.024;--t:8s;--a:3.9;--x:-37.1;--y:17.2;--h:.0365;--ry:14.3deg}
+.hx-alert{position:absolute;left:0;top:0;width:var(--sw);height:calc(var(--sw)*.91);margin:calc(var(--sw)*-.455) 0 0 calc(var(--sw)*-.5);visibility:hidden;pointer-events:none}
+.hx-alert.on{visibility:visible}
+.hx-alert.on svg{animation:hx-pop .35s ease-out both,hx-beat .8s ease-in-out .35s infinite alternate}
+@keyframes hx-pop{0%{opacity:0;transform:scale(0)}60%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:none}}
+@keyframes hx-beat{from{opacity:1}to{opacity:.72}}
+/* the flat version, when stage-cards.js brings it to life: each piece floats up and down by --b (share of --un) in --t seconds, as in the 3D; the alert sign stands at
+   the left piece's top right corner, never over the logo, and .hx-red is the same piece with red lights */
+.hx-mark{left:min(calc(50% + var(--px) + var(--cx,.361)*var(--s)),calc(50% - .36*var(--lh)*var(--u) - var(--sw)*.5 - 3.5px));top:calc(var(--py) - var(--cy,.266)*var(--s));translate:calc(var(--mx,0)*var(--d)*var(--us)*-.0224) calc(var(--my,0)*var(--d)*var(--us)*.015)}
+[data-brand=llmday] .hx-mark{--cx:.311;--cy:.256}
+.hx-red{visibility:hidden}.hx-alarm>.hx-red{visibility:visible;animation:hx-blink .63s steps(1) infinite}.hx-float.hx-alarm>.hx-red{animation:hx-float var(--t) infinite,hx-blink .63s steps(1) infinite;animation-play-state:var(--go,running),running}
+.hx-stop{--go:paused}.hx-float>*{animation:hx-float var(--t) var(--go,running) infinite}.hx-float>.hx-logo{animation-name:hx-rise}.hx-rest>*{animation-play-state:paused!important}
+@keyframes hx-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes hx-float{0%,100%{transform:translateY(0) rotate(0deg) var(--tf,rotate(0deg));animation-timing-function:cubic-bezier(.39,.575,.565,1)}25%{transform:translateY(calc(var(--b)*var(--un))) rotate(.7deg) var(--tf,rotate(0deg));animation-timing-function:cubic-bezier(.445,.05,.55,.95)}75%{transform:translateY(calc(var(--b)*var(--un)*-1)) rotate(-.7deg) var(--tf,rotate(0deg));animation-timing-function:cubic-bezier(.47,0,.745,.715)}}
+@keyframes hx-rise{0%,50%,100%{transform:translateY(0) rotate(0deg);animation-timing-function:cubic-bezier(.445,.05,.55,.95)}25%{transform:translateY(calc(var(--b)*var(--un)*-1)) rotate(.6deg);animation-timing-function:cubic-bezier(.445,.05,.55,.95)}75%{transform:translateY(calc(var(--b)*var(--un)*-1)) rotate(-.6deg);animation-timing-function:cubic-bezier(.445,.05,.55,.95)}}
+.hx-copy{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:calc(var(--ly)*var(--hh)/100 + var(--lh)*.35*var(--u) + var(--gap)*var(--hh)) 24px 40px}
+.hx-eyebrow{font:600 clamp(14px,1.25vw,18px)/1.3 'Montserrat',sans-serif;letter-spacing:.02em;opacity:.86;margin:0 0 .55em;text-shadow:0 1px 16px rgba(0,0,0,.7)}
+/* they take turns every five seconds (stage.js): one size for every punchline, set by the longest ("Who owns this service?", 12.2 em), so nothing below ever moves; a longer line needs a smaller size here */
+.hx-h1{font:800 var(--f)/1.02 'Montserrat',sans-serif;letter-spacing:-.02em;color:#fff;margin:0 0 .2em;white-space:nowrap;text-shadow:0 2px 16px rgba(0,0,0,.45)}
+#punch{display:inline-block}
+.hx-sub{font:500 clamp(17px,1.6vw,23px)/1.3 'Montserrat',sans-serif;margin:0 0 10px;opacity:.94;text-shadow:0 1px 16px rgba(0,0,0,.7)}
+/* phones, tablets held upright and half a screen: logo and text together in the middle, the terminal and the chart at the bottom. stage3d.js asks the same question */
+@media (max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10){
+  .hero-block.hx{--u:min(100vw,calc(var(--hh)*.5));--un:var(--u);--sw:clamp(25px,6vw,44px);--side:calc(50vw - var(--u)*.308);--ly:36;--lh:.899;--gap:.067;--gx:20%;--gy:37%;--gw:72% 38%;
+    --wb:calc(var(--ly)*var(--hh)/100 + var(--lh)*.35*var(--u) + var(--gap)*var(--hh) + var(--f)*var(--fl,1.3) + var(--fb,47px));--free:calc(var(--hh) - var(--wb))} /* where the words end, and the height left under them */
+  /* beside the logo: as big as the strip next to it allows. Above it: by the width, as long as the height has room. Under the words: centred in the space left there */
+  .hx-mark{--d:.5}
+  .hx-left,.hx-mark{--px:calc(var(--u)*-.166 - 23vw);--y:var(--ly);--dy:.2;--s:clamp(calc(var(--u)*.22),calc(var(--side)*.95),calc(var(--u)*.3))}
+  .hx-right{--px:calc(var(--u)*.166 + 23vw);--y:var(--ly);--dy:-.02;--s:clamp(calc(var(--u)*.19),calc(var(--side)*.78),calc(var(--u)*.25))}
+  .hx-terminal{--px:-21.3vw;--py:calc(var(--wb) + var(--free)*.5);--s:min(30.6vw,calc(var(--u)*.36),calc(var(--free)*.6));--ry:14.3deg;--rx:1.7deg}
+  .hx-chart{--px:25.4vw;--py:calc(var(--wb) + var(--free)*.33);--s:min(25.3vw,calc(var(--u)*.3),calc(var(--free)*.5));--ry:-14.3deg;--rx:-1.7deg}
+  .hx-ring{--px:calc(var(--u)*.13 + 15.5vw);--y:var(--ly);--dy:-.4325;--s:min(15vw,calc(var(--hh)*.075));--ry:-11.5deg}
+  .hx-bar{--px:calc(var(--u)*.12 + 15vw);--y:var(--ly);--dy:-.43;--s:min(5.8vw,calc(var(--hh)*.03));--ry:-11.5deg}
+  .hx-pill{--px:calc(var(--u)*-.12 - 14vw);--y:var(--ly);--dy:-.43;--s:min(6.6vw,calc(var(--hh)*.034));--ry:11.5deg}
+}
+@media (max-width:640px){
+  .hero-block.hx{--hh:max(100vh,640px);--f:clamp(23.5px,7.25vw,45px)}
+  @supports (height:1svh){.hero-block.hx{--hh:max(100svh,640px)}}
+  .hx-copy{padding-left:14px;padding-right:14px}
+  [data-brand=llmday] .hx-left,[data-brand=llmday] .hx-mark{--dy:.325} /* the chip's corner points at the logo: lower, where the logo is round */
+  .hx-h1{margin-bottom:.32em}
+  .hx-sub{font-size:min(17px,var(--sub,4.6vw));line-height:22px;white-space:nowrap;margin-bottom:7px}
+  .hx-eyebrow{font-size:12.5px;white-space:nowrap;letter-spacing:0}
+}
+/* wide enough that the chart stands clear of the chat bubble: it can go lower, away from the words */
+@media (min-width:600px) and (max-width:699.98px) and (min-height:560.02px),(min-width:600px) and (max-aspect-ratio:11/10){.hx-chart{--py:calc(var(--wb) + var(--free)*.42)}}
+/* a phone held sideways: a lower header in the wide arrangement, clear of the menu bar and the chat bubble */
+@media (max-height:560px) and (min-width:641px){.hero-block.hx{--hh:520px;--pu:min(82vw,max(549px,min(62vw,610px)));--ly:35.9;--lh:.61}.hx-pill{--y:20.5}.hx-left,.hx-mark{--x:-41.3}.hx-right{--y:26}.hx-chart{--x:32;--y:48}.hx-ring{--x:39;--y:22.5}.hx-bar{--x:39.6;--y:20.5;--h:.038}}
+@media (max-height:560px) and (min-width:992px){.hero-block.hx{--ly:37.2}}
+/* EVENT PAGES (data-city): six things from the event's city, .hx-c0 to .hx-c5, instead of the tools; two lines of words: the place, and the date under it. The header fills the first screen at every width, as on the home page
+   (Marek 2026-12-22), the numbers come after it. .hx-low: talk pages have a lower one, because the talk is what people came for. The place has the same size on all events, --cap, and is smaller only where it would be wider than --room
+   (between the pieces beside it); --e1 and --e2 are its width in em on one line and on two, from the template. It breaks only where it must, after the venue: a long one (.hx-long) on phones, and where one line would be small (--two: how big it is then). */
+.hx-c0{--d:1.1;--b:.026;--t:10.3s;--a:1;--x:-29.5;--y:48;--h:.25}
+.hx-c1{--d:1.4;--b:-.026;--t:9.2s;--a:1;--x:-38;--y:77;--h:.19}
+.hx-c2{--d:.8;--b:-.026;--t:8.7s;--a:1;--x:-39.4;--y:20;--h:.143}
+.hx-c3{--d:1.2;--b:.026;--t:9.5s;--a:1;--x:30.6;--y:55;--h:.235}
+.hx-c4{--d:.9;--b:-.026;--t:8.5s;--a:1;--x:25;--y:19.5;--h:.148}
+.hx-c5{--d:1.3;--b:.026;--t:9s;--a:1;--x:41.8;--y:83;--h:.176}
+[data-city=nyc] .hx-c3,[data-city=pune] .hx-c3{--y:52.2} /* wide at the foot, over the end of a long line */
+[data-city] .hx-h1{white-space:normal;max-width:var(--room)}.hx-at{white-space:nowrap}
+[data-city] .hx-sub{font-size:clamp(22px,2.08vw,30px)}
+.hx-c2,.hx-c4{--py:max(calc(var(--y)*var(--hh)/100),calc(var(--s)*.5 + 72px + var(--hh)*.05))} /* never under the menu bar */
+.hero-block.hx[data-city]{--cap:clamp(26px,min(2.7vw,calc(var(--hh)*.0735)),54px);--room:61vw;--f:min(var(--cap),max(calc(var(--room)/var(--e1,14)),min(var(--two,0px),calc(var(--room)/var(--e2,9)))));--pu:min(82vw,max(calc(var(--hh)*1.056),min(66vw,calc(var(--hh)*1.5 - 130px))));--ly:42.8;--lh:.63}
+.hero-block.hx.hx-low[data-city]{--hh:560px}
+/* the wide arrangement: the header is exactly as tall as the window, so the date is always on the first screen. Logo and words in the middle, the pieces as big as on the home page; the lower
+   right one stays above the chat bubble and off the edge of the window */
+@media (min-width:700px) and (min-height:560.02px) and (min-aspect-ratio:1101/1000){
+  .hero-block.hx[data-city]:not(.hx-low){--hh:100vh}
+  @supports (height:1svh){.hero-block.hx[data-city]:not(.hx-low){--hh:max(100svh,560px)}}
+}
+@media (min-width:992px) and (min-height:560.02px) and (min-aspect-ratio:1101/1000){
+  .hero-block.hx[data-city]:not(.hx-low){--ly:44;--lh:.65;--room:60vw;--pu:min(82vw,max(calc(var(--hh)*1.056),min(66vw,calc(var(--hh)*1.28))))}
+  .hx[data-city]:not(.hx-low) .hx-sub{font-size:clamp(22px,max(min(2.08vw,30px),min(1.9vw,calc(var(--hh)*.0515))),38px)} /* on big screens the date grows with the place */
+  .hx:not(.hx-low) .hx-c0{--x:-30}
+  .hx:not(.hx-low) .hx-c1{--x:-38.7}
+  .hx:not(.hx-low) .hx-c3{--x:31;--y:50}
+  .hx:not(.hx-low) .hx-c5{--y:77;--px:min(calc(var(--x)*1%),calc(50vw - var(--s)*.5 - 30px));--py:min(calc(var(--y)*var(--hh)/100),calc(100vh - 91px - var(--hh)*.043 - var(--s)*.5))}
+}
+/* a low window has no room for three pieces above the chat bubble: the lower right one stands beside it */
+@media (min-width:992px) and (min-height:560.02px) and (max-height:700px) and (min-aspect-ratio:1101/1000){
+  .hx:not(.hx-low) .hx-c3{--x:30.5;--y:52}
+  .hx:not(.hx-low) .hx-c5{--px:min(calc(var(--x)*1%),calc(50vw - 108px - var(--s)*.5));--py:calc(var(--hh)*.82)}
+}
+/* narrower than 992 px and not tall: less room beside the words, the pieces follow the window's height; the lower right one stays above the chat bubble here too */
+@media (min-width:700px) and (max-width:991.98px) and (min-height:560.02px) and (min-aspect-ratio:1101/1000){
+  .hero-block.hx[data-city]{--room:52vw;--two:24px}
+  .hx[data-city]:not(.hx-low){--pu:min(82vw,max(72vw,90vh),108vh)}
+  .hx-c1{--x:-39.2}
+  .hx:not(.hx-low) .hx-c3{--y:47.6}
+  .hx-c5{--x:39.8;--py:min(calc(var(--y)*var(--hh)/100),calc(100vh - 91px - var(--hh)*.043 - var(--s)*.5))}
+}
+@media (max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10){
+  /* the logo is a rounded square: --half from its middle to its edge, --side the strip beside it. Two things stand on its upper corners (never under the menu bar), two in the strips
+     beside it, two in the space under the words, the right one clear of the chat bubble */
+  .hero-block.hx[data-city]{--cap:clamp(26px,3.7vw,54px);--two:24px;--fb:30px;--room:calc(100vw - 64px);--lh:.84;--half:calc(var(--lh)*.36*var(--u));--side:calc(50vw - var(--half))}
+  .hx-c0{--px:-21vw;--py:calc(var(--wb) + var(--free)*.5);--s:min(36vw,calc(var(--u)*.42),calc(var(--free)*.72))}
+  .hx-c3{--px:16vw;--py:calc(var(--wb) + var(--free)*.345);--s:min(32vw,calc(var(--u)*.37),calc(var(--free)*.57))}
+  .hx-c1,.hx-c5{--s:clamp(calc(var(--u)*.16),min(calc(var(--side)*.85),calc(var(--side) - 10px)),calc(var(--u)*.27));--away:calc(var(--half) + var(--s)*.5 + (var(--side) - var(--s))*.45)}
+  .hx-c1{--px:calc(var(--away)*-1);--py:calc(var(--ly)*var(--hh)/100 + var(--u)*.17)}
+  .hx-c5{--px:var(--away);--py:calc(var(--ly)*var(--hh)/100 + var(--u)*.2)}
+  .hx-c2,.hx-c4{--s:clamp(calc(var(--u)*.19),calc(var(--side)*.8),calc(var(--u)*.27));--away:calc(var(--half) + var(--s)*.5 - var(--u)*.025 + (var(--side) - var(--s))*.3);--py:max(calc(var(--ly)*var(--hh)/100 - var(--half) - var(--s)*.5 + var(--low)),calc(var(--s)*.5 + var(--bar,74px)))}
+  .hx-c2{--px:calc(var(--away)*-1);--low:calc(var(--u)*-.03)}
+  .hx-c4{--px:var(--away);--low:calc(var(--u)*-.018)}
+}
+@media (min-width:600px) and (max-width:699.98px) and (min-height:560.02px),(min-width:600px) and (max-aspect-ratio:11/10){.hx-c2,.hx-c4{--bar:88px}.hx-c3{--px:21vw;--py:calc(var(--wb) + var(--free)*.44);--s:min(36vw,calc(var(--u)*.42),calc(var(--free)*.68))}}
+@media (max-width:640.98px),(max-width:699.98px) and (min-height:560.02px),(max-aspect-ratio:11/10){.hx-low .hx-c0{--py:calc(var(--wb) + var(--free)*.43);--s:min(36vw,calc(var(--u)*.42),calc(var(--free)*.6))}.hx-low .hx-c3{--py:calc(var(--wb) + var(--free)*.38);--s:min(32vw,calc(var(--u)*.37),calc(var(--free)*.56))}} /* talk pages: little room under the words, nothing may dip below the edge */
+@media (max-width:640px){
+  .hero-block.hx[data-city]{--cap:clamp(20px,6.3vw,36.4px);--room:calc(100vw - 30px);--two:0px;--fl:1.34}
+  .hero-block.hx.hx-long[data-city]{--two:99px;--fl:2.36}
+  [data-city] .hx-sub{font-size:min(22px,5.7vw);line-height:28px}
+}
+@media (max-width:345px){.hx-c3{--px:13.5vw}}
+@media (max-height:560px) and (min-width:641px){.hero-block.hx[data-city]{--hh:520px;--pu:min(82vw,max(549px,min(62vw,610px)));--ly:40;--lh:.6;--room:47vw;--two:24px}.hx-c5{--x:32.5;--py:calc(var(--hh)*.86)}}
+/* end of event pages */
+/* THE BAR: the numbers and three buttons on one piece of glass in the brand's colour, the first thing on the light part of the page (Marek 2026-12-22: "this, entirely over white").
+   It is complete as it stands here; bar.js only makes the light inside the glass move. --deep is the glass, --lit the light in it, --r its corners (the script reads all three) */
+.hxb{--deep:113,50,96;--lit:178,74,138;--glow:153,66,124;--dark:62,16,50;--sheen:1;--clear:.16;--w:100%;--r:clamp(32.6px,2.79vw,38px);--n:clamp(25px,2.75vw,40px);--t:clamp(12px,1.02vw,14.5px);position:relative;z-index:1;padding:clamp(28px,2.8vw,40px) 12px 0;color:#fff;font-family:'Montserrat',sans-serif;text-shadow:0 1px 2px rgba(var(--dark),.45),0 0 9px rgba(var(--dark),.5)}
+.hxb[data-brand=llmday]{--deep:18,128,88;--lit:72,200,140;--glow:44,172,120;--dark:0,54,34;--sheen:.6;--clear:.09}
+.hxb[data-brand=platformday]{--deep:190,94,14;--lit:246,140,44;--glow:234,124,29;--dark:96,38,0;--sheen:.6;--clear:.09}
+.hxb-bar{position:relative;isolation:isolate;box-sizing:border-box;width:100%;max-width:var(--w);min-height:clamp(96px,8.2vw,118px);margin:0 auto;padding:14px clamp(14px,2vw,30px);display:flex;align-items:center;justify-content:space-between;gap:24px;border-radius:var(--r)}
+.hxb-bar::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;background:linear-gradient(104deg,rgba(var(--lit),0) 45%,rgba(var(--lit),.36) 53%,rgba(var(--lit),.14) 58%,rgba(var(--lit),0) 68%),radial-gradient(30% 130% at 8% 70%,rgba(var(--lit),.34),rgba(var(--lit),0)),linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.13)),rgb(var(--deep));
+  box-shadow:inset 0 2.5px 1px -.5px rgba(255,255,255,.62),inset 0 -2.5px 1px -.5px rgba(255,255,255,.4),inset 0 0 0 1.5px rgba(255,255,255,.2),inset 0 4px 8px 3px rgba(255,255,255,.08),inset 0 -4px 8px 3px rgba(var(--lit),.3),inset 0 0 8px 7.5px rgba(var(--lit),.62),inset 0 0 8px 7.5px rgba(255,255,255,.06)}
+.hxb-bar::after{content:"";position:absolute;inset:0;z-index:-3;border-radius:inherit;box-shadow:0 24px 34px -3px rgba(var(--glow),.58),0 7px 9px rgba(8,10,20,.32);transition:opacity .7s}
+.hxb-gl{position:absolute;left:-48px;top:-4px;width:calc(100% + 96px);height:calc(100% + 76px);z-index:-1;pointer-events:none;opacity:0;transition:opacity .7s}
+.hxb-on .hxb-gl{opacity:1}.hxb-on::after{opacity:0}.hxb-on::before{opacity:0;transition:opacity .4s .8s} /* the still glass leaves only once the moving one covers it */
+.hxb dl,.hxb dt,.hxb dd{margin:0;padding:0}
+.hxb-nums{flex:1 1 auto;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:clamp(12px,2.2vw,36px);max-width:min(620px,48%);padding:0 clamp(4px,1vw,14px)!important;text-align:center}
+.hxb-nums>div{display:flex;flex-direction:column-reverse;align-items:center;min-width:0}
+.hxb-nums dd{font-weight:800;font-size:var(--n);line-height:1.05;letter-spacing:-.025em;white-space:nowrap}
+.hxb-nums dt{font-weight:600;font-size:var(--t);line-height:1.3;letter-spacing:.005em;white-space:nowrap;margin-top:.15em!important;color:rgba(255,255,255,.92)}
+.hxb-go{display:flex;justify-content:center;gap:clamp(6px,.7vw,10px)}
+.hxb-b{display:inline-flex;align-items:center;justify-content:center;gap:.45em;height:clamp(44px,3.5vw,50px);padding:0 clamp(14px,1.45vw,22px);border-radius:999px;font:800 clamp(14px,1.08vw,16px)/1 'Montserrat',sans-serif;letter-spacing:.005em;white-space:nowrap;color:#fff!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent;background-color:rgba(255,255,255,var(--clear));-webkit-backdrop-filter:saturate(160%);backdrop-filter:saturate(160%);transition:background-color .25s;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 1.2px 1.6px 1px -.4px rgba(255,255,255,.85),inset -1.2px -1.4px 1px -.4px rgba(255,255,255,.55),inset 0 -8px 14px -8px rgba(255,255,255,.35),0 8px 16px -8px rgba(5,5,11,.4)}
+@media (hover:hover){.hxb-b:hover{background-color:rgba(255,255,255,calc((var(--clear) + .28)/2))}}
+.hxb-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hx-s{display:none}
+/* the bar is as wide as the cards under it, at every width */
+@media (min-width:576px){.hxb{--w:516px}}@media (min-width:768px){.hxb{--w:696px}}@media (min-width:992px){.hxb{--w:936px}}@media (min-width:1200px){.hxb{--w:1116px}}@media (min-width:1400px){.hxb{--w:1296px}}
+/* small laptops, a tablet on its side: one line still, everything a little smaller */
+@media (min-width:992px) and (max-width:1199.98px){.hxb{--n:27px;--t:12px;--r:32.6px}.hxb-bar{min-height:96px;gap:18px;padding:12px 16px 12px 18px}.hxb-nums{gap:12px}.hxb-b{padding:0 13px}}
+/* tablets and phones: the buttons under the numbers; on a phone with their short names */
+@media (max-width:991.98px){.hxb{--n:max(clamp(23px,7.2vw,27px),min(5.2vw,46px));--r:38px}.hxb-bar{flex-direction:column;justify-content:center;gap:16px;padding:20px clamp(12px,2.6vw,28px)}.hxb-nums,.hxb-go{width:100%;max-width:640px}.hxb-go{gap:clamp(6px,1.2vw,10px)}.hxb-b{flex:1 1 0;height:clamp(44px,6.2vw,50px);padding:0 8px;font-size:14px}}
+@media (min-width:768px) and (max-width:991.98px){.hxb-b{font-size:16px}}
+@media (max-width:640px){.hx-l{display:none}.hx-s{display:inline}}
+/* talk pages: from 992 px up the bar stands in the middle of 181 px under the lower header, and ends before the chat bubble */
+@media (min-width:992px){.hxb-top .hxb-event{--w:1296px;box-sizing:border-box;min-height:181px;padding:0 100px;display:flex;align-items:center}}
+/* talk pages: the bar comes before the title, and a jump to the talk ("Read more") lands on the title, with the bar just out of sight above it */
+.hxb-top.section{padding-top:0}.hxb+.container{padding-top:58px;scroll-margin-top:60px}@media (min-width:768px){.hxb+.container{padding-top:74px}}
+@media (min-width:992px){.hxb+.container{padding-top:34px;scroll-margin-top:100px}}
+/* phone menu button (picked by Marek 2026-12-22): a long and a short line; open, they turn into a cross */
+@media (max-width:991.98px){
+  .navbar .navbar-toggler{border:0!important;box-shadow:none!important;outline:0;padding:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;-webkit-tap-highlight-color:transparent}
+  .navbar .navbar-toggler:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:10px}
+  .navbar .navbar-toggler-icon{background-image:none!important;width:24px;height:24px;position:relative;display:block}
+  .navbar .navbar-toggler-icon::before,.navbar .navbar-toggler-icon::after{content:"";position:absolute;right:0;height:2.5px;border-radius:2px;background:#fff;transition:transform .25s ease,width .25s ease,top .25s ease}
+  .navbar .navbar-toggler-icon::before{top:7px;width:24px}
+  .navbar .navbar-toggler-icon::after{top:15px;width:14px}
+  .navbar .navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::before{top:11px;transform:rotate(45deg)}
+  .navbar .navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::after{top:11px;width:24px;transform:rotate(-45deg)}
+}
+/* EVENT CARDS (Marek 2026-12-23): the 2027 events on the home page. A card is a small stage: the logo, the event's name and day, and four of the six things from its city (six got crowded at this size).
+   Everything stands in 800ths of the card's width (--k), so a card looks the same at every size: a thing's middle is --x from the card's middle and --y from its top, its picture --s wide (numbers: home/stage_cards.json).
+   What the page shows is a photograph of this (photo_url; also the link preview on LinkedIn, WhatsApp, Slack), taken by _assets/stage-cards/make_cards.py. Under the mouse cards.js lays the live card over
+   it: the things float (hx-float above) and follow the mouse (--mx, --my) by their depth, --d. make_cards.py knows these distances and keeps every thing clear of the words, the logo and the others. */
+.hxk{--k:calc(100cqw/800);container-type:inline-size;position:relative;overflow:hidden;width:100%;aspect-ratio:2;color:#fff;text-align:center;font-family:'Montserrat',sans-serif;background-color:#06060d;
+  background-image:radial-gradient(50% 82% at 22% 46%,rgba(var(--l),.7),rgba(var(--l),.3) 50%,rgba(var(--l),0)),radial-gradient(50% 82% at 78% 46%,rgba(var(--r),.7),rgba(var(--r),.3) 50%,rgba(var(--r),0))}
+.hxk[data-brand=sreday]{--l:231,56,48;--r:9,141,207;--lx:1;--ly:120;--ls:253}
+.hxk[data-brand=llmday]{--l:9,141,207;--r:255,193,7;--lx:2;--ly:120;--ls:290}
+.hxk[data-brand=platformday]{--l:231,56,48;--r:255,193,7;--lx:2;--ly:120;--ls:251}
+.hxk>img{position:absolute;object-fit:contain;max-width:none;width:calc(var(--s)*var(--k));height:calc(var(--s)*var(--k));left:calc((400 + var(--x) - var(--s)*.5)*var(--k));top:calc((var(--y) - var(--s)*.5)*var(--k));translate:calc(var(--mx,0)*var(--d)*-7*var(--k)) calc(var(--my,0)*var(--d)*4.5*var(--k));user-select:none;-webkit-user-drag:none}
+.hxk-logo{--d:.5;--x:var(--lx);--y:var(--ly);--s:var(--ls)}
+.hxk-0{--d:1.1;--b:.00625;--t:10.3s}.hxk-1{--d:1.4;--b:-.00625;--t:9.2s}.hxk-2{--d:1.2;--b:-.00625;--t:9.6s}.hxk-3{--d:1.3;--b:.00625;--t:8.7s}
+.hxk-t,.hxk-d{position:absolute;left:0;right:0;white-space:nowrap;line-height:1;text-rendering:geometricPrecision}
+.hxk-t{top:calc(236*var(--k));font-weight:800;font-size:calc(42*var(--k));letter-spacing:-.02em;text-shadow:0 calc(2*var(--k)) calc(14*var(--k)) rgba(0,0,0,.55)}
+.hxk-d{top:calc(290*var(--k));font-weight:600;font-size:calc(26*var(--k));opacity:.94;text-shadow:0 1px calc(14*var(--k)) rgba(0,0,0,.7)}
+.hxk-free{position:absolute;right:calc(-19*var(--k));top:calc(-19*var(--k));width:calc(124*var(--k));height:calc(124*var(--k));border-radius:50%;background:#fff;color:#795c6b;font-weight:800;font-size:calc(28*var(--k));line-height:calc(133*var(--k));text-indent:calc(-19*var(--k))}
+/* on the page: the live card lies over its picture, in the same cell of the link's grid (the link itself must not become the containing block: its ::before covers the whole card) */
+.hxk-pic,.card-splash>.hxk{grid-area:1/1}.hxk-pic{filter:none!important}
+.card-splash>.hxk{opacity:0;transition:opacity .4s}.card-splash>.hxk-on{opacity:1}
+.hxk-on>.hxk-i{--un:100cqw;animation:hx-float var(--t) infinite;will-change:transform,translate}.hxk-rest>*{animation-play-state:paused!important}
+/* from the first live card on, the glass keeps its colour and drops its blur (cards.js says why) */
+#events.hxk-calm .card{-webkit-backdrop-filter:saturate(160%)!important;backdrop-filter:saturate(160%)!important}
