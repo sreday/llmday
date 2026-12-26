@@ -569,7 +569,10 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 .logo-run:hover .logo-run-track { animation-play-state: paused; }
 @keyframes logo-run { to { transform: translate3d(-50%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .logo-run { overflow-x: auto; } .logo-run-track { animation: none; } }
-#sponsor.section, #partner.section { background: #fff; }   /* pure white, like the strip itself (Marek 2026-12-23; Sponsor too since 2026-12-24) */
+#sponsor.section { background: #fff; padding-bottom: 1rem; }   /* pure white, like the strip itself (Marek 2026-12-24) */
+/* Partners: a very light grey of its own and closer together (Marek 2026-12-26); multiply turns the white around the logos into the same grey */
+#partner.section { background: #f5f5f7; padding-top: 2.5rem; padding-bottom: 1.5rem; }
+#partner .logo-run { margin: .5rem 0 1rem; mix-blend-mode: multiply; }
 /* ---- Decks: grids open with "Show more"; while closed they show a fixed number of rows per breakpoint ---- */
 .deck > .deck-hid { display: none !important; }
 #deck-amb.deck-closed > :nth-child(n+5) { display: none; }   /* ambassadors: 4 while closed (Marek 2026-12-12) */
@@ -853,7 +856,7 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
              Posts JSON to lead_form_url (Google Apps Script, see _build/lead-form.gs); when that key
              is empty or the request fails, falls back to a prefilled mailto: so no lead is lost.
              Every field is mandatory (chip groups need at least one pick); the script re-validates. ── #}
-        <div class="lead-scope" style="margin-bottom:28px;">
+        <div class="lead-scope">
         {% set lead_start_open = true %}{# always there on the front page, no button (Marek 2026-12-26); /host/ and the event pages open on a click #}{% include '_lead_form_home.html' %}
         </div>
         <div class="section-intro text-center" style="margin-bottom:1rem;">or schedule a call below</div>
