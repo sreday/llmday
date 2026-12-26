@@ -1,7 +1,7 @@
 {# Shared "Email us" lead form: the expandable panel, its styles and script. Included by index.html
    (under the "Email us" toggle in #sponsor) and by host.html (behind the "Email Mark" button). The
    toggle element must have id="lead-toggle"; set lead_default_interest to pre-check an interest chip, and
-   lead_start_open to serve the panel open (the toggle then needs class "open" and aria-expanded="true"). #}
+   lead_start_open to serve the form always open, without a toggle on the page. #}
         <div class="lead-panel" id="lead-panel"{% if lead_start_open | default(false) %} style="max-height:none"{% endif %}>
           <div class="lead-inner">
             <form id="lead-form" novalidate>
@@ -169,7 +169,7 @@
 
         function leadFit() {
           var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
-          if (btn.classList.contains('open')) panel.style.maxHeight = 'none';   // open: as tall as it needs to be
+          if (!btn || btn.classList.contains('open')) panel.style.maxHeight = 'none';   // open: as tall as it needs to be
         }
         function leadToggle() {
           var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
@@ -186,7 +186,8 @@
         window.addEventListener('resize', leadFit);
         // Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
         function leadOpen() {
-          if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+          var btn = document.getElementById('lead-toggle');
+          if (btn && !btn.classList.contains('open')) leadToggle();
         }
         if (location.hash === '#sponsor') document.addEventListener('DOMContentLoaded', leadOpen);
         window.addEventListener('hashchange', function() { if (location.hash === '#sponsor') leadOpen(); });

@@ -570,8 +570,6 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 @keyframes logo-run { to { transform: translate3d(-50%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .logo-run { overflow-x: auto; } .logo-run-track { animation: none; } }
 #sponsor.section, #partner.section { background: #fff; }   /* pure white, like the strip itself (Marek 2026-12-23; Sponsor too since 2026-12-24) */
-#sponsor .btn-lead { background: #EC645E; color: #fff; }   /* on white the button is the one of the event pages */
-#sponsor .btn-lead:hover { background: #ea4e47; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
 /* ---- Decks: grids open with "Show more"; while closed they show a fixed number of rows per breakpoint ---- */
 .deck > .deck-hid { display: none !important; }
 #deck-amb.deck-closed > :nth-child(n+5) { display: none; }   /* ambassadors: 4 while closed (Marek 2026-12-12) */
@@ -851,21 +849,12 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
     <div class="row gx-md-5">
       <div class="col-12 mb-3">
 
-        {# ── "Email us" lead form: expandable panel under the Calendly widget.
-             Mirrors the /sponsorship "Community stats" toggle (pill + chevron + max-height panel).
+        {# ── The sponsor lead form.
              Posts JSON to lead_form_url (Google Apps Script, see _build/lead-form.gs); when that key
              is empty or the request fails, falls back to a prefilled mailto: so no lead is lost.
              Every field is mandatory (chip groups need at least one pick); the script re-validates. ── #}
         <div class="lead-scope" style="margin-bottom:28px;">
-        <div class="text-center" style="margin-top:28px;">
-          <button class="btn-lead open" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="true" aria-controls="lead-panel">
-            Email us
-            <span class="btn-lead-icon" aria-hidden="true">
-              <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
-            </span>
-          </button>
-        </div>
-        {% set lead_start_open = true %}{# open from the start on the front page only; /host/ and the event pages open on a click #}{% include '_lead_form_home.html' %}
+        {% set lead_start_open = true %}{# always there on the front page, no button (Marek 2026-12-26); /host/ and the event pages open on a click #}{% include '_lead_form_home.html' %}
         </div>
         <div class="section-intro text-center" style="margin-bottom:1rem;">or schedule a call below</div>
         <div class="sponsors-cta text-center">
