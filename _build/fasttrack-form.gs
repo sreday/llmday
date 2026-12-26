@@ -18,7 +18,8 @@
  *   1. https://script.google.com -> New project -> paste this file -> save as "Fast track".
  *   2. Deploy -> New deployment -> type "Web app" -> Execute as: Me -> Who has access: Anyone.
  *   3. Authorise the Gmail scope when prompted, copy the .../exec URL.
- *   4. Put that URL into home/metadata.yml -> fasttrack_form_url in sreday, llmday AND platformday, rebuild.
+ *   4. Put that URL into home/metadata.yml -> fasttrack_form_url in sreday, llmday AND platformday, and into
+ *      metadata.yml of conf42/src, rebuild.
  *   Re-deploy after editing: Deploy -> Manage deployments -> edit -> new version (the URL stays the same).
  */
 
@@ -27,7 +28,10 @@ var BRANDS = {
   llmday:      { from: 'mark@llmday.com',      site: 'llmday.com',      color: '#26986A' },
   platformday: { from: 'mark@platformday.com', site: 'platformday.com', color: '#E2971D' },
   // PEC: no PEC mail aliases exist, so it sends from the LLMday alias and routes '{brand}' Cc to llmday.com
-  pec:         { from: 'mark@llmday.com', site: 'promptengineering.rocks', color: '#6b40d8', mail_domain: 'llmday.com' }
+  pec:         { from: 'mark@llmday.com', site: 'promptengineering.rocks', color: '#6b40d8', mail_domain: 'llmday.com' },
+  // Conf42 (Marek 2026-12-26: "landing in mark@sreday.com"): online events, conf42.com/<event>/fasttrack/ (conf42/src,
+  // build/fasttrack.py); mails from and to mark@sreday.com, '{brand}' Cc goes to sreday.com
+  conf42:      { from: 'mark@sreday.com',      site: 'conf42.com',      color: '#335EEA', mail_domain: 'sreday.com' }
 };
 var SENDER_NAME = 'Mark Pawlikowski';
 var LEAD_LABEL = 'Fast track';
@@ -51,7 +55,7 @@ var TEAM = [
 
 function doGet() {
   // Health only: who is in the team is nobody else's business (the pages never used the list).
-  return respond({ ok: true, service: 'fasttrack', version: 14 });
+  return respond({ ok: true, service: 'fasttrack', version: 15 });
 }
 
 function doPost(e) {
