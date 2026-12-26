@@ -4,8 +4,9 @@
      nothing is uploaded. The circle is home/assets/images/headshot-circle.png; its centre and radius are read from that
      file's transparency, so another brand only needs its own circle PNG. Rendered by home/_build/generate.py (clean-url
      pages), never listed in the sitemap.
-     Ambassador tab (Marek 2026-12-05): the same tool, but the person stays in full colour and sits on a painted flag
-     ball (home/assets/images/ambassador-balls/<country>.webp, from Marek's Desktop "<country> ball.png" files, 1000 px),
+     Ambassador tab (Marek 2026-12-05): the same tool, but the person stays in full colour and sits on the country's ball:
+     "stage lights" since 2026-12-26 (dark, two soft lights in the country's colours, instead of the painted flags;
+     home/assets/images/ambassador-balls/<country>.webp, 1000 px),
      clipped everywhere by the ball's own transparency, as in the ambassadors/ pictures. Framing measured on the 53
      published ambassador pictures (ball aligned on each, person diffed out): hair top 0.843 r above the ball's centre,
      face (skin) 0.925 r wide, centred. URL /headshots/#ambassador opens the tab. ── #}
@@ -145,7 +146,7 @@
     </div>
     <div class="card">
       <div class="ctl" id="flag-ctl" hidden>
-        <label for="flag">Flag</label>
+        <label for="flag">Country</label>
         <select id="flag">
           <option value="brazil">Brazil</option><option value="canada">Canada</option><option value="france">France</option>
           <option value="germany">Germany</option><option value="india">India</option><option value="israel">Israel</option>
@@ -243,7 +244,7 @@
   var layers = [], active = -1, nameTouched = false;
   function cur() { return layers[active] || null; }
   // Speaker or Ambassador tab: AMB is true on the ambassador tab. bg is the picture behind the people (the brand circle,
-  // or the chosen flag ball) and C its centre and radius, read from its own transparency.
+  // or the chosen country's ball) and C its centre and radius, read from its own transparency.
   var AMB = false, SPK_C = C;
   var AMB_FRAME = { hair: -0.843, faceW: 0.925, x: 0, head: 1.26, faceTopMax: -0.45 };   // in ball radii from its centre
   var balls = {}, flagKey = 'united-states', bg = circle;
@@ -263,7 +264,7 @@
     if (balls[key]) { if (balls[key].C) done(); else balls[key].wait.push(done); return; }
     var b = balls[key] = { img: new Image(), C: null, wait: [done] };
     b.img.onload = function () { b.C = measure(b.img) || { x: 500, y: 500, r: 470 }; b.wait.forEach(function (f) { f(); }); b.wait = []; };
-    b.img.src = '/assets/images/ambassador-balls/' + key + '.webp';
+    b.img.src = '/assets/images/ambassador-balls/' + key + '.webp?v=2';
   }
   function useBackground() {                                             // point bg and C at the current tab's picture
     if (AMB) { var b = balls[flagKey]; bg = b ? b.img : null; C = b && b.C ? b.C : { x: 500, y: 500, r: 470 }; }
@@ -1136,7 +1137,7 @@
   }
   async function batchRun(mode) {                                       // mode 'zip' (download) or 'send' (to the site via the inbox)
     var go = $('bx-go'), msg = $('bx-msg'), out = [], report = [], used = {};
-    if (AMB && !ballReady()) { msg.textContent = 'The flag is still loading, try again in a second.'; return; }
+    if (AMB && !ballReady()) { msg.textContent = 'The background is still loading, try again in a second.'; return; }
     go.disabled = true; $('bx-send').disabled = true; $('bx-new').hidden = true; $('bx-thumbs').innerHTML = '';
     for (var i = 0; i < batch.length; i++) {
       var b = batch[i]; b.state = 'working...'; b.cls = ''; batchList(); msg.textContent = 'Photo ' + (i + 1) + ' of ' + batch.length + '...';
@@ -1470,7 +1471,7 @@
     $('tab-speaker').classList.toggle('on', !amb); $('tab-ambassador').classList.toggle('on', amb);
     $('tab-speaker').setAttribute('aria-selected', String(!amb)); $('tab-ambassador').setAttribute('aria-selected', String(amb));
     $('flag-ctl').hidden = !amb; $('name').placeholder = amb ? 'Ambassador Name.png' : 'Speaker Name.png';
-    $('bx-mode').textContent = amb ? 'Ambassador pictures, on the flag chosen on the page.' : 'Speaker headshots.';
+    $('bx-mode').textContent = amb ? 'Ambassador pictures, on the country chosen on the page.' : 'Speaker headshots.';
     $('tone-hint').textContent = 'Lumetri Color units. Double-click to reset. Blue line = ' + (amb ? 'top of the head' : 'eye level') + ' (preview only).';
     $('auto-msg').textContent = amb ? 'Framing as the ambassador pictures; the photo stays in colour.' : 'Framing and tones as Snort makes them.';
     document.title = '{{ brand_name }} ' + (amb ? 'ambassador pictures' : 'headshots');
