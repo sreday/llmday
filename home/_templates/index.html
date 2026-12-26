@@ -858,14 +858,14 @@ document.addEventListener('DOMContentLoaded', hideShortReadMore);
              Every field is mandatory (chip groups need at least one pick); the script re-validates. ── #}
         <div class="lead-scope" style="margin-bottom:28px;">
         <div class="text-center" style="margin-top:28px;">
-          <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+          <button class="btn-lead open" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="true" aria-controls="lead-panel">
             Email us
             <span class="btn-lead-icon" aria-hidden="true">
               <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
             </span>
           </button>
         </div>
-        {% include '_lead_form_home.html' %}
+        {% set lead_start_open = true %}{# open from the start on the front page only; /host/ and the event pages open on a click #}{% include '_lead_form_home.html' %}
         </div>
         <div class="section-intro text-center" style="margin-bottom:1rem;">or schedule a call below</div>
         <div class="sponsors-cta text-center">

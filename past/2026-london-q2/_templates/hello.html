@@ -211,14 +211,11 @@
     .lf-chip { display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd; background: #f0f0f0; color: #555;
                font-size: 14.4px; font-weight: 600; line-height: 1.5; transition: background .15s, color .15s, border-color .15s, transform .15s; }
     .lf-chip.sel { background: var(--c, var(--la)); border-color: var(--c, var(--la)); color: #fff; }
-    .lf-chip.tap, .lf-box.tap, .lf-send.tap { transform: scale(.94); }
-    .lf-consent { display: flex; align-items: flex-start; gap: 10px; font-size: 14.4px; color: #333; margin: 6px 0 24px; }
-    .lf-box { width: 18px; height: 18px; margin-top: 2px; flex: none; border: 2px solid #bbb; border-radius: 4px; transition: background .15s, transform .15s; }
-    .lf-box.sel { border-color: var(--la); background: var(--la) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; }
+    .lf-chip.tap, .lf-send.tap { transform: scale(.94); }
     .lf-actions { display: flex; align-items: center; gap: 14px; }
     .lf-send { min-width: 140px; padding: 12px 28px; border-radius: 8px; background: var(--la); color: #fff; text-align: center;
                font: 700 20px 'Montserrat', sans-serif; transition: transform .15s; }
-    .lf-mailto { font-size: 14.4px; color: #888; }
+    .lf-agree { font-size: 13.4px; line-height: 1.4; color: #5c5c5c; }
 
     /* last: QR + splash cards (2:1 images) */
     .s-cards { flex-direction: row; justify-content: center; align-items: center; gap: 70px; padding: 0 60px; }
@@ -415,8 +412,7 @@
         {% if deck.chat.brands %}<div class="lf-grp" data-pick="1-{{ deck.chat.brands|length }}"><span class="lf-lbl">Conferences</span><div class="lf-chips">{% for b in deck.chat.brands %}<span class="lf-chip" style="--c: {{ b.accent }};">{{ b.name }}</span>{% endfor %}</div></div>{% endif %}
         <div class="lf-grp" data-pick="1-3"><span class="lf-lbl">Regions</span><div class="lf-chips">{% for r in ['US', 'UK', 'EU', 'ASIA', 'Middle East & Africa', 'LATAM'] %}<span class="lf-chip">{{ r }}</span>{% endfor %}</div></div>
         <div class="lf-grp" data-pick="1-1"><span class="lf-lbl">Budget</span><div class="lf-chips">{% for m in ['No budget', 'Under $1K', '$1K-5K', '$5K-10K', '$10K-25K', '$25K+'] %}<span class="lf-chip">{{ m }}</span>{% endfor %}</div></div>
-        <div class="lf-consent"><span class="lf-box"></span><span>I agree to share all the information above with the organizer</span></div>
-        <div class="lf-actions"><span class="lf-send">Send</span><span class="lf-mailto">use mailto instead</span></div>
+        <div class="lf-actions"><span class="lf-send">Send</span><span class="lf-agree">By sending, you agree to share the information above with the organizer.</span></div>
       </div>
     </div>
     <script type="application/json" id="chat-data">{{ deck.chat.characters|tojson }}</script>
@@ -538,7 +534,7 @@
     pull(); setInterval(pull, 15 * 60 * 1000);
   });
   // Let's chat (Marek 2026-11-01): a random film character types their name, company and email into the form, picks a
-  // few chips at random, ticks the consent, presses Send; the form wipes and the next one starts - a new character and a
+  // few chips at random, presses Send; the form wipes and the next one starts - a new character and a
   // new combination every time
   (function () {
     var sl = stage.querySelector('.s-chat'), data = document.getElementById('chat-data');
@@ -546,7 +542,7 @@
     var who = JSON.parse(data.textContent || '[]'), form = sl.querySelector('.lf');
     if (!who.length || !form) return;
     var ins = [].slice.call(form.querySelectorAll('.lf-in')), groups = [].slice.call(form.querySelectorAll('.lf-grp')),
-        box = form.querySelector('.lf-box'), send = form.querySelector('.lf-send'), last = -1;
+        send = form.querySelector('.lf-send'), last = -1;
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
     function type(el, text) {
@@ -581,8 +577,7 @@
       var c = who[k], p = wait(700);
       ins.forEach(function (el, i) { p = p.then(function () { return type(el, c[i]); }); });
       groups.forEach(function (g) { p = p.then(function () { return wait(250).then(function () { return chips(g); }); }); });
-      return p.then(function () { return tap(box); })
-              .then(function () { return tap(send); })
+      return p.then(function () { return tap(send); })
               .then(function () { send.classList.remove('sel'); send.textContent = 'Sent!'; return wait(2200); })
               .then(function () { form.classList.add('wipe'); return wait(400); })
               .then(function () { clear(); form.classList.remove('wipe'); });

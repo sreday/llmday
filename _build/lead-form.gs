@@ -300,7 +300,9 @@ function doPost(e) {
   var bold = words.map(function (w) { return '<b>' + w + '</b>'; });
   var interestHtml = bold[0] + (bold.length > 1 ? ' and potentially also ' + joinProse(bold.slice(1)) : '');
 
-  var subject = company + ' <> ' + brands.join(', ');
+  // the same title as the meeting in the calendar (badger repo, snoop/book.go)
+  var subject = company + ': ' + interests.join(' + ') + ', ' + brands.join(' + ');
+  var meeting = meetingLine(data.meeting, firstName);
 
   var confLabel = brands.length > 1 ? 'Conferences' : 'Conference';
   var intro = 'Hey ' + firstName + ',' + '\n\n' +
@@ -319,14 +321,19 @@ function doPost(e) {
   if (eventLine) extra.push('Goal: ' + (goal || 'not given'));
   else if (goal) extra.push('Goal: ' + goal);
   lines.splice.apply(lines, [1, 0].concat(extra));
+  var callLine = !meeting ? 'In the meantime, you can schedule a quick call here: ' + calendly
+               : meeting.kind === 'booked' ? 'The calendar invite is in your inbox. Talk to you then!'
+               : meeting.kind === 'wish' ? 'Mark will confirm the time.'
+               : 'Reply with a few times that suit you, and we\'ll set up the call.';
   var outro = '\n\nMark will reply and share the ' + (brandKey === 'conf42' ? 'Conf42 prospectus' : 'relevant prospectuses') + ' soon.' + '\n\n' +
-    'In the meantime, you can schedule a quick call here: ' + calendly + '\n\n' +
+    callLine + '\n\n' +
     'Best,' + '\n' + 'Mark';
 
   // plain-text version (fallback for clients that do not render HTML)
   var body =
     intro +
     name + ' from ' + company + ' would like to learn more about ' + interestPhrase + ':' + '\n\n' +
+    (meeting ? meeting.text + '\n\n' : '') +
     lines.join('\n') +
     outro;
 
@@ -335,6 +342,7 @@ function doPost(e) {
     '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#111">' +
     nl2br(esc(intro)) +
     '<b>' + esc(name) + '</b> from <b>' + esc(company) + '</b> would like to learn more about ' + interestHtml + ':<br><br>' +
+    (meeting ? '<b>' + esc(meeting.text) + '</b><br><br>' : '') +
     lines.map(esc).join('<br>') +
     nl2br(esc(outro)).replace(esc(calendly), '<a href="' + calendly + '">' + calendly + '</a>') +
     '</div>';
@@ -370,6 +378,18 @@ function doPost(e) {
 }
 
 // ---- helpers -------------------------------------------------------------
+
+// What the form says about a meeting (since 2026-12-26 it books one itself, home/_templates/_meeting.html):
+// { none: true } | { start: minutes since 1970, minutes: 15 or 30, booked: true or false } | nothing.
+function meetingLine(m, firstName) {
+  if (!m || typeof m !== 'object') return null;
+  if (m.none === true) return { kind: 'none', text: firstName + ' would like to meet, but no slot was convenient.' };
+  var at = Number(m.start) * 60000, now = Date.now();
+  if (!(at > now - 864e5 && at < now + 40 * 864e5) || (m.minutes !== 15 && m.minutes !== 30)) return null;
+  var when = Utilities.formatDate(new Date(at), 'Europe/London', "EEEE, MMMM d yyyy, h:mm a") + ' UK time, ' + m.minutes + ' minutes.';
+  return m.booked === true ? { kind: 'booked', text: firstName + ' booked a meeting: ' + when }
+                           : { kind: 'wish', text: firstName + ' asked for a meeting: ' + when + ' It is not in the calendar yet.' };
+}
 
 function respond(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);

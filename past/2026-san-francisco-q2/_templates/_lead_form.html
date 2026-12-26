@@ -73,15 +73,11 @@
         </div>
         <div class="lead-group-hint">Pick one</div>
       </div>
-      <div class="lead-group lead-consent" data-group="consent">
-        <label class="lead-consent-label"><input type="checkbox" name="consent" value="yes" required><span>I agree to share all the information above with the organizer</span></label>
-        <div class="lead-group-hint">Required</div>
-      </div>
       {# honeypot: real people never see or fill this #}
       <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <div class="lead-actions">
         <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
-        <a href="{{ mailto }}?subject=We%27d%20like%20to%20sponsor" class="lead-mailto-link" id="lead-mailto">use mailto instead</a>
+        <span class="lead-agree">By sending, you agree to share the information above with the organizer.</span>
         <div class="lead-error" id="lead-error" hidden></div>
       </div>
     </form>
@@ -138,11 +134,6 @@
 .lead-chip:hover span { border-color: var(--lead-accent); }
 .lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
 .lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
-.lead-consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: .9rem; color: #333; }
-.lead-consent-label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border: 2px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
-.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
-.lead-consent-label input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
-.lead-group.is-invalid .lead-consent-label { color: #c0392b; }
 /* conference chips wear their own brand colours */
 .lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
 .lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
@@ -153,8 +144,7 @@
 .btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
 .btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
 .btn-lead-send[disabled] { opacity: .65; cursor: default; }
-.lead-mailto-link { font-size: .9rem; color: #888; text-decoration: none; }
-.lead-mailto-link:hover, .lead-mailto-link:focus { color: #555; text-decoration: none; }
+.lead-agree { flex: 1 1 200px; font-size: .84rem; line-height: 1.4; color: #5c5c5c; }
 .lead-error { font-size: .9rem; color: #c0392b; }
 .lead-error a { color: var(--lead-accent); font-weight: 600; }
 .lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
@@ -182,12 +172,7 @@
 .lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
 .lead-group-hint, .lead-error { color: #ffb3ad; }
 .lead-error a { color: #f0b95a; }
-.lead-consent-label { color: #f2f2f2; }
-.lead-consent-label input { border-color: #777; background: #e9e9e9; }
-.lead-consent-label input:checked { background: var(--lead-accent) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; border-color: var(--lead-accent); }
-.lead-group.is-invalid .lead-consent-label { color: #ffb3ad; }
-.lead-mailto-link { color: #cfcfcf; }
-.lead-mailto-link:hover, .lead-mailto-link:focus { color: #fff; }
+.lead-agree { color: #cfcfcf; }
 .lead-done { color: #f2f2f2; }
 /* "No budget" switches the Sponsor chip off (hint on hover) */
 .lead-chips .lead-chip.is-off { cursor: not-allowed; }
@@ -241,7 +226,7 @@ function leadCollect(form) {
     brands:    fd.getAll('brands'),
     regions:   fd.getAll('regions'),
     budget:    fd.get('budget') || '',
-    consent:   fd.get('consent') === 'yes',
+    consent:   true,   // the line beside Send says so: pressing Send is the agreement
     website:   fd.get('website') || '',
     brand:     LEAD_BRAND,
     page:      location.href
@@ -267,7 +252,7 @@ function leadValidate(form, d) {
     el.classList.toggle('is-invalid', bad);
     if (bad && !firstBad) firstBad = el;
   });
-  ['interests', 'brands', 'regions', 'budget', 'consent'].forEach(function(k) {
+  ['interests', 'brands', 'regions', 'budget'].forEach(function(k) {
     var group = form.querySelector('.lead-group[data-group="' + k + '"]');
     var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
     group.classList.toggle('is-invalid', bad);

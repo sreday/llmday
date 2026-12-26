@@ -48,8 +48,7 @@
 #spn .spn-field input, #spn .spn-field select { width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
   background: #fff; outline: none; transition: border-color .2s, box-shadow .2s; }
 #spn .spn-field input:focus, #spn .spn-field select:focus { border-color: var(--spn-accent); box-shadow: 0 0 0 3px rgba(var(--spn-rgb),.15); }
-#spn .spn-consent { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 18px; font-size: .9rem; color: #333; cursor: pointer; }
-#spn .spn-consent input { width: 18px; height: 18px; margin-top: 3px; flex-shrink: 0; accent-color: var(--spn-accent); }
+#spn .spn-agree { flex: 1 1 200px; font-size: .84rem; line-height: 1.4; color: #5c5c5c; }
 #spn .spn-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 #spn .spn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 #spn .spn-actions .btn-primary { min-width: 160px; background: var(--spn-accent); border-color: var(--spn-accent); color: #fff; }
@@ -144,10 +143,10 @@
                 
               </select></label>
           </div>
-          <label class="spn-consent"><input type="checkbox" name="consent" id="spn-consent" value="yes" required><span>I agree to share the information above with the organiser</span></label>
           <div class="spn-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="spn-actions">
             <button type="submit" class="btn btn-primary btn-lg" id="spn-submit">Send enquiry</button>
+            <span class="spn-agree">By sending, you agree to share the information above with the organizer.</span>
             <div class="spn-error" id="spn-error" role="alert" hidden></div>
           </div>
         </form>
@@ -193,7 +192,7 @@
     var d = { name: (fd.get('name') || '').trim(), email: (fd.get('email') || '').trim(), company: (fd.get('company') || '').trim(),
               interests: ['Sponsor'], brands: [BRAND], regions: region ? [region] : [], budget: fd.get('budget') || '',
               event: fd.get('event') || 'any', event_name: opt ? opt.text.trim() : '', goal: (fd.get('goal') || '').trim(),
-              prefilled: prefilled, consent: fd.get('consent') === 'yes', website: fd.get('website') || '', brand: KEY, page: page };
+              prefilled: prefilled, consent: true, website: fd.get('website') || '', brand: KEY, page: page };
     var err = document.getElementById('spn-error'), btn = document.getElementById('spn-submit');
     err.hidden = true;
     if (!URL_) { err.innerHTML = 'The form is not connected yet. <a href="' + CALL + '" target="_blank" rel="noopener">Book a short call</a> instead.'; err.hidden = false; return; }
