@@ -28,7 +28,7 @@ export const BRANDS = {
   llmday: {
     a: "#5fd6a2", b: "#098dcf", red: "#EC645E", rimL: "#098dcf", rimR: "#ffc107", rim: [8, 6],
     pillow: { glow: 0.1, base: "#161e20", sheen: 1.1, toe: 0.9 }, key: "#e9f6f6", sky: "#9fc4e6", ground: "#4a3a10", ink: { color: "#249a68", metal: 0.6, rough: 0.34, emit: 0.66 },
-    says: [["MCP failed", "red", 7], ["Reconnecting\u2026", "#ffc107", 3], ["MCP connected", "a", 5]], bar: { name: "Context", full: "Compacting\u2026", done: "#d97757", left: "#3a3a3a" },
+    says: [["MCP failed", "red", 7], ["Reconnecting\u2026", "#ffc107", 3], ["MCP connected", "a", 5]], wide: 1000, bar: { name: "Context", full: "Compacting\u2026", done: "#d97757", left: "#3a3a3a" },
     chart: { name: "RAM used", unit: "% of 64 GB", limit: "out of memory", at: 98, line: 100, min: 60, max: 100, top: 99.4, base: 91, noise: 6, spike: 98.8, spikeNoise: 0.8 },
     left: "chip", right: "network",
     cmds: [["ollama ps", "qwen3:32b   100% GPU"], ["python eval.py --suite regression", "48/50 passed"], ["curl -s localhost:8000/health", "HTTP/1.1 200 OK"],
@@ -44,8 +44,8 @@ export const BRANDS = {
   platformday: {
     a: "#ffc061", b: "#e2971d", red: "#ff5a4d", rimL: "#e73830", rimR: "#ffc107", rim: [9, 6], ringEnd: "#ffc061",
     pillow: { glow: 0.1, base: "#211d19", sheen: 1.1, toe: 0.9 }, sky: "#ffe0b8", ground: "#4a1810", ink: { color: "#e2971d", metal: 0.6, rough: 0.34, emit: 0.68 },
-    pill: "Deployed", ring: { unit: "% golden path", rest: 94.2, low: 91.8, from: 50, to: 100, swing: 0.6, digits: 1 },
-    chart: { name: "commit to prod", unit: " min", limit: "goal 15 min", at: 15, max: 40, base: 6, noise: 4, spike: 25, spikeNoise: 9 },
+    says: [["OutOfSync", "red", 7], ["Syncing\u2026", "#ffc107", 3], ["Synced", "#5fd6a2", 5]], ring: { unit: "% migrated", rest: 90, low: 88.4, from: 0, to: 100, swing: 0.4, digits: 1 },
+    chart: { name: "lines of YAML", unit: "", limit: "still readable", grow: 48213 },
     left: "containers", right: "layers",
     cmds: [["./new-service.sh payments", "repo, pipeline, dashboard: ready"], ["git push origin main", "pipeline #4821 started"], ["gh run watch", OK + " build  " + OK + " test  " + OK + " deploy"],
       ["argocd app sync payments", "Synced   Healthy"], ["kubectl create ns team-checkout", "namespace/team-checkout created"], ["tofu apply", "Apply complete! 3 added"],
@@ -63,21 +63,23 @@ export const BRANDS = {
 const MONO = "ui-monospace, Consolas, Menlo, monospace", SANS = "Montserrat, Arial, sans-serif";
 export const CARD = { terminal: [651, 420], chart: [630, 420], ring: [420, 420], bar: [900, 150], pill: [780, 200] };
 const glass = (x, w, h, r) => { x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, r); x.fillStyle = "rgba(8,7,22,.88)"; x.fill(); x.lineWidth = 3; x.strokeStyle = "rgba(255,255,255,.22)"; x.stroke(); };
+// PLATFORMday's YAML only ever grows: mostly a few lines, now and then a whole chart
+const more = (r, alarm) => Math.round(alarm ? 20 + r * 60 : r < 0.6 ? 0 : r < 0.9 ? r * 8 : 30 + r * 20);
 // a quiet stretch to start from, the same on every visit so that it matches the flat picture
-function calm(G){ const v = []; let s = 7, y = G.base + G.noise * 0.5; for (let k = 0; k < 48; k++){ s = s * 48271 % 2147483647; const r = s / 2147483647; s = s * 48271 % 2147483647; y += (G.base + r * G.noise - y) * 0.3 + (s / 2147483647 - 0.5) * G.noise * 0.65; v.push(y); } return v; }
+function calm(G){ const v = []; if (G.grow){ let s = 7, y = G.grow; for (let k = 0; k < 48; k++){ v.unshift(y); s = s * 48271 % 2147483647; y -= more(s / 2147483647, 0); } return v; } let s = 7, y = G.base + G.noise * 0.5; for (let k = 0; k < 48; k++){ s = s * 48271 % 2147483647; const r = s / 2147483647; s = s * 48271 % 2147483647; y += (G.base + r * G.noise - y) * 0.3 + (s / 2147483647 - 0.5) * G.noise * 0.65; v.push(y); } return v; }
 // how full LLMday's context window is, in step with the alert: nearly full when it comes, then compacted, and filling up again. 71% at the start, as in the still picture
 function used(t){ const s = ((t - ALERT.first) % ALERT.every + ALERT.every) % ALERT.every, k = Math.min(1, Math.max(0, (s - 9) / 1.4)); return s < 8 ? [86.5 + s * 1.3, 0] : s < 11 ? [96.9 - 60.9 * k * k * (3 - 2 * k), 1] : [36 + (s - 11) * 1.03, 0]; }
 export function cards(B){
   const term = { rows: [], i: 2, typed: 0, phase: "type", next: 0.6, blink: 1, dirty: true }; B.cmds.slice(0, 2).forEach(([c, o]) => term.rows.push(["$ " + c, 0], [o, 1]));
   const G = B.chart, graph = { v: calm(G), next: 0.4, dirty: true }, slo = { v: B.ring ? B.ring.rest : 0, shown: "" }, ctx = { v: used(0)[0], full: 0, shown: 0 };
-  const says = { i: 0 }; if (B.says) CARD.pill = [1000, 200];   // LLMday's pill says three things in turn, the longest needs a wider card (--a in stage.css)
+  const says = { i: 0 }; if (B.wide) CARD.pill = [B.wide, 200];   // LLMday's pill says three things in turn, the longest needs a wider card (--a in stage.css)
   const DIM = "#c9c9cf";
   const draw = {
     terminal(x){ const [w, h] = CARD.terminal, COLS = 36, LH = 35; x.clearRect(0, 0, w, h); glass(x, w, h, 34); [B.red, B.b, B.a].forEach((c, k) => { x.beginPath(); x.arc(46 + k * 34, 46, 9, 0, 7); x.fillStyle = css(c, 0.85); x.fill(); });
       x.font = "600 27px " + MONO; x.textBaseline = "middle"; const lines = [], wrap = (s, c) => { for (let k = 0; k < s.length; k += COLS) lines.push([s.slice(k, k + COLS), c]); }; term.rows.forEach(([s, c]) => wrap(s, c));
       if (term.typed >= 0) wrap("$ " + B.cmds[term.i][0].slice(0, term.typed) + (term.blink ? "\u2588" : " "), 0); lines.slice(-9).forEach(([s, c], k) => { x.fillStyle = c ? css(B.a, 0.82) : DIM; x.fillText(s, 36, 100 + k * LH); }); },
-    chart(x){ const [w, h] = CARD.chart, v = graph.v, now = v[v.length - 1], hot = now > G.at, X0 = 44, X1 = w - 44, Y0 = 118, Y1 = h - 48, M = G.min || 0, yy = q => Y1 - (Math.min(q, G.max) - M) / (G.max - M) * (Y1 - Y0), lim = yy(G.line || G.at); x.clearRect(0, 0, w, h); glass(x, w, h, 34);
-      x.textBaseline = "alphabetic"; x.textAlign = "left"; x.font = "700 30px " + SANS; x.fillStyle = "rgba(255,255,255,.6)"; x.fillText(G.name, X0, 70); x.textAlign = "right"; x.font = "800 40px " + SANS; x.fillStyle = hot ? B.red : "#e4e4ea"; x.fillText(Math.round(now) + G.unit, X1, 72);
+    chart(x){ const [w, h] = CARD.chart, v = graph.v, now = v[v.length - 1], hot = G.grow ? graph.hot : now > G.at, X0 = 44, X1 = w - 44, Y0 = 118, Y1 = h - 48, M = G.min || 0, yy = q => G.grow ? Y1 - (0.38 + 0.56 * (q - v[0]) / Math.max(1, now - v[0])) * (Y1 - Y0) : Y1 - (Math.min(q, G.max) - M) / (G.max - M) * (Y1 - Y0), lim = G.grow ? Y1 - 0.14 * (Y1 - Y0) : yy(G.line || G.at); x.clearRect(0, 0, w, h); glass(x, w, h, 34);
+      x.textBaseline = "alphabetic"; x.textAlign = "left"; x.font = "700 30px " + SANS; x.fillStyle = "rgba(255,255,255,.6)"; x.fillText(G.name, X0, 70); x.textAlign = "right"; x.font = "800 40px " + SANS; x.fillStyle = hot ? B.red : "#e4e4ea"; x.fillText((G.grow ? now.toLocaleString("en-US") : Math.round(now)) + G.unit, X1, 72);
       x.setLineDash([10, 10]); x.lineWidth = 2; x.strokeStyle = css(B.red, 0.5); x.beginPath(); x.moveTo(X0, lim); x.lineTo(X1, lim); x.stroke(); x.setLineDash([]); x.font = "600 21px " + SANS; x.fillStyle = css(B.red, 0.85); x.fillText(G.limit, X1, lim - 9);
       x.beginPath(); v.forEach((q, k) => { const px = X0 + k * (X1 - X0) / (v.length - 1); k ? x.lineTo(px, yy(q)) : x.moveTo(px, yy(q)); }); const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, css(B.a, 0.9)); g.addColorStop(1, hot ? B.red : css(B.b, 0.95)); x.lineWidth = 6; x.lineJoin = x.lineCap = "round"; x.strokeStyle = g; x.stroke();
       x.lineTo(X1, Y1); x.lineTo(X0, Y1); x.closePath(); const f = x.createLinearGradient(0, Y0, 0, Y1); f.addColorStop(0, css(B.a, 0.26)); f.addColorStop(1, css(B.a, 0)); x.fillStyle = f; x.fill(); x.beginPath(); x.arc(X1, yy(now), 10, 0, 7); x.fillStyle = hot ? B.red : B.a; x.fill(); },
@@ -97,7 +99,7 @@ export function cards(B){
       else if (term.phase === "out"){ term.rows.push(["$ " + cmd, 0], [o, 1]); term.rows = term.rows.slice(-8); term.typed = -1; term.phase = "wait"; term.next = t + 2.6; }
       else { term.i = (term.i + 1) % B.cmds.length; term.typed = 0; term.phase = "type"; } term.dirty = true; }
     const b = Math.floor(t * 2 + 1) % 2; if (b !== term.blink){ term.blink = b; if (term.typed >= 0) term.dirty = true; } if (term.dirty){ term.dirty = false; out.push("terminal"); }
-    if (t >= graph.next){ graph.next = t + 0.28; const v = graph.v, last = v[v.length - 1], aim = alarm ? G.spike + Math.random() * G.spikeNoise : G.base + Math.random() * G.noise; v.push(Math.min(G.top || Infinity, Math.max(G.base * 0.4, last + (aim - last) * (alarm ? 0.45 : 0.3) + (Math.random() - 0.5) * G.noise * 0.65))); v.shift(); out.push("chart"); }
+    if (t >= graph.next){ graph.next = t + 0.28; const v = graph.v, last = v[v.length - 1]; graph.hot = alarm; const aim = alarm ? G.spike + Math.random() * G.spikeNoise : G.base + Math.random() * G.noise; v.push(G.grow ? last + more(Math.random(), alarm) : Math.min(G.top || Infinity, Math.max(G.base * 0.4, last + (aim - last) * (alarm ? 0.45 : 0.3) + (Math.random() - 0.5) * G.noise * 0.65))); v.shift(); out.push("chart"); }
     if (B.says){ let r = t % B.says.reduce((n, s) => n + s[2], 0), i = 0; while (r >= B.says[i][2]) r -= B.says[i++][2]; if (i !== says.i){ says.i = i; out.push("pill"); } }   // 15 s a round: it has just failed whenever the alert comes
     if (B.bar){ [ctx.v, ctx.full] = used(t); const now = Math.round(ctx.v * 5) + ctx.full * 1000; if (now !== ctx.shown){ ctx.shown = now; out.push("bar"); } return out; }
     const R = B.ring; slo.v += ((alarm ? R.low : R.rest + Math.sin(t * 0.07) * R.swing) - slo.v) * (alarm ? 0.004 : 0.0015); const txt = slo.v.toFixed(R.digits); if (txt !== slo.shown){ slo.shown = txt; out.push("ring"); }
