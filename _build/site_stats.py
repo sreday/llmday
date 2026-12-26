@@ -4,6 +4,8 @@ Used by the home stat band, the /sponsor/ page and llms.txt (aeo_home.sponsor_fa
 Only finished events count: finished = over, by the site's one rule (event_time.py). Speakers are people (duos split) from live lineup rows; attendees are each event's own figure, the
 one its page shows once it is over (Luma's "Going"), not the estimate typed in before the event (2026-12-23: the
 estimates were added up, so PLATFORMday's home page said 200 where its two events say 110 and 260). Nothing is rounded up.
+Countries are the one exception to "finished only": an announced event's country counts too (Marek 2026-12-26: PLATFORMday
+said 1 country with London 2027 on the same page).
 """
 import csv
 import glob
@@ -62,7 +64,7 @@ def _attended(folder, meta, root):
 
 
 def site_stats(root=".."):
-    """{"events", "cities", "countries", "speakers", "talks", "videos", "attendees"} over finished events, and
+    """{"events", "cities", "countries", "speakers", "talks", "videos", "attendees"} over finished events (countries: announced ones too), and
     "attendees_open": the events counted with their estimate because nobody knows the real number."""
     seen, cities, countries, speakers = set(), set(), set(), set()
     talks = videos = attendees = 0
@@ -77,15 +79,15 @@ def site_stats(root=".."):
                 meta = yaml.load(f, Loader=yaml.FullLoader) or {}
         except Exception:                                # noqa: BLE001
             continue
+        online = "online" in folder or str(meta.get("city_name") or "").strip().lower() == "online"
+        c = _country(folder, meta)
+        if c and not online and c.lower() != "online":
+            countries.add(c)                             # announced events too
         if not event_time.over(meta):
             continue
         seen.add(folder)
-        online = "online" in folder or str(meta.get("city_name") or "").strip().lower() == "online"
         if meta.get("city_name") and not online:
             cities.add(str(meta["city_name"]).strip())
-        c = _country(folder, meta)
-        if c and not online and c.lower() != "online":
-            countries.add(c)
         came, real = _attended(folder, meta, root)
         attendees += came
         if not real:
