@@ -28,8 +28,8 @@ export const BRANDS = {
   llmday: {
     a: "#5fd6a2", b: "#098dcf", red: "#EC645E", rimL: "#098dcf", rimR: "#ffc107", rim: [8, 6],
     pillow: { glow: 0.1, base: "#161e20", sheen: 1.1, toe: 0.9 }, key: "#e9f6f6", sky: "#9fc4e6", ground: "#4a3a10", ink: { color: "#249a68", metal: 0.6, rough: 0.34, emit: 0.66 },
-    pill: "Grounded", bar: { name: "Context", full: "Compacting\u2026", done: "#d97757", left: "#3a3a3a" },
-    chart: { name: "first token", unit: " ms", limit: "budget 800 ms", at: 800, max: 2000, base: 300, noise: 140, spike: 1280, spikeNoise: 440 },
+    says: [["MCP failed", "red", 7], ["Reconnecting\u2026", "#ffc107", 3], ["MCP connected", "a", 5]], bar: { name: "Context", full: "Compacting\u2026", done: "#d97757", left: "#3a3a3a" },
+    chart: { name: "RAM used", unit: "% of 64 GB", limit: "out of memory", at: 98, line: 100, min: 60, max: 100, top: 99.4, base: 91, noise: 6, spike: 98.8, spikeNoise: 0.8 },
     left: "chip", right: "network",
     cmds: [["ollama ps", "qwen3:32b   100% GPU"], ["python eval.py --suite regression", "48/50 passed"], ["curl -s localhost:8000/health", "HTTP/1.1 200 OK"],
       ["python rag.py \"refund policy\"", "3 chunks, top score 0.87"], ["nvidia-smi -q -d TEMPERATURE", "GPU Current Temp : 61 C"], ["./agent.py --task triage", "4 tool calls, done in 11 s"],
@@ -70,14 +70,15 @@ function used(t){ const s = ((t - ALERT.first) % ALERT.every + ALERT.every) % AL
 export function cards(B){
   const term = { rows: [], i: 2, typed: 0, phase: "type", next: 0.6, blink: 1, dirty: true }; B.cmds.slice(0, 2).forEach(([c, o]) => term.rows.push(["$ " + c, 0], [o, 1]));
   const G = B.chart, graph = { v: calm(G), next: 0.4, dirty: true }, slo = { v: B.ring ? B.ring.rest : 0, shown: "" }, ctx = { v: used(0)[0], full: 0, shown: 0 };
+  const says = { i: 0 }; if (B.says) CARD.pill = [1000, 200];   // LLMday's pill says three things in turn, the longest needs a wider card (--a in stage.css)
   const DIM = "#c9c9cf";
   const draw = {
     terminal(x){ const [w, h] = CARD.terminal, COLS = 36, LH = 35; x.clearRect(0, 0, w, h); glass(x, w, h, 34); [B.red, B.b, B.a].forEach((c, k) => { x.beginPath(); x.arc(46 + k * 34, 46, 9, 0, 7); x.fillStyle = css(c, 0.85); x.fill(); });
       x.font = "600 27px " + MONO; x.textBaseline = "middle"; const lines = [], wrap = (s, c) => { for (let k = 0; k < s.length; k += COLS) lines.push([s.slice(k, k + COLS), c]); }; term.rows.forEach(([s, c]) => wrap(s, c));
       if (term.typed >= 0) wrap("$ " + B.cmds[term.i][0].slice(0, term.typed) + (term.blink ? "\u2588" : " "), 0); lines.slice(-9).forEach(([s, c], k) => { x.fillStyle = c ? css(B.a, 0.82) : DIM; x.fillText(s, 36, 100 + k * LH); }); },
-    chart(x){ const [w, h] = CARD.chart, v = graph.v, now = v[v.length - 1], hot = now > G.at, X0 = 44, X1 = w - 44, Y0 = 118, Y1 = h - 48, yy = q => Y1 - Math.min(q, G.max) / G.max * (Y1 - Y0); x.clearRect(0, 0, w, h); glass(x, w, h, 34);
+    chart(x){ const [w, h] = CARD.chart, v = graph.v, now = v[v.length - 1], hot = now > G.at, X0 = 44, X1 = w - 44, Y0 = 118, Y1 = h - 48, M = G.min || 0, yy = q => Y1 - (Math.min(q, G.max) - M) / (G.max - M) * (Y1 - Y0), lim = yy(G.line || G.at); x.clearRect(0, 0, w, h); glass(x, w, h, 34);
       x.textBaseline = "alphabetic"; x.textAlign = "left"; x.font = "700 30px " + SANS; x.fillStyle = "rgba(255,255,255,.6)"; x.fillText(G.name, X0, 70); x.textAlign = "right"; x.font = "800 40px " + SANS; x.fillStyle = hot ? B.red : "#e4e4ea"; x.fillText(Math.round(now) + G.unit, X1, 72);
-      x.setLineDash([10, 10]); x.lineWidth = 2; x.strokeStyle = css(B.red, 0.5); x.beginPath(); x.moveTo(X0, yy(G.at)); x.lineTo(X1, yy(G.at)); x.stroke(); x.setLineDash([]); x.font = "600 21px " + SANS; x.fillStyle = css(B.red, 0.85); x.fillText(G.limit, X1, yy(G.at) - 9);
+      x.setLineDash([10, 10]); x.lineWidth = 2; x.strokeStyle = css(B.red, 0.5); x.beginPath(); x.moveTo(X0, lim); x.lineTo(X1, lim); x.stroke(); x.setLineDash([]); x.font = "600 21px " + SANS; x.fillStyle = css(B.red, 0.85); x.fillText(G.limit, X1, lim - 9);
       x.beginPath(); v.forEach((q, k) => { const px = X0 + k * (X1 - X0) / (v.length - 1); k ? x.lineTo(px, yy(q)) : x.moveTo(px, yy(q)); }); const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, css(B.a, 0.9)); g.addColorStop(1, hot ? B.red : css(B.b, 0.95)); x.lineWidth = 6; x.lineJoin = x.lineCap = "round"; x.strokeStyle = g; x.stroke();
       x.lineTo(X1, Y1); x.lineTo(X0, Y1); x.closePath(); const f = x.createLinearGradient(0, Y0, 0, Y1); f.addColorStop(0, css(B.a, 0.26)); f.addColorStop(1, css(B.a, 0)); x.fillStyle = f; x.fill(); x.beginPath(); x.arc(X1, yy(now), 10, 0, 7); x.fillStyle = hot ? B.red : B.a; x.fill(); },
     ring(x){ const [w, h] = CARD.ring, r = 176, R = B.ring, part = Math.min(1, Math.max(0.02, (slo.v - R.from) / (R.to - R.from))); x.clearRect(0, 0, w, h); x.lineWidth = 32; x.lineCap = "round"; x.beginPath(); x.arc(w / 2, h / 2, r, 0, 7); x.strokeStyle = "rgba(255,255,255,.14)"; x.stroke();
@@ -86,8 +87,8 @@ export function cards(B){
     // orange for what is used, grey for the rest, the words inside: like a progress bar in the terminal
     bar(x){ const [w, h] = CARD.bar, U = B.bar, box = () => { x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 26); }; x.clearRect(0, 0, w, h); x.save(); box(); x.clip(); x.fillStyle = U.left; x.fillRect(0, 0, w, h); x.fillStyle = U.done; x.fillRect(0, 0, 4 + (w - 8) * ctx.v / 100, h); x.restore(); box(); x.lineWidth = 4; x.strokeStyle = "rgba(255,255,255,.22)"; x.stroke();
       x.font = "700 80px " + MONO; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(ctx.full ? U.full : U.name + " " + Math.round(ctx.v) + "%", w / 2, h / 2 + 4); },
-    pill(x){ const [w, h] = CARD.pill; x.clearRect(0, 0, w, h); x.font = "800 84px " + SANS; const tw = x.measureText(B.pill).width, pw = Math.min(w - 16, tw + 60 + 40 + 2 * 62), x0 = (w - pw) / 2; x.beginPath(); x.roundRect(x0, 8, pw, h - 16, h); x.fillStyle = css(B.a, 0.16); x.fill(); x.lineWidth = 7; x.strokeStyle = css(B.a, 0.9); x.stroke();
-      x.beginPath(); x.arc(x0 + 62 + 30, h / 2, 30, 0, 7); x.fillStyle = B.a; x.fill(); x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(B.pill, x0 + 62 + 60 + 32, h / 2 + 6); },
+    pill(x){ const [w, h] = CARD.pill, [say, tint] = B.says ? B.says[says.i] : [B.pill, "a"], col = B[tint] || tint; x.clearRect(0, 0, w, h); x.font = "800 84px " + SANS; const tw = x.measureText(say).width, pw = Math.min(w - 16, tw + 60 + 40 + 2 * 62), x0 = (w - pw) / 2; x.beginPath(); x.roundRect(x0, 8, pw, h - 16, h); x.fillStyle = css(col, 0.16); x.fill(); x.lineWidth = 7; x.strokeStyle = css(col, 0.9); x.stroke();
+      x.beginPath(); x.arc(x0 + 62 + 30, h / 2, 30, 0, 7); x.fillStyle = col; x.fill(); x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(say, x0 + 62 + 60 + 32, h / 2 + 6); },
   };
   // t in seconds since the start; says which cards changed
   function step(t, alarm){ const out = [];
@@ -96,7 +97,8 @@ export function cards(B){
       else if (term.phase === "out"){ term.rows.push(["$ " + cmd, 0], [o, 1]); term.rows = term.rows.slice(-8); term.typed = -1; term.phase = "wait"; term.next = t + 2.6; }
       else { term.i = (term.i + 1) % B.cmds.length; term.typed = 0; term.phase = "type"; } term.dirty = true; }
     const b = Math.floor(t * 2 + 1) % 2; if (b !== term.blink){ term.blink = b; if (term.typed >= 0) term.dirty = true; } if (term.dirty){ term.dirty = false; out.push("terminal"); }
-    if (t >= graph.next){ graph.next = t + 0.28; const v = graph.v, last = v[v.length - 1], aim = alarm ? G.spike + Math.random() * G.spikeNoise : G.base + Math.random() * G.noise; v.push(Math.max(G.base * 0.4, last + (aim - last) * (alarm ? 0.45 : 0.3) + (Math.random() - 0.5) * G.noise * 0.65)); v.shift(); out.push("chart"); }
+    if (t >= graph.next){ graph.next = t + 0.28; const v = graph.v, last = v[v.length - 1], aim = alarm ? G.spike + Math.random() * G.spikeNoise : G.base + Math.random() * G.noise; v.push(Math.min(G.top || Infinity, Math.max(G.base * 0.4, last + (aim - last) * (alarm ? 0.45 : 0.3) + (Math.random() - 0.5) * G.noise * 0.65))); v.shift(); out.push("chart"); }
+    if (B.says){ let r = t % B.says.reduce((n, s) => n + s[2], 0), i = 0; while (r >= B.says[i][2]) r -= B.says[i++][2]; if (i !== says.i){ says.i = i; out.push("pill"); } }   // 15 s a round: it has just failed whenever the alert comes
     if (B.bar){ [ctx.v, ctx.full] = used(t); const now = Math.round(ctx.v * 5) + ctx.full * 1000; if (now !== ctx.shown){ ctx.shown = now; out.push("bar"); } return out; }
     const R = B.ring; slo.v += ((alarm ? R.low : R.rest + Math.sin(t * 0.07) * R.swing) - slo.v) * (alarm ? 0.004 : 0.0015); const txt = slo.v.toFixed(R.digits); if (txt !== slo.shown){ slo.shown = txt; out.push("ring"); }
     return out; }
@@ -119,7 +121,7 @@ export async function live(hero, red, put){   // put = the pieces stay where the
   // back to still pictures, for good
   function stop(){ if (gone) return; gone = true; clearTimeout(timer); off.abort(); eye.disconnect(); stage.classList.remove("hx-float", "hx-alarm", "hx-rest", "hx-stop"); covered.forEach(p => p.style.visibility = ""); extra.forEach(e => e.remove()); hero.removeAttribute("data-live"); }
   const eye = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; stage.classList.toggle("hx-rest", !seen); wake(); });
-  for (const n of tools ? ["terminal", "chart", B.bar ? "bar" : "ring"] : []){ const p = pic(n), k = C[n] = cardCanvas(n, 0.01); fit(k, n, p.offsetWidth); K.draw[n](k.x); k.c.className = p.className; k.c.setAttribute("aria-hidden", "true"); p.after(k.c); extra.push(k.c); p.style.visibility = "hidden"; covered.push(p); }
+  for (const n of tools ? ["terminal", "chart", B.bar ? "bar" : "ring", ...B.says ? ["pill"] : []] : []){ const p = pic(n), k = C[n] = cardCanvas(n, 0.01); fit(k, n, p.offsetWidth); K.draw[n](k.x); k.c.className = p.className; k.c.setAttribute("aria-hidden", "true"); p.after(k.c); extra.push(k.c); p.style.visibility = "hidden"; covered.push(p); }
   // the alert: a sign at the corner of the left piece and a picture of it with red lights. Both stand behind the logo
   const lamps = new Image(); lamps.className = "hx-p hx-left hx-red"; lamps.alt = ""; if (tools) lamps.src = red; const sign = document.createElement("span"); sign.className = "hx-alert hx-mark"; sign.innerHTML = SIGN; if (tools){ pic("left").after(lamps, sign); extra.push(lamps, sign); }
   function alert(on){ was = on; stage.classList.toggle("hx-alarm", on); sign.classList.toggle("on", on); }
