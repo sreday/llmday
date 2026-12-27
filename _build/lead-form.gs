@@ -38,7 +38,7 @@ var SENDER_NAME = 'Mark Pawlikowski';
 var LEAD_LABEL = 'Sponsor leads'; // Gmail label the lead threads are filed under (created on first use)
 
 function doGet() {
-  return respond({ ok: true, service: 'sponsor-lead-form', kinds: ['lead', 'ambassador'], nominations: 3 });
+  return respond({ ok: true, service: 'sponsor-lead-form', kinds: ['lead', 'ambassador'], nominations: 3, leads: 4 });
 }
 
 // ---- limits (2026-12-15) ---------------------------------------------------
@@ -344,7 +344,8 @@ function doPost(e) {
   tidyNominations();
 
   var brandKey = String(data.brand || '').toLowerCase();
-  var brand = BRANDS.hasOwnProperty(brandKey) ? BRANDS[brandKey] : BRANDS.llmday;
+  if (!BRANDS.hasOwnProperty(brandKey)) brandKey = 'llmday';
+  var brand = BRANDS[brandKey];
   var name = clean(data.name, 80);
   var company = clean(data.company, 120);
   var email = clean(data.email, 254).toLowerCase();
@@ -414,6 +415,10 @@ function doPost(e) {
   var outro = '\n\nMark will reply and share the ' + (brandKey === 'conf42' ? 'Conf42 prospectus' : 'relevant prospectuses') + ' soon.' + '\n\n' +
     callLine + '\n\n' +
     'Best,' + '\n' + 'Mark';
+  // who holds the details, for what, and how to have them deleted (GDPR, 2026-12-27): also reaches somebody whose address was typed in by another person
+  var privacyUrl = brandKey === 'conf42' ? 'https://www.conf42.com/privacy-policy.pdf' : 'https://' + brand.site + '/assets/privacy.pdf';
+  var why = 'Why you got this: this address was given in the sponsor form on ' + brand.site + '. SREDAY LIMITED, the company behind ' + AGENT_BRAND_NAMES[brandKey] +
+    ', uses the details to reply and send the prospectus. If we have a call, AI turns its captions into notes. Not you, or want your details deleted? Just reply. Privacy: ';
 
   // plain-text version (fallback for clients that do not render HTML)
   var body =
@@ -421,7 +426,7 @@ function doPost(e) {
     name + ' from ' + company + ' would like to learn more about ' + interestPhrase + ':' + '\n\n' +
     (meeting ? meeting.text + '\n\n' : '') +
     lines.join('\n') +
-    outro;
+    outro + '\n\n--\n' + why + privacyUrl;
 
   // HTML version: same text, interest words in bold
   var htmlBody =
@@ -431,6 +436,7 @@ function doPost(e) {
     (meeting ? '<b>' + esc(meeting.text) + '</b><br><br>' : '') +
     lines.map(esc).join('<br>') +
     nl2br(esc(outro)).replace(esc(calendly), '<a href="' + calendly + '">' + calendly + '</a>') +
+    '<div style="margin-top:18px;font-size:12px;color:#666">' + esc(why) + '<a href="' + privacyUrl + '" style="color:#666">' + privacyUrl + '</a></div>' +
     '</div>';
 
   // Sponsor in To, brand inbox in Cc: a plain Reply from Mark then goes to the sponsor and
@@ -457,7 +463,7 @@ function doPost(e) {
   } catch (err) {
     Logger.log('Sent, but could not file the thread: ' + err);
   }
-  Logger.log('Lead sent: %s <%s> (%s) -> %s [%s / %s / %s / %s]', name, email, company, brand.inbox,
+  Logger.log('Lead sent: (%s) -> %s [%s / %s / %s / %s]', company, brand.inbox,   // no name or address in the log
              interests.join('+'), brands.join('+'), regions.join('+'),
              budget + ' from ' + source + (eventLine ? ' / event ' + eventLine : '') + (goal ? ' / goal ' + goal : ''));
   return respond({ ok: true });

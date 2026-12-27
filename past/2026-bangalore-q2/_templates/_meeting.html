@@ -1,4 +1,4 @@
-{# "Schedule a call": the yellow bar above Send in the lead form (2026-12-26, in place of the Calendly widget; looks and works
+{# "Schedule a call": the blue bar above Send (green on Conf42: --meet-rgb) in the lead form (2026-12-26, in place of the Calendly widget; looks and works
    like Calendly's own calendar). Free times come from Snoop on scan.sreday.com (badger repo, snoop/book.go), which also
    books. When Snoop does not answer, the bar stays away and the page gets a "meet:off" event: the home page then shows Calendly.
    The form's script calls meetBook(d) before it sends and meetDone(m) for the thank-you line. Same file on every site; the master is website/home/_templates/_meeting.html. #}
@@ -9,14 +9,14 @@
 </div>
 <style>
 .meet[hidden], .meet-body[hidden] { display: none; }
-.meet { container: meet / inline-size; margin: 6px 0 22px; border: 1px solid #f2c200; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 0 14px rgba(255,205,30,.55); animation: meet-glow 2.8s ease-in-out infinite; }
-@keyframes meet-glow { 50% { box-shadow: 0 0 26px rgba(255,205,30,.95); } }
+.meet { container: meet / inline-size; margin: 6px 0 22px; border: 1px solid rgb(var(--meet-rgb, 12,122,186)); border-radius: 14px; overflow: hidden; background: var(--meet-bg, rgba(255,255,255,.8)); box-shadow: 0 0 10px rgba(var(--meet-rgb, 12,122,186),.22); animation: meet-glow 2.8s ease-in-out infinite; }
+@keyframes meet-glow { 50% { box-shadow: 0 0 20px rgba(var(--meet-rgb, 12,122,186),.5); } }
 .meet.open, .meet.set { animation: none; }
 @media (prefers-reduced-motion: reduce) { .meet { animation: none; } .meet .meet-roll, .meet .meet-roll > div { transition: none; } }
 .meet button { font-family: inherit; }
-.meet-bar { width: 100%; border: 0; background: #ffd532; color: #2b2200; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; cursor: pointer; transition: background .2s; }
-.meet-bar:hover { background: #ffdb4d; }
-.meet-bar:focus-visible { outline: 3px solid var(--lead-pill-text); outline-offset: -3px; }
+.meet-bar { width: 100%; border: 0; background: rgb(var(--meet-rgb, 12,122,186)); color: #fff; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; cursor: pointer; transition: background .2s; }
+.meet-bar:hover { background: rgb(var(--meet-hover, 9,108,166)); }
+.meet-bar:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .meet-chev { flex-shrink: 0; transition: transform .3s; }
 .meet.open .meet-chev { transform: rotate(180deg); }
 /* rolls out from under the bar and back */
@@ -26,10 +26,10 @@
 .meet.open .meet-roll > div { opacity: 1; }
 .meet-body::before, .meet-body::after { content: ""; display: block; height: 22px; }   /* not padding: that would keep the folded calendar open a little */
 .meet-body::after { height: 14px; }
-.meet-body { padding: 0 24px; color: #1a1a1a; }
-.meet-note { margin: 0 0 14px; font-size: .92rem; font-weight: 600; color: #b3261e; }
+.meet-body { padding: 0 24px; color: var(--meet-ink, #1a1a1a); }
+.meet-note { margin: 0 0 14px; font-size: .92rem; font-weight: 600; color: var(--meet-bad, #b3261e); }
 .meet-durs { display: flex; gap: 8px; margin-bottom: 20px; }
-.meet-dur { border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 7px 16px; font-size: .9rem; font-weight: 600; color: #555; cursor: pointer; }
+.meet-dur { border: 1px solid var(--meet-line, #ddd); background: var(--meet-key, #fff); border-radius: 999px; padding: 7px 16px; font-size: .9rem; font-weight: 600; color: var(--meet-soft, #555); cursor: pointer; }
 .meet-dur:hover { border-color: #999; }
 .meet-dur.on { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
 .meet-cal { display: grid; grid-template-columns: minmax(0,1fr) 184px; gap: 30px; }
@@ -37,10 +37,10 @@
 .meet-head span { min-width: 9.6em; text-align: center; }
 .meet-arr { width: 38px; height: 38px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--lead-pill-text); background: rgba(var(--lead-accent-rgb),.09); }
 .meet-arr:hover { background: rgba(var(--lead-accent-rgb),.16); }
-.meet-arr:disabled { background: none; color: #c4c4c4; cursor: default; }
+.meet-arr:disabled { background: none; color: var(--meet-off, #c4c4c4); cursor: default; }
 .meet-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px 4px; justify-items: center; }
-.meet-grid i { font-style: normal; font-size: .74rem; letter-spacing: .03em; color: #4d4d4d; padding-bottom: 4px; }
-.meet-day { position: relative; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; font-size: 1rem; color: #8a8a8a; padding: 0; }
+.meet-grid i { font-style: normal; font-size: .74rem; letter-spacing: .03em; color: var(--meet-soft, #4d4d4d); padding-bottom: 4px; }
+.meet-day { position: relative; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; font-size: 1rem; color: var(--meet-off, #8a8a8a); padding: 0; }
 .meet-day.free { background: rgba(var(--lead-accent-rgb),.09); color: var(--lead-pill-text); font-weight: 700; cursor: pointer; }
 .meet-day.free:hover { background: rgba(var(--lead-accent-rgb),.18); }
 .meet-day.on, .meet-day.on:hover { background: var(--lead-accent); color: #fff; }
@@ -49,15 +49,16 @@
 .meet-zone b { display: block; font-weight: 700; margin-bottom: 4px; }
 .meet-zone span { display: flex; align-items: center; gap: 8px; }
 .meet-zone svg { flex-shrink: 0; }
-.meet-zone select { flex: 1; min-width: 0; max-width: 320px; border: 0; background: none; padding: 6px 0; font: inherit; color: #1a1a1a; cursor: pointer; text-overflow: ellipsis; }
+.meet-zone select { flex: 1; min-width: 0; max-width: 320px; border: 0; background: none; padding: 6px 0; font: inherit; color: inherit; cursor: pointer; text-overflow: ellipsis; }
+.meet-zone option { color: #1a1a1a; background: #fff; }
 .meet-date { font-size: 1.02rem; font-weight: 500; margin: 8px 0 16px; }
 .meet-times { display: grid; gap: 10px; max-height: 372px; overflow-y: auto; padding: 1px 8px 1px 1px; scrollbar-width: thin; }
-.meet-t { border: 1px solid rgba(var(--lead-accent-rgb),.55); background: #fff; border-radius: 6px; padding: 13px 4px; font-size: 1rem; font-weight: 700; color: var(--lead-pill-text); cursor: pointer; white-space: nowrap; }
+.meet-t { border: 1px solid rgba(var(--lead-accent-rgb),.55); background: var(--meet-key, #fff); border-radius: 6px; padding: 13px 4px; font-size: 1rem; font-weight: 700; color: var(--lead-pill-text); cursor: pointer; white-space: nowrap; }
 .meet-t:hover { border-color: var(--lead-accent); box-shadow: inset 0 0 0 1px var(--lead-accent); }
 .meet-t.on { background: var(--lead-accent); color: #fff; }
-.meet-foot { display: flex; flex-wrap: wrap; gap: 0 24px; border-top: 1px solid #ececec; margin-top: 18px; padding-top: 6px; }
+.meet-foot { display: flex; flex-wrap: wrap; gap: 0 24px; border-top: 1px solid var(--meet-line, #ececec); margin-top: 18px; padding-top: 6px; }
 .meet-link { border: 0; background: none; color: var(--lead-pill-text); font-weight: 600; font-size: .92rem; cursor: pointer; padding: 10px 0; text-align: left; }
-.meet-link:hover { color: #111; }
+.meet-link:hover { color: var(--meet-ink, #111); }
 .meet-body button:focus-visible, .meet-zone select:focus-visible { outline: 2px solid var(--lead-pill-text); outline-offset: 2px; }
 @media (max-width: 575.98px) { .meet-body { padding: 0 14px; } .meet-body::before { height: 18px; } .meet-body::after { height: 8px; } }
 @container meet (max-width: 519.98px) {   /* by the form's own width: it is narrower than the window at some sizes */
@@ -205,7 +206,7 @@
   // ?date=2027-01-05 opens that day, ?call=1 only opens the calendar. The person still presses Send.
   function wish() {
     var q = new URLSearchParams(location.search), at = (q.get('start') || '').trim(), on = at || (q.get('date') || '').trim();
-    if (!on && !q.get('call')) return;
+    if (!on && !q.get('call') && !window.meetOpen) return;   // meetOpen: the /meet page, made for booking
     try { if (q.get('tz')) { fmt(0, {}, q.get('tz')); zone = q.get('tz'); } } catch (e) { at = ''; }   // a zone nobody knows: only the day is opened
     if (q.get('minutes') === '15') length = 15;
     at = at.replace(/^(\d{4}-\d\d-\d\d) (?=\d)/, '$1T').replace(' ', '+');   // a "+" in an address arrives as a space

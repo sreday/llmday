@@ -33,10 +33,10 @@
         <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="lead-actions">
           <button type="submit" class="btn btn-lead-send btn-lg" id="nom-submit">Send</button>
-          <span class="lead-agree">I agree to share all the information above with the organizer<span id="nom-both" hidden>, and so does the person I nominate</span>.</span>
           <div class="lead-error" id="nom-error" role="alert" hidden></div>
         </div>
-        <div class="nom-legal">SREDAY LIMITED uses these details to review the nomination and reply.<span id="nom-tell" hidden> The person you nominate gets one email with your name and company.</span> <a href="/assets/privacy.pdf" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/assets/tnc.pdf" target="_blank" rel="noopener">Terms</a></div>
+        <div class="lead-agree nom-agree">I agree to share all the information above with the organizer<span id="nom-both" hidden>, and so does the person I nominate</span>.</div>
+        <div class="lead-legal">SREDAY LIMITED uses these details to review the nomination and reply.<span id="nom-tell" hidden> The person you nominate gets one email with your name and company.</span> <a href="/assets/privacy.pdf" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/assets/tnc.pdf" target="_blank" rel="noopener">Terms</a></div>
       </form>
       <div class="lead-done" id="nom-done" role="status" hidden></div>
     </div>
@@ -49,14 +49,13 @@
 .nom .lead-inner { margin-bottom: 30px; }
 .nom .lead-group { margin-bottom: 8px; }
 .nom .nom-li { margin-bottom: 20px; }
-.nom .lead-agree, .nom-legal { text-wrap: pretty; }
-.nom-legal { margin-top: 18px; font-size: .78rem; line-height: 1.5; color: #b5b5b5; }
-.nom-legal a { color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.nom-agree { margin-top: 20px; text-wrap: pretty; }
+.nom .lead-legal { margin-top: 6px; }
 .nom .nom-li[hidden] { display: none; }
-.nom-tick { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 22px; font-size: .92rem; line-height: 1.5; color: #e6e6e6; cursor: pointer; }
+.nom-tick { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 22px; font-size: .92rem; line-height: 1.5; color: #3a4652; cursor: pointer; }
 .nom-tick input {
-  appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 22px; height: 22px; margin: 0; border: 1px solid #e9e9e9; border-radius: 6px;
-  background: #e9e9e9 center / 14px no-repeat; cursor: pointer; transition: background-color .15s, border-color .15s;
+  appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 22px; height: 22px; margin: 0; border: 1px solid rgba(var(--lead-accent-rgb),.4); border-radius: 6px;
+  background: rgba(255,255,255,.85) center / 14px no-repeat; cursor: pointer; transition: background-color .15s, border-color .15s;
 }
 .nom-tick input:checked {   /* a white check on the brand colour */
   background-color: var(--lead-accent); border-color: var(--lead-accent);

@@ -1,0 +1,34 @@
+{# /meet/ (Marek 2026-12-27): only the sponsor form with the calendar open, to share with possible sponsors. Unlisted: noindex, in no
+   sitemap, menu, llms.txt or other page. Same page in sreday, llmday and platformday but for the logo; written by _build/generate.py #}
+{% extends "_base.html" %}
+{% block head_extra %}
+<meta name="robots" content="noindex, nofollow">
+<style>
+#home.hero-block, .stats-block, #header .navbar-btn, #header .navbar-toggler, #navigation, .footer .social-list, .footer .footer-family:not(.mb-3) { display: none !important; }
+#header { position: absolute; background: none !important; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.meet-page { position: relative; overflow: hidden; min-height: 80vh; padding: 48px 0 72px; background: #f4f8fb; }
+.meet-page .meet-glow { position: absolute; inset: 0; pointer-events: none; opacity: .55; background:
+  linear-gradient(115deg, transparent 4%, rgba(var(--lead-accent-rgb),.36) 16%, transparent 30%), linear-gradient(115deg, transparent 32%, rgba(9,141,207,.28) 46%, transparent 60%),
+  linear-gradient(115deg, transparent 62%, rgba(var(--lead-accent-rgb),.28) 76%, transparent 90%); }
+.meet-page .container { position: relative; }
+.meet-logo { display: block; width: fit-content; margin: 0 auto; }
+.meet-logo img { height: 116px; width: auto; }
+.meet-call { text-align: center; }
+@media (max-width: 575.98px) { .meet-page { padding: 28px 0 48px; } .meet-logo img { height: 88px; } }
+</style>
+{% endblock %}
+{% block content %}
+<script>window.meetOpen = true;</script>
+<section class="meet-page lead-scope">
+  <div class="meet-glow" aria-hidden="true"></div>
+  <div class="container">
+    <a class="meet-logo" href="/"><img src="/assets/LLMday Sticker.png" alt="{{ brand_name }}"></a>
+    {% set lead_start_open = true %}{% set lead_default_interest = 'Sponsor' %}{% include '_lead_form_home.html' %}
+    <p class="meet-call" id="meet-call" hidden><a class="btn btn-primary btn-lg" href="https://calendly.com/sreday/30min" target="_blank" rel="noopener">Schedule a call</a></p>
+    <script>
+    (function () { function on() { document.getElementById('meet-call').hidden = false; }   // our own calendar is not answering
+      if (window.meetOff) on(); else document.addEventListener('meet:off', on, { once: true }); })();
+    </script>
+  </div>
+</section>
+{% endblock %}

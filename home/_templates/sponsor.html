@@ -49,6 +49,8 @@
   background: #fff; outline: none; transition: border-color .2s, box-shadow .2s; }
 #spn .spn-field input:focus, #spn .spn-field select:focus { border-color: var(--spn-accent); box-shadow: 0 0 0 3px rgba(var(--spn-rgb),.15); }
 #spn .spn-agree { flex: 1 1 200px; font-size: .84rem; line-height: 1.4; color: #5c5c5c; }
+#spn .spn-legal { margin-top: 18px; font-size: .78rem; line-height: 1.5; color: #5a6571; text-wrap: pretty; }
+#spn .spn-legal a { color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
 #spn .spn-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 #spn .spn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 #spn .spn-actions .btn-primary { min-width: 160px; background: var(--spn-accent); border-color: var(--spn-accent); color: #fff; }
@@ -152,6 +154,7 @@
             <span class="spn-agree">I agree to share all the information above with the organizer.</span>
             <div class="spn-error" id="spn-error" role="alert" hidden></div>
           </div>
+          <div class="spn-legal">SREDAY LIMITED uses these details to reply and send the prospectus. If we have a call, AI turns its captions into notes. <a href="/assets/privacy.pdf" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/assets/tnc.pdf" target="_blank" rel="noopener">Terms</a></div>
         </form>
         <div class="spn-done" id="spn-done" role="status" hidden></div>
       </section>
@@ -183,6 +186,11 @@
     var bs = form.elements.budget;
     for (var j = 0; j < bs.options.length; j++) { if (bs.options[j].value && norm(bs.options[j].value) === norm(bud)) { bs.selectedIndex = j; prefilled = true; } }
   }
+  // a name or an address must not stay in the address bar: statistics tags read it (they load after this)
+  if (q.has('name') || q.has('email') || q.has('company')) (function () {
+    var k = new URLSearchParams(location.search); ['name', 'first_name', 'last_name', 'email', 'company', 'goal', 'topic'].forEach(function (x) { k.delete(x); });
+    history.replaceState(null, '', location.pathname + (k.toString() ? '?' + k : '') + location.hash);
+  })();
   function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
   // "Book a short call" opens the form's own calendar; Calendly only when that is not answering
   function standin() { document.getElementById('spn-call').href = CALL; }

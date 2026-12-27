@@ -57,6 +57,7 @@
                 <span class="lead-agree">I agree to share all the information above with the organizer.</span>
                 <div class="lead-error" id="lead-error" hidden></div>
               </div>
+              <div class="lead-legal">SREDAY LIMITED uses these details to reply and send the prospectus. If we have a call, AI turns its captions into notes. <a href="/assets/privacy.pdf" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/assets/tnc.pdf" target="_blank" rel="noopener">Terms</a></div>
             </form>
             <div class="lead-done" id="lead-done" hidden></div>
           </div>
@@ -130,27 +131,34 @@
           .lead-inner { padding: 26px 20px; }
           .lead-grid { grid-template-columns: 1fr; }
         }
-        /* dark, as on the event pages: the form stands out from the white Sponsor and Partner parts (Marek 2026-12-26) */
-.lead-inner { margin-bottom: 30px; /* room for the shadow, the panel cuts it off */ background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
-.lead-title { color: #fff; }
-.lead-sub { color: #cfcfcf; }
-.lead-field > span, .lead-group-label { color: #e6e6e6; }
-.lead-group-label em { color: #b5b5b5; }
-.lead-field input { background: #e9e9e9; border-color: #e9e9e9; color: #111; }
-.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
-.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.35); }
-.lead-chip span { background: #3a3a3a; border-color: #4d4d4d; color: #f2f2f2; }
+/* soft glass with a hint of the brand's colour, so the form belongs to the page instead of standing against it (Marek 2026-12-27) */
+.lead-inner { margin-bottom: 34px; color: #26313d; border: 1px solid rgba(var(--lead-accent-rgb),.16);
+  background: linear-gradient(140deg, rgba(var(--lead-accent-rgb),.11), rgba(255,255,255,.35) 46%, rgba(9,141,207,.09)), rgba(255,255,255,.62);
+  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 26px -8px rgba(var(--lead-accent-rgb),.26); }
+.lead-title { color: #1d2732; }
+.lead-sub { color: #4f5a66; }
+.lead-field > span, .lead-group-label { color: #3a4652; }
+.lead-group-label em { color: #5f6a76; }
+.lead-field input { background: rgba(255,255,255,.82); border-color: rgba(var(--lead-accent-rgb),.38); color: #1d2732; }
+.lead-field input::placeholder { color: #717b86; opacity: 1; }
+.lead-field input:focus { background: #fff; border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.18); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.25); }
+.lead-chip span { background: rgba(255,255,255,.66); border-color: rgba(var(--lead-accent-rgb),.38); color: #46525e; }
 .lead-chip:hover span { border-color: var(--lead-accent); }
 .lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
-.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.35); }
 .lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
 .lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
 .lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
-.lead-group.is-invalid .lead-chip span { border-color: #ff8a80; }
-.lead-group-hint, .lead-error { color: #ffb3ad; }
-.lead-error a { color: #f0b95a; }
-.lead-agree { color: #cfcfcf; }
-.lead-done { color: #f2f2f2; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-group-hint, .lead-error { color: #b3372c; }
+.lead-error a { color: var(--lead-pill-text); }
+.lead-agree { color: #4f5a66; }
+.lead-legal { margin-top: 18px; font-size: .78rem; line-height: 1.5; color: #5a6571; text-wrap: pretty; }
+.lead-legal a { color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.lead-legal a:hover { color: #1d2732; }
+.lead-done { color: #26313d; }
         /* "No budget" switches the Sponsor chip off (hint on hover) */
 .lead-chips .lead-chip.is-off { cursor: not-allowed; }
 .lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
@@ -280,7 +288,7 @@
           meetBook(d).then(function(m) {   // the meeting first (_meeting.html), then the email that mentions it
               d.meeting = m;
               var ctrl = ('AbortController' in window) ? new AbortController() : null;
-              timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+              timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 45000) : null;
               return fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined });
             })
             .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
