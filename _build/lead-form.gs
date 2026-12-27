@@ -388,7 +388,7 @@ function doPost(e) {
   var interestHtml = bold[0] + (bold.length > 1 ? ' and potentially also ' + joinProse(bold.slice(1)) : '');
 
   // the same title as the meeting in the calendar (badger repo, snoop/book.go)
-  var subject = company + ': ' + interests.join(' + ') + ', ' + brands.join(' + ');
+  var subject = company + ' <> ' + brands.join(', ');
   var meeting = meetingLine(data.meeting, firstName);
 
   var confLabel = brands.length > 1 ? 'Conferences' : 'Conference';
