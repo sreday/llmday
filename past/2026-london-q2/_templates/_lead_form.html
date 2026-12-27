@@ -75,6 +75,7 @@
       </div>
       {# honeypot: real people never see or fill this #}
       <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      {% include '_meeting.html' %}
       <div class="lead-actions">
         <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
         <span class="lead-agree">I agree to share all the information above with the organizer.</span>
@@ -86,7 +87,7 @@
 </div>
 </div>
 <style>
-.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2aa372; --lead-accent-rgb: 38,152,106; --lead-pill-text: #26986A; }
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2aa372; --lead-accent-rgb: 38,152,106; --lead-pill-text: #1B7A53; }
 .btn-lead {
   display: inline-flex; align-items: center; gap: 12px;
   background: #EC645E; color: #fff; border: none; border-radius: 999px;
@@ -193,14 +194,16 @@ var LEAD_MAILTO   = "{{ mailto }}";
 
 function leadFit() {
   var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
-  if (btn.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+  if (!btn || btn.classList.contains('open')) panel.style.maxHeight = 'none';   // open: as tall as it needs to be
 }
 function leadToggle() {
   var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
   var open = btn.classList.toggle('open');
-  panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+  panel.style.maxHeight = panel.scrollHeight + 'px';
+  if (!open) { panel.offsetHeight; panel.style.maxHeight = '0'; }   // from its real height down to nothing
   btn.setAttribute('aria-expanded', String(open));
   if (open) setTimeout(function() {
+    leadFit();
     var first = panel.querySelector('input[name="name"]');
     if (first && !first.disabled) first.focus({ preventScroll: true });
   }, 600);
@@ -208,7 +211,8 @@ function leadToggle() {
 window.addEventListener('resize', leadFit);
 // Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
 function leadOpen() {
-  if (!document.getElementById('lead-toggle').classList.contains('open')) leadToggle();
+  var btn = document.getElementById('lead-toggle');
+  if (btn && !btn.classList.contains('open')) leadToggle();
 }
 if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
 window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
@@ -264,7 +268,7 @@ function leadValidate(form, d) {
 }
 function leadShowError(msg, d) {
   var err = document.getElementById('lead-error');
-  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a> instead.';
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a>' + (/ or$/.test(msg) ? '.' : ' instead.');
   err.hidden = false;
   leadFit();
 }
@@ -296,22 +300,27 @@ document.getElementById('lead-form').addEventListener('submit', function(ev) {
   if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
   var btn = document.getElementById('lead-submit');
   btn.disabled = true; btn.textContent = 'Sending...';
-  var ctrl = ('AbortController' in window) ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
-  fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+  var timer = null;
+  meetBook(d).then(function(m) {   // the meeting first (_meeting.html), then the email that mentions it
+      d.meeting = m;
+      var ctrl = ('AbortController' in window) ? new AbortController() : null;
+      timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 12000) : null;
+      return fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined });
+    })
     .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
     .then(function(res) {
       if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
       var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
       var done = document.getElementById('lead-done');
-      done.innerHTML = "<strong>Thanks " + first + "!</strong> Check your inbox and spam, we'll be in touch soon.";
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> " + (meetDone(d.meeting) || "Check your inbox and spam, we'll be in touch soon.");
       form.hidden = true; done.hidden = false;
-      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND });
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND, meeting: d.meeting ? (d.meeting.booked ? 'booked' : 'asked') : 'none' });
       leadFit();
     })
-    .catch(function() {
+    .catch(function(e) {
       btn.disabled = false; btn.textContent = 'Send';
-      leadShowError("Hmm, that didn't go through.", d);
+      if (e && e.message === 'taken') return;   // the calendar is open again and says so
+      leadShowError(d.meeting && d.meeting.booked ? "Your meeting is booked, but the message didn't go through. Press Send again, or" : "Hmm, that didn't go through.", d);
     })
     .then(function() { if (timer) clearTimeout(timer); });
 });

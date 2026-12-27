@@ -13,7 +13,7 @@
 {% block head_extra %}
 <style>
 #home.hero-block, .stats-block { display: none !important; }   /* like /mediakit/: no inherited hero or stats bar */
-#spn { --spn-accent: {{ spn_accent }}; --spn-hover: {{ spn_hover }}; --spn-rgb: {{ spn_rgb }}; position: relative; isolation: isolate;
+#spn { --spn-accent: {{ spn_accent }}; --spn-hover: {{ spn_hover }}; --spn-rgb: {{ spn_rgb }}; --lead-accent: var(--spn-accent); --lead-accent-rgb: var(--spn-rgb); --lead-pill-text: var(--spn-accent); /* for the calendar, _meeting.html */ position: relative; isolation: isolate;
   background: #f0f6fa; color: #141c25; clip-path: inset(0); }
 #spn > .glow-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5; background:
   linear-gradient(115deg, transparent 4%, rgba(var(--spn-rgb),.38) 14%, transparent 26%),
@@ -78,7 +78,7 @@
       <p class="spn-next">Mark runs sponsorship personally; the next step is a short call or the prospectus by email, whichever you prefer.</p>
       <div class="spn-ctas">
         <a class="btn btn-primary btn-lg" href="#enquiry">Send an enquiry</a>
-        <a class="btn btn-secondary btn-lg" href="https://calendly.com/sreday/30min" target="_blank" rel="noopener noreferrer">Book a short call</a>
+        <a class="btn btn-secondary btn-lg" id="spn-call" href="https://calendly.com/sreday/30min" target="_blank" rel="noopener noreferrer">Book a short call</a>
       </div>
     </div>
   </section>
@@ -144,6 +144,7 @@
               </select></label>
           </div>
           <div class="spn-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          {% include '_meeting.html' %}
           <div class="spn-actions">
             <button type="submit" class="btn btn-primary btn-lg" id="spn-submit">Send enquiry</button>
             <span class="spn-agree">I agree to share all the information above with the organizer.</span>
@@ -181,6 +182,13 @@
     for (var j = 0; j < bs.options.length; j++) { if (bs.options[j].value && norm(bs.options[j].value) === norm(bud)) { bs.selectedIndex = j; prefilled = true; } }
   }
   function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
+  // "Book a short call" opens the form's own calendar; Calendly only when that is not answering
+  document.getElementById('spn-call').addEventListener('click', function (e) {
+    if (document.getElementById('meet').hidden || form.hidden) return;
+    e.preventDefault();
+    if (!document.getElementById('meet').classList.contains('open')) document.getElementById('meet-bar').click();
+    document.getElementById('meet').scrollIntoView({ block: 'center' });
+  });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!form.reportValidity()) return;
@@ -197,19 +205,23 @@
     err.hidden = true;
     if (!URL_) { err.innerHTML = 'The form is not connected yet. <a href="' + CALL + '" target="_blank" rel="noopener">Book a short call</a> instead.'; err.hidden = false; return; }
     btn.disabled = true; btn.textContent = 'Sending...';
-    fetch(URL_, { method: 'POST', body: JSON.stringify(d) })
+    meetBook(d).then(function (m) {   // the meeting first (_meeting.html), then the email that mentions it
+        d.meeting = m;
+        return fetch(URL_, { method: 'POST', body: JSON.stringify(d) });
+      })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
       .then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
         var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
         var done = document.getElementById('spn-done');
-        done.innerHTML = '<strong>Thanks ' + first + '!</strong> Check your inbox (and spam): Mark will reply with the details. To talk sooner, <a href="' + CALL + '" target="_blank" rel="noopener">book a short call</a>.';
+        done.innerHTML = '<strong>Thanks ' + first + '!</strong> ' + (meetDone(d.meeting) || 'Check your inbox (and spam): Mark will reply with the details. To talk sooner, <a href="' + CALL + '" target="_blank" rel="noopener">book a short call</a>.');
         form.hidden = true; done.hidden = false;
-        if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: KEY, form: 'sponsor_page' });
+        if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: KEY, form: 'sponsor_page', meeting: d.meeting ? (d.meeting.booked ? 'booked' : 'asked') : 'none' });
       })
-      .catch(function () {
+      .catch(function (e) {
         btn.disabled = false; btn.textContent = 'Send enquiry';
-        err.innerHTML = "Hmm, that didn't go through. Try again, or <a href=\"" + CALL + "\" target=\"_blank\" rel=\"noopener\">book a short call</a> instead.";
+        if (e && e.message === 'taken') return;   // the calendar is open again and says so
+        err.innerHTML = (d.meeting && d.meeting.booked ? "Your meeting is booked, but the message didn't go through." : "Hmm, that didn't go through.") + " Try again, or <a href=\"" + CALL + "\" target=\"_blank\" rel=\"noopener\">book a short call</a> instead.";
         err.hidden = false;
       });
   });

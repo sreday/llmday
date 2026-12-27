@@ -1,0 +1,207 @@
+{# "Schedule a call": the yellow bar above Send in the lead form (2026-12-26, in place of the Calendly widget; looks and works
+   like Calendly's own calendar). Free times come from Snoop on scan.sreday.com (badger repo, snoop/book.go), which also
+   books. When Snoop does not answer, the bar stays away and the page gets a "meet:off" event: the home page then shows Calendly.
+   The form's script calls meetBook(d) before it sends and meetDone(m) for the thank-you line. Same file on every site; the master is website/home/_templates/_meeting.html. #}
+<div class="meet" id="meet" hidden>
+  <button type="button" class="meet-bar" id="meet-bar" aria-expanded="false" aria-controls="meet-body"><span id="meet-label">Schedule a call</span>
+    <svg class="meet-chev" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1,1 7,7 13,1"/></svg></button>
+  <div class="meet-roll"><div class="meet-body" id="meet-body" hidden></div></div>
+</div>
+<style>
+.meet[hidden], .meet-body[hidden] { display: none; }
+.meet { container: meet / inline-size; margin: 6px 0 22px; border: 1px solid #f2c200; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 0 14px rgba(255,205,30,.55); animation: meet-glow 2.8s ease-in-out infinite; }
+@keyframes meet-glow { 50% { box-shadow: 0 0 26px rgba(255,205,30,.95); } }
+.meet.open, .meet.set { animation: none; }
+@media (prefers-reduced-motion: reduce) { .meet { animation: none; } .meet .meet-roll, .meet .meet-roll > div { transition: none; } }
+.meet button { font-family: inherit; }
+.meet-bar { width: 100%; border: 0; background: #ffd532; color: #2b2200; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; cursor: pointer; transition: background .2s; }
+.meet-bar:hover { background: #ffdb4d; }
+.meet-bar:focus-visible { outline: 3px solid var(--lead-pill-text); outline-offset: -3px; }
+.meet-chev { flex-shrink: 0; transition: transform .3s; }
+.meet.open .meet-chev { transform: rotate(180deg); }
+/* rolls out from under the bar and back */
+.meet-roll { display: grid; overflow: hidden; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.4,0,.2,1); }
+.meet.open .meet-roll { grid-template-rows: 1fr; }
+.meet-roll > div { min-height: 0; opacity: 0; transition: opacity .25s; }
+.meet.open .meet-roll > div { opacity: 1; }
+.meet-body::before, .meet-body::after { content: ""; display: block; height: 22px; }   /* not padding: that would keep the folded calendar open a little */
+.meet-body::after { height: 14px; }
+.meet-body { padding: 0 24px; color: #1a1a1a; }
+.meet-note { margin: 0 0 14px; font-size: .92rem; font-weight: 600; color: #b3261e; }
+.meet-durs { display: flex; gap: 8px; margin-bottom: 20px; }
+.meet-dur { border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 7px 16px; font-size: .9rem; font-weight: 600; color: #555; cursor: pointer; }
+.meet-dur:hover { border-color: #999; }
+.meet-dur.on { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.meet-cal { display: grid; grid-template-columns: minmax(0,1fr) 184px; gap: 30px; }
+.meet-head { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 16px; font-size: 1.08rem; font-weight: 500; }
+.meet-head span { min-width: 9.6em; text-align: center; }
+.meet-arr { width: 38px; height: 38px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--lead-pill-text); background: rgba(var(--lead-accent-rgb),.09); }
+.meet-arr:hover { background: rgba(var(--lead-accent-rgb),.16); }
+.meet-arr:disabled { background: none; color: #c4c4c4; cursor: default; }
+.meet-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px 4px; justify-items: center; }
+.meet-grid i { font-style: normal; font-size: .74rem; letter-spacing: .03em; color: #4d4d4d; padding-bottom: 4px; }
+.meet-day { position: relative; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; font-size: 1rem; color: #8a8a8a; padding: 0; }
+.meet-day.free { background: rgba(var(--lead-accent-rgb),.09); color: var(--lead-pill-text); font-weight: 700; cursor: pointer; }
+.meet-day.free:hover { background: rgba(var(--lead-accent-rgb),.18); }
+.meet-day.on, .meet-day.on:hover { background: var(--lead-accent); color: #fff; }
+.meet-day.today::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.meet-zone { display: block; margin: 20px 0 0; font-size: .92rem; }
+.meet-zone b { display: block; font-weight: 700; margin-bottom: 4px; }
+.meet-zone span { display: flex; align-items: center; gap: 8px; }
+.meet-zone svg { flex-shrink: 0; }
+.meet-zone select { flex: 1; min-width: 0; max-width: 320px; border: 0; background: none; padding: 6px 0; font: inherit; color: #1a1a1a; cursor: pointer; text-overflow: ellipsis; }
+.meet-date { font-size: 1.02rem; font-weight: 500; margin: 8px 0 16px; }
+.meet-times { display: grid; gap: 10px; max-height: 372px; overflow-y: auto; padding: 1px 8px 1px 1px; scrollbar-width: thin; }
+.meet-t { border: 1px solid rgba(var(--lead-accent-rgb),.55); background: #fff; border-radius: 6px; padding: 13px 4px; font-size: 1rem; font-weight: 700; color: var(--lead-pill-text); cursor: pointer; white-space: nowrap; }
+.meet-t:hover { border-color: var(--lead-accent); box-shadow: inset 0 0 0 1px var(--lead-accent); }
+.meet-t.on { background: var(--lead-accent); color: #fff; }
+.meet-foot { display: flex; flex-wrap: wrap; gap: 0 24px; border-top: 1px solid #ececec; margin-top: 18px; padding-top: 6px; }
+.meet-link { border: 0; background: none; color: var(--lead-pill-text); font-weight: 600; font-size: .92rem; cursor: pointer; padding: 10px 0; text-align: left; }
+.meet-link:hover { color: #111; }
+.meet-body button:focus-visible, .meet-zone select:focus-visible { outline: 2px solid var(--lead-pill-text); outline-offset: 2px; }
+@media (max-width: 575.98px) { .meet-body { padding: 0 14px; } .meet-body::before { height: 18px; } .meet-body::after { height: 8px; } }
+@container meet (max-width: 519.98px) {   /* by the form's own width: it is narrower than the window at some sizes */
+  .meet-cal { grid-template-columns: minmax(0,1fr); gap: 20px; }
+  .meet-date { margin: 0 0 12px; }
+  .meet-times { grid-template-columns: repeat(auto-fill, minmax(82px,1fr)); gap: 8px; max-height: none; padding: 0; overflow: visible; }
+  .meet-t { font-size: .95rem; }
+}
+</style>
+<script>
+(function () {
+  var API = 'https://scan.sreday.com/snoop/book', $ = function (id) { return document.getElementById(id); };
+  var slots = null, readAt = 0, length = 30, pick = null, none = false, day = null, view = null, note = '', booked = null, zones = null;
+  var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/London';
+  var h24 = /^h2/.test(new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle || '');
+  function fmt(t, o, z) { return new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: z || zone }, o)).format(t); }
+  function clock(t, z) { return fmt(t, h24 ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : { hour: 'numeric', minute: '2-digit' }, z); }
+  function key(t) { return new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); }
+  function full(t) { return fmt(t, { weekday: 'long' }) + ', ' + fmt(t, { month: 'long', day: 'numeric' }) + ' ' + fmt(t, { year: 'numeric' }); }
+  function ago(ms) { return Date.now() - ms; }
+
+  function read() {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 8000);
+    return fetch(API + '/slots', { signal: c.signal, credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+      .then(function (j) { if (!j.ok) throw new Error('off'); slots = j.slots; readAt = Date.now(); })
+      .finally(function () { clearTimeout(t); });
+  }
+  function off() { $('meet').hidden = true; pick = null; none = false; label(); document.dispatchEvent(new Event('meet:off')); window.meetOff = true; }
+
+  // the free starts by day, in the visitor's zone; their own Saturday and Sunday are left out
+  function days() {
+    var m = {};
+    (slots[length] || []).forEach(function (n) {
+      var t = n * 60000, w = fmt(t, { weekday: 'short' });
+      if (w !== 'Sat' && w !== 'Sun') (m[key(t)] = m[key(t)] || []).push(t);
+    });
+    return m;
+  }
+  function arrow(step, on) {
+    return '<button type="button" class="meet-arr" data-go="' + step + '" aria-label="' + (step < 0 ? 'Previous' : 'Next') + ' month"' + (on ? '' : ' disabled') + '><svg width="9" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="' + (step < 0 ? '7,1 1,7 7,13' : '1,1 7,7 1,13') + '"/></svg></button>';
+  }
+  function month(m, ks) {
+    var y = +view.slice(0, 4), mo = +view.slice(5) - 1, last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), today = key(Date.now()), s = '', first = true;
+    for (var i = 1; i <= last; i++) {
+      var wd = new Date(Date.UTC(y, mo, i)).getUTCDay();
+      if (wd === 0 || wd === 6) continue;
+      if (first) { for (var p = 1; p < wd; p++) s += '<span></span>'; first = false; }
+      var k = view + '-' + ('0' + i).slice(-2), c = 'meet-day' + (m[k] ? ' free' : '') + (k === day ? ' on' : '') + (k === today ? ' today' : '');
+      s += '<button type="button" class="' + c + '"' + (m[k] ? ' data-day="' + k + '" aria-label="' + full(m[k][0]) + '"' + (k === day ? ' aria-pressed="true"' : '') : ' disabled') + '>' + i + '</button>';
+    }
+    return '<div class="meet-head">' + arrow(-1, ks[0].slice(0, 7) < view) + '<span>' + fmt(Date.UTC(y, mo, 1), { month: 'long', year: 'numeric' }, 'UTC') + '</span>' + arrow(1, ks[ks.length - 1].slice(0, 7) > view) + '</div>' +
+      '<div class="meet-grid">' + ['MON', 'TUE', 'WED', 'THU', 'FRI'].map(function (d) { return '<i>' + d + '</i>'; }).join('') + s + '</div>';
+  }
+  function zoneList() {
+    if (!zones) {
+      zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [];
+      if (zones.indexOf(zone) < 0) zones = [zone].concat(zones);
+      zones = zones.map(function (z) { return [z, z.split('/').slice(1).join(', ').replace(/_/g, ' ') || z]; });
+    }
+    var now = Date.now();
+    return zones.map(function (z) { return '<option value="' + z[0] + '"' + (z[0] === zone ? ' selected' : '') + '>' + z[1] + ' (' + clock(now, z[0]) + ')</option>'; }).join('');
+  }
+  function draw() {
+    var m = days(), ks = Object.keys(m).sort(), keep = document.activeElement && document.activeElement.dataset || {}, body = $('meet-body');
+    var foot = '<div class="meet-foot"><button type="button" class="meet-link" data-none>I want to meet, but no slot is convenient</button>' + (pick || none ? '<button type="button" class="meet-link" data-clear>Remove the meeting</button>' : '') + '</div>';
+    if (!ks.length) { body.innerHTML = foot; fit(); return; }
+    if (!m[day]) { day = ks[0]; view = day.slice(0, 7); }
+    if (!view) view = day.slice(0, 7);
+    body.innerHTML = (note ? '<p class="meet-note" role="status">' + note + '</p>' : '') +
+      '<div class="meet-durs">' + [15, 30].map(function (n) { return '<button type="button" class="meet-dur' + (n === length ? ' on' : '') + '" data-min="' + n + '" aria-pressed="' + (n === length) + '">' + n + ' min</button>'; }).join('') + '</div>' +
+      '<div class="meet-cal"><div>' + month(m, ks) +
+      '<label class="meet-zone"><b>Time zone</b><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.8"/><ellipse cx="8" cy="8" rx="3" ry="6.8"/><path d="M1.2 8h13.6"/></svg><select id="meet-zone">' + zoneList() + '</select></span></label></div>' +
+      '<div><div class="meet-date">' + fmt(m[day][0], { weekday: 'long', month: 'long', day: 'numeric' }) + '</div><div class="meet-times">' +
+      m[day].map(function (t) { return '<button type="button" class="meet-t' + (t === pick ? ' on' : '') + '" data-t="' + t + '">' + clock(t) + '</button>'; }).join('') + '</div></div></div>' + foot;
+    var again = keep.day ? '[data-day="' + keep.day + '"]' : keep.go ? '[data-go="' + keep.go + '"]' : keep.min ? '[data-min="' + keep.min + '"]' : '';
+    again = again && body.querySelector(again); if (again) again.focus({ preventScroll: true });   // the keyboard stays where it was
+    fit();
+  }
+  function fit() { if (typeof leadFit === 'function') leadFit(); }
+  function label() {
+    $('meet-label').textContent = pick ? fmt(pick, { weekday: 'short' }) + ', ' + fmt(pick, { month: 'long', day: 'numeric' }) + ', ' + clock(pick) : none ? "We'll find a time to meet by email" : 'Schedule a call';
+    $('meet').classList.toggle('set', !!pick || none);
+    var b = document.querySelector('#lead-submit, #spn-submit');   // the second one is the /sponsor/ page's
+    if (b && !b.disabled) { b.dataset.send = b.dataset.send || b.textContent; b.textContent = pick ? 'Send and book' : b.dataset.send; }
+  }
+  function isOpen() { return $('meet').classList.contains('open'); }
+  function open(on) {
+    var box = $('meet'), body = $('meet-body');
+    if (on) { body.hidden = false; draw(); body.offsetHeight; }   // measured once, so that it rolls out instead of jumping
+    else { note = ''; setTimeout(function () { if (!isOpen()) body.hidden = true; }, 520); }   // folded: out of the keyboard's way
+    box.classList.toggle('open', on); $('meet-bar').setAttribute('aria-expanded', String(on));
+    label(); fit();
+  }
+  $('meet-bar').addEventListener('click', function () {
+    var on = !isOpen(); open(on);
+    if (on && ago(readAt) > 120000) read().then(function () { if (isOpen()) draw(); }, function () {});   // a page left open: fresh times
+  });
+  $('meet-body').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
+    if (d.t) { pick = +d.t; none = false; booked = null; open(false); $('meet-bar').focus({ preventScroll: true }); return; }
+    if ('none' in d) { pick = null; none = true; open(false); return; }
+    if ('clear' in d) { pick = null; none = false; open(false); return; }
+    if (d.min && +d.min !== length) { length = +d.min; if (pick && (slots[length] || []).indexOf(pick / 60000) < 0) pick = null; booked = null; label(); }
+    if (d.day) day = d.day;
+    if (d.go) { var v = new Date(Date.UTC(+view.slice(0, 4), +view.slice(5) - 1 + (+d.go), 1)).toISOString().slice(0, 7), k = Object.keys(days()).sort().filter(function (x) { return x.slice(0, 7) === v; })[0]; view = v; if (k) day = k; }
+    draw();
+  });
+  $('meet-body').addEventListener('change', function (e) {
+    e.stopPropagation();
+    if (e.target.id !== 'meet-zone') return;
+    zone = e.target.value; day = pick ? key(pick) : null; view = day && day.slice(0, 7); draw(); label();
+  });
+
+  // Books the chosen time. Resolves to what the email says about the meeting (null: none asked for); rejects with
+  // 'taken' when somebody was faster. Any other failure still sends the message, with the time as a wish.
+  window.meetBook = function (d) {
+    if (none) return Promise.resolve({ none: true });
+    if (!pick) return Promise.resolve(null);
+    if (booked && booked.booked) return Promise.resolve(booked);   // booked already, only the email is sent again
+    var m = { start: pick / 60000, minutes: length, booked: false };
+    var id = window.meetKey && window.meetKey.at === pick + '/' + length ? window.meetKey.id : Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    window.meetKey = { at: pick + '/' + length, id: id };
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 20000);
+    return fetch(API, { method: 'POST', signal: c.signal, credentials: 'omit', body: JSON.stringify(Object.assign({}, d, { key: id, start: m.start, minutes: length })) })
+      .then(function (r) {
+        if (r.status === 409) {
+          pick = null; note = 'That time has just been taken. Here is what is still free.';
+          return read().catch(function () {}).then(function () { open(true); throw new Error('taken'); });
+        }
+        m.booked = r.ok; booked = m; return m;
+      }, function () { return m; })
+      .finally(function () { clearTimeout(t); });
+  };
+  window.meetDone = function (m) {
+    if (!m) return '';
+    if (m.none) return "We'll email you to find a time that works.";
+    var when = full(m.start * 60000) + ' at ' + clock(m.start * 60000);
+    return m.booked ? 'See you on ' + when + '. The invite is on its way to your inbox.' : "We'll confirm " + when + ' by email.';
+  };
+  function start() { read().catch(read).then(   /* one slow answer is not the end of it */ function () { if (!slots[30].length && !slots[15].length) return off(); $('meet').hidden = false; label(); fit(); }).catch(off); }
+  // a form behind a button (event and talk pages, /host/): the times are fetched when the visitor comes near it, not on every page view
+  var tog = $('lead-toggle');
+  if (!tog || !('IntersectionObserver' in window)) start();
+  else new IntersectionObserver(function (es, o) { if (es.some(function (e) { return e.isIntersecting; })) { o.disconnect(); start(); } }, { rootMargin: '800px' }).observe(tog);
+})();
+</script>
