@@ -1,7 +1,8 @@
 /* The wide video on the home page, sized to the visitor's internet (Marek 2026-12-27: "work down the resolution, or
    hide it, on bad internet"). The page goes first: nothing of the video loads before the page is done and the block is
    near the screen.
-   1. Speed = what the page's own files just took to arrive; the browser's guess when they came from the cache.
+   1. Speed = what the page's own files just took to arrive; the browser's own guess when that is higher or
+      the files came from the cache.
    2. That picks the step (RUNGS), never more than the screen can show. Too slow for the last step, data saver or 2G:
       the block is gone, or a still picture if the visitor is already looking at it.
    3. Playing and it stalls: the next step down takes over at the same second, the last picture staying up meanwhile.
@@ -19,27 +20,43 @@
     ['360', 'hero-21x9-360.mp4?v=1', 0.6]
   ];
   var START = 5000, STALL = 1500;   // ms without a picture before stepping down: at the start, while playing
-  var net = navigator.connection || {}, rung = -1, cur = null, next = null, timer = 0, near = false, ready = false, over = false, at = 0;
+  var net = navigator.connection || {}, rung = -1, cur = null, next = null, timer = 0, near = false, ready = false, over = false, at = 0, probed = 0;
 
   function measured() {
     var t = performance.getEntriesByType ? performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation')) : [];
     t = t.filter(function (r) { return r.transferSize > 15000 && r.responseStart > 0 && !/\/videos\//.test(r.name); })
          .sort(function (a, b) { return a.responseStart - b.responseStart; });
-    var bytes = 0, busy = 0, end = 0;
-    t.forEach(function (r) {
-      bytes += r.transferSize;
-      busy += Math.max(0, r.responseEnd - Math.max(end, r.responseStart));
-      end = Math.max(end, r.responseEnd);
+    // the best stretch of at least 150 KB: files from other sites share the line unseen, so an average reads far too low
+    var best = 0;
+    t.forEach(function (_, i) {
+      for (var bytes = 0, busy = 0, end = 0, k = i; k < t.length && bytes < 150000; k++) {
+        bytes += t[k].transferSize;
+        busy += Math.max(0, t[k].responseEnd - Math.max(end, t[k].responseStart));
+        end = Math.max(end, t[k].responseEnd);
+      }
+      if (bytes >= 150000) best = Math.max(best, bytes * 8 / Math.max(busy, 1) / 1000);
     });
-    return bytes > 100000 ? bytes * 8 / Math.max(busy, 1) / 1000 : 0;
+    return best;
+  }
+  // Safari and Firefox have no estimate of their own, and the page's files read too low there: once the page is done and
+  // the line is free, time a small piece (150 KB or 2.5 seconds, whichever comes first)
+  function probe(done) {
+    var bytes = 0, first = 0, stop = new AbortController(), cut = setTimeout(function () { stop.abort(); }, 2500);
+    function end() { clearTimeout(cut); if (first) probed = bytes * 8 / Math.max(performance.now() - first, 1) / 1000; done(); }
+    fetch(base + RUNGS[3][1], { headers: { Range: 'bytes=0-149999' }, signal: stop.signal, cache: 'no-store' }).then(function (r) {
+      var body = r.body.getReader(); first = performance.now();
+      return (function more() { return body.read().then(function (c) { if (c.done) return; bytes += c.value.length; if (bytes >= 150000) { stop.abort(); return; } return more(); }); })();
+    }).then(end, end);
   }
   function pick() {
     if (net.saveData || /2g/.test(net.effectiveType || '') || (window.matchMedia && matchMedia('(prefers-reduced-data: reduce)').matches)) return -1;
-    var speed = measured() || net.downlink || 3.5, px = box.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
+    var speed = Math.max(measured(), probed), px = box.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
     var first = innerWidth < 768 || net.type === 'cellular' ? 2 : px <= 1280 ? 1 : 0;
+    if (!speed) speed = net.downlink || 3.5; else if (net.downlink < 10) speed = Math.max(speed, net.downlink);   // 10 = the browser's ceiling, says nothing
     box.dataset.mbps = speed.toFixed(1);
     for (var i = first; i < RUNGS.length; i++) if (speed >= RUNGS[i][2]) return i;
-    return -1;
+    // without the browser's estimate a low figure is only a "not less than": try the smallest, a stall ends it
+    return !net.downlink && speed >= 0.15 ? RUNGS.length - 1 : -1;
   }
   function drop(v) { if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } }
   function still() { over = true; clearTimeout(timer); drop(next); next = null; box.dataset.video = 'still';
@@ -91,8 +108,12 @@
     if (over || pick() >= 0 || box.getBoundingClientRect().top <= innerHeight) return;
     over = true; box.dataset.video = 'hidden'; box.hidden = true;
   }
-  function loaded() { clearInterval(early); ready = true; hide(); go(); }
-  var early = setInterval(hide, 4000);   // weak internet shows long before the page is done
+  function loaded() {
+    clearInterval(early);
+    function on() { ready = true; hide(); go(); }
+    if (!net.downlink && window.fetch && window.AbortController && !net.saveData && measured() < RUNGS[0][2]) probe(on); else on();
+  }
+  var early = net.downlink && setInterval(hide, 4000);   // weak internet shows long before the page is done
   if (document.readyState === 'complete') setTimeout(loaded, 0); else addEventListener('load', function () { setTimeout(loaded, 0); });
   if (!('IntersectionObserver' in window)) { near = true; box.style.backgroundImage = 'url(' + base + 'hero-21x9-poster.webp?v=1)'; return; }
   new IntersectionObserver(function (es) {
