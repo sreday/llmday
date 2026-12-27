@@ -61,15 +61,6 @@
 
       {% endfor %}
     </div>
-    <div class="text-center mt-5">
-      <a class="btn-secondary btn btn-lg" href="https://luma.com/sre" target="_blank">Subscribe to our LUMA calendar</a>
-    </div>
-    {% if hero_video %}
-    <div class="hero-video-standalone mt-5">
-      {# lazy-loop (see _build/rewrite_assets.py): loads and plays only when scrolled into view #}
-      <video class="lazy-loop" data-src="{{ hero_video }}?v=3" muted loop playsinline preload="none" poster="{{ hero_pictures[0] }}"></video>
-    </div>
-    {% endif %}
     {% endif %}
     {% if meetups %}
     <h3 class="section-heading text-center mb-3">Upcoming meetup{{ "s" if meetups|length != 1 }}</h3>
@@ -101,6 +92,10 @@
     {% endif %}
   </div>
 </section>
+{% if hero_video and events %}
+{# As wide as the window, straight between the cards and the past conferences (Marek 2026-12-27: "no margin, sharp transition"). lazy-loop (see _build/rewrite_assets.py): loads and plays only when scrolled into view #}
+<div class="hero-video-wide"><video class="lazy-loop" muted loop playsinline preload="none" poster="{{ hero_pictures[0] }}"><source data-src="{{ hero_video_wide }}?v=1" media="(min-width: 768px)" type="video/mp4"><source data-src="{{ hero_video }}?v=3" type="video/mp4"></video></div>
+{% endif %}
 {% else %}
 <section id="events" data-soon class="sponsors-section section theme-bg-light">
   <div class="container">
@@ -191,12 +186,13 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
 <script>
 {# The city: Marek 2026-12-23, "the more we hover to the right, it goes to the left"; it began with 5% of the card each way, and the same night he had it "70% weaker" and the lean of the card "50% less pronounced", then the city "super slight top/down" as well. The two layers of a card are made by
    _assets/event-cards/split_cards.py #}
-/* Event cards lean up to half a degree towards the cursor, the ambassadors' cards up to 1, and the city on an event card slides the other way behind its words, up to 1.5% of the card's width to the sides and 0.5% up and down.
+/* Event cards lean up to half a degree towards the cursor, the glass of the ambassadors' cards up to 1, and the city on an event card slides the other way behind its words, up to 1.5% of the card's width to the sides and 0.5% up and down.
    The card's picture is one piece; its two layers (data-pan) are loaded the first time the mouse is on it and look the same until they move.
    Desktop mouse only, off for reduced motion */
 (function shardTilt() {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var SEL = '#events .card, #past-events .card, .amb', LEAN = .5, SLIDE = 1.5, RISE = .5;
+  function pane(card) { return card.querySelector('.amb-pane') || card; }   /* of an ambassador's card only the glass leans: leaning, a browser draws everything on the card anew and less sharp, and the words and pictures twitched */
   var on = null, moving = [], raf = 0, px = 0, py = 0;
   function frame() {
     raf = 0;
@@ -204,7 +200,7 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
       s.rx += (s.tx - s.rx) * .14; s.ry += (s.ty - s.ry) * .14;
       if (s.city) { s.x += (s.tox - s.x) * .14; s.y += (s.toy - s.y) * .14; }
       var go = Math.abs(s.tx - s.rx) + Math.abs(s.ty - s.ry) + (s.city ? Math.abs(s.tox - s.x) + Math.abs(s.toy - s.y) : 0) > .005, home = !go && s !== on;
-      s.card.style.transform = home ? '' : 'perspective(900px) rotateX(' + s.rx.toFixed(3) + 'deg) rotateY(' + s.ry.toFixed(3) + 'deg)';
+      s.pane.style.transform = home ? '' : 'perspective(900px) rotateX(' + s.rx.toFixed(3) + 'deg) rotateY(' + s.ry.toFixed(3) + 'deg)';
       if (s.city) s.city.style.transform = home ? '' : 'translate(' + (s.x * SLIDE / 1.1).toFixed(3) + '%,' + (s.y * RISE * 2).toFixed(3) + '%)';   /* the layer is 110% of the card wide and half as high as the card is wide */
       return go;
     });
@@ -232,7 +228,7 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
     var card = e.target.closest ? e.target.closest(SEL) : null, s;
     if (!card && on && within(on.card, 6) && e.target.contains(on.card)) card = on.card;   /* leaning pulls the rim away from the mouse: hold on while the mouse is on what lies behind the card, or it trembles */
     if (card && card.classList.contains('deck-deal')) card = null;   /* never fight the deal-in animation */
-    s = card && (card.__lean || (card.__lean = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, x: 0, y: 0, tox: 0, toy: 0 }));
+    s = card && (card.__lean || (card.__lean = { card: card, pane: pane(card), rx: 0, ry: 0, tx: 0, ty: 0, x: 0, y: 0, tox: 0, toy: 0 }));
     if (s !== on) { release(); on = s; }
     if (!s) return;
     if (!s.asked) layers(s);
@@ -489,7 +485,10 @@ var splashQueue = (function () {
 @media (min-width: 576px) { .amb-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 768px) { .amb-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1100px) { .amb-grid { grid-template-columns: repeat(4, 1fr); } }
-.amb { padding: 22px 16px 20px; text-align: center; }
+.amb { position: relative; isolation: isolate; padding: 22px 16px 20px; border: 1px solid transparent; text-align: center; }
+/* the glass of the card is a piece of its own behind the words, so that it can lean while they stand still */
+.amb-pane.lg-glass { position: absolute; inset: -1px; z-index: -1; pointer-events: none; }
+.amb:hover > .amb-pane { box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.25), 0 2px 4px rgba(20,28,37,.06), 0 22px 48px -10px rgba(var(--glow-accent-rgb),.38); }
 .amb-head { display: flex; flex-direction: column; align-items: center; }
 .amb-pic { position: relative; display: inline-block; width: 180px; height: 180px; }
 .amb-pic img { width: 180px; height: 180px; object-fit: cover; border-radius: 50%; display: block; color: transparent; transition: filter .2s ease; }
@@ -598,7 +597,7 @@ img.amb-pop.popped { animation: amb-pop .6s ease-out both; }
 /* the rest slide down one after another, like cards dealt from a deck */
 @keyframes deck-deal { from { opacity: 0; transform: translateY(-32px) scale(.97); } to { opacity: 1; transform: none; } }
 .deck-deal { animation: deck-deal .5s cubic-bezier(.2,.8,.2,1) both; }
-.deck-deal.lg-glass, .deck-deal .card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.deck-deal .lg-glass, .deck-deal .card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 @media (prefers-reduced-motion: reduce) { .deck-deal { animation: none; } }
 @media (max-width: 575.98px) { .amb { padding: 18px 14px 18px; } }
 </style>
@@ -642,7 +641,7 @@ window.addEventListener('resize', function () { clearTimeout(window.__showMoreT)
 
         <div class="amb-grid deck deck-closed" id="deck-amb">
             {% for ambassador in ambassadors %}
-            <article class="amb lg-glass">
+            <article class="amb"><span class="amb-pane lg-glass" aria-hidden="true"></span>
                 <div class="amb-head">
                     <div class="amb-pic">
                         <img class="amb-pop" src="./ambassadors/{{ ambassador.Headshot }}?v=2" loading="lazy" decoding="async" width="180" height="180" alt="{{ ambassador.Name }}">
@@ -786,7 +785,7 @@ window.addEventListener('resize', function () { clearTimeout(window.__ambEqT); w
     <h3 class="section-heading text-center mb-3">What others say about LLMday</h3>
     <div class="amb-grid deck deck-closed mt-4" id="deck-testimonials">
       {% for testimonial in testimonials %}
-      <article class="amb tst lg-glass">
+      <article class="amb tst"><span class="amb-pane lg-glass" aria-hidden="true"></span>
         <div class="amb-head">
           <div class="amb-pic">
             <img src="./assets/images/profiles/{{ testimonial.Headshot }}" loading="lazy" decoding="async" width="180" height="180" alt="{{ testimonial.Name }}">
