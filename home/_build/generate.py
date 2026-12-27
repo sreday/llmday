@@ -2093,6 +2093,8 @@ if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+|email_sha|[0-9a-f]{64}", _pg_sec):
 
 # ── THE PAGE LIVES BEHIND THE TEAM SIGN-IN (2026-12-23) ──────────────────────────────────────────────────────
 # It lists waitlisted speakers and community heroes by name, so it is no longer part of the public
+# (2026-12-27, Marek: "Remove password from /status pages": Badger opens it to anybody, with those lists cut out; they
+# stay at /status/<brand>/all behind the team sign-in. Keep the class names waitlist, heroes and wl-who: it cuts by them.)
 # site. The build hands the page to Badger, which shows it at scan.sreday.com/status/<brand> behind the team
 # sign-in; the site's own /status/ is a signpost that sends the browser there, so bookmarks keep working.
 #   STATUS_PUSH_KEY set (a repo secret)          the page is sent, the site gets the signpost
@@ -2151,7 +2153,7 @@ def _status_signpost():
             '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;'
             'box-sizing:border-box;font:400 16px/1.6 Roboto,Arial,sans-serif;color:#555;background:#fff;text-align:center}'
             'a{display:block;color:%(color)s;font-weight:700;font-size:20px;text-decoration:none}</style>\n'
-            '</head>\n<body>\n<p><a href="%(to)s">%(name)s status</a>behind the team sign-in</p>\n'
+            '</head>\n<body>\n<p><a href="%(to)s">%(name)s status</a></p>\n'
             '</body>\n</html>\n') % {"name": _me, "to": to,
                                      "color": next((c for b, u, c in _STATUS_BRANDS if b.lower() == _status_slug), "#333")}
 
