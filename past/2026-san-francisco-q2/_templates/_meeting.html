@@ -198,7 +198,26 @@
     var when = full(m.start * 60000) + ' at ' + clock(m.start * 60000);
     return m.booked ? 'See you on ' + when + '. The invite is on its way to your inbox.' : "We'll confirm " + when + ' by email.';
   };
-  function start() { read().catch(read).then(   /* one slow answer is not the end of it */ function () { if (!slots[30].length && !slots[15].length) return off(); $('meet').hidden = false; label(); fit(); }).catch(off); }
+  // A link from a person's AI assistant (/book/): ?start=2027-01-05T10:00&tz=America/New_York picks that time,
+  // ?date=2027-01-05 opens that day, ?call=1 only opens the calendar. The person still presses Send.
+  function wish() {
+    var q = new URLSearchParams(location.search), at = (q.get('start') || '').trim(), on = at || (q.get('date') || '').trim();
+    if (!on && !q.get('call')) return;
+    try { if (q.get('tz')) { fmt(0, {}, q.get('tz')); zone = q.get('tz'); } } catch (e) { at = ''; }   // a zone nobody knows: only the day is opened
+    if (q.get('minutes') === '15') length = 15;
+    at = at.replace(/^(\d{4}-\d\d-\d\d) (?=\d)/, '$1T').replace(' ', '+');   // a "+" in an address arrives as a space
+    var own = /T.*(Z|[+-]\d\d:?\d\d)$/i.test(at) ? Date.parse(at) : 0;       // with an offset of its own, or in the zone named
+    var hit = at && slots[length].filter(function (n) {
+      var t = n * 60000;
+      return own ? t === own : key(t) + 'T' + fmt(t, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) === at.slice(0, 16);
+    })[0];
+    if (hit) { pick = hit * 60000; day = key(pick); view = day.slice(0, 7); return; }
+    var ks = Object.keys(days()).sort();
+    day = ks.filter(function (k) { return k >= on.slice(0, 10); })[0] || ks[0]; view = day && day.slice(0, 7);
+    if (at) note = 'That time is not free any more. Here is what is.';
+    open(true);
+  }
+  function start() { read().catch(read).then(   /* one slow answer is not the end of it */ function () { if (!slots[30].length && !slots[15].length) return off(); $('meet').hidden = false; wish(); label(); fit(); }).catch(off); }
   // a form behind a button (event and talk pages, /host/): the times are fetched when the visitor comes near it, not on every page view
   var tog = $('lead-toggle');
   if (!tog || !('IntersectionObserver' in window)) start();

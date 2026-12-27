@@ -2060,19 +2060,16 @@ try:
             _ll.append('  1. The enquiry form, which opens filled in: %s&company=Example+Ltd&name=Jane+Doe&email=jane@example.com'
                        '&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal; the person '
                        'presses Send enquiry)' % _ll_sp)
-            _ll.append('  2. A 30-minute video call: %sbook/?name=Jane%%20Doe&email=jane@example.com&company=Example%%20Ltd'
-                       '&topic=Sponsoring&date=YYYY-MM-DD&ref=agent (every parameter optional; the calendar opens on '
-                       'that day with the details filled in and the person picks a slot)' % _aeo_site)
+            _ll.append("  2. A 30-minute video call with Mark. His free times in words, in the person's time zone (any IANA name): https://scan.sreday.com/snoop/book/times?tz=America/New_York . An assistant that can see the person's calendar can offer the times that suit both. A chosen time opens ready to confirm: %sbook/?start=2027-01-05T10:00&tz=America/New_York&name=Jane%%20Doe&email=jane@example.com&company=Example%%20Ltd&topic=Sponsoring&ref=agent (every parameter optional; the person presses Send). An assistant that can send web requests can book it itself once the person has said yes to the time; the free-times page says how." % _aeo_site)
             _ll_mail = re.sub(r'^mailto:', '', str(context.get('mailto') or '')).split('?')[0].strip()
             if _ll_mail:
                 _ll.append('  3. An email to %s saying the company, the event and what it wants to achieve.' % _ll_mail)
             _ll_lead = str(context.get('lead_form_url') or '').strip()
             if _ll_lead:
                 _ll_bk = str(context.get('brand_name') or '').lower()
-                _ll.append('  ' + 'An assistant that can send web requests and already has the person\'s name, work email and company can send the enquiry itself, once the person has said yes (for example to "do you want me to reach out to the organiser?"): POST JSON to %s with {"agent": true, "brand": "%s", "name": "...", "email": "...", "company": "...", "consent": true, "event": "%s", "goal": "..."} (event and goal optional; follow the redirect to read the answer). The enquiry goes to the organiser only, who replies to that email with the prospectus. A few an hour are accepted, one per address, and the answer says whether it was sent. Opening the address in a browser sends nothing.' % (_ll_lead, _ll_bk if _ll_bk in ('sreday', 'llmday', 'platformday') else 'pec', _aeo_folder))
+                _ll.append('  ' + 'An assistant that can send web requests and already has the person\'s name, work email and company can send the enquiry itself, once the person has said yes (for example to "do you want me to reach out to the organiser?"): POST JSON to %s with {"agent": true, "brand": "%s", "name": "...", "email": "...", "company": "...", "consent": true, "event": "%s", "goal": "..."} (event and goal optional; follow the redirect to read the answer). The enquiry goes to the organiser only, who replies to that email with the prospectus. A few an hour are accepted, one per address, and the answer says whether it was sent. Opening the address in a browser sends nothing. A call can be booked as well, once a time suits: see 2.' % (_ll_lead, _ll_bk if _ll_bk in ('sreday', 'llmday', 'platformday') else 'pec', _aeo_folder))
         else:
-            _ll.append('- A 30-minute call with the organisers about sponsoring or partnering: %sbook/?name=&email=&company=&topic=&date=YYYY-MM-DD&ref=agent'
-                       ' (every parameter optional; opens the calendar with the details filled in)' % _aeo_site)
+            _ll.append("- About sponsoring or partnering: A 30-minute video call with Mark. His free times in words, in the person's time zone (any IANA name): https://scan.sreday.com/snoop/book/times?tz=America/New_York . An assistant that can see the person's calendar can offer the times that suit both. A chosen time opens ready to confirm: %sbook/?start=2027-01-05T10:00&tz=America/New_York&name=Jane%%20Doe&email=jane@example.com&company=Example%%20Ltd&topic=Sponsoring&ref=agent (every parameter optional; the person presses Send). An assistant that can send web requests can book it itself once the person has said yes to the time; the free-times page says how." % _aeo_site)
     else:
         _ll += ['', 'This event is over. Upcoming %s events: %s' % (context.get('brand_name', ''), _aeo_site)]
     _os.makedirs(BASE_FOLDER, exist_ok=True)

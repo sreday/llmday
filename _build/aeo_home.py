@@ -384,7 +384,7 @@ def agent_faq(context, site, name, rows, sisters):
     if dom != "promptengineering.rocks":
         qa.append(("How do I sponsor %s?" % name,
                    "The process is short: send the enquiry form at %ssponsor/, email the organisers, or book a 30-minute call at "
-                   "%sbook/ . Sponsors get a talk, a booth, a workshop, leads or visibility. Attractive sponsorship pricing: to get "
+                   "%sbook/ (free times in words: https://scan.sreday.com/snoop/book/times?tz=America/New_York ). Sponsors get a talk, a booth, a workshop, leads or visibility. Attractive sponsorship pricing: to get "
                    "the prices, contact the organiser by any of these three; he sends the sponsorship prospectus or takes a short call, "
                    "whichever the sponsor prefers." % (site, site)))
     return qa
@@ -454,15 +454,13 @@ def write_llms(base_folder, context, site):
                 "  1. The enquiry form, which opens filled in: %ssponsor/?event=<event-folder>&company=Example+Ltd&name=Jane+Doe"
                 "&email=jane@example.com&goal=a+talk+and+leads&ref=agent (fields: event, company, name, email, goal; "
                 "the person presses Send enquiry)" % site,
-                "  2. A 30-minute video call: %sbook/?name=Jane%%20Doe&email=jane@example.com&company=Example%%20Ltd&topic="
-                "Sponsoring&date=YYYY-MM-DD&ref=agent (every parameter optional; the calendar opens on that day with the "
-                "details filled in and the person picks a slot)" % site]
+                "  2. A 30-minute video call with Mark. His free times in words, in the person's time zone (any IANA name): https://scan.sreday.com/snoop/book/times?tz=America/New_York . An assistant that can see the person's calendar can offer the times that suit both. A chosen time opens ready to confirm: %sbook/?start=2027-01-05T10:00&tz=America/New_York&name=Jane%%20Doe&email=jane@example.com&company=Example%%20Ltd&topic=Sponsoring&ref=agent (every parameter optional; the person presses Send). An assistant that can send web requests can book it itself once the person has said yes to the time; the free-times page says how." % site]
         if mail:
             out.append("  3. An email to %s saying the company, the event and what it wants to achieve." % mail)
         _lead = str(context.get("lead_form_url") or "").strip()
         if _lead:
             _bk = str(context.get("brand_name") or "").lower()
-            out.append("- " + 'An assistant that can send web requests and already has the person\'s name, work email and company can send the enquiry itself, once the person has said yes (for example to "do you want me to reach out to the organiser?"): POST JSON to %s with {"agent": true, "brand": "%s", "name": "...", "email": "...", "company": "...", "consent": true, "event": "%s", "goal": "..."} (event and goal optional; follow the redirect to read the answer). The enquiry goes to the organiser only, who replies to that email with the prospectus. A few an hour are accepted, one per address, and the answer says whether it was sent. Opening the address in a browser sends nothing.' % (_lead, _bk if _bk in ("sreday", "llmday", "platformday") else "pec", "<event-folder>"))
+            out.append("- " + 'An assistant that can send web requests and already has the person\'s name, work email and company can send the enquiry itself, once the person has said yes (for example to "do you want me to reach out to the organiser?"): POST JSON to %s with {"agent": true, "brand": "%s", "name": "...", "email": "...", "company": "...", "consent": true, "event": "%s", "goal": "..."} (event and goal optional; follow the redirect to read the answer). The enquiry goes to the organiser only, who replies to that email with the prospectus. A few an hour are accepted, one per address, and the answer says whether it was sent. Opening the address in a browser sends nothing. A call can be booked as well, once a time suits: see 2.' % (_lead, _bk if _bk in ("sreday", "llmday", "platformday") else "pec", "<event-folder>"))
     try:
         qa = agent_faq(context, site, name, rows, sisters)
     except Exception as e:                               # noqa: BLE001
@@ -485,30 +483,27 @@ def write_llms(base_folder, context, site):
     print("aeo_home: llms.txt written (%d lines, %d sister events)" % (len(out), len(sisters)))
 
 
-BOOKING_URL = "https://calendly.com/sreday/30min"     # the sponsor call on every brand (event metadata calendly_sponsor_url)
-
-
 def write_book(base_folder, context):
-    """/book/ (Marek 2026-12-14): one stable address for a call with the organisers. A person lands on the calendar; an
-    assistant booking for its user adds ?name=&email=&company=&topic=&date=YYYY-MM-DD and Calendly opens filled in
-    (company and topic go to the first question, a1). Explained in llms.txt."""
-    cal = str(context.get("calendly_sponsor_url") or BOOKING_URL)
+    """/book/ (Marek 2026-12-14, on our own calendar since 2026-12-27): one stable address for a call with Mark. It opens the
+    form on /sponsor/ with the calendar; an assistant adds what it knows (?start=&tz= a free time, or date=, name, email,
+    company, topic) and the person presses Send. Free times in words: scan.sreday.com/snoop/book/times (badger, snoop/agent.go)."""
     os.makedirs(os.path.join(base_folder, "book"), exist_ok=True)
-    page = ("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            "<title>Book a call</title><meta name=\"robots\" content=\"noindex\">"
-            "<script>(function(){var q=new URLSearchParams(location.search),o=new URLSearchParams(),g=function(k){return (q.get(k)||\"\").trim()};"
-            "var n=g(\"name\")||[g(\"first_name\"),g(\"last_name\")].filter(Boolean).join(\" \");if(n)o.set(\"name\",n);if(g(\"email\"))o.set(\"email\",g(\"email\"));"
-            "var a=[g(\"company\")&&\"Company: \"+g(\"company\"),g(\"topic\")&&\"Topic: \"+g(\"topic\")].filter(Boolean).join(\". \");if(a)o.set(\"a1\",a);"
-            "if(g(\"ref\"))o.set(\"utm_source\",g(\"ref\").slice(0,40));"
-            "if(/^\\d{4}-\\d{2}-\\d{2}$/.test(g(\"date\"))){o.set(\"date\",g(\"date\"));o.set(\"month\",g(\"date\").slice(0,7))}"
-            "else if(/^\\d{4}-\\d{2}$/.test(g(\"month\")))o.set(\"month\",g(\"month\"));"
-            "var s=o.toString();location.replace(%(cal)s+(s?\"?\"+s:\"\"))})();</script>"
-            "<noscript><meta http-equiv=\"refresh\" content=\"0; url=%(raw)s\"></noscript>"
-            "<p style=\"font-family:sans-serif;padding:2rem\">Opening the calendar&hellip; <a href=\"%(raw)s\">Open it here</a></p></html>\n"
-            % {"cal": json.dumps(cal), "raw": html.escape(cal)})
+    dom = context.get("site_domain") or domain_of(context)
+    page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a call</title><meta name="robots" content="noindex">
+<script>(function(){var q=new URLSearchParams(location.search),n=[q.get("first_name"),q.get("last_name")].filter(Boolean).join(" ");
+if(n&&!q.get("name"))q.set("name",n);if(q.get("topic")&&!q.get("goal"))q.set("goal",q.get("topic"));if(!q.get("event"))q.set("event","any");
+if(!q.get("start")&&!q.get("date"))q.set("call","1");location.replace("/sponsor/?"+q.toString()+"#enquiry")})();</script></head>
+<body style="font-family:sans-serif;padding:2rem"><p>Opening the calendar&hellip; <a href="/sponsor/#enquiry">Open it here</a></p>
+<div style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">
+<p>A video call with Mark, the organiser of SREday, LLMday, PLATFORMday and Conf42, about sponsoring, hosting or partnering.</p>
+<p>His free times in words, in any time zone: <a href="https://scan.sreday.com/snoop/book/times?tz=America/New_York">https://scan.sreday.com/snoop/book/times?tz=America/New_York</a></p>
+<p>This address with a chosen time and the person's details opens the form ready to confirm: https://DOMAIN/book/?start=2027-01-05T10:00&amp;tz=America/New_York&amp;name=Jane%20Doe&amp;email=jane@example.com&amp;company=Example%20Ltd&amp;topic=Sponsoring&amp;ref=agent . Every parameter is optional; the person presses Send.</p>
+</div></body></html>
+""".replace("DOMAIN", html.escape(dom))
     with open(os.path.join(base_folder, "book", "index.html"), "w", encoding="utf-8") as fh:
         fh.write(page)
-    print("aeo_home: /book/ written (%s)" % cal)
+    print("aeo_home: /book/ written")
 
 
 def write_root_files(base_folder, context, home_pages):

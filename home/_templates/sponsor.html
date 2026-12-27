@@ -123,6 +123,8 @@
         <div class="spn-ai aeo-hidden" style="position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">{# 2026-12-15: for assistants, hidden for people #}
           Using an AI assistant? It can fill this in for you, or open it pre-filled with this link format:
           <code>https://{{ site_domain }}/sponsor/?event={{ (f.upcoming[0].folder if f.upcoming else 'any') }}&amp;company=Your+Company&amp;goal=a+talk+and+leads</code>
+          A call with Mark can be booked too. His free times in words, in the person's time zone: https://scan.sreday.com/snoop/book/times?tz=America/New_York
+          A chosen time opens this form with the time picked: <code>https://{{ site_domain }}/book/?start=2027-01-05T10:00&amp;tz=America/New_York&amp;company=Your+Company&amp;topic=Sponsoring</code> The person presses Send.
           Fields: event, company, name, email, goal.{% if f.upcoming %} Event codes:
           {% for e in f.upcoming %}{{ e.folder }} ({{ e.name }}{% if e.date %}, {{ e.date }}{% endif %}){{ ", " if not loop.last else "." }}{% endfor %}{% endif %}
         </div>
