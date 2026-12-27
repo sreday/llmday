@@ -1,7 +1,7 @@
 {# "Nominate an Ambassador" (Marek 2026-12-27): a button that opens a short form, in the look of the sponsor form
    (styles: _lead_form_home.html, on the same page). Same file in sreday, llmday and platformday. Posts to lead_form_url with
-   kind: 'ambassador' (llmday/_build/lead-form.gs), which mails the brand inbox only. /#nominate opens it;
-   /?name=&email=&company=&linkedin=#nominate fills it in, the person ticks the box and sends. #}
+   kind: 'ambassador' (llmday/_build/lead-form.gs), which mails the brand inbox, with the
+   nominated person in Cc. /#nominate opens it; /?name=&email=&company=&linkedin=&their_email=#nominate fills it in, the person ticks the box and sends. #}
 <div class="lead-scope nom">
   <div class="text-center">
     <button type="button" class="btn-lead" id="nom-toggle" aria-expanded="false" aria-controls="nom-panel">Nominate an Ambassador<svg class="btn-lead-chevron" width="14" height="8" viewBox="0 0 14 8" fill="none" aria-hidden="true"><path d="M1 1l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -21,8 +21,11 @@
           </div>
           <div class="lead-group-hint">Pick one</div>
         </div>
-        <label class="lead-field nom-li" id="nom-li" hidden><span>Their LinkedIn</span><input type="url" name="linkedin" inputmode="url" placeholder="linkedin.com/in/..." maxlength="300"></label>
-        <label class="nom-tick"><input type="checkbox" name="agree" required><span>Being an ambassador is not a social media brag badge. It's for people who value working closely together to build developer communities.</span></label>
+        <div class="lead-grid nom-li" id="nom-li" hidden>
+          <label class="lead-field"><span>Their LinkedIn</span><input type="url" name="linkedin" inputmode="url" placeholder="linkedin.com/in/..." maxlength="300"></label>
+          <label class="lead-field"><span>Their email</span><input type="email" name="their_email" autocomplete="off" maxlength="254"></label>
+        </div>
+        <label class="nom-tick"><input type="checkbox" name="agree" required><span>Being an ambassador is not a social media brag badge. It's for people who value building developer communities.</span></label>
         <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="lead-actions">
           <button type="submit" class="btn btn-lead-send btn-lg" id="nom-submit">Send</button>
@@ -42,8 +45,16 @@
 .nom .nom-li { margin-bottom: 20px; }
 .nom .nom-li[hidden] { display: none; }
 .nom-tick { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 22px; font-size: .92rem; line-height: 1.5; color: #e6e6e6; cursor: pointer; }
-.nom-tick input { flex: 0 0 auto; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--lead-accent); cursor: pointer; }
-.nom-tick.is-invalid input { outline: 2px solid #EC645E; outline-offset: 2px; border-radius: 3px; }
+.nom-tick input {
+  appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 22px; height: 22px; margin: 0; border: 1px solid #e9e9e9; border-radius: 6px;
+  background: #e9e9e9 center / 14px no-repeat; cursor: pointer; transition: background-color .15s, border-color .15s;
+}
+.nom-tick input:checked {   /* a white check on the brand colour */
+  background-color: var(--lead-accent); border-color: var(--lead-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.5l3.4 3.4L12 3.6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.nom-tick input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.4); }
+.nom-tick.is-invalid input { outline: 2px solid #EC645E; outline-offset: 2px; }
 </style>
 <script>
 (function () {
@@ -66,8 +77,8 @@
   function fromLink() {
     if (location.hash !== '#nominate') return;
     var q = new URLSearchParams(location.search);
-    ['name', 'email', 'company', 'linkedin'].forEach(function (k) { if (q.get(k) && !el[k].value) el[k].value = q.get(k).slice(0, el[k].maxLength); });
-    if (q.get('linkedin')) { el.who.value = 'other'; who(); }
+    ['name', 'email', 'company', 'linkedin', 'their_email'].forEach(function (k) { if (q.get(k) && !el[k].value) el[k].value = q.get(k).slice(0, el[k].maxLength); });
+    if (q.get('linkedin') || q.get('their_email')) { el.who.value = 'other'; who(); }
     if (!btn.classList.contains('open')) toggle();
     setTimeout(function () { btn.scrollIntoView({ block: 'center' }); }, 50);
   }
@@ -78,7 +89,7 @@
     var li = el.linkedin.value.trim();
     if (li && !/^https?:\/\//i.test(li)) li = 'https://' + li;
     return { kind: 'ambassador', name: el.name.value.trim(), company: el.company.value.trim(), email: el.email.value.trim(), who: el.who.value,
-             linkedin: el.who.value === 'other' ? li : '', agree: el.agree.checked, website: el.website.value, brand: BRAND, page: location.origin + location.pathname };
+             linkedin: el.who.value === 'other' ? li : '', their_email: el.who.value === 'other' ? el.their_email.value.trim() : '', agree: el.agree.checked, website: el.website.value, brand: BRAND, page: location.origin + location.pathname };
   }
   function mark(node, bad) { node.classList.toggle('is-invalid', bad); return bad; }
   function valid(d) {
@@ -88,14 +99,15 @@
     if (mark(el.email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))) bad.push(el.email);
     if (mark($('nom-who'), !d.who)) bad.push(el.who[0]);
     if (mark(el.linkedin, d.who === 'other' && !/^https?:\/\/([a-z0-9-]+\.)*linkedin\.com\/\S+/i.test(d.linkedin))) bad.push(el.linkedin);
+    if (mark(el.their_email, d.who === 'other' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.their_email))) bad.push(el.their_email);
     if (mark(el.agree.closest('.nom-tick'), !d.agree)) bad.push(el.agree);
     if (bad.length) bad[0].focus({ preventScroll: true });
     fit();
     return !bad.length;
   }
   function mailto(d) {
-    return MAILTO + '?subject=' + encodeURIComponent('Ambassador nomination') + '&body=' + encodeURIComponent(
-      'Name: ' + d.name + '\nCompany: ' + d.company + '\nEmail: ' + d.email + '\nNominating: ' + (d.who === 'other' ? d.linkedin : 'myself'));
+    return MAILTO + '?' + (d.their_email ? 'cc=' + encodeURIComponent(d.their_email) + '&' : '') + 'subject=' + encodeURIComponent('Ambassador nomination') + '&body=' + encodeURIComponent(
+      'Name: ' + d.name + '\nCompany: ' + d.company + '\nEmail: ' + d.email + '\nNominating: ' + (d.who === 'other' ? d.linkedin + ', ' + d.their_email : 'myself'));
   }
   form.addEventListener('change', function (ev) {
     if (ev.target.name === 'who') { mark($('nom-who'), false); who(); }
