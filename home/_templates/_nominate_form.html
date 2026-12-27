@@ -1,7 +1,8 @@
 {# "Nominate an Ambassador" (Marek 2026-12-27): a button that opens a short form, in the look of the sponsor form
    (styles: _lead_form_home.html, on the same page). Same file in sreday, llmday and platformday. Posts to lead_form_url with
-   kind: 'ambassador' (llmday/_build/lead-form.gs), which mails the brand inbox, with the
-   nominated person in Cc. /#nominate opens it; /?name=&email=&company=&linkedin=&their_email=#nominate fills it in, the person ticks the box and sends. #}
+   kind: 'ambassador' (llmday/_build/lead-form.gs): the full nomination goes to the brand inbox only; the nominated person
+   gets one email (in Cc) with who nominated them, by name and company, and what we hold about them. /#nominate opens the form.
+   Nothing personal in the address bar: statistics tags read it. Privacy policy: sections 2, 3 and 6 #}
 <div class="lead-scope nom">
   <div class="text-center">
     <button type="button" class="btn-lead" id="nom-toggle" aria-expanded="false" aria-controls="nom-panel">Nominate an Ambassador<svg class="btn-lead-chevron" width="14" height="8" viewBox="0 0 14 8" fill="none" aria-hidden="true"><path d="M1 1l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -12,7 +13,8 @@
         <div class="lead-grid">
           <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
           <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
-          <label class="lead-field lead-field-wide"><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+          <label class="lead-field"><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+          <label class="lead-field"><span>LinkedIn</span><input type="url" name="linkedin" inputmode="url" placeholder="linkedin.com/in/..." required maxlength="300"></label>
         </div>
         <div class="lead-group" id="nom-who" role="radiogroup" aria-label="Who are you nominating?">
           <div class="lead-chips">
@@ -22,15 +24,19 @@
           <div class="lead-group-hint">Pick one</div>
         </div>
         <div class="lead-grid nom-li" id="nom-li" hidden>
-          <label class="lead-field"><span>Their LinkedIn</span><input type="url" name="linkedin" inputmode="url" placeholder="linkedin.com/in/..." maxlength="300"></label>
+          <label class="lead-field"><span>Their name</span><input type="text" name="their_name" autocomplete="off" maxlength="80"></label>
+          <label class="lead-field"><span>Their company</span><input type="text" name="their_company" autocomplete="off" maxlength="120"></label>
           <label class="lead-field"><span>Their email</span><input type="email" name="their_email" autocomplete="off" maxlength="254"></label>
+          <label class="lead-field"><span>Their LinkedIn</span><input type="url" name="their_linkedin" inputmode="url" placeholder="linkedin.com/in/..." autocomplete="off" maxlength="300"></label>
         </div>
         <label class="nom-tick"><input type="checkbox" name="agree" required><span>Being an ambassador is not a social media brag badge. It's for people who value building developer communities.</span></label>
         <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="lead-actions">
           <button type="submit" class="btn btn-lead-send btn-lg" id="nom-submit">Send</button>
+          <span class="lead-agree">I agree to share all the information above with the organizer<span id="nom-both" hidden>, and so does the person I nominate</span>.</span>
           <div class="lead-error" id="nom-error" role="alert" hidden></div>
         </div>
+        <div class="nom-legal">SREDAY LIMITED uses these details to review the nomination and reply.<span id="nom-tell" hidden> The person you nominate gets one email with your name and company.</span> <a href="/assets/privacy.pdf" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/assets/tnc.pdf" target="_blank" rel="noopener">Terms</a></div>
       </form>
       <div class="lead-done" id="nom-done" role="status" hidden></div>
     </div>
@@ -43,6 +49,9 @@
 .nom .lead-inner { margin-bottom: 30px; }
 .nom .lead-group { margin-bottom: 8px; }
 .nom .nom-li { margin-bottom: 20px; }
+.nom .lead-agree, .nom-legal { text-wrap: pretty; }
+.nom-legal { margin-top: 18px; font-size: .78rem; line-height: 1.5; color: #b5b5b5; }
+.nom-legal a { color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .nom .nom-li[hidden] { display: none; }
 .nom-tick { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 22px; font-size: .92rem; line-height: 1.5; color: #e6e6e6; cursor: pointer; }
 .nom-tick input {
@@ -73,41 +82,47 @@
   }
   btn.addEventListener('click', toggle);
 
-  function who() { $('nom-li').hidden = el.who.value !== 'other'; fit(); }
+  function who() { ['nom-li', 'nom-both', 'nom-tell'].forEach(function (i) { $(i).hidden = el.who.value !== 'other'; }); fit(); }
   function fromLink() {
     if (location.hash !== '#nominate') return;
-    var q = new URLSearchParams(location.search);
-    ['name', 'email', 'company', 'linkedin', 'their_email'].forEach(function (k) { if (q.get(k) && !el[k].value) el[k].value = q.get(k).slice(0, el[k].maxLength); });
-    if (q.get('linkedin') || q.get('their_email')) { el.who.value = 'other'; who(); }
     if (!btn.classList.contains('open')) toggle();
     setTimeout(function () { btn.scrollIntoView({ block: 'center' }); }, 50);
   }
   if (document.readyState === 'complete') fromLink(); else window.addEventListener('load', fromLink);
   window.addEventListener('hashchange', fromLink);
 
+  function link(v) { v = v.trim(); return v && !/^https?:\/\//i.test(v) ? 'https://' + v : v; }
   function collect() {
-    var li = el.linkedin.value.trim();
-    if (li && !/^https?:\/\//i.test(li)) li = 'https://' + li;
-    return { kind: 'ambassador', name: el.name.value.trim(), company: el.company.value.trim(), email: el.email.value.trim(), who: el.who.value,
-             linkedin: el.who.value === 'other' ? li : '', their_email: el.who.value === 'other' ? el.their_email.value.trim() : '', agree: el.agree.checked, website: el.website.value, brand: BRAND, page: location.origin + location.pathname };
+    var d = { kind: 'ambassador', who: el.who.value, name: el.name.value.trim(), company: el.company.value.trim(), email: el.email.value.trim(),
+              linkedin: link(el.linkedin.value), agree: el.agree.checked, consent: true,   // the line beside Send
+              website: el.website.value, brand: BRAND };
+    if (d.who === 'other') {
+      d.their_name = el.their_name.value.trim(); d.their_company = el.their_company.value.trim();
+      d.their_email = el.their_email.value.trim(); d.their_linkedin = link(el.their_linkedin.value);
+    }
+    return d;
   }
   function mark(node, bad) { node.classList.toggle('is-invalid', bad); return bad; }
   function valid(d) {
     var bad = [];
-    if (mark(el.name, !d.name)) bad.push(el.name);
-    if (mark(el.company, !d.company)) bad.push(el.company);
-    if (mark(el.email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))) bad.push(el.email);
+    function person(p) {
+      if (mark(el[p + 'name'], !d[p + 'name'])) bad.push(el[p + 'name']);
+      if (mark(el[p + 'company'], !d[p + 'company'])) bad.push(el[p + 'company']);
+      if (mark(el[p + 'email'], !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[p + 'email']))) bad.push(el[p + 'email']);
+      if (mark(el[p + 'linkedin'], !/^https?:\/\/([a-z0-9-]+\.)*linkedin\.com\/\S+/i.test(d[p + 'linkedin']))) bad.push(el[p + 'linkedin']);
+    }
+    person('');
     if (mark($('nom-who'), !d.who)) bad.push(el.who[0]);
-    if (mark(el.linkedin, d.who === 'other' && !/^https?:\/\/([a-z0-9-]+\.)*linkedin\.com\/\S+/i.test(d.linkedin))) bad.push(el.linkedin);
-    if (mark(el.their_email, d.who === 'other' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.their_email))) bad.push(el.their_email);
+    if (d.who === 'other') person('their_');
     if (mark(el.agree.closest('.nom-tick'), !d.agree)) bad.push(el.agree);
     if (bad.length) bad[0].focus({ preventScroll: true });
     fit();
     return !bad.length;
   }
   function mailto(d) {
-    return MAILTO + '?' + (d.their_email ? 'cc=' + encodeURIComponent(d.their_email) + '&' : '') + 'subject=' + encodeURIComponent('Ambassador nomination') + '&body=' + encodeURIComponent(
-      'Name: ' + d.name + '\nCompany: ' + d.company + '\nEmail: ' + d.email + '\nNominating: ' + (d.who === 'other' ? d.linkedin + ', ' + d.their_email : 'myself'));
+    function lines(p) { return 'Name: ' + d[p + 'name'] + '\nCompany: ' + d[p + 'company'] + '\nEmail: ' + d[p + 'email'] + '\nLinkedIn: ' + d[p + 'linkedin']; }
+    return MAILTO + '?subject=' + encodeURIComponent('Ambassador nomination') + '&body=' + encodeURIComponent(
+      lines('') + (d.who === 'other' ? '\n\nI nominate:\n' + lines('their_') : '\n\nI nominate myself.'));
   }
   form.addEventListener('change', function (ev) {
     if (ev.target.name === 'who') { mark($('nom-who'), false); who(); }
@@ -122,7 +137,7 @@
     if (!valid(d)) return;
     if (!URL_) { location.href = mailto(d); return; }
     send.disabled = true; send.textContent = 'Sending...';
-    var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 15000);
+    var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 45000)   /* two mails take the script a while */;
     fetch(URL_, { method: 'POST', body: JSON.stringify(d), signal: ctrl.signal })
       .then(function (r) { return r.json(); })
       .then(function (res) {

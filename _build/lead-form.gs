@@ -38,7 +38,7 @@ var SENDER_NAME = 'Mark Pawlikowski';
 var LEAD_LABEL = 'Sponsor leads'; // Gmail label the lead threads are filed under (created on first use)
 
 function doGet() {
-  return respond({ ok: true, service: 'sponsor-lead-form', kinds: ['lead', 'ambassador'], nominee_cc: true });
+  return respond({ ok: true, service: 'sponsor-lead-form', kinds: ['lead', 'ambassador'], nominations: 3 });
 }
 
 // ---- limits (2026-12-15) ---------------------------------------------------
@@ -244,56 +244,88 @@ function agentLead(q) {
   return respond(done);
 }
 
-// "Nominate an Ambassador" on the three front pages (home/_templates/_nominate_form.html, Marek 2026-12-27). One email to the
-// brand inbox; Reply-To is the person who sent it. Nominating someone else puts that person in Cc ("their email ... so that
-// it lands in cc", same day), so that mail is written to be read by them, a nominee hears from us at most twice in 6 hours,
-// and a name or company with a link in it is refused. Label "Ambassador nominations".
+// "Nominate an Ambassador" on the three front pages (home/_templates/_nominate_form.html, Marek 2026-12-27). Checked for GDPR the
+// same day. Two mails at most:
+//   1. the whole nomination, to the brand inbox only; Reply-To is the person who sent it;
+//   2. when somebody else is nominated: one mail to the brand inbox with that person in Cc (Marek: "so that it lands in
+//      cc"). It is also the notice the law asks for when details come from somebody else (GDPR article 14): who we are, what
+//      we hold, from whom, why, how long, their rights. It names the nominator by name and company only, never their email or
+//      LinkedIn, and Reply-To is the brand inbox only, so a "no" reaches nobody else.
+// A nominee hears from us at most twice in 6 hours; a name or company with a link in it is refused. Nothing personal goes to
+// Snap's log. Label "Ambassador nominations"; what nobody answered goes to the bin after 12 months (tidyNominations).
 var NOMINATION_LIMITS = { hour: 10, day: 40, perAddress: 5 };
 var NOMINEE_LIMITS = { hour: 10, day: 40, perAddress: 2 };
+var NOMINATION_LABEL = 'Ambassador nominations';
+
+// The four details of one person, or null when one is missing or wrong. p: '' = the sender, 'their_' = the nominee.
+function nominationPerson(q, p) {
+  var d = { name: clean(q[p + 'name'], 80), company: clean(q[p + 'company'], 120), email: clean(q[p + 'email'], 254).toLowerCase(), linkedin: clean(q[p + 'linkedin'], 300) };
+  if (!d.name || !d.company || /https?:|www\.|\/\//i.test(d.name + ' ' + d.company)) return null;
+  if (!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(d.email)) return null;
+  if (!/^https?:\/\/([a-z0-9-]+\.)*linkedin\.com\/[^\s<>"]+$/i.test(d.linkedin)) return null;
+  d.lines = 'Name: ' + d.name + '\nCompany: ' + d.company + '\nEmail: ' + d.email + '\nLinkedIn: ' + d.linkedin;
+  return d;
+}
+
 function ambassadorNomination(q) {
   var brandKey = String(q.brand || '').toLowerCase();
   var brand = ['llmday', 'sreday', 'platformday'].indexOf(brandKey) !== -1 ? BRANDS[brandKey] : null;
-  var name = clean(q.name, 80), company = clean(q.company, 120), email = clean(q.email, 254).toLowerCase();
-  var other = q.who === 'other', linkedin = other ? clean(q.linkedin, 300) : '';
-  var nominee = other ? clean(q.their_email, 254).toLowerCase() : '', mailOk = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
-  if (!brand || !name || !company || !mailOk.test(email) || q.agree !== true || /https?:|www\.|\/\//i.test(name + ' ' + company) ||
-      (q.who !== 'self' && !other) || (other && !/^https?:\/\/([a-z0-9-]+\.)*linkedin\.com\/\S+$/i.test(linkedin)) || (nominee && !mailOk.test(nominee))) {
-    return respond({ ok: false, error: 'invalid fields' });
-  }
-  if (mailDomain(email.split('@').pop()) === 'no') return respond({ ok: false, error: 'email domain' });
-  if (nominee && mailDomain(nominee.split('@').pop()) === 'no') return respond({ ok: false, error: 'email domain' });
-  if (nominee && sendGate('nominee', nominee, NOMINEE_LIMITS, false) !== 'ok') return respond({ ok: false, error: 'busy' });
-  if (sendGate('ambassador', email, NOMINATION_LIMITS, true) !== 'ok') return respond({ ok: false, error: 'busy' });
+  var other = q.who === 'other', by = nominationPerson(q, ''), who = other ? nominationPerson(q, 'their_') : by;
+  if (!brand || !by || !who || q.agree !== true || q.consent !== true || (q.who !== 'self' && !other)) return respond({ ok: false, error: 'invalid fields' });
+  if (mailDomain(by.email.split('@').pop()) === 'no' || mailDomain(who.email.split('@').pop()) === 'no') return respond({ ok: false, error: 'email domain' });
+  if (other && sendGate('nominee', who.email, NOMINEE_LIMITS, false) !== 'ok') return respond({ ok: false, error: 'busy' });
+  if (sendGate('ambassador', by.email, NOMINATION_LIMITS, true) !== 'ok') return respond({ ok: false, error: 'busy' });
 
-  var brandName = AGENT_BRAND_NAMES[brandKey];
-  var subject = 'Ambassador nomination, ' + brandName + ': ' + name + (other ? ' nominates someone' : ' (self)');
-  var body = name + ' from ' + company + (other ? ' nominates someone else as an ambassador:' : ' would like to be an ambassador:') + '\n\n' +
-    ['Conference: ' + brandName].concat(other ? ['Nominee: ' + linkedin] : [])
-      .concat(['Nominated by: ' + name + ', ' + company, 'Sender\'s email: ' + email]).join('\n') +
-    '\n\nThey ticked: being an ambassador is not a social media brag badge. Reply to this mail to answer them.';
-  if (nominee) {
-    subject = name + ' nominated you as ' + (brandKey === 'llmday' || brandKey === 'sreday' ? 'an ' : 'a ') + brandName + ' ambassador';
-    body = 'Hey,\n\n' + name + ' from ' + company + ' nominated you as an ambassador of ' + brandName + ' (https://' + brand.site + ').\n\n' +
+  var brandName = AGENT_BRAND_NAMES[brandKey], an = brandKey === 'platformday' ? 'a ' : 'an ';
+  sendNomination(brand, brandKey, 'Ambassador nomination, ' + brandName + ': ' + who.name + (other ? ', by ' + by.name : ' (self)'),
+    (other ? 'Nominated:\n' + who.lines + '\n\nNominated by:\n' + by.lines : by.name + ' would like to be ' + an + brandName + ' ambassador.\n\n' + by.lines) +
+    '\n\nThey ticked the box about working on developer communities and agreed to share these details' +
+    (other ? ', for the person they nominate too.' : '.') + ' Reply to this mail to answer ' + by.name.split(/\s+/)[0] + '.', { replyTo: by.email });
+  if (other) {
+    sendNomination(brand, brandKey, by.name + ' nominated you as ' + an + brandName + ' ambassador',
+      'Hey ' + who.name.split(/\s+/)[0] + ',\n\n' + by.name + ' from ' + by.company + ' nominated you as ' + an + brandName + ' ambassador.\n\n' +
       'Being an ambassador is not a social media brag badge. It\'s for people who value building developer communities.\n\n' +
-      'If that sounds like you, reply to this email and we\'ll take it from there.\n\n' +
-      'Nominee: ' + linkedin + '\nNominated by: ' + name + ', ' + company + '\n\nBest,\nMark';
+      'If that sounds like you, reply to this email and we\'ll take it from there. If not, reply "no" and we\'ll delete your details. We won\'t write about this nomination again unless you reply.\n\n' +
+      'Best,\nMark\n\n--\n' +
+      'Why you got this: ' + by.name + ' gave SREDAY LIMITED, the company behind ' + brandName + ', your name, company, email and LinkedIn (' + who.linkedin + ') so that we can consider you as an ambassador. ' +
+      'We rely on our legitimate interest in finding ambassadors, and delete the nomination after 12 months if nothing comes of it. ' +
+      'You can object, or ask to see, correct or delete your details, by replying. More, including how to complain: https://' + brand.site + '/assets/privacy.pdf',
+      { replyTo: brand.inbox, cc: who.email });
   }
-  var options = { name: SENDER_NAME, replyTo: nominee ? email + ',' + brand.inbox : email };   // the nominee's reply reaches us too
-  if (nominee) options.cc = nominee;
+  tidyNominations();
+  return respond({ ok: true });
+}
+
+function sendNomination(brand, brandKey, subject, body, options) {
+  options.name = SENDER_NAME;
   if (GmailApp.getAliases().indexOf(brand.from) !== -1) options.from = brand.from;
   var message = GmailApp.createDraft(brand.inbox, subject, body, options).send();
-  snapLog('lead-form', 'sent', { source: 'lead-form', brand: brandKey, event: brandName, recipients: nominee ? 2 : 1, subject: subject,
-                                 thread: threadOf(message), note: 'ambassador nomination' });
+  snapLog('lead-form', 'sent', { source: 'lead-form', brand: brandKey, event: AGENT_BRAND_NAMES[brandKey], recipients: options.cc ? 2 : 1,
+                                 subject: 'Ambassador nomination', thread: threadOf(message), note: options.cc ? 'to the nominated person' : 'to the inbox' });
   try {
     var thread = message.getThread();
     thread.moveToInbox();
     thread.markUnread();
     thread.markImportant();
-    thread.addLabel(GmailApp.getUserLabelByName('Ambassador nominations') || GmailApp.createLabel('Ambassador nominations'));
+    thread.addLabel(GmailApp.getUserLabelByName(NOMINATION_LABEL) || GmailApp.createLabel(NOMINATION_LABEL));
   } catch (err) {
     Logger.log('Sent, but could not file the thread: ' + err);
   }
-  return respond({ ok: true });
+}
+
+// Once a day at most, when a form comes in: nominations older than 12 months that nobody answered go to Gmail's bin (which
+// empties itself after 30 days). A thread with a reply, or with a star, stays.
+function tidyNominations() {
+  try {
+    var props = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(), 'UTC', 'yyyyMMdd');
+    if (props.getProperty('nominations_tidied') === day) return;
+    props.setProperty('nominations_tidied', day);
+    GmailApp.search('label:ambassador-nominations older_than:1y -is:starred', 0, 50).forEach(function (t) {
+      if (t.getMessageCount() === 1 && t.getLastMessageDate().getTime() < Date.now() - 365 * 864e5) t.moveToTrash();
+    });
+  } catch (err) {
+    Logger.log('Could not tidy the nominations: ' + err);
+  }
 }
 
 function doPost(e) {
@@ -309,6 +341,7 @@ function doPost(e) {
   if (data.website) return respond({ ok: true });
   if (data.agent === true) return agentLead(data);
   if (data.kind === 'ambassador') return ambassadorNomination(data);
+  tidyNominations();
 
   var brandKey = String(data.brand || '').toLowerCase();
   var brand = BRANDS.hasOwnProperty(brandKey) ? BRANDS[brandKey] : BRANDS.llmday;
