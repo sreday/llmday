@@ -182,7 +182,9 @@
     var id = window.meetKey && window.meetKey.at === pick + '/' + length ? window.meetKey.id : Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
     window.meetKey = { at: pick + '/' + length, id: id };
     var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 20000);
-    return fetch(API, { method: 'POST', signal: c.signal, credentials: 'omit', body: JSON.stringify(Object.assign({}, d, { key: id, start: m.start, minutes: length })) })
+    function send() { return fetch(API, { method: 'POST', signal: c.signal, credentials: 'omit', body: JSON.stringify(Object.assign({}, d, { key: id, start: m.start, minutes: length })) }); }
+    function again() { return new Promise(function (go) { setTimeout(go, 3000); }).then(send); }   // Snoop restarting takes seconds; its key makes a second try book nothing twice
+    return send().then(function (r) { return r.status >= 500 ? again() : r; }, function (e) { if (c.signal.aborted) throw e; return again(); })
       .then(function (r) {
         if (r.status === 409) {
           pick = null; note = 'That time has just been taken. Here is what is still free.';
