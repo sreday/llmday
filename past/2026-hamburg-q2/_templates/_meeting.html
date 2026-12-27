@@ -82,8 +82,8 @@
   function read() {
     var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 8000);
     return fetch(API + '/slots', { signal: c.signal, credentials: 'omit' })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
-      .then(function (j) { if (!j.ok) throw new Error('off'); slots = j.slots; readAt = Date.now(); })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.error || 'off'); slots = j.slots; readAt = Date.now(); })
       .finally(function () { clearTimeout(t); });
   }
   function off() { $('meet').hidden = true; pick = null; none = false; label(); document.dispatchEvent(new Event('meet:off')); window.meetOff = true; }
@@ -181,10 +181,11 @@
     var m = { start: pick / 60000, minutes: length, booked: false };
     var id = window.meetKey && window.meetKey.at === pick + '/' + length ? window.meetKey.id : Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
     window.meetKey = { at: pick + '/' + length, id: id };
-    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 20000);
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 35000);
     function send() { return fetch(API, { method: 'POST', signal: c.signal, credentials: 'omit', body: JSON.stringify(Object.assign({}, d, { key: id, start: m.start, minutes: length })) }); }
-    function again() { return new Promise(function (go) { setTimeout(go, 3000); }).then(send); }   // Snoop restarting takes seconds; its key makes a second try book nothing twice
-    return send().then(function (r) { return r.status >= 500 ? again() : r; }, function (e) { if (c.signal.aborted) throw e; return again(); })
+    function again(n) { return new Promise(function (go) { setTimeout(go, 4000); }).then(function () { return tries(n - 1); }); }   // Snoop restarting takes up to 20 seconds; the key makes a second try book nothing twice
+    function tries(n) { return send().then(function (r) { return r.status >= 500 && n ? again(n) : r; }, function (e) { if (c.signal.aborted || !n) throw e; return again(n); }); }
+    return tries(6)
       .then(function (r) {
         if (r.status === 409) {
           pick = null; note = 'That time has just been taken. Here is what is still free.';
@@ -219,7 +220,9 @@
     if (at) note = 'That time is not free any more. Here is what is.';
     open(true);
   }
-  function start() { read().catch(read).then(   /* one slow answer is not the end of it */ function () { if (!slots[30].length && !slots[15].length) return off(); $('meet').hidden = false; wish(); label(); fit(); }).catch(off); }
+  // Snoop restarts for up to 20 seconds when it is updated: asked again for half a minute before Calendly takes over
+  function patient(until) { return read().catch(function (e) { if (e.message === 'off' || Date.now() > until) throw e; return new Promise(function (go) { setTimeout(go, 3000); }).then(function () { return patient(until); }); }); }
+  function start() { patient(Date.now() + 30000).then(function () { if (!slots[30].length && !slots[15].length) return off(); $('meet').hidden = false; wish(); label(); fit(); }).catch(off); }
   // a form behind a button (event and talk pages, /host/): the times are fetched when the visitor comes near it, not on every page view
   var tog = $('lead-toggle');
   if (!tog || !('IntersectionObserver' in window)) start();
