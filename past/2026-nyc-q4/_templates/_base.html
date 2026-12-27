@@ -54,7 +54,7 @@
 (function () { var end = new Date('{{ event_ends.isoformat() }}').getTime(), timer;
   function look() { clearTimeout(timer); var left = end - Date.now(); if (left <= 0) document.documentElement.classList.add('ev-done'); else timer = setTimeout(look, Math.min(left, 2e9)); }
   look(); document.addEventListener('visibilitychange', look); })();   // again when the visitor comes back to the tab: a sleeping laptop stops the timer</script>
-<style>.ev-done .navbar-btn, .ev-done #tickets, .ev-done a[href$="#tickets"] { display: none !important; }</style>
+<style>.ev-done .navbar-btn a[href="#buy"], .ev-done #tickets, .ev-done a[href$="#tickets"] { display: none !important; }</style>
 {% endif %}
 </head>
 
@@ -118,6 +118,15 @@
 	.btn-danger { --bs-btn-hover-bg: #cc3140; --bs-btn-hover-border-color: #c6303e; }
 	.venue-section .figure img:hover, .logo-item img:hover { filter: brightness(1.05) contrast(.95); }
 	.btn:focus-visible, .btn-lead:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(20,28,37,.65); }   {# a ring for the keyboard, now that the colour changes less #}
+	/* The three buttons of the menu bar, always in sight, on phones too (Marek 2026-12-27): Sponsor in the brand's colour, Tickets / Luma in coral red, CFP in blue */
+	.header .navbar-btn { display: flex; align-items: center; gap: 8px; }
+	.header .navbar-btn .nb { color: #fff; white-space: nowrap; }
+	.header .navbar-btn .nb-sponsor { background: #26986A; } .header .navbar-btn .nb-sponsor:hover, .header .navbar-btn .nb-sponsor:focus, .header .navbar-btn .nb-sponsor:active { background: #32a475; }
+	.header .navbar-btn .nb-go { background: #EC645E; } .header .navbar-btn .nb-go:hover, .header .navbar-btn .nb-go:focus, .header .navbar-btn .nb-go:active { background: #ea4e47; }
+	.header .navbar-btn .nb-cfp:not(.vr-soon) { background: #098dcf; } .header .navbar-btn .nb-cfp:not(.vr-soon):hover, .header .navbar-btn .nb-cfp:not(.vr-soon):focus, .header .navbar-btn .nb-cfp:not(.vr-soon):active { background: #087db7; }
+	@media (max-width: 991.98px) { .header .navbar-btn { flex: 1 1 auto; justify-content: flex-start; } }
+	@media (max-width: 575.98px) { .header .navbar-btn { gap: 6px; } .header .navbar-btn .nb { padding-left: 13px; padding-right: 13px; } }
+	@media (max-width: 345px) { .header .navbar-btn { gap: 4px; } .header .navbar-btn .nb { padding-left: 8px; padding-right: 8px; font-size: 14px; } }
 	.header {
 		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
 		background: rgba(20, 28, 37, 0.62) !important;
@@ -176,7 +185,18 @@
                         <!-- <img class="logo-icon" src="assets/images/logo-white.svg" alt="logo"></a> -->
                     </div>
 
-					{% if event_state != 'after' and ('buy' if noindex else 'tickets') in _here %}<div class="navbar-btn order-lg-2">{% if noindex %}<a class="btn btn-danger" href="#buy">Buy</a>{% else %}<a class="btn btn-primary" href="{{ 'index.html' if page != 'index.html' else '' }}#tickets">Tickets</a>{% endif %}</div>{% endif %}
+					{% if noindex %}{% if event_state != 'after' and 'buy' in _here %}<div class="navbar-btn order-lg-2"><a class="btn btn-danger" href="#buy">Buy</a></div>{% endif %}
+					{% else %}{# always in sight: Sponsor, Tickets, CFP; on a finished event Sponsor, Luma, Playlist (Marek 2026-12-27) #}{% set _up = 'index.html' if page != 'index.html' else '' %}<nav class="navbar-btn order-lg-2" aria-label="Take part">
+						{% if event_state != 'after' %}
+						{% if 'sponsors' in _here %}<a class="btn nb nb-sponsor" href="{{ _up }}#sponsors">Sponsor</a>{% endif %}
+						{% if 'tickets' in _here %}<a class="btn nb nb-go" href="{{ _up }}#tickets">Tickets</a>{% endif %}
+						{% if cfp_open and cfp_url %}<a class="btn nb nb-cfp" href="{{ cfp_url }}" target="_blank" rel="noopener noreferrer" aria-label="CFP: call for papers">CFP</a>{% endif %}
+						{% else %}
+						<a class="btn nb nb-sponsor" href="/#sponsor">Sponsor</a>
+						<a class="btn nb nb-go" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar">Luma <span aria-hidden="true">✦</span></a>
+						{% if youtube_playlist %}{% if videos_waiting %}<span class="btn nb nb-cfp vr-soon vr-before" tabindex="0">Playlist</span>{% endif %}<a class="btn nb nb-cfp{% if videos_waiting %} vr-after{% endif %}" href="{{ youtube_playlist }}" target="_blank" rel="noopener">Playlist</a>{% endif %}
+						{% endif %}
+					</nav>{% endif %}
 
 					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
 						<span class="navbar-toggler-icon"></span>
@@ -194,7 +214,7 @@
 						<ul class="nav navbar-nav">
 
 							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
-							{% for id, label in [('about', 'About'), ('schedule', 'Schedule'), ('speakers', 'Speakers'), ('venue', 'Venue'), ('sponsors', 'Sponsors')] if id in _here -%}
+							{% for id, label in [('about', 'About'), ('schedule', 'Schedule'), ('speakers', 'Speakers'), ('venue', 'Venue'), ('sponsors', 'Sponsors')] if id in _here and (id != 'sponsors' or event_state == 'after') -%}
 							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#{{ id }}">{{ label }}</a></li>
 							{% endfor %}
 						</ul><!--//nav-->

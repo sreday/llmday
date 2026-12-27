@@ -129,6 +129,15 @@
 	html h5[style*="var(--brand)"] { color: var(--brand-ink) !important; }
 	html .view-toggle-link, html .modal-speaker .social-list a { color: var(--brand-ink); }
 	html .track-nav-links a:hover, html .track-nav-links a:focus-visible { background: color-mix(in srgb, var(--brand) 22%, rgba(255,255,255,.85)); color: color-mix(in srgb, var(--brand-ink) 80%, #000); border-color: color-mix(in srgb, var(--brand) 50%, transparent); box-shadow: 0 10px 28px color-mix(in srgb, var(--brand) 18%, transparent); }
+	/* The three buttons of the menu bar, always in sight, on phones too (Marek 2026-12-27): Sponsor in the brand's colour, Tickets / Luma in coral red, CFP in blue */
+	.header .navbar-btn { display: flex; align-items: center; gap: 8px; }
+	.header .navbar-btn .nb { color: #fff; white-space: nowrap; }
+	.header .navbar-btn .nb-sponsor { background: #26986A; } .header .navbar-btn .nb-sponsor:hover, .header .navbar-btn .nb-sponsor:focus, .header .navbar-btn .nb-sponsor:active { background: #32a475; }
+	.header .navbar-btn .nb-go { background: #EC645E; } .header .navbar-btn .nb-go:hover, .header .navbar-btn .nb-go:focus, .header .navbar-btn .nb-go:active { background: #ea4e47; }
+	.header .navbar-btn .nb-cfp:not(.vr-soon) { background: #098dcf; } .header .navbar-btn .nb-cfp:not(.vr-soon):hover, .header .navbar-btn .nb-cfp:not(.vr-soon):focus, .header .navbar-btn .nb-cfp:not(.vr-soon):active { background: #087db7; }
+	@media (max-width: 991.98px) { .header .navbar-btn { flex: 1 1 auto; justify-content: flex-start; } }
+	@media (max-width: 575.98px) { .header .navbar-btn { gap: 6px; } .header .navbar-btn .nb { padding-left: 13px; padding-right: 13px; } }
+	@media (max-width: 345px) { .header .navbar-btn { gap: 4px; } .header .navbar-btn .nb { padding-left: 8px; padding-right: 8px; font-size: 14px; } }
 	.header {
 		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
 		background: rgba(20, 28, 37, 0.62) !important;
@@ -214,7 +223,18 @@
                         <!-- <img class="logo-icon" src="assets/images/logo-white.svg" alt="logo"></a> -->
                     </div>
 
-					{% if event_state != 'after' %}<div class="navbar-btn order-lg-2">{% if noindex %}<a class="btn btn-danger" href="#buy">Buy</a>{% else %}<a class="btn btn-primary" href="{{ 'index.html' if page != 'index.html' else '' }}#tickets">Tickets</a>{% endif %}</div>{% endif %}
+					{% if noindex %}{% if event_state != 'after' %}<div class="navbar-btn order-lg-2"><a class="btn btn-danger" href="#buy">Buy</a></div>{% endif %}
+					{% else %}{# always in sight: Sponsor, Tickets, CFP; on a finished event Sponsor, Luma, Playlist (Marek 2026-12-27) #}{% set _up = 'index.html' if page != 'index.html' else '' %}<nav class="navbar-btn order-lg-2" aria-label="Take part">
+						{% if event_state != 'after' %}
+						<a class="btn nb nb-sponsor" href="{{ _up }}#sponsors">Sponsor</a>
+						<a class="btn nb nb-go" href="{{ _up }}#tickets">Tickets</a>
+						{% if cfp_open and cfp_url %}<a class="btn nb nb-cfp" href="{{ cfp_url }}" target="_blank" rel="noopener noreferrer" aria-label="CFP: call for papers">CFP</a>{% endif %}
+						{% else %}
+						<a class="btn nb nb-sponsor" href="/#sponsor">Sponsor</a>
+						<a class="btn nb nb-go" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar">Luma <span aria-hidden="true">✦</span></a>
+						{% if youtube_playlist %}{% if videos_waiting %}<span class="btn nb nb-cfp vr-soon vr-before" tabindex="0">Playlist</span>{% endif %}<a class="btn nb nb-cfp{% if videos_waiting %} vr-after{% endif %}" href="{{ youtube_playlist }}" target="_blank" rel="noopener">Playlist</a>{% endif %}
+						{% endif %}
+					</nav>{% endif %}
 
 					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
 						<span class="navbar-toggler-icon"></span>
@@ -237,7 +257,7 @@
 							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#schedule">Schedule</a></li>
 							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#speakers">Speakers</a></li>
 							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#venue">Venue</a></li>
-							<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#sponsors">Sponsors</a></li>
+							{% if event_state == 'after' %}<li class="nav-item"><a class="nav-link" href="{{ 'index.html' if page != 'index.html' else '' }}#sponsors">Sponsors</a></li>{% endif %}
 						</ul><!--//nav-->
 						{% endif %}
 					</div><!--//navabr-collapse-->
@@ -364,19 +384,7 @@
 			<div><dt>{{ "Track" if tracks_display <= 1 else "Tracks" }}</dt><dd>{{ tracks_display }}</dd></div>
 			<div><dt>{{ "Attendee" if attendees == 1 else "Attendees" }}</dt><dd>{% if stats_final %}{{ attendees_display }}{% else %}{{ attendees }}{% if '+' not in attendees|string %}+{% endif %}{% endif %}</dd></div>
 		</dl>
-		<nav class="hxb-go" aria-label="Take part">
-			{% if event_state != 'after' %}
-			<a class="hxb-b" href="{{ _up }}#sponsors">Sponsor</a>
-			<a class="hxb-b" href="{{ _up }}#tickets">Tickets</a>
-			{% if cfp_open and cfp_url %}<a class="hxb-b" href="{{ cfp_url }}" target="_blank" rel="noopener noreferrer" aria-label="Call for papers"><span class="hx-l">Call For Papers</span><span class="hx-s">CFP</span></a>
-			{% else %}<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>{% endif %}
-			{% else %}
-			<a class="hxb-b" href="/#events" aria-label="Upcoming events"><span class="hx-l">Upcoming Events</span><span class="hx-s">Events</span></a>
-			<a class="hxb-b" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar"><span class="hx-l">Luma Calendar</span><span class="hx-s">Luma</span><span aria-hidden="true">✦</span></a>
-			{% if youtube_playlist %}{% if videos_waiting %}<span class="hxb-b vr-soon vr-before" tabindex="0">Playlist</span>{% endif %}<a class="hxb-b{% if videos_waiting %} vr-after{% endif %}" href="{{ youtube_playlist }}" target="_blank" rel="noopener">Playlist</a>{% endif %}
-			{% endif %}
-		</nav>
-	</div>
+		</div>
 </div>
 {% endset %}
 {% set _page %}{% block content %}{% endblock %}{% endset %}{% set _page = _page | replace('Full lineup and tickets</a>', 'Full lineup</a>') %}
