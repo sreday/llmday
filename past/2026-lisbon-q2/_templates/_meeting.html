@@ -16,6 +16,9 @@
 .meet button { font-family: inherit; }
 .meet-bar { width: 100%; border: 0; background: rgb(var(--meet-rgb, 12,122,186)); color: #fff; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; cursor: pointer; transition: background .2s; }
 .meet-bar:hover { background: rgb(var(--meet-hover, 9,108,166)); }
+.meet-bar { container-type: inline-size; }
+#meet-label:has(.meet-pre) { white-space: nowrap; font-size: min(3.8cqw, 1.05rem); }   /* the picked time stays on one line, however narrow the bar */
+@container (max-width: 369px) { .meet-pre { display: none; } #meet-label:has(.meet-pre) { font-size: min(4.9cqw, 1.05rem); } }
 .meet-bar:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .meet-chev { flex-shrink: 0; transition: transform .3s; }
 .meet.open .meet-chev { transform: rotate(180deg); }
@@ -140,7 +143,7 @@
   }
   function fit() { if (typeof leadFit === 'function') leadFit(); }
   function label() {
-    $('meet-label').textContent = pick ? fmt(pick, { weekday: 'short' }) + ', ' + fmt(pick, { month: 'long', day: 'numeric' }) + ', ' + clock(pick) : none ? "We'll find a time to meet by email" : 'Schedule a call';
+    $('meet-label').innerHTML = pick ? '<span class="meet-pre">Selected slot - </span>' + clock(pick) + ' / ' + fmt(pick, { weekday: 'long' }) + ' / ' + fmt(pick, { month: 'long', day: 'numeric' }) : none ? "We'll find a time to meet by email" : 'Schedule a call';
     $('meet').classList.toggle('set', !!pick || none);
     var b = document.querySelector('#lead-submit, #spn-submit');   // the second one is the /sponsor/ page's
     if (b && !b.disabled) { b.dataset.send = b.dataset.send || b.textContent; b.textContent = pick ? 'Send and book' : b.dataset.send; }
