@@ -38,7 +38,7 @@ var SENDER_NAME = 'Mark Pawlikowski';
 var LEAD_LABEL = 'Sponsor leads'; // Gmail label the lead threads are filed under (created on first use)
 
 function doGet() {
-  return respond({ ok: true, service: 'sponsor-lead-form', kinds: ['lead', 'ambassador'], nominations: 3, leads: 4 });
+  return respond({ ok: true, service: 'sponsor-lead-form', kinds: ['lead', 'ambassador'], nominations: 4, leads: 4 });
 }
 
 // ---- limits (2026-12-15) ---------------------------------------------------
@@ -277,12 +277,13 @@ function ambassadorNomination(q) {
   if (sendGate('ambassador', by.email, NOMINATION_LIMITS, true) !== 'ok') return respond({ ok: false, error: 'busy' });
 
   var brandName = AGENT_BRAND_NAMES[brandKey], an = brandKey === 'platformday' ? 'a ' : 'an ';
-  sendNomination(brand, brandKey, 'Ambassador nomination, ' + brandName + ': ' + who.name + (other ? ', by ' + by.name : ' (self)'),
+  var subject = brandName + ' Ambassador Nomination - ' + who.name;   // both mails (Marek, 2026-12-27)
+  sendNomination(brand, brandKey, subject,
     (other ? 'Nominated:\n' + who.lines + '\n\nNominated by:\n' + by.lines : by.name + ' would like to be ' + an + brandName + ' ambassador.\n\n' + by.lines) +
     '\n\nThey ticked the box about working on developer communities and agreed to share these details' +
     (other ? ', for the person they nominate too.' : '.') + ' Reply to this mail to answer ' + by.name.split(/\s+/)[0] + '.', { replyTo: by.email });
   if (other) {
-    sendNomination(brand, brandKey, by.name + ' nominated you as ' + an + brandName + ' ambassador',
+    sendNomination(brand, brandKey, subject,
       'Hey ' + who.name.split(/\s+/)[0] + ',\n\n' + by.name + ' from ' + by.company + ' nominated you as ' + an + brandName + ' ambassador.\n\n' +
       'Being an ambassador is not a social media brag badge. It\'s for people who value building developer communities.\n\n' +
       'If that sounds like you, reply to this email and we\'ll take it from there. If not, reply "no" and we\'ll delete your details. We won\'t write about this nomination again unless you reply.\n\n' +
@@ -321,7 +322,9 @@ function tidyNominations() {
     if (props.getProperty('nominations_tidied') === day) return;
     props.setProperty('nominations_tidied', day);
     GmailApp.search('label:ambassador-nominations older_than:1y -is:starred', 0, 50).forEach(function (t) {
-      if (t.getMessageCount() === 1 && t.getLastMessageDate().getTime() < Date.now() - 365 * 864e5) t.moveToTrash();
+      // our two mails may share a thread; a reply starts with "Re:", "Odp:", "AW:" and the like
+      var answered = t.getMessages().some(function (m) { return /^\s*[^\s:]{1,5}\s*:/.test(m.getSubject()); });
+      if (!answered && t.getLastMessageDate().getTime() < Date.now() - 365 * 864e5) t.moveToTrash();
     });
   } catch (err) {
     Logger.log('Could not tidy the nominations: ' + err);
