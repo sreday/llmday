@@ -78,7 +78,7 @@
       <p class="spn-next">Mark runs sponsorship personally; the next step is a short call or the prospectus by email, whichever you prefer.</p>
       <div class="spn-ctas">
         <a class="btn btn-primary btn-lg" href="#enquiry">Send an enquiry</a>
-        <a class="btn btn-secondary btn-lg" id="spn-call" href="https://calendly.com/sreday/30min" target="_blank" rel="noopener noreferrer">Book a short call</a>
+        <a class="btn btn-secondary btn-lg" id="spn-call" href="/book/">Book a short call</a>
       </div>
     </div>
   </section>
@@ -185,6 +185,8 @@
   }
   function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
   // "Book a short call" opens the form's own calendar; Calendly only when that is not answering
+  function standin() { document.getElementById('spn-call').href = CALL; }
+  if (window.meetOff) standin(); else document.addEventListener('meet:off', standin, { once: true });
   document.getElementById('spn-call').addEventListener('click', function (e) {
     if (document.getElementById('meet').hidden || form.hidden) return;
     e.preventDefault();
