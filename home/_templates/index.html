@@ -634,11 +634,11 @@ window.addEventListener('resize', function () { clearTimeout(window.__showMoreT)
 {% if ambassadors %}
 <section id="ambassadors" class="section theme-bg-light">
     <div class="container">
-        <h2 class="section-heading text-center mb-3">{{ brand_name }} Ambassadors</h2>
-        <div class="section-intro text-center single-col-max mx-auto mb-5">
-            Ambassadors are key community members who help us make {{ brand_name }} amazing<br class="d-none d-md-inline"> and bring it to cities around the world.
-            <a href="{{ mailto }}?subject=Ambassador%20nomination">Nominate {{ brand_name }} Ambassador!</a>
+        <h2 class="section-heading text-center mb-3">Ambassadors</h2>
+        <div class="section-intro text-center single-col-max mx-auto mb-4" style="text-wrap:balance">
+            These are our international friends, helping organize {{ brand_name }} around the globe.
         </div>
+        {% include '_nominate_form.html' %}
 
         <div class="amb-grid deck deck-closed" id="deck-amb">
             {% for ambassador in ambassadors %}

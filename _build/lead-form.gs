@@ -38,7 +38,7 @@ var SENDER_NAME = 'Mark Pawlikowski';
 var LEAD_LABEL = 'Sponsor leads'; // Gmail label the lead threads are filed under (created on first use)
 
 function doGet() {
-  return respond({ ok: true, service: 'sponsor-lead-form' });
+  return respond({ ok: true, service: 'sponsor-lead-form', kinds: ['lead', 'ambassador'] });
 }
 
 // ---- limits (2026-12-15) ---------------------------------------------------
@@ -244,6 +244,44 @@ function agentLead(q) {
   return respond(done);
 }
 
+// "Nominate an Ambassador" on the three front pages (home/_templates/_nominate_form.html, Marek 2026-12-27). One email to the
+// brand inbox only, never to an address from the form; Reply-To is the person who sent it. Label "Ambassador nominations".
+var NOMINATION_LIMITS = { hour: 10, day: 40, perAddress: 5 };
+function ambassadorNomination(q) {
+  var brandKey = String(q.brand || '').toLowerCase();
+  var brand = ['llmday', 'sreday', 'platformday'].indexOf(brandKey) !== -1 ? BRANDS[brandKey] : null;
+  var name = clean(q.name, 80), company = clean(q.company, 120), email = clean(q.email, 254).toLowerCase();
+  var other = q.who === 'other', linkedin = other ? clean(q.linkedin, 300) : '';
+  if (!brand || !name || !company || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(email) || q.agree !== true ||
+      (q.who !== 'self' && !other) || (other && !/^https?:\/\/([a-z0-9-]+\.)*linkedin\.com\/\S+$/i.test(linkedin))) {
+    return respond({ ok: false, error: 'invalid fields' });
+  }
+  if (mailDomain(email.split('@').pop()) === 'no') return respond({ ok: false, error: 'email domain' });
+  if (sendGate('ambassador', email, NOMINATION_LIMITS, true) !== 'ok') return respond({ ok: false, error: 'busy' });
+
+  var brandName = AGENT_BRAND_NAMES[brandKey];
+  var subject = 'Ambassador nomination, ' + brandName + ': ' + name + (other ? ' nominates someone' : ' (self)');
+  var body = name + ' from ' + company + (other ? ' nominates someone else as an ambassador:' : ' would like to be an ambassador:') + '\n\n' +
+    ['Conference: ' + brandName].concat(other ? ['Nominee: ' + linkedin] : [])
+      .concat(['Nominated by: ' + name + ', ' + company, 'Sender\'s email: ' + email]).join('\n') +
+    '\n\nThey ticked: being an ambassador is not a social media brag badge. Reply to this mail to answer them.';
+  var options = { name: SENDER_NAME, replyTo: email };
+  if (GmailApp.getAliases().indexOf(brand.from) !== -1) options.from = brand.from;
+  var message = GmailApp.createDraft(brand.inbox, subject, body, options).send();
+  snapLog('lead-form', 'sent', { source: 'lead-form', brand: brandKey, event: brandName, recipients: 1, subject: subject,
+                                 thread: threadOf(message), note: 'ambassador nomination' });
+  try {
+    var thread = message.getThread();
+    thread.moveToInbox();
+    thread.markUnread();
+    thread.markImportant();
+    thread.addLabel(GmailApp.getUserLabelByName('Ambassador nominations') || GmailApp.createLabel('Ambassador nominations'));
+  } catch (err) {
+    Logger.log('Sent, but could not file the thread: ' + err);
+  }
+  return respond({ ok: true });
+}
+
 function doPost(e) {
   var data;
   try {
@@ -256,6 +294,7 @@ function doPost(e) {
   // Honeypot filled in -> a bot. Pretend success, send nothing.
   if (data.website) return respond({ ok: true });
   if (data.agent === true) return agentLead(data);
+  if (data.kind === 'ambassador') return ambassadorNomination(data);
 
   var brandKey = String(data.brand || '').toLowerCase();
   var brand = BRANDS.hasOwnProperty(brandKey) ? BRANDS[brandKey] : BRANDS.llmday;

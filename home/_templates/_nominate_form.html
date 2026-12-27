@@ -1,0 +1,134 @@
+{# "Nominate an Ambassador" (Marek 2026-12-27): a button that opens a short form, in the look of the sponsor form
+   (styles: _lead_form_home.html, on the same page). Same file in sreday, llmday and platformday. Posts to lead_form_url with
+   kind: 'ambassador' (llmday/_build/lead-form.gs), which mails the brand inbox only. /#nominate opens it;
+   /?name=&email=&company=&linkedin=#nominate fills it in, the person ticks the box and sends. #}
+<div class="lead-scope nom">
+  <div class="text-center">
+    <button type="button" class="btn-lead" id="nom-toggle" aria-expanded="false" aria-controls="nom-panel">Nominate an Ambassador<svg class="btn-lead-chevron" width="14" height="8" viewBox="0 0 14 8" fill="none" aria-hidden="true"><path d="M1 1l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="lead-panel" id="nom-panel" inert>
+    <div class="lead-inner">
+      <form id="nom-form" novalidate>
+        <div class="lead-grid">
+          <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+          <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+          <label class="lead-field lead-field-wide"><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+        </div>
+        <div class="lead-group" id="nom-who" role="radiogroup" aria-label="Who are you nominating?">
+          <div class="lead-chips">
+            <label class="lead-chip"><input type="radio" name="who" value="self"><span>Nominate yourself</span></label>
+            <label class="lead-chip"><input type="radio" name="who" value="other"><span>Nominate someone else</span></label>
+          </div>
+          <div class="lead-group-hint">Pick one</div>
+        </div>
+        <label class="lead-field nom-li" id="nom-li" hidden><span>Their LinkedIn</span><input type="url" name="linkedin" inputmode="url" placeholder="linkedin.com/in/..." maxlength="300"></label>
+        <label class="nom-tick"><input type="checkbox" name="agree" required><span>Being an ambassador is not a social media brag badge. It's for people who value working closely together to build developer communities.</span></label>
+        <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="lead-actions">
+          <button type="submit" class="btn btn-lead-send btn-lg" id="nom-submit">Send</button>
+          <div class="lead-error" id="nom-error" role="alert" hidden></div>
+        </div>
+      </form>
+      <div class="lead-done" id="nom-done" role="status" hidden></div>
+    </div>
+  </div>
+</div>
+<style>
+.nom { margin-bottom: 48px; }
+.nom .btn-lead { white-space: nowrap; }
+@media (max-width: 400px) { .nom .btn-lead { padding: 12px 22px; font-size: 1.02rem; } .nom .lead-chips { gap: 6px; } .nom .lead-chip span { padding: 8px 11px; font-size: .8rem; } }
+.nom .lead-inner { margin-bottom: 30px; }
+.nom .lead-group { margin-bottom: 8px; }
+.nom .nom-li { margin-bottom: 20px; }
+.nom .nom-li[hidden] { display: none; }
+.nom-tick { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 22px; font-size: .92rem; line-height: 1.5; color: #e6e6e6; cursor: pointer; }
+.nom-tick input { flex: 0 0 auto; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--lead-accent); cursor: pointer; }
+.nom-tick.is-invalid input { outline: 2px solid #EC645E; outline-offset: 2px; border-radius: 3px; }
+</style>
+<script>
+(function () {
+  var URL_ = "{{ lead_form_url | default('') }}", BRAND = "{{ brand_name | lower }}", MAILTO = "{{ mailto }}";
+  var $ = function (id) { return document.getElementById(id); };
+  var btn = $('nom-toggle'), panel = $('nom-panel'), form = $('nom-form'), el = form.elements;
+
+  function fit() { if (btn.classList.contains('open')) panel.style.maxHeight = 'none'; }
+  function toggle() {
+    var open = btn.classList.toggle('open');
+    panel.style.maxHeight = panel.scrollHeight + 'px';
+    if (!open) { panel.offsetHeight; panel.style.maxHeight = '0'; }
+    panel.inert = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) setTimeout(function () { fit(); if (!el.name.value && !form.hidden) el.name.focus({ preventScroll: true }); }, 600);
+  }
+  btn.addEventListener('click', toggle);
+
+  function who() { $('nom-li').hidden = el.who.value !== 'other'; fit(); }
+  function fromLink() {
+    if (location.hash !== '#nominate') return;
+    var q = new URLSearchParams(location.search);
+    ['name', 'email', 'company', 'linkedin'].forEach(function (k) { if (q.get(k) && !el[k].value) el[k].value = q.get(k).slice(0, el[k].maxLength); });
+    if (q.get('linkedin')) { el.who.value = 'other'; who(); }
+    if (!btn.classList.contains('open')) toggle();
+    setTimeout(function () { btn.scrollIntoView({ block: 'center' }); }, 50);
+  }
+  if (document.readyState === 'complete') fromLink(); else window.addEventListener('load', fromLink);
+  window.addEventListener('hashchange', fromLink);
+
+  function collect() {
+    var li = el.linkedin.value.trim();
+    if (li && !/^https?:\/\//i.test(li)) li = 'https://' + li;
+    return { kind: 'ambassador', name: el.name.value.trim(), company: el.company.value.trim(), email: el.email.value.trim(), who: el.who.value,
+             linkedin: el.who.value === 'other' ? li : '', agree: el.agree.checked, website: el.website.value, brand: BRAND, page: location.origin + location.pathname };
+  }
+  function mark(node, bad) { node.classList.toggle('is-invalid', bad); return bad; }
+  function valid(d) {
+    var bad = [];
+    if (mark(el.name, !d.name)) bad.push(el.name);
+    if (mark(el.company, !d.company)) bad.push(el.company);
+    if (mark(el.email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))) bad.push(el.email);
+    if (mark($('nom-who'), !d.who)) bad.push(el.who[0]);
+    if (mark(el.linkedin, d.who === 'other' && !/^https?:\/\/([a-z0-9-]+\.)*linkedin\.com\/\S+/i.test(d.linkedin))) bad.push(el.linkedin);
+    if (mark(el.agree.closest('.nom-tick'), !d.agree)) bad.push(el.agree);
+    if (bad.length) bad[0].focus({ preventScroll: true });
+    fit();
+    return !bad.length;
+  }
+  function mailto(d) {
+    return MAILTO + '?subject=' + encodeURIComponent('Ambassador nomination') + '&body=' + encodeURIComponent(
+      'Name: ' + d.name + '\nCompany: ' + d.company + '\nEmail: ' + d.email + '\nNominating: ' + (d.who === 'other' ? d.linkedin : 'myself'));
+  }
+  form.addEventListener('change', function (ev) {
+    if (ev.target.name === 'who') { mark($('nom-who'), false); who(); }
+    else if (ev.target.name === 'agree') mark(ev.target.closest('.nom-tick'), false);
+    else mark(ev.target, false);
+  });
+  form.addEventListener('input', function (ev) { if (/^(text|email|url)$/.test(ev.target.type)) mark(ev.target, false); });
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var d = collect(), send = $('nom-submit'), err = $('nom-error');
+    err.hidden = true;
+    if (!valid(d)) return;
+    if (!URL_) { location.href = mailto(d); return; }
+    send.disabled = true; send.textContent = 'Sending...';
+    var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 15000);
+    fetch(URL_, { method: 'POST', body: JSON.stringify(d), signal: ctrl.signal })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error('rejected');
+        var strong = document.createElement('strong');
+        strong.textContent = 'Thanks ' + d.name.split(/\s+/)[0] + '!';
+        $('nom-done').replaceChildren(strong, " We'll be in touch soon.");
+        form.hidden = true; $('nom-done').hidden = false;
+        if (typeof gtag === 'function') gtag('event', 'ambassador_nomination', { brand: BRAND, who: d.who });
+        fit();
+      })
+      .catch(function () {
+        send.disabled = false; send.textContent = 'Send';
+        var a = document.createElement('a'); a.href = mailto(d); a.textContent = 'Email us directly';
+        err.replaceChildren("Hmm, that didn't go through. ", a, ' instead.');
+        err.hidden = false; fit();
+      })
+      .then(function () { clearTimeout(timer); });
+  });
+})();
+</script>
