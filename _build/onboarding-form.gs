@@ -47,6 +47,9 @@
  *   v17 (2026-12-03): the timer's run retries itself. On 2026-12-03 the one-off timer fired on time and died on
  *   Google's lock service ("We're sorry, a server error occurred" at lock.waitLock), so the draft waited for good.
  *   processQueue now runs with or without the lock and, if anything still fails, sets a new timer 3 minutes on.
+ *   v18 (2026-12-28): brand "conf42" (conf42.com/<event>/onboarding/): Marek's own "Instructions for speakers" email
+ *   (composeConf42), from mark@conf42.com. That address is a Gmail "send mail as" of mark@sreday.com; when it is
+ *   missing the script refuses, a Conf42 email never leaves from another address. The day sites' email is unchanged.
  */
 
 var BRANDS = {
@@ -54,11 +57,13 @@ var BRANDS = {
   llmday:      { inbox: 'hello@llmday.com',      from: 'mark@llmday.com',      site: 'llmday.com',      code: 'LLM20' },
   platformday: { inbox: 'hello@platformday.com', from: 'mark@platformday.com', site: 'platformday.com', code: 'PLATFORM20' },
   // PEC: no mark@promptengineering.rocks alias exists, so it sends from the LLMday alias
-  pec:         { inbox: 'hello@promptengineering.rocks', from: 'mark@llmday.com', site: 'promptengineering.rocks', code: 'PEC20' }
+  pec:         { inbox: 'hello@promptengineering.rocks', from: 'mark@llmday.com', site: 'promptengineering.rocks', code: 'PEC20' },
+  conf42:      { inbox: 'mark@conf42.com', from: 'mark@conf42.com', site: 'conf42.com', online: true }
 };
 var SENDER_NAME = 'Mark Pawlikowski';
 var LEAD_LABEL = 'Speaker onboarding';
 var MAX_RECIPIENTS = 50;           // Apps Script: recipients per message
+var MAX_SNORT = 99;                // Conf42 drafts that Snort sends itself over Gmail's API (Marek 2026-12-28: 100, Mark's own To included)
 var DAILY_MAX_SENDS = 50;
 var DAILY_MAX_RECIPIENTS = 500;
 var LOCK_STEPS = { 3: 15 * 60, 10: 24 * 60 * 60 };   // failed attempts -> lock seconds
@@ -70,7 +75,7 @@ function doGet() {
   // Health check. Never reveals the passphrase, only whether one is configured and whether the endpoint is locked.
   var lock = readJson('ONBOARDING_LOCK');
   return respond({ ok: true, service: 'speaker-onboarding', passphrase_set: !!expectedPassphrase(),
-                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('ONBOARDING_QUEUE').items || []).length, sniff_key_set: !!sniffKey(), version: 17 });   // v17: the timer's run retries itself
+                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('ONBOARDING_QUEUE').items || []).length, sniff_key_set: !!sniffKey(), version: 18, conf42_sender: GmailApp.getAliases().indexOf(BRANDS.conf42.from) !== -1 });   // v18: Conf42
 }
 
 function doPost(e) {
@@ -92,14 +97,17 @@ function doPost(e) {
 
   var brand = BRANDS[String(data.brand || '').toLowerCase()];
   if (!brand) return respond({ ok: false, error: 'bad brand' });
-  var ev = normalizeEvent(data.event || {}, brand);
-  var sniff = sniffLink(String(data.brand || '').toLowerCase(), (data.event || {}).slug);
+  var ev = brand.online ? normalizeConf42(data.event || {}) : normalizeEvent(data.event || {}, brand);
+  if (!ev) return respond({ ok: false, error: 'bad event' });
+  var sniff = brand.online ? { ok: false, error: 'online event' } : sniffLink(String(data.brand || '').toLowerCase(), (data.event || {}).slug);
   ev.sniff = sniff.ok ? sniff : null;
   var emails = normalizeEmails(data.emails);
   if (emails.bad.length) return respond({ ok: false, error: 'invalid emails', bad: emails.bad });
-  if (emails.ok.length > MAX_RECIPIENTS) return respond({ ok: false, error: 'too many' });
+  var bySnort = !!brand.online && data.action === 'schedule' && data.by === 'snort';   // Snort is the only sender: no timer here
+  if (emails.ok.length > (bySnort ? MAX_SNORT : MAX_RECIPIENTS)) return respond({ ok: false, error: 'too many' });
 
-  var mail = composeOnboarding(ev, brand);
+  var mail = brand.online ? composeConf42(ev) : composeOnboarding(ev, brand);
+  if (brand.online && GmailApp.getAliases().indexOf(brand.from) === -1) return respond({ ok: false, error: 'no sender' });
   var from = GmailApp.getAliases().indexOf(brand.from) !== -1 ? brand.from : Session.getEffectiveUser().getEmail();
 
   if (data.action === 'preview') {
@@ -119,6 +127,10 @@ function doPost(e) {
 
   if (data.action === 'schedule') {
     var due = Date.now() + delay * 60000;
+    if (bySnort) {
+      Logger.log('Onboarding drafted for Snort: %s -> %s recipients', ev.event_name, emails.ok.length);
+      return respond({ ok: true, scheduled: emails.ok.length, at: new Date(due).toISOString(), delay_minutes: delay });
+    }
     try {
       scheduleTrigger(delay * 60000 + 15000);
     } catch (err) {                                   // triggers scope not granted yet (run testSchedule once)
@@ -298,6 +310,57 @@ function composeOnboarding(ev, brand) {
     subject: ev.event_name + ' - ' + ev.month_day + ' - Info for speakers',
     text: renderText(lines),
     html: renderHtml(lines)
+  };
+}
+
+// Conf42's email, as Marek sent it for Chaos Engineering 2026: only the event, its links and the dates change.
+var CONF42 = {
+  linkedin: 'https://www.linkedin.com/in/marek-pawlikowski/',
+  upload:   'https://drive.google.com/drive/folders/1vM_-_JZ8lgWUUyTmWxgOPxExw-FESPRG',
+  discord:  'https://discord.gg/mvHyZzRGaQ'
+};
+
+// null when a fact is missing: this email has no sensible fallback for a date.
+function normalizeConf42(raw) {
+  var ev = { slug: String(raw.slug || ''), event_name: clean(raw.event_name, 80), kick_off: clean(raw.kick_off, 40),
+             soft_deadline: clean(raw.soft_deadline, 40), hard_deadline: clean(raw.hard_deadline, 40) };
+  var day = /^[A-Z][a-z]+day, [A-Z][a-z]+ [0-9]{1,2}$/;
+  return /^[a-z0-9-]{3,60}$/.test(ev.slug) && /^Conf42 /.test(ev.event_name) && day.test(ev.kick_off) &&
+         day.test(ev.soft_deadline) && day.test(ev.hard_deadline) ? ev : null;
+}
+
+function composeConf42(ev) {
+  var page = 'conf42.com/' + ev.slug, green = 'background-color:#d9ead3';
+  function a(url, label, style) { return '<a href="' + url + '"' + (style ? ' style="' + style + '"' : '') + '>' + label + '</a>'; }
+  var items = [
+    { t: 'Conference full lineup: ' + page,
+      h: '<b>Conference full lineup: </b>' + a('https://' + page, page, green) },
+    { t: 'Record using conf42.com/record (works best on Chrome and Edge, Safari not supported).\n\nWhen you press Stop, please click "Upload to Conf42 drive automatically" and wait for "All done" - your video (and slides, if any) are with us, nothing else to do.',
+      h: 'Record using ' + a('https://conf42.com/record', 'conf42.com/record') + ' (works best on Chrome and Edge, Safari not supported).<br><br>When you press Stop, please click "Upload to Conf42 drive automatically" and wait for "All done" - your video (and slides, if any) are with us, nothing else to do.' },
+    { t: "If the tool doesn't work for you, feel free to use zoom, google meet, streamyard with your powerpoint and your face camera - we'll add overlays in post.\nUpload your talk video (.mp4) and slides (.pdf) to the Manual upload folder: " + CONF42.upload,
+      h: "If the tool doesn't work for you, feel free to use zoom, google meet, streamyard with your powerpoint and your face camera - we'll add overlays in post.<br>Upload your talk video (.mp4) and slides (.pdf) to the " + a(CONF42.upload, '<b>Manual upload folder</b>') + '.' },
+    { t: 'Share promo assets on LinkedIn: ' + page + '/teasers\nA personal post like "hey, I\'m speaking at Conf42, join me!"',
+      h: '<b>Share promo assets on LinkedIn</b>: ' + a('https://' + page + '/teasers', page + '/teasers') + '<br>A personal post like "hey, I\'m speaking at Conf42, join me!"' },
+    { t: "Ping me when you're done: reply here in this thread. That's it, we edit and publish it." },
+    { t: "Join us on Discord (" + CONF42.discord + ") and drop a message - we're trying to get some movement inside the server",
+      h: 'Join us on ' + a(CONF42.discord, '<b>Discord</b>') + " and drop a message - we're trying to get some movement inside the server" },
+    { t: "Missing a co-speaker? Let me know, we'll add them." },
+    { t: 'Any problems with the tool? Tell me in this thread!' },
+    { t: 'Soft upload deadline - ' + ev.soft_deadline + ' - EOD in your timezone\nHard upload deadline - ' + ev.hard_deadline + ' - EOD in your timezone',
+      h: '<span style="' + green + '">Soft upload deadline - ' + ev.soft_deadline + ' - EOD in your timezone<br>Hard upload deadline - ' + ev.hard_deadline + ' - EOD in your timezone</span>' }
+  ];
+  var head = ["We're excited to have you speaking at " + ev.event_name + '!', 'Kick off - ' + ev.kick_off + ' - start 5PM GMT'];
+  var bye = ['Good luck & take care,', 'Kind regards,', 'Mark'];
+  return {
+    subject: 'Your talk @ ' + ev.event_name + ' - Instructions for speakers',
+    text: head.concat(["Hi I'm Mark, let's connect on Linkedin! " + CONF42.linkedin, '']).join('\n') + '\n' +
+          items.map(function (i, n) { return (n + 1) + '. ' + i.t; }).join('\n\n') + '\n\n' + bye.join('\n'),
+    html: '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222">' +
+          '<p style="font-size:18px;font-weight:bold;line-height:1.5;color:#0b5394">' + head.map(esc).join('<br>') +
+          '<br><span style="color:#000">Hi I\'m Mark, let\'s ' +
+          a(CONF42.linkedin, 'connect on <span style="background-color:#0b5394;color:#fff">&nbsp;Linkedin&nbsp;</span>', 'color:#000') + ' !</span></p>' +
+          '<ol>' + items.map(function (i) { return '<li style="margin:0 0 18px 15px">' + (i.h || esc(i.t)) + '</li>'; }).join('') + '</ol>' +
+          '<p>' + bye.map(esc).join('<br>') + '</p></div>'
   };
 }
 
@@ -495,6 +558,12 @@ function testOnboarding() {
     }
   }) } };
   Logger.log(doPost(e).getContent());
+}
+
+// Conf42: run from the editor. Previews only.
+function testConf42() {
+  Logger.log(doPost({ postData: { contents: JSON.stringify({ action: 'preview', pass: props().getProperty('ONBOARDING_PASSPHRASE'), brand: 'conf42', emails: [],
+    event: { slug: 'devops2027', event_name: 'Conf42 DevOps 2027', kick_off: 'Thursday, January 21', soft_deadline: 'Friday, January 15', hard_deadline: 'Sunday, January 17' } }) } }).getContent());
 }
 
 // ---- Snap's mail log (Marek 2026-12-05) -----------------------------------------------------------
