@@ -74,7 +74,7 @@ function doGet() {
   // Health check. Never reveals the passphrase, only whether one is configured and whether the endpoint is locked.
   var lock = readJson('ONBOARDING_LOCK');
   return respond({ ok: true, service: 'speaker-onboarding', passphrase_set: !!expectedPassphrase(),
-                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('ONBOARDING_QUEUE').items || []).length, sniff_key_set: !!sniffKey(), version: 19, conf42_sender: GmailApp.getAliases().indexOf(BRANDS.conf42.from) !== -1 });   // v18: Conf42, v19: Snort takes Conf42's email from 'preview' and drafts it itself (99 per email)
+                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('ONBOARDING_QUEUE').items || []).length, sniff_key_set: !!sniffKey(), version: 20, conf42_sender: GmailApp.getAliases().indexOf(BRANDS.conf42.from) !== -1 });   // v18: Conf42, v19: Snort takes Conf42's email from 'preview' and drafts it itself (99 per email), v20: WhatsApp instead of Discord
 }
 
 function doPost(e) {
@@ -311,7 +311,7 @@ function composeOnboarding(ev, brand) {
 var CONF42 = {
   linkedin: 'https://www.linkedin.com/in/marek-pawlikowski/',
   upload:   'https://drive.google.com/drive/folders/1vM_-_JZ8lgWUUyTmWxgOPxExw-FESPRG',
-  discord:  'https://discord.gg/mvHyZzRGaQ'
+  whatsapp: 'https://chat.whatsapp.com/KS1ce0jAHmNGAiOAoZG6zo'
 };
 
 // null when a fact is missing: this email has no sensible fallback for a date.
@@ -336,8 +336,8 @@ function composeConf42(ev) {
     { t: 'Share promo assets on LinkedIn: ' + page + '/teasers\nA personal post like "hey, I\'m speaking at Conf42, join me!"',
       h: '<b>Share promo assets on LinkedIn</b>: ' + a('https://' + page + '/teasers', page + '/teasers') + '<br>A personal post like "hey, I\'m speaking at Conf42, join me!"' },
     { t: "Ping me when you're done: reply here in this thread. That's it, we edit and publish it." },
-    { t: "Join us on Discord (" + CONF42.discord + ") and drop a message - we're trying to get some movement inside the server",
-      h: 'Join us on ' + a(CONF42.discord, '<b>Discord</b>') + " and drop a message - we're trying to get some movement inside the server" },
+    { t: "Join us on WhatsApp (" + CONF42.whatsapp + ") and drop a message - we're trying to get some movement inside the group",
+      h: 'Join us on ' + a(CONF42.whatsapp, '<b>WhatsApp</b>') + " and drop a message - we're trying to get some movement inside the group" },
     { t: "Missing a co-speaker? Let me know, we'll add them." },
     { t: 'Any problems with the tool? Tell me in this thread!' },
     { t: 'Soft upload deadline - ' + ev.soft_deadline + ' - EOD in your timezone\nHard upload deadline - ' + ev.hard_deadline + ' - EOD in your timezone',
