@@ -78,10 +78,9 @@
       {% include '_meeting.html' %}
       <div class="lead-actions">
         <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
-        <span class="lead-agree">I agree to share all the information above with the organizer.</span>
         <div class="lead-error" id="lead-error" hidden></div>
       </div>
-      <div class="lead-legal">SREDAY LIMITED uses these details to reply and send the prospectus. If we have a call, AI turns its captions into notes. <a href="/assets/privacy.pdf" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/assets/tnc.pdf" target="_blank" rel="noopener">Terms</a></div>
+      <div class="lead-legal"><p>I agree to share all the information above with the organizer.</p><p>SREDAY LIMITED uses your details to reply and tailor the offer.</p><p>If we have a call, it will be transcribed by AI so we don't miss anything important. <a href="/assets/privacy.pdf" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/assets/tnc.pdf" target="_blank" rel="noopener">Terms</a></p></div>
     </form>
     <div class="lead-done" id="lead-done" hidden></div>
   </div>
@@ -182,6 +181,7 @@
 .lead-legal { margin-top: 18px; font-size: .78rem; line-height: 1.5; color: #5a6571; text-wrap: pretty; }
 .lead-legal a { color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .lead-legal a:hover { color: #1d2732; }
+.lead-legal p { margin: 0 0 4px; }
 .lead-done { color: #26313d; }
 /* "No budget" switches the Sponsor chip off (hint on hover) */
 .lead-chips .lead-chip.is-off { cursor: not-allowed; }
@@ -238,7 +238,7 @@ function leadCollect(form) {
     brands:    fd.getAll('brands'),
     regions:   fd.getAll('regions'),
     budget:    fd.get('budget') || '',
-    consent:   true,   // the line beside Send says so: pressing Send is the agreement
+    consent:   true,   // the line under Send says so: pressing Send is the agreement
     website:   fd.get('website') || '',
     brand:     LEAD_BRAND,
     page:      location.href

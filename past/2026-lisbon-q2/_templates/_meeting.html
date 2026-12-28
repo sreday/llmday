@@ -1,4 +1,4 @@
-{# "Schedule a call": the blue bar above Send (green on Conf42: --meet-rgb) in the lead form (2026-12-26, in place of the Calendly widget; looks and works
+{# "Schedule a call": the pastel blue bar above Send (pastel green on Conf42: --meet-rgb, --meet-on) in the lead form (2026-12-26, in place of the Calendly widget; looks and works
    like Calendly's own calendar). Free times come from Snoop on scan.sreday.com (badger repo, snoop/book.go), which also
    books. When Snoop does not answer, the bar stays away and the page gets a "meet:off" event: the home page then shows Calendly.
    The form's script calls meetBook(d) before it sends and meetDone(m) for the thank-you line. Same file on every site; the master is website/home/_templates/_meeting.html. #}
@@ -9,17 +9,17 @@
 </div>
 <style>
 .meet[hidden], .meet-body[hidden] { display: none; }
-.meet { container: meet / inline-size; margin: 6px 0 22px; border: 1px solid rgb(var(--meet-rgb, 12,122,186)); border-radius: 14px; overflow: hidden; background: var(--meet-bg, rgba(255,255,255,.8)); box-shadow: 0 0 10px rgba(var(--meet-rgb, 12,122,186),.22); animation: meet-glow 2.8s ease-in-out infinite; }
-@keyframes meet-glow { 50% { box-shadow: 0 0 20px rgba(var(--meet-rgb, 12,122,186),.5); } }
+.meet { container: meet / inline-size; margin: 6px 0 22px; border: 1px solid rgb(var(--meet-rgb, 176,214,240)); border-radius: 14px; overflow: hidden; background: var(--meet-bg, rgba(255,255,255,.8)); box-shadow: 0 0 10px rgba(var(--meet-rgb, 176,214,240),.4); animation: meet-glow 2.8s ease-in-out infinite; }
+@keyframes meet-glow { 50% { box-shadow: 0 0 20px rgba(var(--meet-rgb, 176,214,240),.9); } }
 .meet.open, .meet.set { animation: none; }
 @media (prefers-reduced-motion: reduce) { .meet { animation: none; } .meet .meet-roll, .meet .meet-roll > div { transition: none; } }
 .meet button { font-family: inherit; }
-.meet-bar { width: 100%; border: 0; background: rgb(var(--meet-rgb, 12,122,186)); color: #fff; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; cursor: pointer; transition: background .2s; }
-.meet-bar:hover { background: rgb(var(--meet-hover, 9,108,166)); }
+.meet-bar { width: 100%; border: 0; background: rgb(var(--meet-rgb, 176,214,240)); color: var(--meet-on, #17466b); padding: 14px 18px; font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; cursor: pointer; transition: background .2s; }
+.meet-bar:hover { background: rgb(var(--meet-hover, 158,203,234)); }
 .meet-bar { container-type: inline-size; }
 #meet-label:has(.meet-pre) { white-space: nowrap; font-size: min(3.8cqw, 1.05rem); }   /* the picked time stays on one line, however narrow the bar */
 @container (max-width: 369px) { .meet-pre { display: none; } #meet-label:has(.meet-pre) { font-size: min(4.9cqw, 1.05rem); } }
-.meet-bar:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.meet-bar:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
 .meet-chev { flex-shrink: 0; transition: transform .3s; }
 .meet.open .meet-chev { transform: rotate(180deg); }
 /* rolls out from under the bar and back */
