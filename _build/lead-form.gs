@@ -38,7 +38,7 @@ var SENDER_NAME = 'Mark Pawlikowski';
 var LEAD_LABEL = 'Sponsor leads'; // Gmail label the lead threads are filed under (created on first use)
 
 function doGet() {
-  return respond({ ok: true, service: 'sponsor-lead-form', kinds: ['lead', 'ambassador'], nominations: 4, leads: 4 });
+  return respond({ ok: true, service: 'sponsor-lead-form', kinds: ['lead', 'ambassador'], nominations: 4, leads: 5 });
 }
 
 // ---- limits (2026-12-15) ---------------------------------------------------
@@ -421,7 +421,7 @@ function doPost(e) {
   // who holds the details, for what, and how to have them deleted (GDPR, 2026-12-27): also reaches somebody whose address was typed in by another person
   var privacyUrl = brandKey === 'conf42' ? 'https://www.conf42.com/privacy-policy.pdf' : 'https://' + brand.site + '/assets/privacy.pdf';
   var why = 'Why you got this: this address was given in the sponsor form on ' + brand.site + '. SREDAY LIMITED, the company behind ' + AGENT_BRAND_NAMES[brandKey] +
-    ', uses the details to reply and send the prospectus. If we have a call, AI turns its captions into notes. Not you, or want your details deleted? Just reply. Privacy: ';
+    ', uses your details to reply and tailor the offer. If we have a call, it will be transcribed by AI so we don\'t miss anything important. Not you, or want your details deleted? Just reply. Privacy: ';
 
   // plain-text version (fallback for clients that do not render HTML)
   var body =
