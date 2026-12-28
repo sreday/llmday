@@ -14,10 +14,16 @@
      2026-12-24). A yes has to be the person's own, so nothing here or in llms.txt tells an assistant to say yes.
    - The answer is kept in the browser for twelve months (localStorage "cookie-consent"). "Cookie settings" in the page
      foot (added here, next to the privacy link) opens the question again; so does cookieSettings().
+   - One answer is enough for the whole site (Marek 2026-12-28): a page that comes back with the Back button, or waits in
+     another tab, looks again and takes its question away. A browser remembers http and https apart, so a visitor on
+     http is moved to https first (PLATFORMday and Conf42 still answer on both).
    - Both buttons look the same on purpose: the UK regulator counts a louder "yes" as steering people.
    - The look: a frosted white card in the bottom left corner, buttons in each site's own colour. */
 (function () {
   var tag = document.currentScript;
+  if (location.protocol === 'http:' && /(^|\.)(sreday|llmday|platformday|conf42)\.com$/.test(location.hostname)) {
+    location.replace('https:' + location.href.slice(5)); return;
+  }
   if (!tag || !document.body || !document.body.attachShadow) return;
   var D = tag.dataset, KEY = 'cookie-consent', YEAR = 365 * 864e5;
   var BRANDS = {
@@ -85,7 +91,7 @@
   }
 
   /* ---------- the question ---------- */
-  var host, root, INK = CONF42 ? '51,94,234' : B.deep, INK_HOVER = CONF42 ? '23,70,224' : B.glow;
+  var host, root, asking = false, INK = CONF42 ? '51,94,234' : B.deep, INK_HOVER = CONF42 ? '23,70,224' : B.glow;
   var BTN = B.btn || INK, BTN_HOVER = B.btnHover || INK_HOVER;   // PLATFORMday's buttons carry the logo's own orange, #E2971D (Marek 2026-12-24)
   var FONT_HEAD = CONF42 ? "600 14px/1 HKGroteskPro,'Plus Jakarta Sans',system-ui,sans-serif" : "800 15px/1 Montserrat,system-ui,sans-serif";
   var FONT_TEXT = CONF42 ? "500 15px/1.4 HKGroteskPro,'Plus Jakarta Sans',system-ui,sans-serif" : "600 15px/1.4 Montserrat,system-ui,sans-serif";
@@ -131,13 +137,29 @@ button:focus-visible{outline:3px solid rgb(' + INK + ');outline-offset:2px}\
     requestAnimationFrame(function () { requestAnimationFrame(function () { root.querySelector('.box').classList.add('on'); }); });
   }
   function answer(v) {
-    var before = read(); save(v);
+    var before = read(); save(v); asking = false;
     root.querySelector('.box').classList.remove('on');
     document.documentElement.classList.remove('cc-on');
     setTimeout(function () { host.hidden = true; }, 380);
     if (v === 'yes') load(); else if (before === 'yes' || loaded) forget();
   }
-  window.cookieSettings = ask;
+  window.cookieSettings = function () { asking = false; ask(); };
+  function question() { if (!read()) { asking = true; ask(); } }
+  /* answered on another page or in another tab meanwhile: the question goes, the answer counts here too. A card opened
+     with "Cookie settings" stays: that person wants to change the answer */
+  function settle() {
+    var v = asking && read();
+    if (!v) return;
+    asking = false;
+    root.querySelector('.box').classList.remove('on');
+    document.documentElement.classList.remove('cc-on');
+    host.hidden = true;
+    if (v === 'yes') load();
+  }
+  addEventListener('pageshow', settle);
+  addEventListener('storage', settle);
+  addEventListener('focus', settle);
+  document.addEventListener('visibilitychange', settle);
 
   /* "Cookie settings" in the page foot, next to the privacy link and looking like it */
   function footLink() {
@@ -151,7 +173,7 @@ button:focus-visible{outline:3px solid rgb(' + INK + ');outline-offset:2px}\
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-cookie-settings]');
-    if (t) { e.preventDefault(); ask(); }
+    if (t) { e.preventDefault(); cookieSettings(); }
   });
 
   /* ---------- who is asked: everybody (see the top) ---------- */
@@ -162,7 +184,7 @@ button:focus-visible{outline:3px solid rgb(' + INK + ');outline-offset:2px}\
     if (v === 'no') return;
     if (navigator.globalPrivacyControl) return;        // the browser already said no
     if (navigator.webdriver && !D.preview) return;     // a browser driven by a program (a test, an AI assistant): no question in its way, no tags
-    shown(ask);
+    shown(question);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
