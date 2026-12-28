@@ -63,7 +63,6 @@ var BRANDS = {
 var SENDER_NAME = 'Mark Pawlikowski';
 var LEAD_LABEL = 'Speaker onboarding';
 var MAX_RECIPIENTS = 50;           // Apps Script: recipients per message
-var MAX_SNORT = 99;                // Conf42 drafts that Snort sends itself over Gmail's API (Marek 2026-12-28: 100, Mark's own To included)
 var DAILY_MAX_SENDS = 50;
 var DAILY_MAX_RECIPIENTS = 500;
 var LOCK_STEPS = { 3: 15 * 60, 10: 24 * 60 * 60 };   // failed attempts -> lock seconds
@@ -75,7 +74,7 @@ function doGet() {
   // Health check. Never reveals the passphrase, only whether one is configured and whether the endpoint is locked.
   var lock = readJson('ONBOARDING_LOCK');
   return respond({ ok: true, service: 'speaker-onboarding', passphrase_set: !!expectedPassphrase(),
-                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('ONBOARDING_QUEUE').items || []).length, sniff_key_set: !!sniffKey(), version: 18, conf42_sender: GmailApp.getAliases().indexOf(BRANDS.conf42.from) !== -1 });   // v18: Conf42
+                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('ONBOARDING_QUEUE').items || []).length, sniff_key_set: !!sniffKey(), version: 19, conf42_sender: GmailApp.getAliases().indexOf(BRANDS.conf42.from) !== -1 });   // v18: Conf42, v19: Snort takes Conf42's email from 'preview' and drafts it itself (99 per email)
 }
 
 function doPost(e) {
@@ -103,8 +102,7 @@ function doPost(e) {
   ev.sniff = sniff.ok ? sniff : null;
   var emails = normalizeEmails(data.emails);
   if (emails.bad.length) return respond({ ok: false, error: 'invalid emails', bad: emails.bad });
-  var bySnort = !!brand.online && data.action === 'schedule' && data.by === 'snort';   // Snort is the only sender: no timer here
-  if (emails.ok.length > (bySnort ? MAX_SNORT : MAX_RECIPIENTS)) return respond({ ok: false, error: 'too many' });
+  if (emails.ok.length > MAX_RECIPIENTS) return respond({ ok: false, error: 'too many' });
 
   var mail = brand.online ? composeConf42(ev) : composeOnboarding(ev, brand);
   if (brand.online && GmailApp.getAliases().indexOf(brand.from) === -1) return respond({ ok: false, error: 'no sender' });
@@ -127,10 +125,6 @@ function doPost(e) {
 
   if (data.action === 'schedule') {
     var due = Date.now() + delay * 60000;
-    if (bySnort) {
-      Logger.log('Onboarding drafted for Snort: %s -> %s recipients', ev.event_name, emails.ok.length);
-      return respond({ ok: true, scheduled: emails.ok.length, at: new Date(due).toISOString(), delay_minutes: delay });
-    }
     try {
       scheduleTrigger(delay * 60000 + 15000);
     } catch (err) {                                   // triggers scope not granted yet (run testSchedule once)
