@@ -13,9 +13,11 @@ and the line; what the deploy made by itself is kept in its cache only.
 What it does for each event: finds the biggest size at which every thing stays clear of the words, the logo, the badge, the edge and the others, also while it floats and follows the mouse, writes
 the places down ("at": middle x and y, size, in 800ths of the card's width) and photographs home/_templates/_stage_card.html with assets/stage/stage.css:
     home/assets/stage/cards/<brand>-<event>.jpg       1200 x 600
+and a square of its own beside it (Marek 2026-12-28: "Instead of trimming like this, make dedicated square thumbnails"), for chats that show a square, such as WhatsApp:
+    home/assets/stage/cards/<brand>-<event>-square.jpg   1200 x 1200   (square_html below; _build/og_images.py offers it as the page's second picture)
 Needs Chrome and: pip install playwright pillow numpy jinja2 pyyaml (the deploy installs what it lacks). The same file in the SREday, LLMday and PLATFORMday repos.
 """
-import glob, hashlib, io, json, os, re, shutil, subprocess, sys
+import base64, glob, hashlib, io, json, os, re, shutil, subprocess, sys
 from urllib.parse import unquote, urlsplit
 import yaml
 
@@ -34,9 +36,9 @@ DEPTH = (1.1, 1.4, 1.2, 1.3)                 # --d of the four things in stage.c
 SWAY_X, SWAY_Y, FLOAT = 7, 4.5, 5            # how far a thing goes with the mouse (times its depth) and floats, in 800ths
 AIR = 4                                      # what stays free at the very least,
 AIR_WORDS = 11                               # and beside the words
-SIDE = 9                                     # the outermost strip stays empty: LinkedIn shows link pictures a little narrower than 2:1
+SIDE = 24                                    # the outermost strip stays empty (Marek 2026-12-28: "allow a small margin, it looks super packed"); LinkedIn also shows link pictures a little narrower than 2:1
 # where each thing would like to be (middle), the largest room it may take (width, height) and the largest area it may cover
-WISH = [((-262, 122), (222, 206), 34000), ((-300, 316), (166, 142), 14500), ((262, 126), (222, 206), 34000), ((300, 316), (166, 142), 14500)]
+WISH = [((-262, 128), (190, 176), 25000), ((-282, 304), (142, 122), 10800), ((262, 130), (190, 176), 25000), ((282, 304), (142, 122), 10800)]
 TYPES = {".css": "text/css", ".webp": "image/webp", ".woff2": "font/woff2", ".html": "text/html; charset=utf-8"}
 
 
@@ -92,7 +94,7 @@ def place(card, pics, words):
     H, W, P = 400, 800, 200                                     # P: room around the card, for the part of a thing that would stick out
     solid = np.zeros((H + 2 * P, W + 2 * P), bool)              # what never moves: the edge (outside the card), the words, the badge
     solid[:] = True
-    solid[P:P + H, P + SIDE:P + W - SIDE] = False
+    solid[P + SIDE - 12:P + H - SIDE + 12, P + SIDE:P + W - SIDE] = False
     yy, xx = np.mgrid[0:H, 0:W]
     for x0, y0, x1, y1 in words:
         solid[P + int(y0):P + int(np.ceil(y1)), P + int(x0) - AIR_WORDS + AIR:P + int(np.ceil(x1)) + AIR_WORDS - AIR] = True
@@ -152,6 +154,47 @@ def jpg(ev):
     return os.path.join(STAGE, "cards", "%s-%s.jpg" % (BRAND.lower(), ev))
 
 
+def square(ev):
+    return jpg(ev)[:-4] + "-square.jpg"
+
+
+GLOW = {"sreday": ("231,56,48", "9,141,207"), "llmday": ("9,141,207", "255,193,7"), "platformday": ("231,56,48", "255,193,7")}     # as in stage.css
+
+
+def square_html(card):
+    """the square: the logo as large as it goes (its thin lines must survive 100 pixels), the city, the day, and the four things whole in a row"""
+    def put(im, cx, cy, w, h):
+        im = im.crop(im.getchannel("A").point(lambda v: 255 * (v > 40)).getbbox())
+        k, b = min(w / im.width, h / im.height), io.BytesIO()
+        im.save(b, "PNG")
+        return '<img src="data:image/png;base64,%s" style="left:%.1fpx;top:%.1fpx;width:%.1fpx">' % (base64.b64encode(b.getvalue()).decode(), cx - im.width * k / 2, cy - im.height * k / 2, im.width * k)
+    l, r = GLOW[BRAND.lower()]
+    city, when = re.match(r"(.*?)\s+(\d{4}\b.*)$", card["title"]).groups()
+    pics = put(Image.open(os.path.join(STAGE, "home", "logo.webp")).convert("RGBA"), 400, 234, 520, 368)
+    pics += "".join(put(picture(card, i), x, 691, 142, 116) for i, x in zip((0, 1, 3, 2), (127, 309, 491, 673)))
+    return """<!doctype html><meta charset="utf-8"><base href="%s"><link rel="stylesheet" href="theme/css/fonts.css"><style>
+body{margin:0;width:800px;height:800px;position:relative;overflow:hidden;color:#fff;text-align:center;font-family:Montserrat,sans-serif;background:radial-gradient(62%% 62%% at 16%% 42%%,rgba(%s,.75),rgba(%s,.3) 50%%,rgba(%s,0)),radial-gradient(62%% 62%% at 84%% 42%%,rgba(%s,.75),rgba(%s,.3) 50%%,rgba(%s,0)),#06060d}
+img{position:absolute}div{position:absolute;left:0;right:0;line-height:1;white-space:nowrap}
+.t{top:442px;font-size:80px;font-weight:800;letter-spacing:-.02em;text-shadow:0 4px 24px rgba(0,0,0,.55)}.d{top:541px;font-size:41px;font-weight:700;text-shadow:0 2px 20px rgba(0,0,0,.7)}
+.f{position:absolute;right:-26px;top:-26px;width:176px;height:176px;border-radius:50%%;background:#fff;color:#795c6b;font:800 40px/190px Montserrat,sans-serif;text-indent:-24px}
+</style>%s<div class="t">%s</div><div class="d">%s · %s</div>%s""" % (SITE, l, l, l, r, r, r, pics, city, when, card["date"], '<b class="f">FREE</b>' if card.get("free") else "")
+
+
+def draw_square(pg, ev, card):
+    page = square_html(card)
+    pg.unroute_all()
+    pg.route(SITE + "**/*", serve)
+    pg.route(SITE + "square", lambda r: r.fulfill(status=200, body=page, headers={"content-type": "text/html; charset=utf-8"}))
+    pg.set_viewport_size({"width": 800, "height": 800})
+    pg.goto(SITE + "square", wait_until="load")
+    pg.evaluate("Promise.all([document.fonts.load('800 20px Montserrat'),document.fonts.load('700 20px Montserrat'),...[...document.images].map(i=>i.decode())])")
+    wide = pg.evaluate("Math.max(...['.t','.d'].map(s=>{const r=document.createRange();r.selectNodeContents(document.querySelector(s));return r.getBoundingClientRect().width}))")
+    if wide > 700:                                                               # a very long name: smaller, never cut
+        pg.evaluate("k=>['.t','.d'].forEach(s=>{const e=document.querySelector(s);e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*k+'px'})", 700 / wide)
+    Image.open(io.BytesIO(pg.screenshot())).convert("RGB").resize((1200, 1200), Image.LANCZOS).save(square(ev), quality=88, optimize=True)
+    pg.set_viewport_size({"width": 800, "height": 400})
+
+
 def meta_of(ev):
     path = next(os.path.join(ROOT, d, ev, "metadata.yml") for d in ("", "past") if os.path.isfile(os.path.join(ROOT, d, ev, "metadata.yml")))
     with open(path, encoding="utf-8") as f:
@@ -194,7 +237,7 @@ def missing(cards):
                 continue                                                         # no day yet: nothing to show
             if not card or card["city"] != city_of(ev, meta):
                 cards[ev] = new_card(ev, meta, cards)
-            elif card.get("at") and card.get("date") == day_of(meta) and os.path.isfile(jpg(ev)) and bool(meta.get("registration_free", card.get("free"))) == bool(card.get("free")):
+            elif card.get("at") and card.get("date") == day_of(meta) and os.path.isfile(jpg(ev)) and os.path.isfile(square(ev)) and bool(meta.get("registration_free", card.get("free"))) == bool(card.get("free")):
                 continue
             out.append(ev)
     return out
@@ -209,14 +252,14 @@ def picture(card, i):
     return sq
 
 
-def cache_file(card):
+def cache_file(card, kind=""):
     """a thumbnail is kept under everything that made it: this file, the template, the styles, the pictures, the words"""
     h = hashlib.sha256(json.dumps([BRAND, card["city"], card["title"], card["date"], card["things"], bool(card.get("free"))]).encode())
     folder = os.path.join(STAGE, *(["city", card["city"]] if card["city"] else ["home"]))
     for f in [os.path.abspath(__file__), os.path.join(HOME, "_templates", "_stage_card.html"), os.path.join(STAGE, "stage.css"), os.path.join(STAGE, "home", "logo.webp")] + [os.path.join(folder, "%s.webp" % n) for n in card["things"]]:
         with open(f, "rb") as fh:
             h.update(hashlib.sha256(fh.read().replace(b"\r\n", b"\n") if not f.endswith(".webp") else fh.read()).digest())
-    return os.path.join(CACHE, h.hexdigest()[:24] + ".jpg")
+    return os.path.join(CACHE, h.hexdigest()[:24] + kind + ".jpg")
 
 
 def main():
@@ -237,9 +280,10 @@ def main():
             print("%sthe city of %s has no pieces of its own yet: its thumbnail shows ours" % ("::warning::" if robot else "NOTE: ", ev))
     os.makedirs(os.path.join(STAGE, "cards"), exist_ok=True)
     if auto and robot:                                                           # made by an earlier deploy and not in the repo yet
-        for ev in [ev for ev in todo if os.path.isfile(cache_file(cards[ev]))]:
-            shutil.copyfile(cache_file(cards[ev]), jpg(ev))
-            os.utime(cache_file(cards[ev]))
+        for ev in [ev for ev in todo if os.path.isfile(cache_file(cards[ev])) and os.path.isfile(cache_file(cards[ev], "-square"))]:
+            for kept, to in ((cache_file(cards[ev]), jpg(ev)), (cache_file(cards[ev], "-square"), square(ev))):
+                shutil.copyfile(kept, to)
+                os.utime(kept)
             todo.remove(ev)
             print("Event thumbnail from the cache: " + os.path.basename(jpg(ev)))
     if not todo:
@@ -271,9 +315,11 @@ def main():
             show(pg, card)
             shot = Image.open(io.BytesIO(pg.screenshot(clip={"x": 0, "y": 0, "width": 800, "height": 400}))).convert("RGB")
             shot.resize((1200, 600), Image.LANCZOS).save(jpg(ev), quality=92, subsampling=0, optimize=True)
+            draw_square(pg, ev, card)
             if robot:
                 os.makedirs(CACHE, exist_ok=True)
                 shutil.copyfile(jpg(ev), cache_file(card))
+                shutil.copyfile(square(ev), cache_file(card, "-square"))
             print("%-34s %-26s %-12s %s  %d KB" % (os.path.basename(jpg(ev)), card["title"], card["date"], card["at"], os.path.getsize(jpg(ev)) // 1024))
         b.close()
     if robot:                                                                    # the deploy changes no file of the repo but the pictures it needs

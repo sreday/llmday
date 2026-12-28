@@ -507,6 +507,8 @@ if _os.path.exists(_og_home_meta_path):
     if _os.path.exists(_os.path.join('..', 'home', _th_stage)):
         _og_photo = _th_stage
         context['event_thumb'] = '%s-%s-thumbnail.jpg' % (str(_og_home_meta.get('brand_name') or '').lower(), _og_current_folder)   # its name in teasers/
+        if _os.path.exists(_os.path.join('..', 'home', _th_stage[:-4] + '-square.jpg')):
+            context['event_square'] = context['event_thumb'].replace('-thumbnail', '-square')
     elif re.match(r'20(2[7-9]|[3-9]\d)-', _og_current_folder):
         print("WARN: no thumbnail on stage (home/%s): run python _assets/stage-cards/make_cards.py --missing" % _th_stage)
 if _og_photo:
@@ -3217,6 +3219,9 @@ _os.makedirs(BASE_FOLDER + "/teasers", exist_ok=True)
 if context.get('event_thumb'):   # the thumbnail "on stage", saved next to the page (Media kit tab)
     with open(_os.path.join('..', 'home', _th_stage), 'rb') as _f, open(BASE_FOLDER + '/teasers/' + context['event_thumb'], 'wb') as _g:
         _g.write(_f.read())
+    if context.get('event_square'):   # and the square one
+        with open(_os.path.join('..', 'home', _th_stage[:-4] + '-square.jpg'), 'rb') as _f, open(BASE_FOLDER + '/teasers/' + context['event_square'], 'wb') as _g:
+            _g.write(_f.read())
 with open(BASE_FOLDER + "/teasers/index.html", "w", encoding="utf-8") as f:
     # the YouTube thumbnails never expire (Marek 2026-10-07: the talk videos go up after the event), so a past event's
     # teasers page stays up with that tab only; the teaser cards (discount codes, ticket) are dropped as before

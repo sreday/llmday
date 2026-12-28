@@ -1149,11 +1149,12 @@
           el.innerHTML = '<div class="gn-art-cap">' + cap + '</div><img src="' + art + '" alt="" loading="lazy">' +
             '<a class="tz-dl" href="' + art + '" title="Download the event ' + what + ' (' + ext.toUpperCase() + ')" aria-label="Download the event ' + what + ' (' + ext.toUpperCase() + ')">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="tz-dl-arrow" d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M5 19h14"/></svg></a>';
-          el.querySelector('a').setAttribute('download', name + (what === 'thumbnail' ? ' thumbnail.' : '.') + ext);
+          el.querySelector('a').setAttribute('download', name + (what === 'artwork' ? '.' : ' ' + what + '.') + ext);
           el.querySelector('img').alt = name + ' ' + what;
           gp.appendChild(el);
         }
-        add({{ (event_thumb or '')|tojson }}, 'Event thumbnail (WhatsApp, Slack etc.)', 'thumbnail');
+        add({{ (event_thumb or '')|tojson }}, 'Event thumbnail (LinkedIn, Slack etc.)', 'thumbnail');
+        add({{ (event_square or '')|tojson }}, 'Square thumbnail (WhatsApp etc.)', 'square thumbnail');
         add({{ (hero_event.banner or '')|tojson }}, 'Event artwork from the website', 'artwork');
       })();
       // 3. search + sorting: spreadsheet order (one grid) or by track (one grid per track, each with its download button)

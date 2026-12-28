@@ -207,6 +207,7 @@ def main():
             elif not tf.endswith(".html") and os.path.isfile(tf + ".html"):
                 tf += ".html"
             redirects[p] = tf if tf in heads and tf != p else ""
+    squares = {}                                                # wide preview's name -> (name, w, h) of the square drawn for the same event
     done, previews, fixed, fell_back, missing = {}, 0, 0, 0, 0
     for p in [q for q in heads if q not in redirects] + [q for q in heads if q in redirects]:
         txt, end = heads[p]
@@ -256,6 +257,14 @@ def main():
         if not done[src]:
             continue
         name, w, h = done[src]
+        # an event's thumbnail has a square of its own beside it (make_cards.py, Marek 2026-12-28), offered as a second og:image at the end:
+        # the first stays the wide one (LinkedIn, Facebook, Slack), X reads twitter:image
+        sq_file = src[:-4] + "-square.jpg"
+        if name not in squares and src.endswith(".jpg") and os.path.isfile(sq_file):
+            try:
+                squares[name] = make_preview(sq_file, out_dir)
+            except Exception as e:                              # noqa: BLE001 - never fail the build
+                print("WARN og_images: %s: %s" % (sq_file, e))
         title = tags.get("og:title") or tags.get("twitter:title") or ""
         desc = tags.get("og:description") or tags.get("twitter:description") or ""
         tw = tags.get("twitter:site") or ""
@@ -281,6 +290,14 @@ def main():
             '<meta name="twitter:image" content="%s">' % image_url,
             '<meta name="twitter:image:alt" content="%s">' % esc(title),
         ]
+        if squares.get(name):
+            sq_url = "https://%s/og/%s" % (host, squares[name][0])
+            lines += ['<meta property="og:image" content="%s">' % sq_url,
+                      '<meta property="og:image:secure_url" content="%s">' % sq_url,
+                      '<meta property="og:image:type" content="image/jpeg">',
+                      '<meta property="og:image:width" content="%d">' % squares[name][1],
+                      '<meta property="og:image:height" content="%d">' % squares[name][2],
+                      '<meta property="og:image:alt" content="%s">' % esc(title)]
         block = "\t<!-- link previews: _build/og_images.py -->\n" + "".join("\t%s\n" % l for l in lines if l)
         new_head = META_RE.sub("", head)
         m = TITLE_RE.search(new_head)
