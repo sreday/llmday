@@ -17,8 +17,8 @@
 .meet-bar { width: 100%; border: 0; background: rgb(var(--meet-rgb, 176,214,240)); color: var(--meet-on, #17466b); padding: 14px 18px; font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; cursor: pointer; transition: background .2s; }
 .meet-bar:hover { background: rgb(var(--meet-hover, 158,203,234)); }
 .meet-bar { container-type: inline-size; }
-#meet-label:has(.meet-pre) { white-space: nowrap; font-size: min(3.8cqw, 1.05rem); }   /* the picked time stays on one line, however narrow the bar */
-@container (max-width: 369px) { .meet-pre { display: none; } #meet-label:has(.meet-pre) { font-size: min(4.9cqw, 1.05rem); } }
+#meet-label:has(.meet-pre) { white-space: nowrap; font-size: min(calc((100cqw - 30px) / var(--wide, 60) / .5), 1.05rem); }   /* the picked time stays on one line, however narrow the bar or long the city: --wide and --slim are its letters */
+@container (max-width: 479px) { .meet-pre { display: none; } #meet-label:has(.meet-pre) { font-size: min(calc((100cqw - 30px) / var(--slim, 40) / .5), 1.05rem); } }
 .meet-bar:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
 .meet-chev { flex-shrink: 0; transition: transform .3s; }
 .meet.open .meet-chev { transform: rotate(180deg); }
@@ -62,6 +62,8 @@
 .meet-foot { display: flex; flex-wrap: wrap; gap: 0 24px; border-top: 1px solid var(--meet-line, #ececec); margin-top: 18px; padding-top: 6px; }
 .meet-link { border: 0; background: none; color: var(--lead-pill-text); font-weight: 600; font-size: .92rem; cursor: pointer; padding: 10px 0; text-align: left; }
 .meet-link:hover { color: var(--meet-ink, #111); }
+.meet-redo { align-self: center; margin: 6px 0; border: 1px solid rgba(224,82,82,.45); background: rgba(224,82,82,.14); border-radius: 999px; padding: 7px 16px; font-size: .9rem; font-weight: 600; color: #e05252; color: color-mix(in srgb, #e05252 60%, var(--meet-ink, #111)); cursor: pointer; transition: background .2s; }
+.meet-redo:hover { background: rgba(224,82,82,.26); }
 .meet-body button:focus-visible, .meet-zone select:focus-visible { outline: 2px solid var(--lead-pill-text); outline-offset: 2px; }
 @media (max-width: 575.98px) { .meet-body { padding: 0 14px; } .meet-body::before { height: 18px; } .meet-body::after { height: 8px; } }
 @container meet (max-width: 519.98px) {   /* by the form's own width: it is narrower than the window at some sizes */
@@ -127,7 +129,7 @@
   }
   function draw() {
     var m = days(), ks = Object.keys(m).sort(), keep = document.activeElement && document.activeElement.dataset || {}, body = $('meet-body');
-    var foot = '<div class="meet-foot"><button type="button" class="meet-link" data-none>I want to meet, but no slot is convenient</button>' + (pick || none ? '<button type="button" class="meet-link" data-clear>Remove the meeting</button>' : '') + '</div>';
+    var foot = '<div class="meet-foot"><button type="button" class="meet-link" data-none>I want to meet, but no slot is convenient</button>' + (pick || none ? '<button type="button" class="meet-redo" data-clear>Start over</button>' : '') + '</div>';
     if (!ks.length) { body.innerHTML = foot; fit(); return; }
     if (!m[day]) { day = ks[0]; view = day.slice(0, 7); }
     if (!view) view = day.slice(0, 7);
@@ -142,8 +144,12 @@
     fit();
   }
   function fit() { if (typeof leadFit === 'function') leadFit(); }
+  function place() { return zone.split('/').pop().replace(/_/g, ' '); }   // the city of the time zone picked: Europe/London -> London
   function label() {
-    $('meet-label').innerHTML = pick ? '<span class="meet-pre">Selected slot - </span>' + clock(pick) + ' / ' + fmt(pick, { weekday: 'long' }) + ' / ' + fmt(pick, { month: 'long', day: 'numeric' }) : none ? "We'll find a time to meet by email" : 'Schedule a call';
+    var l = $('meet-label'), cut = 16;   // a narrow bar says "Thu / Jan 14" and leaves "Selected slot" out
+    function brief(o) { var s = fmt(pick, o); cut += Math.max(0, s.length - 3); return s.slice(0, 3) + '<span class="meet-pre">' + s.slice(3) + '</span>'; }
+    l.innerHTML = pick ? '<span class="meet-pre">Selected slot - </span>' + clock(pick) + ' (' + place() + ') / ' + brief({ weekday: 'long' }) + ' / ' + brief({ month: 'long' }) + ' ' + fmt(pick, { day: 'numeric' }) : none ? "We'll find a time to meet by email" : 'Schedule a call';
+    if (pick) { var n = l.textContent.length; l.style.setProperty('--wide', n); l.style.setProperty('--slim', n - cut); }
     $('meet').classList.toggle('set', !!pick || none);
     var b = document.querySelector('#lead-submit, #spn-submit');   // the second one is the /sponsor/ page's
     if (b && !b.disabled) { b.dataset.send = b.dataset.send || b.textContent; b.textContent = pick ? 'Send and book' : b.dataset.send; }
