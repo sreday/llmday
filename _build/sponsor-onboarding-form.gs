@@ -57,7 +57,7 @@ function doGet() {
   // Health check. Never reveals the passphrase, only whether one is configured and whether the endpoint is locked.
   var lock = readJson('SPONSOR_ONBOARDING_LOCK');
   return respond({ ok: true, service: 'sponsor-onboarding', passphrase_set: !!expectedPassphrase(),
-                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('SPONSOR_ONBOARDING_QUEUE').items || []).length, version: 5 });
+                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('SPONSOR_ONBOARDING_QUEUE').items || []).length, version: 6 });
 }
 
 function doPost(e) {
@@ -285,7 +285,7 @@ function composeSponsorOnboarding(ev, brand, company, firstName, items) {
     booth: [
       '- The booth is a regular table (around 150x100 cm) with electricity sockets and space for your rollup banner and swag.',
       '- Tablecloth: bring a one-size-fits-all, table sizes differ per venue.',
-      "- We'll do our best to arrange a monitor for demos. A bigger screen is fine if you rent it yourselves.",
+      "- A screen is optional and depends on the venue. If you want to be sure you have one, we suggest renting it.",
       '- Rollup banners are brought by the sponsor. Space is limited, so a medium one (around 200x50 cm) fits best, and a simple setup works better than a big one.',
       '- Setup: come at least 1 hour before the first talk.',
       "- Shipping: if you'd like to ship materials ahead, let me know and I'll share the delivery address and contact at the venue.",
