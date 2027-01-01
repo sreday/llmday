@@ -2304,7 +2304,7 @@ _so = dict(context.get('sponsor_onboarding') or {})
 _so_src = context['onboarding_event']
 context['sponsor_onboarding_event'] = {k: _so_src[k] for k in ('brand', 'brand_name', 'slug', 'event_name', 'city', 'date', 'month_day',
                                                              'event_url', 'tickets_url', 'venue_name', 'venue_address', 'attendees',
-                                                             'youtube_url', 'calendly_url', 'slot_minutes')}
+                                                             'youtube_url', 'calendly_url', 'slot_minutes', 'is_free')}
 context['sponsor_onboarding_event'].update({
     'sponsor_page_url': _so_src['event_url'] + 'sponsorship',
     'host_url':         context.get('base_path', '') + 'host',

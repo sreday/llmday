@@ -49,7 +49,7 @@ var MAX_DELAY_MINUTES = 24 * 60;   // 'schedule' can defer a send by at most a d
 var KNOWN_ITEMS = ['leads', 'booth', 'keynote', 'workshop', 'talk', 'logo_swag', 'break_coffee', 'break_lunch', 'break_happy', 'clothing'];   // = pill order on the page
 var ITEM_NAMES = { leads: 'Leads', booth: 'Booth', keynote: 'Keynote', workshop: 'Workshop', talk: 'Regular session', logo_swag: 'Logo + Swag',
                    break_coffee: 'Coffee break', break_lunch: 'Lunch break', break_happy: 'Happy Hour', clothing: 'Wearables' };   // section headings
-var LIST_NAMES = { leads: 'Conference leads', booth: 'Booth / Table', keynote: 'Keynote Session', workshop: 'Workshop', talk: 'Regular Session',
+var LIST_NAMES = { leads: 'Conference leads + on-site badge scanner', booth: 'Booth / Table', keynote: 'Keynote Session', workshop: 'Workshop', talk: 'Regular Session',
                    logo_swag: 'Logo Sponsor + Swag Distribution', break_coffee: 'Sponsored coffee break', break_lunch: 'Sponsored lunch break',
                    break_happy: 'Sponsored happy hour', clothing: 'Branded wearables' };   // "We signed the following opportunities" list
 
@@ -57,7 +57,7 @@ function doGet() {
   // Health check. Never reveals the passphrase, only whether one is configured and whether the endpoint is locked.
   var lock = readJson('SPONSOR_ONBOARDING_LOCK');
   return respond({ ok: true, service: 'sponsor-onboarding', passphrase_set: !!expectedPassphrase(),
-                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('SPONSOR_ONBOARDING_QUEUE').items || []).length, version: 4 });
+                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('SPONSOR_ONBOARDING_QUEUE').items || []).length, version: 5 });
 }
 
 function doPost(e) {
@@ -218,6 +218,8 @@ function testSchedule() {
 // 'We signed the following opportunities', 'Grab tickets for your team (and friends)', one block per session kind then
 // 'Please send us details of your ...', one block per break, no FAQ list, 'Let me know if we're all set!'.
 // 2026-09-15 evening: Marek accepted copy tweaks 1-17, 19-22 of my 22 proposals (plan wondrous-greeting-bunny).
+// v5 (2027-01-01, Marek approved all six): Snout dashboard + badge scanner in Leads, we propose the warm intros,
+// fast track only for speaker details, the code on its own line, no code on free events.
 // Do not re-word without asking.
 
 function composeSponsorOnboarding(ev, brand, company, firstName, items) {
@@ -246,10 +248,20 @@ function composeSponsorOnboarding(ev, brand, company, firstName, items) {
   }
 
   // -- every sponsor
-  lines = lines.concat([
-    '*Grab tickets for your team (and friends):*',
+  // a free event (ev.is_free, from Luma at build time) gets no code; a code stands alone on its own line so it copies clean
+  var tickets = '[' + ev.tickets_url + '](' + ev.tickets_url + ')';
+  lines = lines.concat(['*Grab tickets for your team (and friends):*', ''], ev.is_free ? [
+    '- Register for your free tickets here: ' + tickets,
+    '- Luma has no bulk booking, sorry about that, everyone registers individually.',
+    '- 2-3 people is the sweet spot for an event this size.',
+    '- You can also invite local clients and friends, happy to accommodate as long as we have space.',
+    ''
+  ] : [
+    '- Your team can register here: ' + tickets + '. Pick a regular ticket and apply this free code:',
     '',
-    '- Your team can register here: [' + ev.tickets_url + '](' + ev.tickets_url + ') - pick a regular ticket and apply the free code *' + code + '*\n  Luma has no bulk booking, sorry about that, everyone registers individually. The "Add coupon" button is in the top right corner of the Luma window.',
+    '*' + code + '*',
+    '',
+    '- Luma has no bulk booking, sorry about that, everyone registers individually. The "Add coupon" button is in the top right corner of the Luma window.',
     "- There's no limit on the code, but 2-3 people is the sweet spot for an event this size.",
     '- You can also invite local clients and friends with the same code, happy to accommodate as long as we have space.',
     ''
@@ -266,9 +278,9 @@ function composeSponsorOnboarding(ev, brand, company, firstName, items) {
   };
   var sections = {
     leads: [
-      '- We share the pre-conference leads 3 days before the event and the final list on the next working day after it. Tell us if they should go to a specific email address.',
-      "- We don't use lead scanners, but all attendees have their LinkedIn QR codes on the badges, so your team can connect on the spot.",
-      "- Warm intros: after the event, pick up to 10 attendees or speakers your team missed on the day, and we'll send each of them a friendly intro email with your team in cc."
+      "- We'll send you a dashboard link and a PIN about 3 days before the event. Download the pre-conference leads there, and the final list after the event.",
+      "- Your team gets Snout, our badge scanner. It runs in the phone's browser, no app to install: scan a badge, rate the lead, add a note.",
+      "- Warm intros: after the event we'll send you a list of people worth meeting. Tell us who you like and we'll introduce you by email."
     ],
     booth: [
       '- The booth is a regular table (around 150x100 cm) with electricity sockets and space for your rollup banner and swag.',
@@ -317,14 +329,7 @@ function composeSponsorOnboarding(ev, brand, company, firstName, items) {
       lines = lines.concat([
         "*Please send us details of your team's " + which + ':*',
         '',
-        '- The quickest way is this form: [' + ev.fasttrack_url + '](' + ev.fasttrack_url + '). Or just reply with:',
-        '',
-        "1. Speaker's LinkedIn URL",
-        '1. Talk title (single phrase, shorter = better)',
-        '1. Talk abstract (3+ phrases, uncapped)',
-        "1. Speaker's short bio",
-        "1. Speaker's picture (only if the one on LinkedIn is poor quality)",
-        "1. Speaker's direct email for onboarding",
+        '- Please fill in this form for each speaker: [' + ev.fasttrack_url + '](' + ev.fasttrack_url + ')',
         ''
       ]);
     }
@@ -410,6 +415,7 @@ function normalizeEvent(raw, brand) {
     calendly_url:     /^https:\/\/calendly\.com\//.test(String(raw.calendly_url || '')) ? clean(raw.calendly_url, 200) : 'https://calendly.com/sreday/30min',
     slot_minutes:     parseInt(raw.slot_minutes, 10) >= 10 && parseInt(raw.slot_minutes, 10) <= 90 ? parseInt(raw.slot_minutes, 10) : 30,
     sponsor_code:     /^[A-Z0-9]{3,20}$/.test(String(raw.sponsor_code || '')) ? String(raw.sponsor_code) : '',
+    is_free:          raw.is_free === true,
     extra:            clean(raw.extra, 600),
     items_by_id:      {}
   };
