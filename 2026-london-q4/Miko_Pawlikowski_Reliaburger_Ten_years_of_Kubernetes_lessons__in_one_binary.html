@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Miko Pawlikowski: Ten years of Kubernetes lessons, in one binary | LLMday London 2026 Q4</title>
+	<link rel="canonical" href="https://llmday.com/2026-london-q4/Miko_Pawlikowski_Reliaburger_Ten_years_of_Kubernetes_lessons__in_one_binary">
+	<!-- link previews: _build/og_images.py -->
+	<meta property="og:title" content="Miko Pawlikowski: Ten years of Kubernetes lessons, in one binary | LLMday London">
+	<meta property="og:description" content="Before your first container hits production on Kubernetes you install a distro, a CNI, an ingress, cert-manager, Prometheus, Grafana, Loki, ArgoCD and Harbor. None of them is your app. 57% of...">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://llmday.com/2026-london-q4/Miko_Pawlikowski_Reliaburger_Ten_years_of_Kubernetes_lessons__in_one_binary">
+	<meta property="og:site_name" content="LLMday">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="https://llmday.com/og/98f6389358a0d7d3.jpg">
+	<meta property="og:image:secure_url" content="https://llmday.com/og/98f6389358a0d7d3.jpg">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="675">
+	<meta property="og:image:alt" content="Miko Pawlikowski: Ten years of Kubernetes lessons, in one binary | LLMday London">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@llmday_com">
+	<meta name="twitter:creator" content="@llmday_com">
+	<meta name="twitter:title" content="Miko Pawlikowski: Ten years of Kubernetes lessons, in one binary | LLMday London">
+	<meta name="twitter:description" content="Before your first container hits production on Kubernetes you install a distro, a CNI, an ingress, cert-manager, Prometheus, Grafana, Loki, ArgoCD and Harbor. None of them is your app. 57% of...">
+	<meta name="twitter:image" content="https://llmday.com/og/98f6389358a0d7d3.jpg">
+	<meta name="twitter:image:alt" content="Miko Pawlikowski: Ten years of Kubernetes lessons, in one binary | LLMday London">
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Before your first container hits production on Kubernetes you install a distro, a CNI, an ingress, cert-manager, Prometheus, Grafana, Loki, ArgoCD and Harbor. None of them is your app. 57% of...">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1a8a792f6d">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=67cb461a46">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=b634b6ce50">
+	<link rel="manifest" href="./assets/site.webmanifest?v=7dcecc9c23">
+
+	<!-- Google Font -->
+	<link rel="stylesheet" href="/assets/css/fonts.css?v=ac4f21e544">
+
+	<!-- FontAwesome JS-->
+	<link rel="stylesheet" href="/assets/css/icons.css?v=25ca3d318d">
+
+	<!-- Theme CSS -->
+	<link id="theme-style" rel="stylesheet" href="/assets/css/theme.css?v=72b0f4f8a9">
+	<link rel="stylesheet" href="/assets/stage/stage.css?v=94c8cd01f3">
+
+
+
+
+
+<script>/* analytics load after the page is shown (venue wifi) */function _later(f){addEventListener('load',function(){(window.requestIdleCallback||setTimeout)(f)})}</script>
+<!-- Cookie question: the statistics and advertising tags load only after a yes (/assets/js/consent.js) -->
+<script>var ccq=[];function gtag(){ccq.push(['gtag',arguments])}function twq(){ccq.push(['twq',arguments])}function rdt(){ccq.push(['rdt',arguments])}</script>
+<script defer src="/assets/js/consent.js?v=f634f0f2ea" data-brand="llmday" data-ga="G-CQ2KV6LK8G" data-aw="AW-17496979257" data-x="ofo1h"></script>
+	<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "Ten years of Kubernetes lessons, in one binary",
+ "description": "Before your first container hits production on Kubernetes you install a distro, a CNI, an ingress, cert-manager, Prometheus, Grafana, Loki, ArgoCD and Harbor. None of them is your app. 57% of Kubernetes users run more than 11 separate components, the control plane is a pet that needs restoring from backup at 3am, and \"why can't A talk to B?\" sends you through DNS, Endpoints, kube-proxy, iptables, CNI logs and NetworkPolicy. I have been evaluating, running and being paged for Kubernetes since 1.0 in late 2015, and I kept notes. This year I stopped complaining and built the thing: Reliaburger, a container orchestrator in Rust that ships scheduling, gossip membership, Raft, eBPF service discovery, ingress, mTLS, an image registry, metrics, logs, GitOps and chaos testing in one binary, driven by TOML. An app with health checks, ingress and autoscaling is twelve lines. There is no overlay network, no CNI and no kube-proxy: a name, a virtual IP and about 390 lines of C in the kernel. The talk covers the four scars and what Reliaburger does about each: apps instead of pods, a control plane that is elected rather than installed, SWIM gossip on one slide, and one connection from web to redis step by step. It also covers what it cost to build with Claude and Codex (200 hours and about a thousand pounds for roughly 220k lines of Rust), the rules that kept the models from doubling the codebase every week, the design we got wrong, and what Reliaburger deliberately does not do. Then a live demo, if the demo gods allow. It is 0.2.0, free and Apache 2.0. Download it, break it, tell me.",
+ "thumbnailUrl": [
+  "https://llmday.com/2026-london-q4/teasers/Miko%20Pawlikowski.png",
+  "https://i.ytimg.com/vi/3mH699m6TRM/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube.com/embed/3mH699m6TRM",
+ "url": "https://llmday.com/2026-london-q4/Miko_Pawlikowski_Reliaburger_Ten_years_of_Kubernetes_lessons__in_one_binary.html",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "LLMday",
+  "url": "https://llmday.com/"
+ },
+ "uploadDate": "2026-12-31T09:00:00+00:00",
+ "recordedAt": {
+  "@type": "Event",
+  "@id": "https://llmday.com/2026-london-q4/#event",
+  "name": "LLMday London 2026 Q4",
+  "url": "https://llmday.com/2026-london-q4/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+   "@type": "Place",
+   "name": "Everyman Canary Wharf",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "London",
+    "streetAddress": "Everyman Canary Wharf, Level -2, Upper Bank St, Crossrail Pl, Canary Wharf Estate, London E14 5AR, UK",
+    "addressCountry": "United Kingdom"
+   }
+  },
+  "startDate": "2026-11-26T09:30:00+00:00",
+  "endDate": "2026-11-26T19:00:00+00:00"
+ },
+ "author": [
+  {
+   "@type": "Person",
+   "name": "Miko Pawlikowski",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "Reliaburger"
+   },
+   "sameAs": "https://www.linkedin.com/in/mikolajpawlikowski/"
+  }
+ ],
+ "keywords": [
+  "LLMday",
+  "LLMday London 2026 Q4"
+ ],
+ "transcript": "Good morning. How is everybody doing? Good morning. Good morning. Cold today. Christmassy. That time of the year. Has everybody had coffee? Just, just about just one. Just getting started today. Okay. Well, welcome to LLMday, another LLMday in London. It's great to see you. my name is Miko. I'm one of the co-founders of this thing. Mark is the other one. He's my little brother, so he probably spoke mostly to them. today I wanted to take half an hour to talk to you a- about something that I spent the last few months working on, and it's called a Reliaburger. You might be wondering, what the hell does it have to do with anything, and why is there a burger there? So the story goes like this. I do SRE stuff, and platform stuff by day. and I've been kind of stuck in this infinite loop. who here knows what Kubernetes is or uses Kubernetes daily? Okay. Who here understands perfectly what Kubernetes does? There you go. Oh, wow, that's, that's, that's a little bright. So a lot of my life looks like this, taking care of all of the complexity that comes with our modern way of deploying things, whether that's Kubernetes itself or the CNI, that's Container, Network Interface, the Ingress, cert-manager, all this metrics stuff, Prometheus, Grafana, Loki, Argo CD, Registry. It's just a lot of stuff, and it doesn't seem to be getting better. So today, I wanted to spend half an hour basically talking about in this new world of LLMs and AI and GenAI and how, writing code is supposed to be super cheap now, could we maybe make it a little bit better? And if we did, what would that look like? So I got stuck with Kubernetes since like version 1.0. back in 2016, there was a first KubeCon here in London a- about it. It was back then just this new project coming out of Google, that had a few people interested in it, a small community. I think it was like 150 people back then. and you know, today it's basically eating the world and it's, everywhere. You know, the, the thing that you can do, to show off in, in front of your friends is deploy a Kubernetes cluster. So if you're not using it directly, you're probably using it indirectly. it's everywhere, and life with Kubernetes looks like the bottom image. You know, instead of just stepping on the ladder directly, you've got a few extra steps and you land with more momentum on it. So, I've basically run a bunch of teams doing that. Kubernetes as a service at Bloomberg, and I've had my fair share over the last 10 years of, you know, problems, upgrades, outages. My life is a lot of YAML and I- I dream in YAML. I also wrote a book on chaos engineering, which will come in handy at, at, at some point in this c- in this conversation. So Kubernetes, the bad parts, when I thought about it really, really hard to just kind of boil it down to four things, it's this. First is, how many operators does it take to change a light bulb? The complexity of this thing is just enormous, right? Initially, it starts easy. You do a little YAML with your deployment. You have a little service. It's all great. But then when you start looking under the hoods, what's a replica set? What's a pod doing there? Why is pod immutable? What's a service? Why are there endpoints in service? Wait, I need an ingress now to talk to this. You've got the ConfigMap secrets, and storage, PVCs, all of that. It's just a lot of, a lot of stuff, and that's before you even touch anything custom, and the CRD is probably the worst thing that happened to Kubernetes, since the beginning. So the complexity and the number of things that you need to know, even in the, world of AI, is a problem. The other problem is that it comes with batteries not included, right? Once you've kind of… The things that I just mentioned is like the first layer on top of that, but then you go deeper and deeper, and now you n- you want to do auto-scaling. You want to do GitOps, right? You've got network stuff that you wanna do, maybe a service mesh, network policy, all of the CRDs for everything from databases to any- anything else that is not, available out of the box. Then you've got the admission controllers and, you know, the self-managed stuff. 57% of Kubernetes users were using like 11 different components. So when we say install Kubernetes, what we actually say is buy into the entire ecosystem of things that you need to know has everybody seen this? This is the CNCF landscape, and it's been, like, a running joke about how it's impossible to even know o-of all of these things. but it's just getting worse every year, right? there is more and more of those vendors. There's more and more of complexity. And on one hand, that's amazing because you can do more and more of that. But if you are on the receiving end of that complexity, if you're running the platform, it's very, very hard to, keep up with all of that. The next one is that control plane is a pet. Is anybody running their own Kubernetes here or got the team running prem, or are people mainly paying for someone else to do that for them? Okay, so maybe I'll skip this one, but if your, if your life is like mine, control plane is a pet, and you've got etcd to worry about, it's, a little annoying. You have to either give it dedicated resources and waste them, or you're sharing with the payloads, and that creates its own problems. and the fourth one, and probably my pet peeve really, is the archeology that you have to do. Because of how Kubernetes works, you've got all of these independent components that do their thing and they interact independently with the other things. So let's say that you want to answer a simple question of, \"Hey, I've got my service A and I've got my service B. Why can't A talk to B today, right now?\" So you probably wanna check if DNS. Well, it's always DNS, but if it's not DNS, maybe the endpoints don't match. Maybe kube-proxy is not working. Maybe you don't have a kube-proxy. Maybe you have something like Cilium. Are there iptables the thing that you need to debug? You need to go and look up, the operator for the CNI and all the daemons for the CNI. Then maybe network policy is botched. Like, there is a lot of detective work that you just have to do out of the box, that is awful. So if we were to do something about it, surely now everybody can generate a GTA 6 with their Claude session, right, in one afternoon. We can do something about that, right? So what would better look like? Better would-- This is what my 10 years of dealing with Kubernetes, made me think, better would look like. We've got apps, not pods, not all of that complexity that encompass all the things that you actually want to do with it. You deploy an app. This is my image. I want this many replicas. This is a port. These are the resources. It's got a health check. It's got an ingress and it auto-scales. That's like 80% of what I'm ever going to do with that Then instead of all of those crazy things that we just saw, the CNCF landscape, I want one binary that does 80% of all those things opinionated for me in a single thing. So in Reliaburger, we called it Bun because burger. there is the CLI matching that's called Relish, and as you see throughout the presentation, the naming w- got out of hand really quickly. But it all makes sense, I promise. It all makes sense. So we put together the 80% of things that you're gonna need. The service discovery. I've got service A to service B. I want them to be able to talk to each other. I need an ingress. That's gonna be the wrapper. I need the PKI and, and TLS. I want the service to be just there for me to be usable, because otherwise it's very hard to convince people to spend time on that. if you install Kubernetes, you don't get an, image registry out of the box with that. So we threw one in. We call it Pickle because it's funny. a web dashboard, you have to install that separately. GitOps, you probably go and install Argo CD. your log stack and metric stack is an- another thing that you have to deploy, manage, upgrade, a- and deal with. And now the other kind of angle that I didn't mention here is that we live in this crazy world when the CVs are coming quicker than we can even acknowledge them, right? The last few weeks have been brutal. The number of things that we have to go and upgrade is just ridiculous. So all of the things in one box put together, in a minimal, like 80, 80/20 version of that. we went a step further with that too. you can now actually boot directly into Reliaburger as well. We figured why not cut off all the other things? So this builds with mkosi. it's based on systemd-boot, and you basically can take a piece of hardware and have a cluster installed in it in under five minutes, with all the upgrading that you're going to need, AB partitions, self-upgrading nodes, and all of that. this is the minimal kind of amount of stuff that you currently need to run containers. So it's gonna have the kernel, it's gonna have the runC runtime, it's gonna have Buildah to be able to build the containers and the kind of auxiliary packages. There's no package manager, and the opera- o- operating system, is largely immutable. that is since version 0.3.0. The third problem was, what was the third problem? The third problem was the control plane pet. So I'm just gonna go very briefly through that. There's a few fun ideas that we were able to introduce here. One is the gossip protocol. So in Kubernetes, everything reports to the, kube, kube-API server, and then, when you get a bigger, cluster, it becomes, heavy. And also there is, a lot of time that hap-- that needs to pass between, for example, a node, disappearing and then being actually marked as, suspect or not ready. we introduced gossip because that allows us to do crazy things like immediately, or almost immediately within seconds, know the state of the cluster. Gossip is where all the nodes talk to all the other nodes. It works like this. This is a well-known protocol. This is called SWIM. It's a nice paper that you can read and, you know, talk at Christmas dinner of your family. But the idea is basically, every node randomly picks, another random node to, to ping. If it responds, well, great. it's also gonna use that ping to send a little bit of information about the state, that it knows. If it doesn't, then it's gonna go and pick three random other nodes to say-- to get a second opinion, say, \"Hey, is that node dead?\" If they can't ping him, then there's probably some other problem with me, so I ignore. If they all agree that they can't ping that node, that means that the node is suspect and it's probably dead. So there's a timeout between suspect where the node can also, disprove, was like, \"Hey, no, no. H-hang on. I am still alive.\" And if it times out, it's marked as dead. So the nice property of all of that, is that it converges in big O of log of N. So if you have ten thousand, clusters, te-ten thousand nodes in a cluster, you can disperse all of that, very, very quickly. Whereas if you were relying on a more centralized thing, it would take forever. this also means that we can afford to have, a control plane that is elected rather than a stable, with the avoiding the, the problem of the pet There's also a few very fun properties about the networking. There's basically no CNI. There's one eBPF program that, works like this. When your program wants to connect to some other, service that runs on the cluster, say you want to connect to Redis, it's going to be hijacked and instead of, w- go-- trying the, the real DNS route, it's going to resolve to a fake local number, w- IP number, like one twenty-seven one twenty-eight zero forty-two. And then when you try to connect it, that also gets g- hijacked, in the kernel directly, and it, it gets routed to a healthy replica running on a different host, on a, a randomized port there. So from the point of view of your usage, you're just talking to redis.payments.internal, but under the hood, you're being directly routed. And because we're doing that, we could also throw in the firewall in, so you can decide, just like in Kubernetes, which ta- things can talk to what other things, and chaos. So, I'm gonna talk about it a little bit later, but chaos is built into the platform, so that you can test what things-- what happens when things go wrong. So you can say, for example, my service A to service B, I wanna see what happens for the next two minutes if they can't talk, or it's slower, or it drops packets or stuff like that. It's built into directly the platform. So all of these things, you get out of, the box, and because they all live in the same thing, we can also add things like Relish WTF and Relish Trace, which basically tell you the trace is tracing from one service to the other one, just like in the initial question I was, asking about the archeology. it gives you that directly. And WTF has a, a view of the cluster that can point out any issues and any things that are, immediately to look at. the trace basically goes through all the layers so that it can validate that for you. It goes through DNS, then it goes through the, the service discovery in the kernel, checks the firewall, checks for any chaos faults that might be going there, and then at the end, it does a real probe to verify that it worked. So this is a lot of my life that I spent in my previous life, doing that by hand. this comes with it built in. There's a few things that we're not gonna do. We're not gonna do CRDs. There's not gonna be operators. There's no need for Helm. It won't run on Windows for the foreseeable future. There's no need for a service mesh, and there's also no distributed volumes. This is to cut, the complexity because we're not trying to implement another Kubernetes. We're trying to get it, something better. The new thing that came out in the last few versions is that we thought really, really hard about what-- So this is great. You can now run this with less complexity, but why would you run it yourself if you've got Claude to do that stuff for you? So we added a whole lot of things, designed directly for the agent so that it's also part of the platform. So you've got Relish agent subcommands like diagnose, source-path, patch. These are things where, they're designed in a format that it's easy and economical to use with the agents. They can do things like look up problems, and they can, get a read-only token and look up all the things that are happening on the cluster. The source path is when they want to verify how something works. every Relish, comes with all of the source code that the, the version was built in, embedded, so that it can go and look up the code and verify. It's 200,000 lines of, Rust at the moment, so it basically fits entirely in the context for a lot-- mo-most of these frontier models. There is gonna be, there's also, a bunch of commands which allow it to write, fixes directly, both to your app, and also to, the platform itself. So if your Claude bumps into a bug, it has a nice, easy way to quickly, try a fix, build a, a throwaway cluster, verify that it worked, and then also send that patch upstream if you choose to. There is a Relish gym which, we use to evaluate different agents all the way from like small local agents, like 4 billion parameters to, you know, the latest Fable. there is a series of planted bugs in both applications and the platform, and we see how long it takes for the agents to pick them up and solve them. spoiler alert, it's very quick. we've got an M-MCP server, obviously, even though now with the Relish agent diagnose CLI, Claude tends to favor those instead of MCP. and, all the docs are also embedded in that. So there's nothing else you need to give to your agent. It's got the entire context of everything that happens in the platform, how it works, all the bugs that are embedded in it, to build that. if you go to reliaburger.com after I merged the PR hanging there, getting started has gotten ridiculous easy now as well. You just say, \"Hi, Claude, can I get a Reliaburger, cluster? Go to reliaburger.com, slash agents for details,\" basically. so what's the state of it? I started on this earlier this year. First, for a couple of months, we're iterating with various models, on the, on the white paper design, how this should work, which ideas are good, which are not. Then, it kind of went like, it went like this. O-over the first few months, I tried to read every line and review every PR, so my throughput was maybe a couple of PRs a week. Then I started scanning things, like thing, and this is probably gonna be something that a lot of people can relate to. then I started looking mainly at the tests and since September, it's basically been looking at the things end to end. Which brings the question of, okay, so are we just YOLO-ing this or is there a way to go much faster than we used to before, and, at the same time keep a little bit of a control? But let me just finish j- quickly this. So 1.0 was the first version that we released in September. sorry, 0.1. 0.2 was the one when we added batch jobs. 0.3 is the one that adds the r- bootable OS. I've got a bunch of like old PCs running at home, so it's nice to be able to just boot them up and suddenly become, a cluster. 0.3.2 is the one that installed, added all of the things for the LLMs to be able to use that very quickly. All the docs that it need, the getting started, all the agent subcommands, all of that. 0.4 is adding running VMs alongside containers, with live migrations as well. And then we've got a bunch of other things. We're hoping to get 1.0 that is actually good enough to use for more than just dev clusters and home labs, sometime, in January, maybe February. And if you'd like to, you know, try it out, that would be very good. So in terms of my imaginary friends, this is roughly how it went. February, white paper. Since April, we've been vibe coding after work. This is, you know, my pet project, so, evenings and weekends. Then Opus 5.5 dropped, and it's basically been running 24/7 since, September. we've got a few machines running on that and that are orchestrated like a team. and, the reviewing Basically became this because of the fact that, because of the fact that now suddenly running the code is not really something that I do, we can focus so much more on the testing, right? So the bottleneck moved from writing the code to writing the test and validating that it's actually working and validating that, you know, it's secure and all of that. So because of that, we're able to do so much more testing and, and add so many more layers, you know, from ob- the obvious things that you've got, the unit test, property test, your integration test. Most of the project previously would stop at that, right? But with this, we're able to build benchmarks into this. We're able to do, you know, all kinds of things like doc tests, coverage stuff that you would expect, but also go much further. We've got the, real systems test that run on real l- runtimes. We've got crash re-recovery tests that basically, pull the plug all the time to see if they can f- you know, get the cluster into an anchor position. We've got the self-upgrading cl- tests. we've got the wall clock ac- acceptance to make sure that the performance of the different, parts of the system doesn't change. we've got the, you know, standard registry clients so that we verify that when you push things from things like Docker and Podman to the cluster, it works. Benchmarks for the gossip, et cetera, et cetera. And then we could go further than that. We've got the, actively attacking, things, part of it. So we've got a power cut. We've got fuzzing, where, you generate random inputs into that, to make sure that, for example, your parsing layers don't blow up and stuff like that. Got the hollow nodes when you simulate, fake runtimes to see what happens at scales. and, the stuff that you, to, to feel better about the cluster can run at, your own, a c"
+}</script>
+	
+<meta name="build" content="b2883273c7ca">
+</head>
+
+
+
+<style>
+	.tinted {
+		box-shadow: 0 3000px rgba(0, 0, 0, 0.5) inset;
+	}
+	.retro {
+		font-family: 'Monoton', sans-serif;
+	}
+	.logo {
+		font-size: 5rem;
+		color: white;
+		font-weight: 400;
+	}
+	
+	.theme-bg-primary { --l: 9,141,207; --r: 255,193,7; --la: .42; --ra: .48; --gx: 35%; --gw: 42% 125%;
+	  --ll: rgba(var(--l),var(--la)), rgba(var(--l),calc(var(--la)*.42)) 45%, rgba(var(--l),0); --rl: rgba(var(--r),var(--ra)), rgba(var(--r),calc(var(--ra)*.42)) 45%, rgba(var(--r),0);
+	  background: radial-gradient(var(--gw) at var(--gx) 42%, var(--ll)), radial-gradient(var(--gw) at calc(100% - var(--gx)) 42%, var(--rl)),
+	    radial-gradient(50% 80% at 3% 97%, rgba(var(--l),calc(var(--la)*.45)), rgba(var(--l),0)), radial-gradient(46% 76% at 98% 93%, rgba(var(--r),calc(var(--ra)*.45)), rgba(var(--r),0)), #05050b; }
+	.section.theme-bg-primary { --la: .5; --ra: .55; --gh: clamp(360px, 40vw, 760px); --gt: calc(var(--gh)*1.6); --gw: 46% var(--gh); --gx: 26%;
+	  background: radial-gradient(var(--gw) at var(--gx) 50%, var(--ll)) 0 calc(var(--gh)*-.5) / 100% var(--gt) repeat-y,
+	    radial-gradient(var(--gw) at calc(100% - var(--gx)) 50%, var(--rl)) 0 calc(var(--gh)*-.2) / 100% var(--gt) repeat-y, #05050b; background-color: #05050b; }   /* once more by itself: a browser that cannot read the line above still gets the dark, not white on white */
+	footer.theme-bg-primary { box-shadow: 0 2px #05050b; }
+	@media (max-width: 640.98px) { .theme-bg-primary { --gx: 20%; --gw: 72% 70%; } .section.theme-bg-primary { --gw: 85% var(--gh); --gx: 12%; } }
+	.hero-block .social-list li, footer .social-list li {
+		font-size: 1.75rem;
+	}
+	.hero-block .social-list li a, footer .social-list li a {
+		color: white;
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	section[id] {
+		scroll-margin-top: 70px;
+	}
+	#home {
+		scroll-margin-top: 70px;
+	}
+	.hero-cta a, .hero-cta a:hover { text-decoration: none; }
+	:root {
+		--brand: #26986A;
+		--brand-light: color-mix(in srgb, #26986A 70%, white);
+		--brand-lighter: color-mix(in srgb, #26986A 45%, white);
+		--brand-lightest: color-mix(in srgb, #26986A 15%, white);
+		--brand-pale: color-mix(in srgb, #26986A 10%, white);
+		--brand-dark: color-mix(in srgb, #26986A 100%, black 20%);
+		--brand-darker: color-mix(in srgb, #26986A 100%, black 35%);
+		
+		--brand-ink: #1B7A53;
+	}
+	
+	a:hover { text-decoration: none; }    a.schedule-abstract-read-more:hover { text-decoration: underline; }
+	.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: #087db7; }
+	.btn-secondary:hover, .btn-secondary:focus, .btn-secondary:active { background: #ea4e47; }
+	.btn-danger { --bs-btn-hover-bg: #cc3140; --bs-btn-hover-border-color: #c6303e; }
+	.venue-section .figure img:hover, .logo-item img:hover { filter: brightness(1.05) contrast(.95); }
+	.btn:focus-visible, .btn-lead:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(20,28,37,.65); }   
+	
+	html .btn-about-conf:hover { background: color-mix(in srgb, var(--brand), var(--brand-dark)); }
+	html .ac-topics-heading, html .ac-topic-name, html .ac-topic-talks a:hover, html .aeo-notes a, html .idx-tl-city, html .countdown-box .number, html .schedule-abstract-read-more, html .sv-btn, html .sc-time,
+	html .schedule-grid-table .time-cell, html .schedule-grid-table .talk-cell a:hover, html .slot-badge, html .track-nav-links a, html .talk-yt-link { color: var(--brand-ink); }
+	html .idx-tl-chip:hover { background: color-mix(in srgb, var(--brand) 15%, rgba(255,255,255,.575)); }
+	html .idx-tl-chip.past:hover { background: rgba(255,255,255,.465); }
+	html .idx-tl-date { color: color-mix(in srgb, var(--brand-ink) 80%, #555); }
+	html .idx-tl-chip.past .idx-tl-country, html .idx-tl-chip.past .idx-tl-date { color: #675f6e; }
+	html .countdown-box .unit { opacity: 1; }
+	html .event-read-more-btn:hover, html .event-read-more-btn:focus { background: color-mix(in srgb, var(--brand) 85%, white); }
+	html .event-watch-btn:not(.vr-soon, .no-rec):hover, html .event-watch-btn:not(.vr-soon, .no-rec):focus { background: #ef7873; }
+	html .sv-label { color: color-mix(in srgb, var(--brand-ink) 70%, #555); }
+	html .sc-org, html .sc-dur, html .sc-break .sc-body { color: #5b6270; }
+	@media (max-width: 991.98px) { html .schedule-section .schedule-tab-content .item .meta .time { color: var(--brand-ink); } }
+	@media (max-width: 767.98px) { html .sgt-hint { color: var(--brand-ink); opacity: .9; } }
+	html .modal-speaker .modal-close-btn:hover { background: rgba(255,255,255,.725); color: var(--brand-ink); }
+	html .location[style*="098dcf"] { color: #0674ab !important; }
+	html h5[style*="var(--brand)"] { color: var(--brand-ink) !important; }
+	html .view-toggle-link, html .modal-speaker .social-list a { color: var(--brand-ink); }
+	html .track-nav-links a:hover, html .track-nav-links a:focus-visible { background: color-mix(in srgb, var(--brand) 22%, rgba(255,255,255,.85)); color: color-mix(in srgb, var(--brand-ink) 80%, #000); border-color: color-mix(in srgb, var(--brand) 50%, transparent); box-shadow: 0 10px 28px color-mix(in srgb, var(--brand) 18%, transparent); }
+	/* The three buttons of the menu bar, always in sight, on phones too (Marek 2026-12-27): Sponsor in the brand's colour, Tickets / Luma in coral red, CFP in blue. Under the mouse each gets lighter, never darker */
+	.header .navbar-btn .btn-danger:hover, .header .navbar-btn .btn-danger:focus, .header .navbar-btn .btn-danger:active { background: #e15160; }
+	.header .navbar-btn { display: flex; align-items: center; gap: 8px; }
+	.header .navbar-btn .nb { color: #fff; white-space: nowrap; }
+	.header .navbar-btn .nb-sponsor { background: #26986A; } .header .navbar-btn .nb-sponsor:hover, .header .navbar-btn .nb-sponsor:focus, .header .navbar-btn .nb-sponsor:active { background: #44a67f; }
+	.header .navbar-btn .nb-go { background: #EC645E; } .header .navbar-btn .nb-go:hover, .header .navbar-btn .nb-go:focus, .header .navbar-btn .nb-go:active { background: #ef7a75; }
+	.header .navbar-btn .nb-cfp:not(.vr-soon) { background: #098dcf; } .header .navbar-btn .nb-cfp:not(.vr-soon):hover, .header .navbar-btn .nb-cfp:not(.vr-soon):focus, .header .navbar-btn .nb-cfp:not(.vr-soon):active { background: #2b9dd6; }
+	@media (max-width: 991.98px) { .header .navbar-btn { flex: 1 1 auto; justify-content: flex-start; } }
+	@media (max-width: 575.98px) { .header .navbar-btn { gap: 6px; } .header .navbar-btn .nb { padding-left: 13px; padding-right: 13px; } }
+	@media (max-width: 345px) { .header .navbar-btn { gap: 4px; } .header .navbar-btn .nb { padding-left: 8px; padding-right: 8px; font-size: 14px; } }
+	.header {
+		/* a heavier frost (Marek 2026-10-13): at 12px, headings scrolling under the bar showed as a dark smudge */
+		background: rgba(20, 28, 37, 0.62) !important;
+		backdrop-filter: blur(30px) saturate(140%);
+		-webkit-backdrop-filter: blur(30px) saturate(140%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+  /* speaker cards and the talk page's speaker / abstract boxes as frosted grey glass panes over a soft aurora (Marek
+     2026-10-14, option A of Desktop "speaker-glass-shards-2026-10-14"; buttons and icons keep their old design).
+     Opt-in: the section gets .spk-glass and a <div class="spk-aurora">. Phones skip the blur (dozens of blurred cards are
+     heavy there) and use a slightly more opaque grey, which reads the same over the already-blurred aurora. */
+  .spk-glass { position: relative; isolation: isolate; overflow: clip; }
+  .spk-aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(60px);
+    background: radial-gradient(40% 30% at 10% 12%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 70%),
+      radial-gradient(35% 28% at 88% 10%, rgba(245,158,11,.30), transparent 70%),
+      radial-gradient(40% 30% at 72% 52%, rgba(20,184,166,.20), transparent 70%),
+      radial-gradient(42% 30% at 18% 62%, color-mix(in srgb, color-mix(in srgb, var(--brand) 45%, #ec4899) 30%, transparent), transparent 70%),
+      radial-gradient(40% 28% at 85% 90%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%); }
+  .spk-glass .card { background: rgba(226,227,232,.5); border: 1px solid rgba(255,255,255,.72); border-radius: 26px; overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(30,15,40,.14), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.3); }
+  .spk-glass .card-img-top { background: transparent; padding: 12px 12px 0; }
+  .spk-glass .card-footer { background: transparent; border-top: 0; }
+  /* readability first (Marek 2026-10-14): long text sits on a near-white pane, like the speaker pop-up's reading area,
+     and the company line goes darker than Bootstrap's muted grey */
+  .spk-glass .talk-content { background: rgba(247,247,250,.86); }
+  .spk-glass .card .meta { color: #3d3a40; }
+  .spk-glass .social-list a { color: #0a66c2; }   /* LinkedIn's own blue: the lighter theme blue is 2.5:1 on the glass */
+  /* LinkedIn as a frosted bubble on the headshot's rim (Marek 2026-10-20), on the event page's speaker cards and on the
+     talk pages. The headshot disks sit low in the square (centre 50% / 60%, radius ~36.5%), so 75% / 88% is the rim at
+     about five o'clock. Two LinkedIns: side by side, both lower right. Frosted white, the "in" in the brand colour. */
+  .spk-pic { position: relative; margin: 12px 12px 0; }
+  .spk-glass .spk-pic .card-img-top { padding: 0; }
+  .spk-li { position: absolute; left: 75%; top: 88%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: var(--brand-ink); font-size: 1.05rem; text-decoration: none;
+    background: rgba(255,255,255,.81); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: background .2s; }
+  .spk-li.spk-li-left { left: 25%; }
+  .spk-li:hover, .spk-li:focus { background: rgba(255,255,255,.855); color: var(--brand-ink); }
+  @media (max-width: 767.98px) { .spk-pic { margin: 8px 8px 0; } .spk-li { width: 34px; height: 34px; font-size: .92rem; } }
+  @media (max-width: 767.98px) {
+    .spk-glass .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(232,233,238,.66); border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(30,15,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+    .spk-glass .card-img-top { padding: 8px 8px 0; }
+    .spk-glass .talk-content { background: rgba(248,248,250,.92); }
+  }
+  /* the "what's next" strip, the same rules as in the event template's index.html (2026-12-24); this event's own index.html
+     is copied from the PEC site by its robot, so they stand here */
+  @media (max-width: 767.98px) {
+    /* phones: a vertical timeline - the line and dots on the left, a full-width card per event. The class stands
+       three times on purpose: theme.css lays the same strip out as a grid (.tl-v2.tl-v2, for wider screens), and
+       until 2026-12-24 that grid won here too and the country ran out of its card */
+    .idx-tl.idx-tl.idx-tl { max-width: 440px; padding: 4px 0 0 0; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-line { display: block; top: 8px; bottom: 8px; left: 11px; right: auto; width: 2px; height: auto;
+      background: linear-gradient(180deg, rgba(120,110,130,.25), color-mix(in srgb, var(--brand) 55%, transparent)); }
+    .idx-tl.idx-tl.idx-tl .idx-tl-events { display: flex; flex-direction: column; gap: 8px; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-event { flex-direction: row; align-items: center; gap: 14px; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-dot { display: block; margin: 0 0 0 5px; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-chip { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      column-gap: 10px; padding: 9px 16px; border-radius: 16px; text-align: left; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-chip:hover { transform: translateX(3px); }
+    .idx-tl.idx-tl.idx-tl .idx-tl-city { display: block; min-height: 0; font-size: .95rem; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-country { order: 3; flex-basis: 100%; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-date { order: 2; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-now { padding-left: 2px; }
+    .idx-tl.idx-tl.idx-tl .idx-tl-pin { margin: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent;
+      border-left: 20px solid var(--brand-dark); border-right: 0; }   /* points right at the cards on the vertical line */
+  }
+  @media (min-width: 768px) and (max-width: 991px) {
+    /* tablets: theme.css lays the strip out in fours; the pin gets a row of its own between the past and the upcoming */
+    .idx-tl .idx-tl-now { grid-column: 1 / -1; justify-content: center; }
+    .idx-tl .idx-tl-pin { margin: 0; }
+  }
+</style>
+
+
+<body>
+	<header id="header" class="header fixed-top">
+		<div class="branding">
+			<div class="container-fluid">
+				<nav class="main-nav navbar navbar-expand-lg">
+					<div class="site-logo"><a href="index.html"></a>
+                        <!-- <img class="logo-icon" src="/assets/images/logo-white.svg?v=318fd0dbf1" alt="logo"></a> -->
+                    </div>
+
+					<nav class="navbar-btn order-lg-2" aria-label="Take part">
+						
+						<a class="btn nb nb-sponsor" href="/#sponsor">Sponsor</a>
+						<a class="btn nb nb-go" href="https://luma.com/sre" target="_blank" rel="noopener noreferrer" aria-label="Luma calendar">Luma <span aria-hidden="true">✦</span></a>
+						<a class="btn nb nb-cfp" href="https://www.youtube.com/playlist?list=PLT_qTUdteZzM" target="_blank" rel="noopener">Playlist</a>
+						
+					</nav>
+
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+
+					<div id="navigation" class="navbar-collapse collapse  justify-content-lg-end me-lg-3">
+						
+						<ul class="nav navbar-nav">
+
+							<li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#schedule">Schedule</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#speakers">Speakers</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#venue">Venue</a></li>
+							<li class="nav-item"><a class="nav-link" href="index.html#sponsors">Sponsors</a></li>
+						</ul><!--//nav-->
+						
+					</div><!--//navabr-collapse-->
+
+				</nav><!--//main-nav-->
+
+			</div><!--//container-->
+		</div><!--//branding-->
+	</header><!--//header-->
+
+	
+	
+
+
+
+<div id="home" class="hero-block hx hx-low hx-long" data-brand="llmday" data-city="london" data-3d="on" style="--e1:19.49;--e2:12.92">
+	<div class="hx-stage">
+		<img class="hx-p hx-c0" src="/assets/stage/city/london/0.webp?v=06664cb059" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c1" src="/assets/stage/city/london/1.webp?v=86e368ab5f" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c2" src="/assets/stage/city/london/2.webp?v=8a06ed4968" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c3" src="/assets/stage/city/london/3.webp?v=c91ba27eb5" alt="" width="480" height="480" loading="eager"><img class="hx-p hx-c4" src="/assets/stage/city/london/4.webp?v=1099f7d54c" alt="" width="360" height="360" loading="eager"><img class="hx-p hx-c5" src="/assets/stage/city/london/5.webp?v=f19aa31ba9" alt="" width="360" height="360" loading="eager">
+		<img class="hx-p hx-logo" src="/assets/stage/home/logo.webp?v=35a7b0f018" alt="LLMday" width="1200" height="1200" loading="eager" fetchpriority="high">
+	</div>
+	<div class="hx-copy">
+		<p class="hx-h1"><span class="visually-hidden">LLMday London: Large Language Models, Agents & AI Systems. At </span><span class="hx-at">Everyman Canary Wharf,</span> <span class="hx-at">London, UK</span></p>
+		<p class="hx-sub">November 26 2026</p>
+	</div>
+</div><!--//hero-block-->
+<template id="hx-files"><script src="/assets/stage/stage-cards.js?v=82cb640fc9"></script><script src="/assets/stage/stage3d.js?v=342260e538"></script><source src="/assets/stage/llmday.bin?v=5898d9c168"><source src="/assets/stage/city/london/london.bin?v=00a20195dd"><script src="/assets/stage/stage-city.js?v=a31d71b92d"></script></template>
+	
+	
+
+	
+
+
+<!-- CONTENT -->
+
+
+
+
+
+
+<style>
+  .talk-content .desc p,
+  .talk-content .desc li {
+    text-align: justify;
+    line-height: 1.75;
+    color: #444;
+    font-size: 0.95rem;
+  }
+  .talk-content .desc {
+    padding-bottom: 0.25rem;
+  }
+  /* Phones: speaker card and abstract stack full width; justified text leaves rivers in a narrow column */
+  @media (max-width: 767.98px) {
+    .talk-content .desc p,
+    .talk-content .desc li { text-align: left; }
+    .talk-speaker .spk-pic { max-width: 320px; margin: 8px auto 0; }
+  }
+  /* Keynote / Workshop pill before the title, same as the schedule (index.html) */
+  /* AEO (2026-12-12): who, where and when in one plain line under the title; the video as a plain link under the player */
+  /* 2026-12-14: the line is hidden for people (the speaker card and the header already say it), still in the HTML for bots */
+  .aeo-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* Long titles (2026-12-14): lines of even length instead of one full line and a leftover word or two, in a narrower
+     column; a very long title steps down a size, on phones a mid-length one too */
+  .talk-title { max-width: 920px; margin-left: auto; margin-right: auto; text-wrap: balance; line-height: 1.25; }
+  .talk-title.is-long { font-size: 1.9rem; }
+  @media (max-width: 767.98px) { .talk-title.is-mid { font-size: 1.6rem; } .talk-title.is-long { font-size: 1.45rem; } }
+  .talk-yt-link { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: var(--brand); text-decoration: none; }
+  .talk-yt-link:hover, .talk-yt-link:focus { color: #222; text-decoration: none; }
+  .kn-pill { display: inline-block; background: var(--brand); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .45em; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 10px; vertical-align: middle; line-height: 1.4; }
+</style>
+
+<section class="speakers-section section spk-glass hxb-top">
+  <div class="spk-aurora" aria-hidden="true"></div>
+  
+
+<div class="hxb hxb-event" data-brand="llmday">
+	<div class="hxb-bar">
+		<dl class="hxb-nums">
+			<div><dt>Day</dt><dd>1</dd></div>
+			<div><dt>Speakers</dt><dd>31</dd></div>
+			<div><dt>Tracks</dt><dd>3</dd></div>
+			<div><dt>Attendees</dt><dd>160</dd></div>
+		</dl>
+		</div>
+</div>
+<div class="container" id="speakers-section">
+    <h1 class="section-heading talk-title text-center mb-4"><span class="kn-pill">Keynote</span>Ten years of Kubernetes lessons, in one binary</h1>
+    <p class="talk-line aeo-hidden">Talk by Miko Pawlikowski (Reliaburger) at LLMday London 2026 Q4, November 26, 2026, London.</p>
+    <div class="row">
+
+      <div class="col-12 col-md-4 col-lg-3 mb-4" style="align-self:start;">
+        <div class="card talk-speaker">
+          <div class="spk-pic"><img src="../speakers/Miko Pawlikowski.webp?v=7b01b091cc" class="card-img-top rounded-0" alt="Miko Pawlikowski"><a class="spk-li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/mikolajpawlikowski/" aria-label="Miko Pawlikowski on LinkedIn"><i class="fab fa-linkedin-in"></i></a></div>
+          <div class="card-body">
+            <h5 class="card-title mb-2">Miko Pawlikowski</h5>
+            <div class="card-text mb-3">
+              <div class="meta">Reliaburger</div>
+            </div><!--//card-text-->
+          
+<details class="tx-fold" style="margin:.25rem .75rem .5rem;font-size:.75rem;color:#8a919c;"><summary style="cursor:pointer;opacity:.75;">Transcript</summary><div lang="en" style="max-height:20rem;overflow:auto;margin-top:.5rem;font-size:.85rem;line-height:1.55;"><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=0" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:00</a> Good morning. How is everybody doing? Good morning. Good morning. Cold today. Christmassy. That time of the year. Has everybody had coffee? Just, just about just one. Just getting started today. Okay. Well, welcome to LLMday, another LLMday in London. It's great to see you. my name is Miko. I'm one of the co-founders of this thing. Mark is the other one. He's my little brother, so he probably spoke mostly to them. today I wanted to take half an hour to talk to you a- about something that I spent the last few months working on, and it's called a Reliaburger. You might be wondering, what the hell does it have to do with anything, and why is there a burger there?</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=44" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">0:44</a> So the story goes like this. I do SRE stuff, and platform stuff by day. and I've been kind of stuck in this infinite loop. who here knows what Kubernetes is or uses Kubernetes daily? Okay. Who here understands perfectly what Kubernetes does? There you go. Oh, wow, that's, that's, that's a little bright. So a lot of my life looks like this, taking care of all of the complexity that comes with our modern way of deploying things, whether that's Kubernetes itself or the CNI, that's Container, Network Interface, the Ingress, cert-manager, all this metrics stuff, Prometheus, Grafana, Loki, Argo CD, Registry. It's just a lot of stuff, and it doesn't seem to be getting better.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=89" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">1:29</a> So today, I wanted to spend half an hour basically talking about in this new world of LLMs and AI and GenAI and how, writing code is supposed to be super cheap now, could we maybe make it a little bit better? And if we did, what would that look like? So I got stuck with Kubernetes since like version 1.0. back in 2016, there was a first KubeCon here in London a- about it. It was back then just this new project coming out of Google, that had a few people interested in it, a small community. I think it was like 150 people back then. and you know, today it's basically eating the world and it's, everywhere. You know, the, the thing that you can do, to show off in, in front of your friends is deploy a Kubernetes cluster.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=136" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">2:16</a> So if you're not using it directly, you're probably using it indirectly. it's everywhere, and life with Kubernetes looks like the bottom image. You know, instead of just stepping on the ladder directly, you've got a few extra steps and you land with more momentum on it. So, I've basically run a bunch of teams doing that. Kubernetes as a service at Bloomberg, and I've had my fair share over the last 10 years of, you know, problems, upgrades, outages. My life is a lot of YAML and I- I dream in YAML. I also wrote a book on chaos engineering, which will come in handy at, at, at some point in this c- in this conversation. So Kubernetes, the bad parts, when I thought about it really, really hard to just kind of boil it down to four things, it's this.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=182" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:02</a> First is, how many operators does it take to change a light bulb? The complexity of this thing is just enormous, right? Initially, it starts easy. You do a little YAML with your deployment. You have a little service. It's all great. But then when you start looking under the hoods, what's a replica set? What's a pod doing there? Why is pod immutable? What's a service? Why are there endpoints in service? Wait, I need an ingress now to talk to this. You've got the ConfigMap secrets, and storage, PVCs, all of that. It's just a lot of, a lot of stuff, and that's before you even touch anything custom, and the CRD is probably the worst thing that happened to Kubernetes, since the beginning. So the complexity and the number of things that you need to know, even in the, world of AI, is a problem.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=230" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">3:50</a> The other problem is that it comes with batteries not included, right? Once you've kind of… The things that I just mentioned is like the first layer on top of that, but then you go deeper and deeper, and now you n- you want to do auto-scaling. You want to do GitOps, right? You've got network stuff that you wanna do, maybe a service mesh, network policy, all of the CRDs for everything from databases to any- anything else that is not, available out of the box. Then you've got the admission controllers and, you know, the self-managed stuff. 57% of Kubernetes users were using like 11 different components. So when we say install Kubernetes, what we actually say is buy into the entire ecosystem of things that you need to know has everybody seen this? This is the CNCF landscape, and it's been, like, a running joke about how it's impossible to even know o-of all of these things.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=283" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">4:43</a> but it's just getting worse every year, right? there is more and more of those vendors. There's more and more of complexity. And on one hand, that's amazing because you can do more and more of that. But if you are on the receiving end of that complexity, if you're running the platform, it's very, very hard to, keep up with all of that. The next one is that control plane is a pet. Is anybody running their own Kubernetes here or got the team running prem, or are people mainly paying for someone else to do that for them? Okay, so maybe I'll skip this one, but if your, if your life is like mine, control plane is a pet, and you've got etcd to worry about, it's, a little annoying. You have to either give it dedicated resources and waste them, or you're sharing with the payloads, and that creates its own problems.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=330" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">5:30</a> and the fourth one, and probably my pet peeve really, is the archeology that you have to do. Because of how Kubernetes works, you've got all of these independent components that do their thing and they interact independently with the other things. So let's say that you want to answer a simple question of, "Hey, I've got my service A and I've got my service B. Why can't A talk to B today, right now?" So you probably wanna check if DNS. Well, it's always DNS, but if it's not DNS, maybe the endpoints don't match. Maybe kube-proxy is not working. Maybe you don't have a kube-proxy. Maybe you have something like Cilium. Are there iptables the thing that you need to debug? You need to go and look up, the operator for the CNI and all the daemons for the CNI.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=373" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:13</a> Then maybe network policy is botched. Like, there is a lot of detective work that you just have to do out of the box, that is awful. So if we were to do something about it, surely now everybody can generate a GTA 6 with their Claude session, right, in one afternoon. We can do something about that, right? So what would better look like? Better would-- This is what my 10 years of dealing with Kubernetes, made me think, better would look like. We've got apps, not pods, not all of that complexity that encompass all the things that you actually want to do with it. You deploy an app. This is my image. I want this many replicas. This is a port. These are the resources. It's got a health check.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=415" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">6:55</a> It's got an ingress and it auto-scales. That's like 80% of what I'm ever going to do with that Then instead of all of those crazy things that we just saw, the CNCF landscape, I want one binary that does 80% of all those things opinionated for me in a single thing. So in Reliaburger, we called it Bun because burger. there is the CLI matching that's called Relish, and as you see throughout the presentation, the naming w- got out of hand really quickly. But it all makes sense, I promise. It all makes sense. So we put together the 80% of things that you're gonna need. The service discovery. I've got service A to service B. I want them to be able to talk to each other.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=458" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">7:38</a> I need an ingress. That's gonna be the wrapper. I need the PKI and, and TLS. I want the service to be just there for me to be usable, because otherwise it's very hard to convince people to spend time on that. if you install Kubernetes, you don't get an, image registry out of the box with that. So we threw one in. We call it Pickle because it's funny. a web dashboard, you have to install that separately. GitOps, you probably go and install Argo CD. your log stack and metric stack is an- another thing that you have to deploy, manage, upgrade, a- and deal with. And now the other kind of angle that I didn't mention here is that we live in this crazy world when the CVs are coming quicker than we can even acknowledge them, right? The last few weeks have been brutal.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=501" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">8:21</a> The number of things that we have to go and upgrade is just ridiculous. So all of the things in one box put together, in a minimal, like 80, 80/20 version of that. we went a step further with that too. you can now actually boot directly into Reliaburger as well. We figured why not cut off all the other things? So this builds with mkosi. it's based on systemd-boot, and you basically can take a piece of hardware and have a cluster installed in it in under five minutes, with all the upgrading that you're going to need, AB partitions, self-upgrading nodes, and all of that. this is the minimal kind of amount of stuff that you currently need to run containers. So it's gonna have the kernel, it's gonna have the runC runtime, it's gonna have Buildah to be able to build the containers and the kind of auxiliary packages.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=551" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:11</a> There's no package manager, and the opera- o- operating system, is largely immutable. that is since version 0.3.0. The third problem was, what was the third problem? The third problem was the control plane pet. So I'm just gonna go very briefly through that. There's a few fun ideas that we were able to introduce here. One is the gossip protocol. So in Kubernetes, everything reports to the, kube, kube-API server, and then, when you get a bigger, cluster, it becomes, heavy. And also there is, a lot of time that hap-- that needs to pass between, for example, a node, disappearing and then being actually marked as, suspect or not ready.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=597" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">9:57</a> we introduced gossip because that allows us to do crazy things like immediately, or almost immediately within seconds, know the state of the cluster. Gossip is where all the nodes talk to all the other nodes. It works like this. This is a well-known protocol. This is called SWIM. It's a nice paper that you can read and, you know, talk at Christmas dinner of your family. But the idea is basically, every node randomly picks, another random node to, to ping. If it responds, well, great. it's also gonna use that ping to send a little bit of information about the state, that it knows. If it doesn't, then it's gonna go and pick three random other nodes to say-- to get a second opinion, say, "Hey, is that node dead?" If they can't ping him, then there's probably some other problem with me, so I ignore.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=644" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">10:44</a> If they all agree that they can't ping that node, that means that the node is suspect and it's probably dead. So there's a timeout between suspect where the node can also, disprove, was like, "Hey, no, no. H-hang on. I am still alive." And if it times out, it's marked as dead. So the nice property of all of that, is that it converges in big O of log of N. So if you have ten thousand, clusters, te-ten thousand nodes in a cluster, you can disperse all of that, very, very quickly. Whereas if you were relying on a more centralized thing, it would take forever. this also means that we can afford to have, a control plane that is elected rather than a stable, with the avoiding the, the problem of the pet There's also a few very fun properties about the networking.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=690" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">11:30</a> There's basically no CNI. There's one eBPF program that, works like this. When your program wants to connect to some other, service that runs on the cluster, say you want to connect to Redis, it's going to be hijacked and instead of, w- go-- trying the, the real DNS route, it's going to resolve to a fake local number, w- IP number, like one twenty-seven one twenty-eight zero forty-two. And then when you try to connect it, that also gets g- hijacked, in the kernel directly, and it, it gets routed to a healthy replica running on a different host, on a, a randomized port there. So from the point of view of your usage, you're just talking to redis.payments.internal, but under the hood, you're being directly routed.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=735" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">12:15</a> And because we're doing that, we could also throw in the firewall in, so you can decide, just like in Kubernetes, which ta- things can talk to what other things, and chaos. So, I'm gonna talk about it a little bit later, but chaos is built into the platform, so that you can test what things-- what happens when things go wrong. So you can say, for example, my service A to service B, I wanna see what happens for the next two minutes if they can't talk, or it's slower, or it drops packets or stuff like that. It's built into directly the platform. So all of these things, you get out of, the box, and because they all live in the same thing, we can also add things like Relish WTF and Relish Trace, which basically tell you the trace is tracing from one service to the other one, just like in the initial question I was, asking about the archeology.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=785" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:05</a> it gives you that directly. And WTF has a, a view of the cluster that can point out any issues and any things that are, immediately to look at. the trace basically goes through all the layers so that it can validate that for you. It goes through DNS, then it goes through the, the service discovery in the kernel, checks the firewall, checks for any chaos faults that might be going there, and then at the end, it does a real probe to verify that it worked. So this is a lot of my life that I spent in my previous life, doing that by hand. this comes with it built in. There's a few things that we're not gonna do. We're not gonna do CRDs. There's not gonna be operators. There's no need for Helm. It won't run on Windows for the foreseeable future.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=829" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">13:49</a> There's no need for a service mesh, and there's also no distributed volumes. This is to cut, the complexity because we're not trying to implement another Kubernetes. We're trying to get it, something better. The new thing that came out in the last few versions is that we thought really, really hard about what-- So this is great. You can now run this with less complexity, but why would you run it yourself if you've got Claude to do that stuff for you? So we added a whole lot of things, designed directly for the agent so that it's also part of the platform. So you've got Relish agent subcommands like diagnose, source-path, patch. These are things where, they're designed in a format that it's easy and economical to use with the agents.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=874" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">14:34</a> They can do things like look up problems, and they can, get a read-only token and look up all the things that are happening on the cluster. The source path is when they want to verify how something works. every Relish, comes with all of the source code that the, the version was built in, embedded, so that it can go and look up the code and verify. It's 200,000 lines of, Rust at the moment, so it basically fits entirely in the context for a lot-- mo-most of these frontier models. There is gonna be, there's also, a bunch of commands which allow it to write, fixes directly, both to your app, and also to, the platform itself. So if your Claude bumps into a bug, it has a nice, easy way to quickly, try a fix, build a, a throwaway cluster, verify that it worked, and then also send that patch upstream if you choose to.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=926" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">15:26</a> There is a Relish gym which, we use to evaluate different agents all the way from like small local agents, like 4 billion parameters to, you know, the latest Fable. there is a series of planted bugs in both applications and the platform, and we see how long it takes for the agents to pick them up and solve them. spoiler alert, it's very quick. we've got an M-MCP server, obviously, even though now with the Relish agent diagnose CLI, Claude tends to favor those instead of MCP. and, all the docs are also embedded in that. So there's nothing else you need to give to your agent. It's got the entire context of everything that happens in the platform, how it works, all the bugs that are embedded in it, to build that. if you go to reliaburger.com after I merged the PR hanging there, getting started has gotten ridiculous easy now as well.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=979" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">16:19</a> You just say, "Hi, Claude, can I get a Reliaburger, cluster? Go to reliaburger.com, slash agents for details," basically. so what's the state of it? I started on this earlier this year. First, for a couple of months, we're iterating with various models, on the, on the white paper design, how this should work, which ideas are good, which are not. Then, it kind of went like, it went like this. O-over the first few months, I tried to read every line and review every PR, so my throughput was maybe a couple of PRs a week. Then I started scanning things, like thing, and this is probably gonna be something that a lot of people can relate to. then I started looking mainly at the tests and since September, it's basically been looking at the things end to end.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=1028" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:08</a> Which brings the question of, okay, so are we just YOLO-ing this or is there a way to go much faster than we used to before, and, at the same time keep a little bit of a control? But let me just finish j- quickly this. So 1.0 was the first version that we released in September. sorry, 0.1. 0.2 was the one when we added batch jobs. 0.3 is the one that adds the r- bootable OS. I've got a bunch of like old PCs running at home, so it's nice to be able to just boot them up and suddenly become, a cluster. 0.3.2 is the one that installed, added all of the things for the LLMs to be able to use that very quickly. All the docs that it need, the getting started, all the agent subcommands, all of that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=1074" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">17:54</a> 0.4 is adding running VMs alongside containers, with live migrations as well. And then we've got a bunch of other things. We're hoping to get 1.0 that is actually good enough to use for more than just dev clusters and home labs, sometime, in January, maybe February. And if you'd like to, you know, try it out, that would be very good. So in terms of my imaginary friends, this is roughly how it went. February, white paper. Since April, we've been vibe coding after work. This is, you know, my pet project, so, evenings and weekends. Then Opus 5.5 dropped, and it's basically been running 24/7 since, September. we've got a few machines running on that and that are orchestrated like a team.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=1120" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">18:40</a> and, the reviewing Basically became this because of the fact that, because of the fact that now suddenly running the code is not really something that I do, we can focus so much more on the testing, right? So the bottleneck moved from writing the code to writing the test and validating that it's actually working and validating that, you know, it's secure and all of that. So because of that, we're able to do so much more testing and, and add so many more layers, you know, from ob- the obvious things that you've got, the unit test, property test, your integration test. Most of the project previously would stop at that, right? But with this, we're able to build benchmarks into this.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=1165" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">19:25</a> We're able to do, you know, all kinds of things like doc tests, coverage stuff that you would expect, but also go much further. We've got the, real systems test that run on real l- runtimes. We've got crash re-recovery tests that basically, pull the plug all the time to see if they can f- you know, get the cluster into an anchor position. We've got the self-upgrading cl- tests. we've got the wall clock ac- acceptance to make sure that the performance of the different, parts of the system doesn't change. we've got the, you know, standard registry clients so that we verify that when you push things from things like Docker and Podman to the cluster, it works. Benchmarks for the gossip, et cetera, et cetera. And then we could go further than that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=1209" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:09</a> We've got the, actively attacking, things, part of it. So we've got a power cut. We've got fuzzing, where, you generate random inputs into that, to make sure that, for example, your parsing layers don't blow up and stuff like that. Got the hollow nodes when you simulate, fake runtimes to see what happens at scales. and, the stuff that you, to, to feel better about the cluster can run at, your own, a cluster at home. Relish test comes with all the acceptance tests that we, run to, to verify that this works come directly into the cluster. Chaos tests, things like kill the leader and verify that it fails over. Kill a worker and ver-verify that it comes back healthy within a time, like partition, the cluster and see that, you know, it recovers as expected.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=1254" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">20:54</a> Cluster heals all of that. Smoker is the component doing a lot of this fault tests, et cetera, et cetera. So, the three kind of things that, I learned throu-through that is basically first understand that the role changed and now There's no excuse to not spend like 80% of the time initially on the good design, right? If you get the design ready, then everything falls in place. But if you just go and try to YOLO that, it gets you a nice demo, but for a project that's much bigger and is gonna run for, for longer, it just doesn't work, right? So first thing first, know your domain. Second, spend the time on the tests, right? you can go much further than you could before, and you can justify going all kinds of, of do- doing all kinds of funky testing and stuff, because you have the time that you spent, on that.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=1306" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">21:46</a> and finally, the one thing that it's still not particularly good is adding complexity. So one of the things that I've been fighting against Claude the entire time was to keep it as simple as possible because you're just one okay away from adding more complexity and more lines of code. despite the fact that, you know, the, the, the project already exists and, it, it's kind of ongoing, it still comes up with a lot of ideas that add unnecessary complexity. So the job basically boils down to keep it, simple. Don't let it run too far and too hard, too hard off those things. spend on testing and spend on the design. Big shout out to Rust's ecosystem. This is all written in Rust. I predict that everything in AI is probably gonna be written in Rust unless there's a good reason not to, just because of the amount of problems that the compiler can point out and get this self-reinforcing loop.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=1361" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">22:41</a> The ecosystem is amazing. The bunch of stuff that we didn't need to write. Raft consensus is through OpenRaft. metrics, and logs are queried from, through DataFusion, which comes with an SQL engine built in. There's obviously the Tokio and Axum pr- and Hyper. Ratatui is nice to work with and the, terminal UIs. Age for encryption, Aya for eBPF loader. it's an amazing ecosystem that basically got everything you need to, to get started with that kind of stuff. So we're in this weird world now where we've got, you know, DHH rumbling about how you shouldn't be writing any code anymore and it's all gonna be AI, right? We hear about, Riemann being solved and every day a new maths problem.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=1407" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">23:27</a> We've got, Linus saying, "Well, it would be utterly stupid to not use all of these tools," right? and it's not going away. So this is the world we're, we're living in right now and we need to adapt to it, right? so if you would like to get s- give it a try, the easiest thing is just to go to reliaburger.com and, tell your agent about it and have a go. there is a bunch of ways you can install it from a simple, three VMs on my MacBook or my Linux, my, laptop, to quickly get something under a few minutes, kick the tires and see what happens. To install it on your own machines, to install it on your machines in the cloud, to, "Oh, I've got some hardware I wanna boot up, because I feel fancy." all of that Claude will gu-guide you through, and it's very, very easy.</p><p style="margin:0 0 .6em;"><a href="https://youtu.be/3mH699m6TRM?t=1455" style="color:inherit;opacity:.6;text-decoration:none;font-variant-numeric:tabular-nums;">24:15</a> It is, still before 1.0, so it will break. So if you do break it, please do ask Claude to send us an, an, an issue so that we can go and fix it. we love those. And if you'd like to chat about any of that, I'll be around. and, yeah, this is Mark and this is me. We spend way too much time talking about Reliaburgers these days rather than other things. And, find us and chat to us about it. And with that, thank you very much.</p></div></details>
+</div><!--//card-->
+          <div class="card-footer text-muted">
+            <ul class="social-list list-inline mb-0">
+              <li class="list-inline-item"><a  href="https://twitter.com/@mikopawlikowski"><i class="fab fa-twitter fa-fw"></i></a></li>
+              
+            </ul><!--//social-list-->
+          </div>
+        </div><!--//card-->
+      </div><!--//col-->
+
+      <div class="col-12 col-md-8 col-lg-9 mb-4">
+        <div class="card talk-content">
+          <div class="card-body">
+
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Abstract</h5>
+                <p><p>Before your first container hits production on Kubernetes you install a distro, a CNI, an ingress, cert-manager, Prometheus, Grafana, Loki, ArgoCD and Harbor. None of them is your app. 57% of Kubernetes users run more than 11 separate components, the control plane is a pet that needs restoring from backup at 3am, and "why can't A talk to B?" sends you through DNS, Endpoints, kube-proxy, iptables, CNI logs and NetworkPolicy.</p>
+<p>I have been evaluating, running and being paged for Kubernetes since 1.0 in late 2015, and I kept notes. This year I stopped complaining and built the thing: Reliaburger, a container orchestrator in Rust that ships scheduling, gossip membership, Raft, eBPF service discovery, ingress, mTLS, an image registry, metrics, logs, GitOps and chaos testing in one binary, driven by TOML. An app with health checks, ingress and autoscaling is twelve lines. There is no overlay network, no CNI and no kube-proxy: a name, a virtual IP and about 390 lines of C in the kernel.</p>
+<p>The talk covers the four scars and what Reliaburger does about each: apps instead of pods, a control plane that is elected rather than installed, SWIM gossip on one slide, and one connection from web to redis step by step. It also covers what it cost to build with Claude and Codex (200 hours and about a thousand pounds for roughly 220k lines of Rust), the rules that kept the models from doubling the codebase every week, the design we got wrong, and what Reliaburger deliberately does not do. Then a live demo, if the demo gods allow.</p>
+<p>It is 0.2.0, free and Apache 2.0. Download it, break it, tell me.</p></p>
+              </div>
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Bio</h5>
+                <p><p><a href="https://www.linkedin.com/in/mikolajpawlikowski/">Miko Pawlikowski</a> has been running platform teams on top of Kubernetes since version 1.0, and has the scars to show for it. He is the author of <a href="https://www.manning.com/books/chaos-engineering">Chaos Engineering</a> (Manning) and of <a href="https://reliaburger.com/">Reliaburger</a>, a batteries-included container orchestrator written in Rust, along with the book <a href="https://github.com/reliaburger/reliaburger/tree/main/docs/book">Building Reliaburger</a> that documents how every subsystem was designed and built.</p></p>
+              </div>
+              
+
+              
+              
+              
+              <div class="desc p-2 p-lg-3">
+                <h5 style="color:var(--brand);font-weight:700;">Video</h5>
+                
+                <div class="" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+                  
+                  <button type="button" aria-label="Play video"
+                    data-src="https://www.youtube-nocookie.com/embed/3mH699m6TRM?autoplay=1"
+                    onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0;';this.replaceWith(f);"
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url('https://i.ytimg.com/vi/3mH699m6TRM/hqdefault.jpg') center/cover;">
+                    <svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.3 13 .3 24 .3 24s0 11 1.2 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.7 35 67.7 24 67.7 24s0-11-1.2-16.3z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                  </button>
+                </div>
+                <a class="talk-yt-link" href="https://youtu.be/3mH699m6TRM" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
+              
+
+          </div><!--//card-->
+          <div class="card-footer text-muted">
+          </div>
+        </div><!--//card-->
+      </div><!--//col--> 
+
+    </div><!--//row-->
+  <div class="text-center mt-4 mb-2">
+    <a class="btn btn-secondary btn-lg" href="./">Full lineup</a>
+  </div>
+  </div><!--//container-->
+
+</section><!--//speakers-section-->
+
+
+
+<section id="sponsors-section" class="sponsors-section section">
+  <div class="container">
+    <h3 class="section-heading text-center mb-3">Sponsors &amp; Partners</h3>
+    <div class="section-intro text-center single-col-max mx-auto mb-5">Want to become a sponsor? Get in touch!</div>
+    <div class="row logos justify-content-center">
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://withcoral.com/" target="_blank"><img src="../sponsors/coral.png?v=b63bc65bf0" style="--trim:34%" alt="Coral"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://reliaburger.com/" target="_blank"><img src="../sponsors/reliaburger.webp?v=6b7d053a1c" style="--trim:7%" alt="Reliaburger"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.venquis.com/" target="_blank"><img src="../sponsors/venquis.webp?v=39bdc6dbd7" style="--trim:36%" alt="Venquis Group"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.hockeystick.show" target="_blank"><img src="../sponsors/hockeystick.webp?v=8d7e53436f" style="--trim:16%" alt="Hockeystick"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.skool.com/ai-productivity-hub/about" target="_blank"><img src="../sponsors/aiproductivityhub.png?v=69cbce8aae" style="--trim:27%" alt="AI Productivity Hub"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.meetup.com/angular-london/" target="_blank"><img src="../sponsors/angular-london.webp?v=63f750d1c5" style="--trim:17%" alt="Angular London"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://cityjsconf.org/" target="_blank"><img src="../sponsors/city-js.webp?v=7861011575" style="--trim:35%" alt="CityJS"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://cubixai.com/" target="_blank"><img src="../sponsors/cubixai.webp?v=d18f591e44" style="--trim:34%" alt="CubixAI"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.meetup.com/freecodecamp-london/" target="_blank"><img src="../sponsors/freecodecamp-london.webp?v=b0eca0099d" style="--trim:41%" alt="freeCodeCamp London"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.meetup.com/gdglondon/" target="_blank"><img src="../sponsors/gdg_london.webp?v=47aa138e0f" style="--trim:17%" alt="GDG London"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://gitnation.com/" target="_blank"><img src="../sponsors/gitnation.webp?v=81332a80f8" style="--trim:32%" alt="GitNation"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.it-schulungen.com/" target="_blank"><img src="../sponsors/it-schulungen.webp?v=2f92e8e346" style="--trim:34%" alt="IT-Schulungen.com"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.meetup.com/london-agentic-ai/" target="_blank"><img src="../sponsors/london-agentic-ai-meetup.webp?v=4d0827135f" style="--trim:16%" alt="London Agentic AI Meetup"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.meetup.com/london-pytorch-meetup/" target="_blank"><img src="../sponsors/london-pytorch.webp?v=a926953dd9" style="--trim:26%" alt="London PyTorch Meetup"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://packtpub.com/" target="_blank"><img src="../sponsors/packt.webp?v=db391e501b" style="--trim:38%" alt="Packt"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.pec.asia/2025/conference" target="_blank"><img src="../sponsors/pec.webp?v=468a092bea" style="--trim:28%" alt="Prompt Engineering Conference"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.meetup.com/promptengineering-community/" target="_blank"><img src="../sponsors/pe-norway-full.webp?v=837fa85d00" style="--trim:16%" alt="Prompt Engineering Norway"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://www.prompthub.us/" target="_blank"><img src="../sponsors/prompt-hub.webp?v=ce2ba9b74c" style="--trim:39%" alt="PromptHub"></a></div>
+      
+      <div class="logo-item col-6 col-md-4 col-lg-2"><a href="https://techleadconf.com/" target="_blank"><img src="../sponsors/techleadconf.webp?v=32adf62f3e" style="--trim:16%" alt="TechLead Conf"></a></div>
+      
+    </div><!--//row-->
+    <div class="sponsors-cta text-center pt-5">
+<div class="lead-scope">
+<div class="text-center">
+  <button class="btn-lead" id="lead-toggle" type="button" onclick="leadToggle()" aria-expanded="false" aria-controls="lead-panel">
+    Become A Sponsor
+    <span class="btn-lead-icon" aria-hidden="true">
+      <svg class="btn-lead-chevron" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,1 7,7 13,1"/></svg>
+    </span>
+  </button>
+</div>
+<div class="lead-panel" id="lead-panel">
+  <div class="lead-inner">
+    <form id="lead-form" novalidate>
+      <div class="lead-title">Let's talk!</div>
+      <div class="lead-sub">We'll email you and share prospectuses for relevant events.</div>
+      <div class="lead-grid">
+        <label class="lead-field"><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="lead-field"><span>Company</span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+        <label class="lead-field lead-field-wide"><span>Work email</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="lead-group" data-group="interests">
+        <div class="lead-group-label">We'd like to <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Sponsor"><span>Sponsor</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Host"><span>Host</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="interests" value="Partner"><span>Partner</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="brands">
+        <div class="lead-group-label">Conferences <em>(one or more)</em></div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip lead-chip-llmday"><input type="checkbox" name="brands" value="LLMday" checked><span>LLMday</span></label>
+          
+          <label class="lead-chip lead-chip-sreday"><input type="checkbox" name="brands" value="SREday"><span>SREday</span></label>
+          
+          <label class="lead-chip lead-chip-platformday"><input type="checkbox" name="brands" value="PLATFORMday"><span>PLATFORMday</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="regions">
+        <div class="lead-group-label">Regions <em>(one or more)</em></div><div class="lead-chips">
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="US"><span>US</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="UK" checked><span>UK</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="EU"><span>EU</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="ASIA"><span>ASIA</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="Middle East & Africa"><span>Middle East & Africa</span></label>
+          
+          <label class="lead-chip"><input type="checkbox" name="regions" value="LATAM"><span>LATAM</span></label>
+          
+        </div>
+        <div class="lead-group-hint">Pick at least one</div>
+      </div>
+      <div class="lead-group" data-group="budget">
+        <div class="lead-group-label">Budget</div>
+        <div class="lead-chips">
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="No budget" data-b="0"><span>No budget</span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="1"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="2"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="3"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="4"><span></span></label>
+          
+          <label class="lead-chip"><input type="radio" name="budget" value="" data-b="5"><span></span></label>
+          
+          <script>/* budget labels are written here, for people; they are not in the page text */(function(p){var s=[1,5,10,25];p.querySelectorAll('input[data-b]').forEach(function(i){var n=+i.getAttribute('data-b');if(!n)return;var t=n===1?'Under $'+s[0]+'K':n===5?'$'+s[3]+'K+':'$'+s[n-2]+'K-'+s[n-1]+'K';i.value=t;i.nextElementSibling.textContent=t;});})(document.currentScript.parentNode);</script>
+        </div>
+        <div class="lead-group-hint">Pick one</div>
+      </div>
+      
+      <div class="lead-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      
+<div class="meet" id="meet" hidden>
+  <button type="button" class="meet-bar" id="meet-bar" aria-expanded="false" aria-controls="meet-body"><span id="meet-label">Schedule a call</span>
+    <svg class="meet-chev" width="17" height="10" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1,1 7,7 13,1"/></svg></button>
+  <div class="meet-roll"><div class="meet-body" id="meet-body" hidden></div></div>
+</div>
+<style>
+.meet[hidden], .meet-body[hidden] { display: none; }
+.meet { container: meet / inline-size; margin: 6px 0 22px; border: 1px solid rgb(var(--meet-rgb, 176,214,240)); border-radius: 14px; overflow: hidden; background: var(--meet-bg, rgba(255,255,255,.8)); box-shadow: 0 0 10px rgba(var(--meet-rgb, 176,214,240),.4); animation: meet-glow 2.8s ease-in-out infinite; }
+@keyframes meet-glow { 50% { box-shadow: 0 0 20px rgba(var(--meet-rgb, 176,214,240),.9); } }
+.meet.open, .meet.set { animation: none; }
+@media (prefers-reduced-motion: reduce) { .meet { animation: none; } .meet .meet-roll, .meet .meet-roll > div { transition: none; } }
+.meet button { font-family: inherit; }
+.meet-bar { width: 100%; border: 0; background: rgb(var(--meet-rgb, 176,214,240)); color: var(--meet-on, #17466b); padding: 14px 18px; font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; cursor: pointer; transition: background .2s; }
+.meet-bar:hover { background: rgb(var(--meet-hover, 158,203,234)); }
+.meet-bar { container-type: inline-size; }
+#meet-label:has(.meet-pre) { white-space: nowrap; font-size: min(calc((100cqw - 30px) / var(--wide, 60) / .5), 1.05rem); }   /* the picked time stays on one line, however narrow the bar or long the city: --wide and --slim are its letters */
+@container (max-width: 479px) { .meet-pre { display: none; } #meet-label:has(.meet-pre) { font-size: min(calc((100cqw - 30px) / var(--slim, 40) / .5), 1.05rem); } }
+.meet-bar:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+.meet-chev { flex-shrink: 0; transition: transform .3s; }
+.meet.open .meet-chev { transform: rotate(180deg); }
+/* rolls out from under the bar and back */
+.meet-roll { display: grid; overflow: hidden; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.4,0,.2,1); }
+.meet.open .meet-roll { grid-template-rows: 1fr; }
+.meet-roll > div { min-height: 0; opacity: 0; transition: opacity .25s; }
+.meet.open .meet-roll > div { opacity: 1; }
+.meet-body::before, .meet-body::after { content: ""; display: block; height: 22px; }   /* not padding: that would keep the folded calendar open a little */
+.meet-body::after { height: 14px; }
+.meet-body { padding: 0 24px; color: var(--meet-ink, #1a1a1a); }
+.meet-note { margin: 0 0 14px; font-size: .92rem; font-weight: 600; color: var(--meet-bad, #b3261e); }
+.meet-durs { display: flex; gap: 8px; margin-bottom: 20px; }
+.meet-dur { border: 1px solid var(--meet-line, #ddd); background: var(--meet-key, #fff); border-radius: 999px; padding: 7px 16px; font-size: .9rem; font-weight: 600; color: var(--meet-soft, #555); cursor: pointer; }
+.meet-dur:hover { border-color: #999; }
+.meet-dur.on { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.meet-cal { display: grid; grid-template-columns: minmax(0,1fr) 184px; gap: 30px; }
+.meet-head { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 16px; font-size: 1.08rem; font-weight: 500; }
+.meet-head span { min-width: 9.6em; text-align: center; }
+.meet-arr { width: 38px; height: 38px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--lead-pill-text); background: rgba(var(--lead-accent-rgb),.09); }
+.meet-arr:hover { background: rgba(var(--lead-accent-rgb),.16); }
+.meet-arr:disabled { background: none; color: var(--meet-off, #c4c4c4); cursor: default; }
+.meet-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px 4px; justify-items: center; }
+.meet-weeks { position: relative; margin-top: 6px; }
+.meet-weeks .meet-grid { grid-template-rows: repeat(5, 46px); }   /* always five weeks high, the most a month of weekdays needs: the time zone stays put */
+.meet-weeks.slide { overflow: hidden; overflow: clip; }
+.meet-was { position: absolute; inset: 0; pointer-events: none; }
+.meet-grid i { font-style: normal; font-size: .74rem; letter-spacing: .03em; color: var(--meet-soft, #4d4d4d); padding-bottom: 4px; }
+.meet-day { position: relative; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; font-size: 1rem; color: var(--meet-off, #8a8a8a); padding: 0; }
+.meet-day.free { background: rgba(var(--lead-accent-rgb),.09); color: var(--lead-pill-text); font-weight: 700; cursor: pointer; }
+.meet-day.free:hover { background: rgba(var(--lead-accent-rgb),.18); }
+.meet-day.on, .meet-day.on:hover { background: var(--lead-accent); color: #fff; }
+.meet-day.today::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.meet-zone { display: block; margin: 20px 0 0; font-size: .92rem; }
+.meet-zone b { display: block; font-weight: 700; margin-bottom: 4px; }
+.meet-zone span { display: flex; align-items: center; gap: 8px; }
+.meet-zone svg { flex-shrink: 0; }
+.meet-zone select { flex: 1; min-width: 0; max-width: 380px; border: 0; background: none; padding: 6px 0; font: inherit; color: inherit; cursor: pointer; text-overflow: ellipsis; }
+@container meet (max-width: 379.98px) { .meet-zone select { font-size: .8rem; letter-spacing: -.01em; } }   /* a small phone: the longest name, city and time on one line */
+.meet-zone option, .meet-zone optgroup { color: #1a1a1a; background: #fff; }
+.meet-date { font-size: 1.02rem; font-weight: 500; margin: 8px 0 16px; }
+.meet-times { display: grid; gap: 10px; max-height: 372px; overflow-y: auto; padding: 1px 8px 1px 1px; scrollbar-width: thin; }
+.meet-t { border: 1px solid rgba(var(--lead-accent-rgb),.55); background: var(--meet-key, #fff); border-radius: 6px; padding: 13px 4px; font-size: 1rem; font-weight: 700; color: var(--lead-pill-text); cursor: pointer; white-space: nowrap; }
+.meet-t:hover { border-color: var(--lead-accent); box-shadow: inset 0 0 0 1px var(--lead-accent); }
+.meet-t.on { background: var(--lead-accent); color: #fff; }
+.meet-foot { display: flex; flex-wrap: wrap; gap: 0 24px; border-top: 1px solid var(--meet-line, #ececec); margin-top: 18px; padding-top: 6px; }
+.meet-link { border: 0; background: none; color: var(--lead-pill-text); font-weight: 600; font-size: .92rem; cursor: pointer; padding: 10px 0; text-align: left; }
+.meet-link:hover { color: var(--meet-ink, #111); }
+.meet-redo { align-self: center; margin: 6px 0; border: 1px solid rgba(224,82,82,.45); background: rgba(224,82,82,.14); border-radius: 999px; padding: 7px 16px; font-size: .9rem; font-weight: 600; color: #e05252; color: color-mix(in srgb, #e05252 60%, var(--meet-ink, #111)); cursor: pointer; transition: background .2s; }
+.meet-redo:hover { background: rgba(224,82,82,.26); }
+.meet-body button:focus-visible, .meet-zone select:focus-visible { outline: 2px solid var(--lead-pill-text); outline-offset: 2px; }
+@media (max-width: 575.98px) { .meet-body { padding: 0 14px; } .meet-body::before { height: 18px; } .meet-body::after { height: 8px; } }
+@container meet (max-width: 519.98px) {   /* by the form's own width: it is narrower than the window at some sizes */
+  .meet-cal { grid-template-columns: minmax(0,1fr); gap: 20px; }
+  .meet-date { margin: 0 0 12px; }
+  .meet-times { grid-template-columns: repeat(auto-fill, minmax(82px,1fr)); gap: 8px; max-height: none; padding: 0; overflow: visible; }
+  .meet-t { font-size: .95rem; }
+}
+</style>
+<script>
+(function () {
+  var API = 'https://scan.sreday.com/snoop/book', $ = function (id) { return document.getElementById(id); };
+  var slots = null, readAt = 0, length = 30, pick = null, none = false, day = null, view = null, note = '', booked = null, zones = null;
+  var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/London';
+  var h24 = /^h2/.test(new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle || '');
+  function fmt(t, o, z) { return new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: z || zone }, o)).format(t); }
+  function clock(t, z) { return fmt(t, h24 ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : { hour: 'numeric', minute: '2-digit' }, z); }
+  function key(t) { return new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); }
+  function full(t) { return fmt(t, { weekday: 'long' }) + ', ' + fmt(t, { month: 'long', day: 'numeric' }) + ' ' + fmt(t, { year: 'numeric' }); }
+  function ago(ms) { return Date.now() - ms; }
+
+  function read() {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 8000);
+    return fetch(API + '/slots', { signal: c.signal, credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.error || 'off'); slots = j.slots; readAt = Date.now(); })
+      .finally(function () { clearTimeout(t); });
+  }
+  function off() { $('meet').hidden = true; pick = null; none = false; label(); document.dispatchEvent(new Event('meet:off')); window.meetOff = true; }
+
+  // the free starts by day, in the visitor's zone; their own Saturday and Sunday are left out
+  function days() {
+    var m = {};
+    (slots[length] || []).forEach(function (n) {
+      var t = n * 60000, w = fmt(t, { weekday: 'short' });
+      if (w !== 'Sat' && w !== 'Sun') (m[key(t)] = m[key(t)] || []).push(t);
+    });
+    return m;
+  }
+  function arrow(step, on) {
+    return '<button type="button" class="meet-arr" data-go="' + step + '" aria-label="' + (step < 0 ? 'Previous' : 'Next') + ' month"' + (on ? '' : ' disabled') + '><svg width="9" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="' + (step < 0 ? '7,1 1,7 7,13' : '1,1 7,7 1,13') + '"/></svg></button>';
+  }
+  function month(m, ks) {
+    var y = +view.slice(0, 4), mo = +view.slice(5) - 1, last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), today = key(Date.now()), s = '', first = true;
+    for (var i = 1; i <= last; i++) {
+      var wd = new Date(Date.UTC(y, mo, i)).getUTCDay();
+      if (wd === 0 || wd === 6) continue;
+      if (first) { for (var p = 1; p < wd; p++) s += '<span></span>'; first = false; }
+      var k = view + '-' + ('0' + i).slice(-2), c = 'meet-day' + (m[k] ? ' free' : '') + (k === day ? ' on' : '') + (k === today ? ' today' : '');
+      s += '<button type="button" class="' + c + '"' + (m[k] ? ' data-day="' + k + '" aria-label="' + full(m[k][0]) + '"' + (k === day ? ' aria-pressed="true"' : '') : ' disabled') + '>' + i + '</button>';
+    }
+    return '<div class="meet-head">' + arrow(-1, ks[0].slice(0, 7) < view) + '<span>' + fmt(Date.UTC(y, mo, 1), { month: 'long', year: 'numeric' }, 'UTC') + '</span>' + arrow(1, ks[ks.length - 1].slice(0, 7) > view) + '</div>' +
+      '<div class="meet-grid">' + ['MON', 'TUE', 'WED', 'THU', 'FRI'].map(function (d) { return '<i>' + d + '</i>'; }).join('') + '</div><div class="meet-weeks"><div class="meet-grid">' + s + '</div></div>';
+  }
+  // the zones people know by name, A to Z: name, city, id, region. The visitor's own zone comes first in the list, then
+  // their region, the Americas, Europe, the big ones in Asia (a small a: only there for visitors from Asia) and the rest. Their
+  // own city takes the place of the one in brackets: Central European Time (Warsaw, 5:24 PM)
+  var KNOWN = [
+    'Alaska Time|Anchorage|America/Anchorage|U', 'Arabia Time|Riyadh|Asia/Riyadh|M', 'Argentina Time|Buenos Aires|America/Argentina/Buenos_Aires|U', 'Arizona Time|Phoenix|America/Phoenix|U',
+    'Atlantic Time|Halifax|America/Halifax|U', 'Brasilia Time|Sao Paulo|America/Sao_Paulo|U', 'Central European Time|Paris|Europe/Paris|E', 'Central Time|Chicago|America/Chicago|U',
+    'Chile Time|Santiago|America/Santiago|U', 'China Time|Beijing|Asia/Shanghai|A', 'Colombia Time|Bogota|America/Bogota|U', 'East Africa Time|Nairobi|Africa/Nairobi|M',
+    'Eastern Australia Time|Sydney|Australia/Sydney|P', 'Eastern European Time|Helsinki|Europe/Helsinki|E', 'Eastern Time|New York|America/New_York|U', 'Egypt Time|Cairo|Africa/Cairo|M',
+    'GMT / UK Time|London|Europe/London|E', 'Gulf Time|Dubai|Asia/Dubai|M', 'Hawaii Time|Honolulu|Pacific/Honolulu|U', 'Hong Kong Time|Hong Kong|Asia/Hong_Kong|A',
+    'India Time|Mumbai & Bangalore|Asia/Kolkata|A', 'Indochina Time|Bangkok|Asia/Bangkok|a', 'Israel Time|Tel Aviv|Asia/Jerusalem|M', 'Japan Time|Tokyo|Asia/Tokyo|A',
+    'Korea Time|Seoul|Asia/Seoul|A', 'Mexico Time|Mexico City|America/Mexico_City|U', 'Moscow Time|Moscow|Europe/Moscow|E', 'Mountain Time|Denver|America/Denver|U',
+    'New Zealand Time|Auckland|Pacific/Auckland|P', 'Pacific Time|San Francisco & LA|America/Los_Angeles|U', 'Pakistan Time|Karachi|Asia/Karachi|a', 'Philippine Time|Manila|Asia/Manila|a',
+    'Singapore Time|Singapore|Asia/Singapore|A', 'South Africa Time|Johannesburg|Africa/Johannesburg|M', 'Turkey Time|Istanbul|Europe/Istanbul|E', 'UTC||UTC|',
+    'West Africa Time|Lagos|Africa/Lagos|M', 'Western European Time|Lisbon|Europe/Lisbon|E'
+  ];
+  var REGION = { U: 'Americas', E: 'Europe', A: 'Asia', M: 'Middle East & Africa', P: 'Australia & Pacific' }, home = '', mine = null;
+  var OLD = { 'Asia/Calcutta': 'Asia/Kolkata', 'America/Buenos_Aires': 'America/Argentina/Buenos_Aires', 'Europe/Kiev': 'Europe/Kyiv', 'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Katmandu': 'Asia/Kathmandu', 'Asia/Rangoon': 'Asia/Yangon', 'Etc/UTC': 'UTC', 'Etc/GMT': 'UTC', 'GMT': 'UTC' };   // browsers still say some old names
+  function named(z) { try { return fmt(Date.now(), { timeZoneName: 'longGeneric' }, z).replace(/^[\d/]+, /, ''); } catch (e) { return ''; } }
+  function year(z) {   // the clock there, week by week for a year: the same only where summer time is the same too
+    var f = new Intl.DateTimeFormat('en-US', { timeZone: z, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), now = Date.now(), s = '';
+    for (var i = 0; i < 53; i++) s += f.format(now + i * 6048e5) + ';';
+    return s;
+  }
+  function known(z) { z = OLD[z] || z; return zones.filter(function (x) { return x.id === z; })[0]; }
+  function where(z) { return { America: 'U', Europe: 'E', Atlantic: 'E', Africa: 'M', Asia: 'a', Indian: 'a', Australia: 'P', Pacific: 'P' }[z.split('/')[0]] || ''; }
+  function settle(z) {   // a zone not in the list: its city goes to the known zone it belongs to, or it gets a line of its own
+    if (known(z)) return;
+    z = OLD[z] || z;
+    var n = named(z), y = year(z), city = /^Etc\/|^[^/]+$/.test(z) ? '' : z.split('/').pop().replace(/_/g, ' ');
+    var hit = zones.filter(function (x) { return x.name !== 'Mexico Time' && named(x.id) === n && year(x.id) === y; })[0];
+    if (hit) { hit.id = z; hit.city = city || hit.city; }
+    else zones.push({ name: n.replace(' Standard Time', ' Time') || z, city: city, id: z, region: where(z) });
+    zones.sort(function (a, b) { return a.name.localeCompare(b.name, 'en'); });
+  }
+  function ready() {
+    if (!zones) { zones = KNOWN.map(function (k) { k = k.split('|'); return { name: k[0], city: k[1], id: k[2], region: k[3] }; }); var own = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/London'; settle(own); mine = known(own); home = mine.region.toUpperCase(); }
+    settle(zone);
+  }
+  function zoneList() {
+    ready();
+    var now = Date.now(), at = known(zone);
+    function part(name, has) {
+      var s = zones.filter(has).map(function (x) { return '<option value="' + x.id + '"' + (x === at ? ' selected' : '') + '>' + x.name + ' (' + (x.city ? x.city + ', ' : '') + clock(now, x.id) + ')</option>'; }).join('');
+      return s && '<optgroup label="' + name + '">' + s + '</optgroup>';
+    }
+    var order = [home, 'U', 'E', 'A'].filter(function (g, i, all) { return REGION[g] && all.indexOf(g) === i; });
+    function group(x) { var g = home === 'A' ? x.region.toUpperCase() : x.region; return order.indexOf(g) < 0 ? '' : g; }
+    return part('Your time zone', function (x) { return x === mine; }) +
+      order.map(function (g) { return part(REGION[g], function (x) { return x !== mine && group(x) === g; }); }).join('') +
+      part('Rest of the world', function (x) { return x !== mine && !group(x); });
+  }
+  function draw() {
+    var m = days(), ks = Object.keys(m).sort(), keep = document.activeElement && document.activeElement.dataset || {}, body = $('meet-body');
+    var foot = '<div class="meet-foot"><button type="button" class="meet-link" data-none>I want to meet, but no slot is convenient</button>' + (pick || none ? '<button type="button" class="meet-redo" data-clear>Start over</button>' : '') + '</div>';
+    if (!ks.length) { body.innerHTML = foot; fit(); return; }
+    if (!m[day]) { day = ks[0]; view = day.slice(0, 7); }
+    if (!view) view = day.slice(0, 7);
+    body.innerHTML = (note ? '<p class="meet-note" role="status">' + note + '</p>' : '') +
+      '<div class="meet-durs">' + [15, 30].map(function (n) { return '<button type="button" class="meet-dur' + (n === length ? ' on' : '') + '" data-min="' + n + '" aria-pressed="' + (n === length) + '">' + n + ' min</button>'; }).join('') + '</div>' +
+      '<div class="meet-cal"><div>' + month(m, ks) +
+      '<label class="meet-zone"><b>Time zone</b><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.8"/><ellipse cx="8" cy="8" rx="3" ry="6.8"/><path d="M1.2 8h13.6"/></svg><select id="meet-zone">' + zoneList() + '</select></span></label></div>' +
+      '<div><div class="meet-date">' + fmt(m[day][0], { weekday: 'long', month: 'long', day: 'numeric' }) + '</div><div class="meet-times">' +
+      m[day].map(function (t) { return '<button type="button" class="meet-t' + (t === pick ? ' on' : '') + '" data-t="' + t + '">' + clock(t) + '</button>'; }).join('') + '</div></div></div>' + foot;
+    var again = keep.day ? '[data-day="' + keep.day + '"]' : keep.go ? '[data-go="' + keep.go + '"]' : keep.min ? '[data-min="' + keep.min + '"]' : '';
+    again = again && body.querySelector(again); if (again) again.focus({ preventScroll: true });   // the keyboard stays where it was
+    fit();
+  }
+  // another month: the numbers slide aside, the names of the days stay where they are
+  function slide(was, step) {
+    var box = document.querySelector('.meet-weeks'), now = box && box.firstElementChild;
+    if (!was || !now || !now.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    was.classList.add('meet-was'); was.inert = true; box.appendChild(was); box.classList.add('slide');
+    var o = { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' };
+    was.animate([{ transform: 'none' }, { transform: 'translateX(' + -100 * step + '%)' }], o);
+    now.animate([{ transform: 'translateX(' + 100 * step + '%)' }, { transform: 'none' }], o).onfinish = function () { this.cancel(); was.remove(); box.classList.remove('slide'); };
+  }
+  function fit() { if (typeof leadFit === 'function') leadFit(); }
+  function place() { ready(); var x = known(zone); return x.city || x.name; }   // the city of the time zone picked: Europe/London -> London
+  function label() {
+    var l = $('meet-label'), cut = 16;   // a narrow bar says "Thu / Jan 14" and leaves "Selected slot" out
+    function brief(o) { var s = fmt(pick, o); cut += Math.max(0, s.length - 3); return s.slice(0, 3) + '<span class="meet-pre">' + s.slice(3) + '</span>'; }
+    l.innerHTML = pick ? '<span class="meet-pre">Selected slot - </span>' + clock(pick) + ' (' + place() + ') / ' + brief({ weekday: 'long' }) + ' / ' + brief({ month: 'long' }) + ' ' + fmt(pick, { day: 'numeric' }) : none ? "We'll find a time to meet by email" : 'Schedule a call';
+    if (pick) { var n = l.textContent.length; l.style.setProperty('--wide', n); l.style.setProperty('--slim', n - cut); }
+    $('meet').classList.toggle('set', !!pick || none);
+    var b = document.querySelector('#lead-submit, #spn-submit');   // the second one is the /sponsor/ page's
+    if (b && !b.disabled) { b.dataset.send = b.dataset.send || b.textContent; b.textContent = pick ? 'Send and book' : b.dataset.send; }
+  }
+  function isOpen() { return $('meet').classList.contains('open'); }
+  function open(on) {
+    var box = $('meet'), body = $('meet-body');
+    if (on) { body.hidden = false; draw(); body.offsetHeight; }   // measured once, so that it rolls out instead of jumping
+    else { note = ''; setTimeout(function () { if (!isOpen()) body.hidden = true; }, 520); }   // folded: out of the keyboard's way
+    box.classList.toggle('open', on); $('meet-bar').setAttribute('aria-expanded', String(on));
+    label(); fit();
+  }
+  $('meet-bar').addEventListener('click', function () {
+    var on = !isOpen(); open(on);
+    if (on && ago(readAt) > 120000) read().then(function () { if (isOpen()) draw(); }, function () {});   // a page left open: fresh times
+  });
+  $('meet-body').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
+    if (d.t) { pick = +d.t; none = false; booked = null; open(false); $('meet-bar').focus({ preventScroll: true }); return; }
+    if ('none' in d) { pick = null; none = true; open(false); return; }
+    if ('clear' in d) { pick = null; none = false; open(false); return; }
+    if (d.min && +d.min !== length) { length = +d.min; if (pick && (slots[length] || []).indexOf(pick / 60000) < 0) pick = null; booked = null; label(); }
+    if (d.day) day = d.day;
+    if (d.go) { var v = new Date(Date.UTC(+view.slice(0, 4), +view.slice(5) - 1 + (+d.go), 1)).toISOString().slice(0, 7), k = Object.keys(days()).sort().filter(function (x) { return x.slice(0, 7) === v; })[0]; view = v; if (k) day = k; }
+    var was = d.go && document.querySelector('.meet-weeks > .meet-grid');
+    draw(); if (was) slide(was, +d.go);
+  });
+  $('meet-body').addEventListener('change', function (e) {
+    e.stopPropagation();
+    if (e.target.id !== 'meet-zone') return;
+    zone = e.target.value; day = pick ? key(pick) : null; view = day && day.slice(0, 7); draw(); label();
+  });
+
+  // Books the chosen time. Resolves to what the email says about the meeting (null: none asked for); rejects with
+  // 'taken' when somebody was faster. Any other failure still sends the message, with the time as a wish.
+  window.meetBook = function (d) {
+    if (none) return Promise.resolve({ none: true });
+    if (!pick) return Promise.resolve(null);
+    if (booked && booked.booked) return Promise.resolve(booked);   // booked already, only the email is sent again
+    var m = { start: pick / 60000, minutes: length, booked: false };
+    var id = window.meetKey && window.meetKey.at === pick + '/' + length ? window.meetKey.id : Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    window.meetKey = { at: pick + '/' + length, id: id };
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 35000);
+    function send() { return fetch(API, { method: 'POST', signal: c.signal, credentials: 'omit', body: JSON.stringify(Object.assign({}, d, { key: id, start: m.start, minutes: length })) }); }
+    function again(n) { return new Promise(function (go) { setTimeout(go, 4000); }).then(function () { return tries(n - 1); }); }   // Snoop restarting takes up to 20 seconds; the key makes a second try book nothing twice
+    function tries(n) { return send().then(function (r) { return r.status >= 500 && n ? again(n) : r; }, function (e) { if (c.signal.aborted || !n) throw e; return again(n); }); }
+    return tries(6)
+      .then(function (r) {
+        if (r.status === 409) {
+          pick = null; note = 'That time has just been taken. Here is what is still free.';
+          return read().catch(function () {}).then(function () { open(true); throw new Error('taken'); });
+        }
+        m.booked = r.ok; booked = m; return m;
+      }, function () { return m; })
+      .finally(function () { clearTimeout(t); });
+  };
+  window.meetDone = function (m) {
+    if (!m) return '';
+    if (m.none) return "We'll email you to find a time that works.";
+    var when = full(m.start * 60000) + ' at ' + clock(m.start * 60000);
+    return m.booked ? 'See you on ' + when + '. The invite is on its way to your inbox.' : "We'll confirm " + when + ' by email.';
+  };
+  // A link from a person's AI assistant (/book/): ?start=2027-01-05T10:00&tz=America/New_York picks that time,
+  // ?date=2027-01-05 opens that day, ?call=1 only opens the calendar. The person still presses Send.
+  function wish() {
+    var q = new URLSearchParams(location.search), at = (q.get('start') || '').trim(), on = at || (q.get('date') || '').trim();
+    if (!on && !q.get('call') && !window.meetOpen) return;   // meetOpen: the /meet page, made for booking
+    try { if (q.get('tz')) { fmt(0, {}, q.get('tz')); zone = q.get('tz'); } } catch (e) { at = ''; }   // a zone nobody knows: only the day is opened
+    if (q.get('minutes') === '15') length = 15;
+    at = at.replace(/^(\d{4}-\d\d-\d\d) (?=\d)/, '$1T').replace(' ', '+');   // a "+" in an address arrives as a space
+    var own = /T.*(Z|[+-]\d\d:?\d\d)$/i.test(at) ? Date.parse(at) : 0;       // with an offset of its own, or in the zone named
+    var hit = at && slots[length].filter(function (n) {
+      var t = n * 60000;
+      return own ? t === own : key(t) + 'T' + fmt(t, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) === at.slice(0, 16);
+    })[0];
+    if (hit) { pick = hit * 60000; day = key(pick); view = day.slice(0, 7); return; }
+    var ks = Object.keys(days()).sort();
+    day = ks.filter(function (k) { return k >= on.slice(0, 10); })[0] || ks[0]; view = day && day.slice(0, 7);
+    if (at) note = 'That time is not free any more. Here is what is.';
+    open(true);
+  }
+  // Snoop restarts for up to 20 seconds when it is updated: asked again for half a minute before Calendly takes over
+  function patient(until) { return read().catch(function (e) { if (e.message === 'off' || Date.now() > until) throw e; return new Promise(function (go) { setTimeout(go, 3000); }).then(function () { return patient(until); }); }); }
+  function start() { patient(Date.now() + 30000).then(function () { if (!slots[30].length && !slots[15].length) return off(); $('meet').hidden = false; wish(); label(); fit(); }).catch(off); }
+  // a form behind a button (event and talk pages, /host/): the times are fetched when the visitor comes near it, not on every page view
+  var tog = $('lead-toggle');
+  if (!tog || !('IntersectionObserver' in window)) start();
+  else new IntersectionObserver(function (es, o) { if (es.some(function (e) { return e.isIntersecting; })) { o.disconnect(); start(); } }, { rootMargin: '800px' }).observe(tog);
+})();
+</script>
+      <div class="lead-actions">
+        <button type="submit" class="btn btn-lead-send btn-lg" id="lead-submit">Send</button>
+        <div class="lead-error" id="lead-error" hidden></div>
+      </div>
+      <div class="lead-legal"><p><span>I agree to share all the information above with the organizer.</span> <span>SREDAY LIMITED uses your details to reply and tailor the offer.</span></p><p>If we have a call, it will be transcribed by AI so we don't miss anything important. <a href="/assets/privacy.pdf" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/assets/tnc.pdf" target="_blank" rel="noopener">Terms</a></p></div>
+    </form>
+    <div class="lead-done" id="lead-done" hidden></div>
+  </div>
+</div>
+</div>
+<style>
+.lead-scope { --lead-accent: #26986A; --lead-accent-hover: #2aa372; --lead-accent-rgb: 38,152,106; --lead-pill-text: #1B7A53; }
+.btn-lead {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #EC645E; color: #fff; border: none; border-radius: 999px;
+  padding: 13px 34px; font-family: 'Montserrat', sans-serif; font-size: 1.14rem; font-weight: 600;
+  letter-spacing: .01em; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  transition: background .2s, transform .1s, box-shadow .2s;
+}
+.btn-lead:hover  { background: #ea4e47; box-shadow: 0 4px 18px rgba(236,100,94,.35); }
+.btn-lead:active { transform: scale(.97); }
+.btn-lead-icon { display: flex; align-items: center; flex-shrink: 0; }
+.btn-lead-chevron { transition: transform .3s ease; }
+.btn-lead.open .btn-lead-chevron { transform: rotate(180deg); }
+.lead-panel { overflow: hidden; max-height: 0; transition: max-height .585s cubic-bezier(.4,0,.2,1); }
+.lead-inner {
+  background: #fff; color: #111; border: 1px solid #eee; border-radius: 16px; margin: 20px auto 0; padding: 36px 40px;
+  max-width: 840px; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.lead-title { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111; margin-bottom: 2px; }
+.lead-sub { font-size: .9rem; color: #555; margin-bottom: 22px; }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 20px; }
+.lead-field { display: block; margin: 0; }
+.lead-field-wide { grid-column: 1 / -1; }
+.lead-field > span { display: block; font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 5px; letter-spacing: .02em; }
+.lead-field input {
+  width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 11px 14px; font-size: 1rem; color: #111;
+  background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.lead-field input:focus { border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.15); }
+.lead-field input.is-invalid { border-color: #EC645E; }
+.lead-group { margin-bottom: 18px; }
+.lead-group-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 8px; letter-spacing: .02em; }
+.lead-group-label em { display: none; font-style: normal; font-weight: 400; color: #888; }
+.lead-group.is-invalid .lead-group-label em { display: inline; }
+.lead-group-hint { display: block; visibility: hidden; font-size: .8rem; line-height: 1.2; min-height: 1.2em; color: #c0392b; margin-top: 6px; }
+.lead-group.is-invalid .lead-group-hint { visibility: visible; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-chip { position: relative; margin: 0; cursor: pointer; }
+.lead-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lead-chip span {
+  display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd;
+  background: #f0f0f0; color: #555; font-size: .9rem; font-weight: 600; user-select: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.3); }
+/* conference chips wear their own brand colours */
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-sreday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(113,54,96,.3); }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-chip-platformday input:focus-visible + span { box-shadow: 0 0 0 3px rgba(226,151,29,.35); }
+.lead-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 6px; }
+.btn-lead-send { min-width: 140px; background: var(--lead-accent); color: #fff; border: none; }
+.btn-lead-send:hover, .btn-lead-send:focus { background: var(--lead-accent-hover); color: #fff; }
+.btn-lead-send[disabled] { opacity: .65; cursor: default; }
+.lead-agree { flex: 1 1 200px; font-size: .84rem; line-height: 1.4; color: #5c5c5c; }
+.lead-error { font-size: .9rem; color: #c0392b; }
+.lead-error a { color: var(--lead-accent); font-weight: 600; }
+.lead-done { font-size: 1rem; color: #111; line-height: 1.6; }
+.lead-done strong { font-family: 'Montserrat', sans-serif; }
+@media (max-width: 575.98px) {
+  .lead-inner { padding: 26px 20px; }
+  .lead-grid { grid-template-columns: 1fr; }
+}
+/* soft glass with a hint of the brand's colour, so the form belongs to the page instead of standing against it (Marek 2026-12-27) */
+.lead-inner { margin-bottom: 34px; color: #26313d; border: 1px solid rgba(var(--lead-accent-rgb),.16);
+  background: linear-gradient(140deg, rgba(var(--lead-accent-rgb),.11), rgba(255,255,255,.35) 46%, rgba(9,141,207,.09)), rgba(255,255,255,.62);
+  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 26px -8px rgba(var(--lead-accent-rgb),.26); }
+.lead-title { color: #1d2732; }
+.lead-sub { color: #4f5a66; }
+.lead-field > span, .lead-group-label { color: #3a4652; }
+.lead-group-label em { color: #5f6a76; }
+.lead-field input { background: rgba(255,255,255,.82); border-color: rgba(var(--lead-accent-rgb),.38); color: #1d2732; }
+.lead-field input::placeholder { color: #717b86; opacity: 1; }
+.lead-field input:focus { background: #fff; border-color: var(--lead-accent); box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.18); }
+.lead-field input.is-invalid { border-color: #EC645E; box-shadow: 0 0 0 2px rgba(236,100,94,.25); }
+.lead-chip span { background: rgba(255,255,255,.66); border-color: rgba(var(--lead-accent-rgb),.38); color: #46525e; }
+.lead-chip:hover span { border-color: var(--lead-accent); }
+.lead-chip input:checked + span { background: var(--lead-accent); border-color: var(--lead-accent); color: #fff; }
+.lead-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(var(--lead-accent-rgb),.35); }
+.lead-chip-llmday input:checked + span { background: #26986A; border-color: #26986A; color: #fff; }
+.lead-chip-sreday input:checked + span { background: #713660; border-color: #713660; color: #fff; }
+.lead-chip-platformday input:checked + span { background: #E2971D; border-color: #E2971D; color: #fff; }
+.lead-group.is-invalid .lead-chip span { border-color: #EC645E; }
+.lead-group-hint, .lead-error { color: #b3372c; }
+.lead-error a { color: var(--lead-pill-text); }
+.lead-agree { color: #4f5a66; }
+.lead-legal { margin-top: 18px; font-size: .78rem; line-height: 1.5; color: #5a6571; text-wrap: pretty; }
+.lead-legal a { color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.lead-legal a:hover { color: #1d2732; }
+.lead-legal p { margin: 0 0 4px; }
+.lead-legal p > span { display: inline-block; }   /* one line; on a phone each sentence starts its own */
+.lead-done { color: #26313d; }
+/* "No budget" switches the Sponsor chip off (hint on hover) */
+.lead-chips .lead-chip.is-off { cursor: not-allowed; }
+.lead-chips .lead-chip.is-off span { opacity: .4; border-style: dashed; }
+.lead-chips .lead-chip.is-off span, .lead-chips .lead-chip.is-off:hover span { border-color: #999; }
+.lead-chip.is-off::after {
+  content: attr(data-hint); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5;
+  background: var(--lead-accent); color: #fff; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.lead-chip.is-off:hover::after { opacity: 1; }
+</style>
+<script>
+var LEAD_FORM_URL = "https://script.google.com/macros/s/AKfycbxq_ZaBpS3C0vp9OIGZz3VboGh83sgfW9D-nTF3s_8HSmdWICh268bXqmTpsgOV8CslDw/exec";
+var LEAD_BRAND    = "llmday";
+var LEAD_MAILTO   = "mailto:hello@llmday.com";
+
+function leadFit() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  if (!btn || btn.classList.contains('open')) panel.style.maxHeight = 'none';   // open: as tall as it needs to be
+}
+function leadToggle() {
+  var btn = document.getElementById('lead-toggle'), panel = document.getElementById('lead-panel');
+  var open = btn.classList.toggle('open');
+  panel.style.maxHeight = panel.scrollHeight + 'px';
+  if (!open) { panel.offsetHeight; panel.style.maxHeight = '0'; }   // from its real height down to nothing
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(function() {
+    leadFit();
+    var first = panel.querySelector('input[name="name"]');
+    if (first && !first.disabled) first.focus({ preventScroll: true });
+  }, 600);
+}
+window.addEventListener('resize', leadFit);
+// Open (never close) the panel - used when the visitor arrives via the navbar "Sponsor" link or #sponsor
+function leadOpen() {
+  var btn = document.getElementById('lead-toggle');
+  if (btn && !btn.classList.contains('open')) leadToggle();
+}
+if (location.hash === '#sponsors') document.addEventListener('DOMContentLoaded', leadOpen);
+window.addEventListener('hashchange', function() { if (location.hash === '#sponsors') leadOpen(); });
+document.querySelectorAll('a[href="#sponsors"]').forEach(function(a) {
+  a.addEventListener('click', function() { setTimeout(leadOpen, 0); });
+});
+
+function leadCollect(form) {
+  var fd = new FormData(form);
+  return {
+    name:      (fd.get('name') || '').trim(),
+    email:     (fd.get('email') || '').trim(),
+    company:   (fd.get('company') || '').trim(),
+    interests: fd.getAll('interests'),
+    brands:    fd.getAll('brands'),
+    regions:   fd.getAll('regions'),
+    budget:    fd.get('budget') || '',
+    consent:   true,   // the line under Send says so: pressing Send is the agreement
+    website:   fd.get('website') || '',
+    brand:     LEAD_BRAND,
+    page:      location.href
+  };
+}
+function leadInterestPhrase(d) {
+  var map = { Sponsor: 'Sponsoring', Host: 'Hosting', Partner: 'Partnering' };
+  var parts = d.interests.map(function(i) { return map[i] || i; });
+  return parts.length ? parts.join(' and ') : 'Sponsoring';
+}
+function leadMailto(d) {
+  var subject = (d.company || 'Sponsorship inquiry') + (d.brands.length ? ' <> ' + d.brands.join(', ') : '');
+  var body = 'Hi Mark,\n\n' + d.name + ' from ' + d.company + ' would like to learn more about ' + leadInterestPhrase(d) + ':\n\n' +
+             '- Name: ' + d.name + '\n- Email: ' + d.email + '\n- Company: ' + d.company + '\n' +
+             '- Conferences: ' + d.brands.join(', ') + '\n- Regions: ' + d.regions.join(', ') + '\n- Budget: ' + d.budget + '\n\nThanks!';
+  return LEAD_MAILTO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function leadValidate(form, d) {
+  var firstBad = null;
+  ['name', 'email', 'company'].forEach(function(k) {
+    var el = form.elements[k];
+    var bad = !d[k] || (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]));
+    el.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  ['interests', 'brands', 'regions', 'budget'].forEach(function(k) {
+    var group = form.querySelector('.lead-group[data-group="' + k + '"]');
+    var bad = Array.isArray(d[k]) ? d[k].length === 0 : !d[k];
+    group.classList.toggle('is-invalid', bad);
+    if (bad && !firstBad) firstBad = group.querySelector('input');
+  });
+  if (firstBad) firstBad.focus({ preventScroll: true });   // mark + focus, but never scroll the page
+  leadFit();
+  return !firstBad;
+}
+function leadShowError(msg, d) {
+  var err = document.getElementById('lead-error');
+  err.innerHTML = msg + ' <a href="' + leadMailto(d) + '">Email us directly</a>' + (/ or$/.test(msg) ? '.' : ' instead.');
+  err.hidden = false;
+  leadFit();
+}
+// "No budget" = no sponsorship: untick + switch off the Sponsor chip, back on for any real budget
+function leadBudgetGate(form) {
+  var b = form.querySelector('input[name="budget"]:checked');
+  var none = !!b && b.value === 'No budget';
+  var sp = form.querySelector('input[name="interests"][value="Sponsor"]');
+  if (!sp) return;
+  if (none) sp.checked = false;
+  sp.disabled = none;
+  var chip = sp.closest('.lead-chip');
+  chip.classList.toggle('is-off', none);
+  if (none) chip.setAttribute('data-hint', 'no budget = no sponsorship'); else chip.removeAttribute('data-hint');
+}
+// Clear a group's "pick at least one" marker as soon as something is picked
+document.getElementById('lead-form').addEventListener('change', function(ev) {
+  var group = ev.target.closest('.lead-group');
+  if (group) group.classList.remove('is-invalid');
+  if (ev.target.classList) ev.target.classList.remove('is-invalid');
+  if (ev.target.name === 'budget') leadBudgetGate(this);
+  leadFit();
+});
+document.getElementById('lead-form').addEventListener('submit', function(ev) {
+  ev.preventDefault();
+  var form = this, d = leadCollect(form);
+  var err = document.getElementById('lead-error'); err.hidden = true;
+  if (!leadValidate(form, d)) return;
+  if (!LEAD_FORM_URL) { location.href = leadMailto(d); return; }   // endpoint not configured yet
+  var btn = document.getElementById('lead-submit');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var timer = null;
+  meetBook(d).then(function(m) {   // the meeting first (_meeting.html), then the email that mentions it
+      d.meeting = m;
+      var ctrl = ('AbortController' in window) ? new AbortController() : null;
+      timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 45000) : null;
+      return fetch(LEAD_FORM_URL, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined });
+    })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'rejected');
+      var first = d.name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      var done = document.getElementById('lead-done');
+      done.innerHTML = "<strong>Thanks " + first + "!</strong> " + (meetDone(d.meeting) || "Check your inbox and spam, we'll be in touch soon.");
+      form.hidden = true; done.hidden = false;
+      if (typeof gtag === 'function') gtag('event', 'lead_form_submit', { brand: LEAD_BRAND, meeting: d.meeting ? (d.meeting.booked ? 'booked' : 'asked') : 'none' });
+      leadFit();
+    })
+    .catch(function(e) {
+      btn.disabled = false; btn.textContent = 'Send';
+      if (e && e.message === 'taken') return;   // the calendar is open again and says so
+      leadShowError(d.meeting && d.meeting.booked ? "Your meeting is booked, but the message didn't go through. Press Send again, or" : "Hmm, that didn't go through.", d);
+    })
+    .then(function() { if (timer) clearTimeout(timer); });
+});
+</script></div>
+  </div><!--//container-->
+</section><!--//sponsors-section-->
+
+
+
+
+
+
+
+
+<footer class="footer theme-bg-primary py-5">
+    <div class="container text-center">
+
+        <ul class="social-list list-inline mb-4">
+            <li class="list-inline-item me-3"><a target="_blank" href="https://luma.com/sre" style="text-decoration:none;">✦</a></li>
+            <li class="list-inline-item me-3"><a target="_blank" href="https://www.linkedin.com/company/llmday/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+            <li class="list-inline-item me-3"><a href="mailto:hello@llmday.com"><i class="fas fa-envelope fa-fw"></i></a></li>
+            <li class="list-inline-item me-0"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@llmday"><i class="fab fa-youtube fa-fw"></i></a></li>
+        </ul>
+        
+        <style>.footer-family { color: rgba(255,255,255,.85); font-size: .85rem; } .footer-family a { color: #fff; font-weight: 700; text-decoration: none; }
+          .footer-family a:hover, .footer-family a:focus { color: #FFEFC7; opacity: 1; text-decoration: none; }
+          @media (max-width:640.98px){.footer{padding-bottom:6.25rem!important}}
+          .footer-company { color: rgba(255,255,255,.85); font-size: .75rem; line-height: 1.55; max-width: 38rem; margin-left: auto; margin-right: auto; text-wrap: balance; } .footer-company > span { display: block; }
+          @media (min-width:641px){.footer-company{max-width:min(38rem,calc(100vw - 13rem))}}</style>
+        
+        <p class="footer-family mb-2">Our other brands: <a href="https://sreday.com/">SREday</a>, <a href="https://platformday.com/">PLATFORMday</a>, <a href="https://www.conf42.com/">Conf42</a></p>
+        <p class="footer-family mb-4"><a href="/assets/tnc.pdf" target="_blank">Terms &amp; conditions</a> &middot; <a href="/assets/privacy.pdf" target="_blank">Privacy Policy</a> &middot; <a href="/llms.txt">llms.txt</a></p>
+        
+        <p class="footer-company mb-4"><span>LLMday is run by SREDAY&nbsp;LIMITED, a company registered in England&nbsp;and&nbsp;Wales, number&nbsp;15179465.</span> <span>Registered&nbsp;office:&nbsp;3rd&nbsp;Floor, <span class="text-nowrap">86-90 Paul Street</span>, London, EC2A&nbsp;4NE.</span></p>
+        
+
+
+
+    </div><!--//container-->
+</footer>
+
+
+<!-- Javascript -->
+<script defer src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js?v=d722fa9982"></script>
+<script defer src="/assets/plugins/smoothscroll.min.js?v=5d08587d4d"></script>
+<script defer src="/assets/plugins/gumshoe/gumshoe.polyfills.min.js?v=c16ae2d7c9"></script>
+<script defer src="/assets/js/main.js?v=f9ad7965b1"></script>
+<script defer src="/assets/js/community.js?v=c6a256170a" data-brand="llmday"></script>
+
+<script>
+/* Speaker shards lean up to 1 degree towards the cursor - desktop mouse only, off for reduced motion */
+(function shardTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.spk-glass .card:not(.talk-speaker):not(.talk-content)', MAX = 1;   /* talk pages hold still: easier to read (Marek 2026-10-31) */
+  var active = null, st = null, raf = 0;
+  function frame() {
+    raf = 0;
+    if (!st) return;
+    st.rx += (st.tx - st.rx) * .14; st.ry += (st.ty - st.ry) * .14;
+    st.card.style.transform = 'perspective(900px) rotateX(' + st.rx.toFixed(3) + 'deg) rotateY(' + st.ry.toFixed(3) + 'deg)';
+    if (Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > .005) raf = requestAnimationFrame(frame);
+    else if (!st.on) { st.card.style.transform = ''; st = null; }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function release() { if (st) { st.on = false; st.tx = st.ty = 0; kick(); } active = null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var card = e.target.closest ? e.target.closest(SEL) : null;
+    if (card !== active) {
+      release();
+      active = card;
+      if (card) st = { card: card, rx: 0, ry: 0, tx: 0, ty: 0, on: true };
+    }
+    if (!st || !active) return;
+    var r = active.getBoundingClientRect();
+    var m = Math.min(3, MAX * Math.max(1, 600 / r.width));   /* narrow cards lean further, so every card reads like a 1 degree event card */
+    st.tx = -((e.clientY - r.top) / r.height - .5) * m * 2;
+    st.ty = ((e.clientX - r.left) / r.width - .5) * m * 2;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', release);
+})();
+</script>
+
+<script defer src="/assets/stage/stage.js?v=c7f286fb59"></script><script defer src="/assets/stage/bar.js?v=d00353d97b"></script>
+<script>/* rewrite_assets.py: reload when a newer copy of this page is out */(function(){var m=document.querySelector('meta[name="build"]');if(!m||!window.fetch)return;var mine=m.getAttribute('content'),busy=0,bar=null,seg=location.pathname.split('/')[1]||'',base=/^20\d\d-/.test(seg)?'/'+seg+'/':'/',key='';try{key=decodeURIComponent(location.pathname.slice(base.length))}catch(e){return}function live(j){var p=j&&j.pages;if(!p)return null;return p[key]||p[key+'index.html']||p[key+'.html']||p[key+'/index.html']||null}function engaged(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++){var e=f[i];if(/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:(e.type!=='hidden'&&e.value!==e.defaultValue))return true}return !!document.querySelector('.modal.show')}function offer(){if(bar||!document.body)return;bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;font:600 14px/1.3 Montserrat,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';var t=document.createElement('span');t.textContent='This page was just updated (schedule, speakers or sponsors)';bar.appendChild(t);var b=document.createElement('button');b.type='button';b.textContent='Refresh';b.style.cssText='border:0;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;background:#fff;color:#111';b.onclick=function(){location.reload()};bar.appendChild(b);document.body.appendChild(bar)}function check(auto){if(busy||document.visibilityState==='hidden')return;busy=1;fetch(base+'build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;var now=live(j);if(!now||now===mine)return;var again=false,k='fresh-reload:'+location.pathname;try{again=sessionStorage.getItem(k)===now;sessionStorage.setItem(k,now)}catch(e){}if(auto&&!again&&!engaged())location.reload();else offer()})['catch'](function(){busy=0})}check(true);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true)});addEventListener('pageshow',function(e){if(e.persisted)check(true)});setInterval(function(){check(false)},300000)})()</script>
+</body>
+</html>
