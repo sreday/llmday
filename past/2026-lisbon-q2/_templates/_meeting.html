@@ -56,8 +56,9 @@
 .meet-zone b { display: block; font-weight: 700; margin-bottom: 4px; }
 .meet-zone span { display: flex; align-items: center; gap: 8px; }
 .meet-zone svg { flex-shrink: 0; }
-.meet-zone select { flex: 1; min-width: 0; max-width: 320px; border: 0; background: none; padding: 6px 0; font: inherit; color: inherit; cursor: pointer; text-overflow: ellipsis; }
-.meet-zone option { color: #1a1a1a; background: #fff; }
+.meet-zone select { flex: 1; min-width: 0; max-width: 380px; border: 0; background: none; padding: 6px 0; font: inherit; color: inherit; cursor: pointer; text-overflow: ellipsis; }
+@container meet (max-width: 379.98px) { .meet-zone select { font-size: .8rem; letter-spacing: -.01em; } }   /* a small phone: the longest name, city and time on one line */
+.meet-zone option, .meet-zone optgroup { color: #1a1a1a; background: #fff; }
 .meet-date { font-size: 1.02rem; font-weight: 500; margin: 8px 0 16px; }
 .meet-times { display: grid; gap: 10px; max-height: 372px; overflow-y: auto; padding: 1px 8px 1px 1px; scrollbar-width: thin; }
 .meet-t { border: 1px solid rgba(var(--lead-accent-rgb),.55); background: var(--meet-key, #fff); border-radius: 6px; padding: 13px 4px; font-size: 1rem; font-weight: 700; color: var(--lead-pill-text); cursor: pointer; white-space: nowrap; }
@@ -122,14 +123,52 @@
     return '<div class="meet-head">' + arrow(-1, ks[0].slice(0, 7) < view) + '<span>' + fmt(Date.UTC(y, mo, 1), { month: 'long', year: 'numeric' }, 'UTC') + '</span>' + arrow(1, ks[ks.length - 1].slice(0, 7) > view) + '</div>' +
       '<div class="meet-grid">' + ['MON', 'TUE', 'WED', 'THU', 'FRI'].map(function (d) { return '<i>' + d + '</i>'; }).join('') + '</div><div class="meet-weeks"><div class="meet-grid">' + s + '</div></div>';
   }
+  // the zones people know by name, A to Z: name, city, id, region. The visitor's own region comes first in the list, and their
+  // own city takes the place of the one in brackets: Central European Time (Warsaw, 5:24 PM)
+  var KNOWN = [
+    'Alaska Time|Anchorage|America/Anchorage|N', 'Arabia Time|Riyadh|Asia/Riyadh|M', 'Argentina Time|Buenos Aires|America/Argentina/Buenos_Aires|L', 'Arizona Time|Phoenix|America/Phoenix|N',
+    'Atlantic Time|Halifax|America/Halifax|N', 'Brasilia Time|Sao Paulo|America/Sao_Paulo|L', 'Central European Time|Paris|Europe/Paris|E', 'Central Time|Chicago|America/Chicago|N',
+    'Chile Time|Santiago|America/Santiago|L', 'China Time|Beijing|Asia/Shanghai|A', 'Colombia Time|Bogota|America/Bogota|L', 'East Africa Time|Nairobi|Africa/Nairobi|M',
+    'Eastern Australia Time|Sydney|Australia/Sydney|P', 'Eastern European Time|Helsinki|Europe/Helsinki|E', 'Eastern Time|New York|America/New_York|N', 'Egypt Time|Cairo|Africa/Cairo|M',
+    'GMT / UK Time|London|Europe/London|E', 'Gulf Time|Dubai|Asia/Dubai|M', 'Hawaii Time|Honolulu|Pacific/Honolulu|N', 'Hong Kong Time|Hong Kong|Asia/Hong_Kong|A',
+    'India Time|Mumbai & Bangalore|Asia/Kolkata|A', 'Indochina Time|Bangkok|Asia/Bangkok|A', 'Israel Time|Tel Aviv|Asia/Jerusalem|M', 'Japan Time|Tokyo|Asia/Tokyo|A',
+    'Korea Time|Seoul|Asia/Seoul|A', 'Mexico Time|Mexico City|America/Mexico_City|N', 'Moscow Time|Moscow|Europe/Moscow|E', 'Mountain Time|Denver|America/Denver|N',
+    'New Zealand Time|Auckland|Pacific/Auckland|P', 'Pacific Time|San Francisco & LA|America/Los_Angeles|N', 'Pakistan Time|Karachi|Asia/Karachi|A', 'Philippine Time|Manila|Asia/Manila|A',
+    'Singapore Time|Singapore|Asia/Singapore|A', 'South Africa Time|Johannesburg|Africa/Johannesburg|M', 'Turkey Time|Istanbul|Europe/Istanbul|E', 'UTC||UTC|',
+    'West Africa Time|Lagos|Africa/Lagos|M', 'Western European Time|Lisbon|Europe/Lisbon|E'
+  ];
+  var REGION = { N: 'North America', L: 'Latin America', E: 'Europe', M: 'Middle East & Africa', A: 'Asia', P: 'Australia & Pacific' }, home = '';
+  var OLD = { 'Asia/Calcutta': 'Asia/Kolkata', 'America/Buenos_Aires': 'America/Argentina/Buenos_Aires', 'Europe/Kiev': 'Europe/Kyiv', 'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Katmandu': 'Asia/Kathmandu', 'Asia/Rangoon': 'Asia/Yangon', 'Etc/UTC': 'UTC', 'Etc/GMT': 'UTC', 'GMT': 'UTC' };   // browsers still say some old names
+  function named(z) { try { return fmt(Date.now(), { timeZoneName: 'longGeneric' }, z).replace(/^[\d/]+, /, ''); } catch (e) { return ''; } }
+  function year(z) {   // the clock there, week by week for a year: the same only where summer time is the same too
+    var f = new Intl.DateTimeFormat('en-US', { timeZone: z, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), now = Date.now(), s = '';
+    for (var i = 0; i < 53; i++) s += f.format(now + i * 6048e5) + ';';
+    return s;
+  }
+  function known(z) { z = OLD[z] || z; return zones.filter(function (x) { return x.id === z; })[0]; }
+  function where(z, n) {
+    var p = z.split('/')[0];
+    if (p === 'America') return /^(Atlantic|Central|Cuba|Eastern|Mountain|Newfoundland|Pacific|Yukon)/.test(n) ? 'N' : 'L';
+    return { Europe: 'E', Atlantic: 'E', Africa: 'M', Asia: 'A', Indian: 'A', Australia: 'P', Pacific: 'P' }[p] || '';
+  }
+  function settle(z) {   // a zone not in the list: its city goes to the known zone it belongs to, or it gets a line of its own
+    if (known(z)) return;
+    z = OLD[z] || z;
+    var n = named(z), y = year(z), city = /^Etc\/|^[^/]+$/.test(z) ? '' : z.split('/').pop().replace(/_/g, ' ');
+    var hit = zones.filter(function (x) { return x.name !== 'Mexico Time' && named(x.id) === n && year(x.id) === y; })[0];
+    if (hit) { hit.id = z; hit.city = city || hit.city; }
+    else zones.push({ name: n.replace(' Standard Time', ' Time') || z, city: city, id: z, region: where(z, n) });
+    zones.sort(function (a, b) { return a.name.localeCompare(b.name, 'en'); });
+  }
+  function ready() {
+    if (!zones) { zones = KNOWN.map(function (k) { k = k.split('|'); return { name: k[0], city: k[1], id: k[2], region: k[3] }; }); var own = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/London'; settle(own); home = known(own).region; }
+    settle(zone);
+  }
   function zoneList() {
-    if (!zones) {
-      zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [];
-      if (zones.indexOf(zone) < 0) zones = [zone].concat(zones);
-      zones = zones.map(function (z) { return [z, z.split('/').slice(1).join(', ').replace(/_/g, ' ') || z]; });
-    }
-    var now = Date.now();
-    return zones.map(function (z) { return '<option value="' + z[0] + '"' + (z[0] === zone ? ' selected' : '') + '>' + z[1] + ' (' + clock(now, z[0]) + ')</option>'; }).join('');
+    ready();
+    var now = Date.now(), at = known(zone);
+    function lines(mine) { return zones.filter(function (x) { return (x.region === home) === mine; }).map(function (x) { return '<option value="' + x.id + '"' + (x === at ? ' selected' : '') + '>' + x.name + ' (' + (x.city ? x.city + ', ' : '') + clock(now, x.id) + ')</option>'; }).join(''); }
+    return home ? '<optgroup label="' + REGION[home] + '">' + lines(true) + '</optgroup><optgroup label="Rest of the world">' + lines(false) + '</optgroup>' : lines(true) + lines(false);
   }
   function draw() {
     var m = days(), ks = Object.keys(m).sort(), keep = document.activeElement && document.activeElement.dataset || {}, body = $('meet-body');
@@ -157,7 +196,7 @@
     now.animate([{ transform: 'translateX(' + 100 * step + '%)' }, { transform: 'none' }], o).onfinish = function () { this.cancel(); was.remove(); box.classList.remove('slide'); };
   }
   function fit() { if (typeof leadFit === 'function') leadFit(); }
-  function place() { return zone.split('/').pop().replace(/_/g, ' '); }   // the city of the time zone picked: Europe/London -> London
+  function place() { ready(); var x = known(zone); return x.city || x.name; }   // the city of the time zone picked: Europe/London -> London
   function label() {
     var l = $('meet-label'), cut = 16;   // a narrow bar says "Thu / Jan 14" and leaves "Selected slot" out
     function brief(o) { var s = fmt(pick, o); cut += Math.max(0, s.length - 3); return s.slice(0, 3) + '<span class="meet-pre">' + s.slice(3) + '</span>'; }
