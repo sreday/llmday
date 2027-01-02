@@ -6,7 +6,7 @@
    Brand-specific values sit in the first lines; the rest is the same page on SREday, LLMday and PLATFORMday. #}
 {% extends "_base.html" %}
 {% set spn_accent, spn_hover, spn_rgb = '#26986A', '#2aa372', '38,152,106' %}
-{% set spn_profile_as_of = 'April 2026' %}   {# _build/attendee_stats.json, last analysed (git log); '' = not shown #}
+{% set spn_profile_as_of = sponsor_facts.profile.as_of if sponsor_facts.profile else '' %}   {# _build/attendee_stats.json, kept by Badger; '' = not shown #}
 {% set spn_audience = 'engineers building with large language models, AI agents and machine learning, and the people who lead them' %}
 {% set f = sponsor_facts %}
 
@@ -105,7 +105,7 @@
         <ul>
           {% for r in f.profile.company_size %}<li>{{ r.label | e }}: {{ r.pct }}%</li>{% endfor %}
         </ul>{% endif %}
-        <p class="spn-src">From {{ "{:,}".format(f.profile.total_attendees_sampled) }} anonymised registrations for past {{ brand_name }} events, analysed in {{ spn_profile_as_of }}.</p>
+        <p class="spn-src">From {{ "{:,}".format(f.profile.total_attendees_sampled) }} people who registered for past {{ brand_name }} events with a job title and company, students left out. Counted in {{ spn_profile_as_of }}.</p>
         {% endif %}
       </section>
 

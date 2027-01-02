@@ -221,7 +221,7 @@
 /* TLDR pill */
 .sp-stats-tldr {
   display: inline-block; background: var(--spi-green-light); border: 1px solid var(--spi-green-mid);
-  border-radius: 999px; padding: 8px 18px; font-size: .9rem; color: #1a5c3a; margin-bottom: 22px;
+  border-radius: 28px; padding: 8px 18px; font-size: .9rem; color: #1a5c3a; margin-bottom: 22px;
 }
 
 /* 2-col grid + cards */
@@ -945,7 +945,7 @@
             <div class="sp-stats-big-numbers">
               <div class="sp-stats-big-num">
                 <div class="sp-stats-big-num-value">{{ total_attendees }}</div>
-                <div class="sp-stats-big-num-label">Attendees to date</div>
+                <div class="sp-stats-big-num-label">Registrations to date</div>
               </div>
               <div class="sp-stats-big-num">
                 <div class="sp-stats-big-num-value">{{ total_speakers }}</div>
@@ -977,106 +977,75 @@
         <hr class="sp-stats-sep">
 
         <div class="sp-stats-s-title">Attendee profile</div>
-        <div class="sp-stats-s-sub">Based on anonymized past attendee stats</div>
+        <div class="sp-stats-s-sub">{% if audience %}Based on {{ "{:,}".format(audience.total_attendees_sampled) }} people who registered for past {{ brand_name }} events with a job title and company, students left out. {{ audience.senior_pct }}% are senior and up.{% else %}Based on anonymized past attendee stats{% endif %}</div>
 
         <div class="sp-stats-tldr">
           <strong>TLDR:</strong> A hands-on crowd of engineers, ML practitioners, and technical leaders from startups and enterprises — actively shipping AI products into production. Senior practitioners who care about architecture, reliability, and cost, figuring out how to make agents work at scale.
         </div>
 
+        {# the figures: _build/attendee_stats.json, kept by Badger; see _build/audience.py #}
+        {% if audience and audience.top_companies %}
         <div class="sp-stats-card" style="margin-bottom:32px">
           <div class="sp-stats-card-title">Top companies that have attended</div>
           <div class="sp-stats-pill-grid" style="margin-bottom:0">
-            <span class="sp-stats-pill">AWS</span>
-            <span class="sp-stats-pill">Adobe</span>
-            <span class="sp-stats-pill">Amazon</span>
-            <span class="sp-stats-pill">DataDog</span>
-            <span class="sp-stats-pill">eBay</span>
-            <span class="sp-stats-pill">Microsoft</span>
-            <span class="sp-stats-pill">Red Hat</span>
-            <span class="sp-stats-pill">Redis</span>
-            <span class="sp-stats-pill">Uber</span>
-            <span class="sp-stats-pill">Walmart</span>
+            {% for c in audience.top_companies %}
+            <span class="sp-stats-pill">{{ c | e }}</span>
+            {% endfor %}
           </div>
         </div>
+        {% endif %}
 
+        {% if audience %}
         <div class="sp-stats-grid-2">
 
           <div class="sp-stats-card">
             <div class="sp-stats-card-title">Role breakdown</div>
             <ul class="sp-stats-bar-list">
+              {% for s in audience.role_breakdown %}
               <li class="sp-stats-bar-item">
-                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">Software / Platform / DevOps</span><span class="sp-stats-bar-count">46.7%</span></div>
-                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:46.7%"></div></div>
+                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">{{ s.label | e }}</span><span class="sp-stats-bar-count">{{ s.pct }}%</span></div>
+                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:{{ s.pct }}%"></div></div>
               </li>
-              <li class="sp-stats-bar-item">
-                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">Executive / Founder / Leadership</span><span class="sp-stats-bar-count">25.6%</span></div>
-                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:25.6%"></div></div>
-              </li>
-              <li class="sp-stats-bar-item">
-                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">ML / AI / Data</span><span class="sp-stats-bar-count">20%</span></div>
-                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:20%"></div></div>
-              </li>
-              <li class="sp-stats-bar-item">
-                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">Business / Consulting / Product</span><span class="sp-stats-bar-count">7.8%</span></div>
-                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:7.8%"></div></div>
-              </li>
+              {% endfor %}
             </ul>
           </div>
 
           <div class="sp-stats-card">
             <div class="sp-stats-card-title">Company size</div>
             <ul class="sp-stats-bar-list">
+              {% for s in audience.company_size %}
               <li class="sp-stats-bar-item">
-                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">Medium &amp; Startup</span><span class="sp-stats-bar-count">49%</span></div>
-                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:49%"></div></div>
+                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">{{ s.label | e }}</span><span class="sp-stats-bar-count">{{ s.pct }}%</span></div>
+                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:{{ s.pct }}%"></div></div>
               </li>
-              <li class="sp-stats-bar-item">
-                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">Enterprise</span><span class="sp-stats-bar-count">36%</span></div>
-                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:36%"></div></div>
-              </li>
-              <li class="sp-stats-bar-item">
-                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">Solo Founders</span><span class="sp-stats-bar-count">15%</span></div>
-                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:15%"></div></div>
-              </li>
+              {% endfor %}
             </ul>
           </div>
 
           <div class="sp-stats-card">
             <div class="sp-stats-card-title">Attendee seniority</div>
             <ul class="sp-stats-bar-list">
+              {% for s in audience.seniority %}
               <li class="sp-stats-bar-item">
-                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">Mid-Level</span><span class="sp-stats-bar-count">57%</span></div>
-                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:57%"></div></div>
+                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">{{ s.label | e }}</span><span class="sp-stats-bar-count">{{ s.pct }}%</span></div>
+                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:{{ s.pct }}%"></div></div>
               </li>
-              <li class="sp-stats-bar-item">
-                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">Senior / Lead / Manager</span><span class="sp-stats-bar-count">21%</span></div>
-                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:21%"></div></div>
-              </li>
-              <li class="sp-stats-bar-item">
-                <div class="sp-stats-bar-header"><span class="sp-stats-bar-name">Executive</span><span class="sp-stats-bar-count">22%</span></div>
-                <div class="sp-stats-bar-track"><div class="sp-stats-bar-fill" style="width:22%"></div></div>
-              </li>
+              {% endfor %}
             </ul>
           </div>
 
-          {# ── ATTENDEE PROFILE (static - update by running _build/analyze_attendees.py) ── #}
           <div class="sp-stats-card">
             <div class="sp-stats-card-title">What they are working on</div>
             <div class="sp-stats-tag-cloud">
-              <span class="sp-stats-tag hot">Agents &amp; Automation</span>
-              <span class="sp-stats-tag hot">Applied / Product AI</span>
-              <span class="sp-stats-tag hot">Production &amp; Reliability</span>
-              <span class="sp-stats-tag">LLM Infrastructure &amp; Cost</span>
-              <span class="sp-stats-tag">LLM Evaluation &amp; Testing</span>
-              <span class="sp-stats-tag">Open Source &amp; Edge</span>
-              <span class="sp-stats-tag">RAG &amp; Retrieval</span>
-              <span class="sp-stats-tag">Prompt &amp; Context Engineering</span>
-              <span class="sp-stats-tag">Multimodal &amp; Specialized AI</span>
-              <span class="sp-stats-tag">AI Ethics &amp; Governance</span>
+              {% for t, hot in audience.topics %}
+              <span class="sp-stats-tag{% if hot %} hot{% endif %}">{{ t | e }}</span>
+              {% endfor %}
             </div>
           </div>
 
         </div>
+        {% endif %}
+        <div class="sp-stats-s-sub" style="margin:0">Want more detail? Ask us for the anonymized list of job titles and companies.</div>
 
         <hr class="sp-stats-sep">
 
@@ -1094,7 +1063,7 @@
 
         {# ── OTHER SPONSORS (dynamic — deduplicated across all events) ── #}
         <div class="sp-stats-s-title">Other sponsors</div>
-        <div class="sp-stats-s-sub">Top 20 companies supporting {{ brand_name }} - current &amp; past</div>
+        <div class="sp-stats-s-sub">Companies supporting {{ brand_name }} - current &amp; past</div>
 
         <div class="sp-stats-pill-grid">
           {% for s in global_sponsors %}
@@ -1215,7 +1184,7 @@ window.addEventListener('hashchange', function() { spAutoExpand(window.location.
 {# Single source for the HTML accordion and the FAQPage JSON-LD below — edit here only #}
 {% set faq_items = [
   {"q": "Who attends, and how many people will be there?",
-   "a": "This edition is set up for around " ~ attendees ~ " people, for the whole day. Roughly 47% are software, platform and DevOps engineers, 26% founders and engineering leaders, 20% ML/AI/data, and 8% business, consulting and product. They are hands-on people, so bring team members who can talk about real problems. Want to check the fit first? Ask us for the anonymized job titles and companies from past editions."},
+   "a": "This edition is set up for around " ~ attendees ~ " people, for the whole day. " ~ audience_sentence ~ "They are hands-on people, so bring team members who can talk about real problems. Want to check the fit first? Ask us for the anonymized job titles and companies from past editions."},
   {"q": "Which event should we pick?",
    "a": "Start with the topic: LLMday is about building AI, PLATFORMday about shipping it, and SREday about running it. Then pick the city closest to your customers. The nearest events, each with its own prospectus, are under Stats on this page. Not sure? Tell us who you want to meet and we'll suggest where to start."},
   {"q": "How do prices, packages and discounts work?",

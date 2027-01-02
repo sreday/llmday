@@ -1341,7 +1341,6 @@ for talk in talks_raw:
 import os as _os
 import glob as _glob
 
-# Keep in sync with _build/analyze_attendees.py
 COMPANY_DISPLAY_NAMES = {
     # Acronyms / all-caps
     'aws': 'AWS', 'ibm': 'IBM', 'ing': 'ING', 'sap': 'SAP', 'hp': 'HP',
@@ -1519,11 +1518,23 @@ for _s in _global_sponsors_raw:
         _sp_logo_counts[_logo] = _sp_logo_counts.get(_logo, 0) + 1
         if _logo not in _sp_logo_meta:
             _sp_logo_meta[_logo] = _s
+_community_logos = set()
+try:
+    with open(_os.path.join('..', 'partners.yaml'), encoding='utf-8') as _pf:
+        _pl = yaml.safe_load(_pf) or {}
+        _community_logos = {str(_p).strip().lower() for _k in ('front_page_partners', 'non_sponsor_orgs') for _p in _pl.get(_k) or []}
+except (OSError, AttributeError) as _pe:
+    print(f"  WARN partners.yaml: {_pe}")
 _global_sponsors = []
-for _logo, _count in sorted(_sp_logo_counts.items(), key=lambda x: -x[1])[:20]:
+for _logo, _count in sorted(_sp_logo_counts.items(), key=lambda x: -x[1]):
     _s = _sp_logo_meta[_logo]
-    _sname = _normalize_company_name(re.sub(r'[-_]', ' ', _os.path.splitext(_logo)[0]).title())
+    if _logo.lower() in _community_logos:                # communities are partners, not sponsors (partners.yaml)
+        continue
+    _sname = sponsor_name(_s)
     _global_sponsors.append({'logo': _logo, 'url': _s.get('url', ''), 'name': _sname})
+
+# one pill per company: two logo files of one sponsor are one sponsor
+_global_sponsors = list({_s['name'].strip().lower(): _s for _s in reversed(_global_sponsors)}.values())[::-1]
 
 # filter sponsors out of top companies, then take top 10
 _sponsor_names = {s['name'].strip().lower() for s in _global_sponsors if s.get('name')}
@@ -1821,6 +1832,15 @@ try:
         _total_attendees = f"{_ss.round_attendees(_ss_d['attendees'])}"
 except Exception as _ss_e:                               # noqa: BLE001
     print(f"  WARN site_stats: {_ss_e}")
+# who attends: _build/audience.py (figures kept by Badger), 2027-01-02
+_audience, _audience_sentence = {}, ''
+try:
+    import audience as _aud
+    _audience = _aud.audience(_ss_root)
+    _audience_sentence = _aud.sentence(_audience)
+    _global_sponsors = _aud.known_first(_global_sponsors)
+except Exception as _aud_e:                              # noqa: BLE001
+    print(f"  WARN audience: {_aud_e}")
 print(f"  Total events: {_total_events}, attendees: {_total_attendees} (raw {_total_attendees_raw}), speakers: {_spk_rounded}+ (raw {_global_speaker_count}), cities: {_total_cities}, ambassadors: {_total_ambassadors}")
 print(f"  Global top companies: {len(_global_top_companies)}, global sponsors: {len(_global_sponsors)}")
 print(f"  Timeline events: {len(_timeline_events)}, countries: {_total_countries}")
@@ -1843,6 +1863,8 @@ def _sp_render(_show_prices):
         # global dynamic data
         global_top_companies=_global_top_companies,
         global_sponsors=_global_sponsors,
+        audience=_audience,
+        audience_sentence=_audience_sentence,
         timeline_events=_timeline_events,
         hidden_past=_hidden_past,
         hidden_upcoming=_hidden_upcoming,
