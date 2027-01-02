@@ -18,8 +18,9 @@
 <style>
 /* --s: how wide a square sticker is. The pictures have room round the sticker for turning (1.45 times its width), so they reach over the edge of their link */
 #sisters { overflow: hidden; overflow: clip; }   /* that room must not make the page wider */
-.sis { --s: min(210px, 22vw); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px min(90px, 6vw); padding: 12px 0; }
-.sis a { --w: var(--s); position: relative; display: block; width: var(--w); height: var(--s); text-decoration: none; border-radius: 24px; }
+/* three equal containers, each sticker in the middle of its own: Conf42 is wider and must not push the others aside (Marek 2027-01-02) */
+.sis { --s: min(210px, 20vw); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; max-width: 1140px; margin: 0 auto; padding: 12px 0; }
+.sis a { --w: var(--s); position: relative; display: block; height: var(--s); text-decoration: none; border-radius: 24px; }
 .sis a.sis-conf42 { --w: calc(var(--s) * 1.5); }
 .sis a:focus-visible { outline: 2px solid #fff; outline-offset: 10px; }
 .sis-box { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 1.45); height: calc(var(--w) * 1.45); margin: calc(var(--w) * -.725) 0 0 calc(var(--w) * -.725); pointer-events: none; animation: sis 7s ease-in-out infinite; }
@@ -27,7 +28,7 @@
 .sis-box img, .sis-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: scale .35s ease; }
 .sis a:hover .sis-box > * { scale: 1.03; }
 @keyframes sis { 0%, 100% { transform: translateY(5px); } 50% { transform: translateY(-7px); } }
-@media (max-width: 767.98px) { .sis { --s: min(36vw, 200px); gap: 20px min(8vw, 60px); } .sis a.sis-conf42 { height: calc(var(--s) * .7); } }   /* two and one under them */
+@media (max-width: 767.98px) { .sis { --s: min(36vw, 200px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 0; max-width: 520px; } .sis a.sis-conf42 { grid-column: 1 / -1; height: calc(var(--s) * .7); } }   /* two and one under them */
 @media (prefers-reduced-motion: reduce) { .sis-box { animation: none; } .sis-box > * { transition: none; } }
 </style>
 <script type="module" src="assets/stage/sisters.js"></script>
