@@ -42,6 +42,10 @@
 .meet-arr:hover { background: rgba(var(--lead-accent-rgb),.16); }
 .meet-arr:disabled { background: none; color: var(--meet-off, #c4c4c4); cursor: default; }
 .meet-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px 4px; justify-items: center; }
+.meet-weeks { position: relative; margin-top: 6px; }
+.meet-weeks .meet-grid { grid-template-rows: repeat(5, 46px); }   /* always five weeks high, the most a month of weekdays needs: the time zone stays put */
+.meet-weeks.slide { overflow: hidden; overflow: clip; }
+.meet-was { position: absolute; inset: 0; pointer-events: none; }
 .meet-grid i { font-style: normal; font-size: .74rem; letter-spacing: .03em; color: var(--meet-soft, #4d4d4d); padding-bottom: 4px; }
 .meet-day { position: relative; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; font-size: 1rem; color: var(--meet-off, #8a8a8a); padding: 0; }
 .meet-day.free { background: rgba(var(--lead-accent-rgb),.09); color: var(--lead-pill-text); font-weight: 700; cursor: pointer; }
@@ -116,7 +120,7 @@
       s += '<button type="button" class="' + c + '"' + (m[k] ? ' data-day="' + k + '" aria-label="' + full(m[k][0]) + '"' + (k === day ? ' aria-pressed="true"' : '') : ' disabled') + '>' + i + '</button>';
     }
     return '<div class="meet-head">' + arrow(-1, ks[0].slice(0, 7) < view) + '<span>' + fmt(Date.UTC(y, mo, 1), { month: 'long', year: 'numeric' }, 'UTC') + '</span>' + arrow(1, ks[ks.length - 1].slice(0, 7) > view) + '</div>' +
-      '<div class="meet-grid">' + ['MON', 'TUE', 'WED', 'THU', 'FRI'].map(function (d) { return '<i>' + d + '</i>'; }).join('') + s + '</div>';
+      '<div class="meet-grid">' + ['MON', 'TUE', 'WED', 'THU', 'FRI'].map(function (d) { return '<i>' + d + '</i>'; }).join('') + '</div><div class="meet-weeks"><div class="meet-grid">' + s + '</div></div>';
   }
   function zoneList() {
     if (!zones) {
@@ -142,6 +146,15 @@
     var again = keep.day ? '[data-day="' + keep.day + '"]' : keep.go ? '[data-go="' + keep.go + '"]' : keep.min ? '[data-min="' + keep.min + '"]' : '';
     again = again && body.querySelector(again); if (again) again.focus({ preventScroll: true });   // the keyboard stays where it was
     fit();
+  }
+  // another month: the numbers slide aside, the names of the days stay where they are
+  function slide(was, step) {
+    var box = document.querySelector('.meet-weeks'), now = box && box.firstElementChild;
+    if (!was || !now || !now.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    was.classList.add('meet-was'); was.inert = true; box.appendChild(was); box.classList.add('slide');
+    var o = { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' };
+    was.animate([{ transform: 'none' }, { transform: 'translateX(' + -100 * step + '%)' }], o);
+    now.animate([{ transform: 'translateX(' + 100 * step + '%)' }, { transform: 'none' }], o).onfinish = function () { this.cancel(); was.remove(); box.classList.remove('slide'); };
   }
   function fit() { if (typeof leadFit === 'function') leadFit(); }
   function place() { return zone.split('/').pop().replace(/_/g, ' '); }   // the city of the time zone picked: Europe/London -> London
@@ -174,7 +187,8 @@
     if (d.min && +d.min !== length) { length = +d.min; if (pick && (slots[length] || []).indexOf(pick / 60000) < 0) pick = null; booked = null; label(); }
     if (d.day) day = d.day;
     if (d.go) { var v = new Date(Date.UTC(+view.slice(0, 4), +view.slice(5) - 1 + (+d.go), 1)).toISOString().slice(0, 7), k = Object.keys(days()).sort().filter(function (x) { return x.slice(0, 7) === v; })[0]; view = v; if (k) day = k; }
-    draw();
+    var was = d.go && document.querySelector('.meet-weeks > .meet-grid');
+    draw(); if (was) slide(was, +d.go);
   });
   $('meet-body').addEventListener('change', function (e) {
     e.stopPropagation();
