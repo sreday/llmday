@@ -57,7 +57,7 @@ function doGet() {
   // Health check. Never reveals the passphrase, only whether one is configured and whether the endpoint is locked.
   var lock = readJson('SPONSOR_ONBOARDING_LOCK');
   return respond({ ok: true, service: 'sponsor-onboarding', passphrase_set: !!expectedPassphrase(),
-                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('SPONSOR_ONBOARDING_QUEUE').items || []).length, version: 6 });
+                   failed_attempts: lock.count || 0, locked_for: currentLock(), queued: (readJson('SPONSOR_ONBOARDING_QUEUE').items || []).length, version: 7 });
 }
 
 function doPost(e) {
@@ -90,7 +90,9 @@ function doPost(e) {
   var from = GmailApp.getAliases().indexOf(brand.from) !== -1 ? brand.from : Session.getEffectiveUser().getEmail();
 
   if (data.action === 'preview') {
-    var previewMail = composeSponsorOnboarding(ev, brand, company || 'Acme', firstName, items);
+    var shown = company && company !== 'Preview' && company !== 'Acme' ? snoutForm(data.brand, ev, company) : null;   // those two are the page's own stand-ins
+    if (shown) shown.preview = true;
+    var previewMail = composeSponsorOnboarding(ev, brand, company || 'Acme', firstName, items, shown);
     return respond({ ok: true, subject: previewMail.subject, html: previewMail.html, text: previewMail.text, from: from,
                      to: emails.ok.join(', '), items: items });
   }
@@ -102,7 +104,8 @@ function doPost(e) {
   if (data.action === 'schedule' && !delay) return respond({ ok: false, error: 'bad delay' });
   if (!dailyBudget()) return respond({ ok: false, error: 'too many today' });
 
-  var mail = composeSponsorOnboarding(ev, brand, company, firstName, items);
+  var form = snoutForm(data.brand, ev, company);
+  var mail = composeSponsorOnboarding(ev, brand, company, firstName, items, form);
   var options = { name: SENDER_NAME, htmlBody: mail.html };
   if (from === brand.from) options.from = brand.from;
   var draft = GmailApp.createDraft(emails.ok.join(','), mail.subject, mail.text, options);
@@ -124,7 +127,7 @@ function doPost(e) {
   var message = draft.send();
   fileThread(message);
   snapLog('sponsor-onboarding', 'sent', { source: 'sponsor-onboarding-form', brand: String(data.brand || '').toLowerCase(), event: ev.event_name,
-                                          recipients: emails.ok.length, subject: mail.subject, thread: threadOf(message), note: 'items: ' + items.join(', ') });
+                                          recipients: emails.ok.length, subject: mail.subject, thread: threadOf(message), note: 'items: ' + items.join(', ') + (form.found ? '; persona form' : '; no persona form') });
   Logger.log('Sponsor onboarding sent: %s -> %s [%s] items: %s from %s', ev.event_name, company, emails.ok.join(', '), items.join(','), from);
   return respond({ ok: true, sent: emails.ok.length, items: items });
 }
@@ -220,9 +223,11 @@ function testSchedule() {
 // 2026-09-15 evening: Marek accepted copy tweaks 1-17, 19-22 of my 22 proposals (plan wondrous-greeting-bunny).
 // v5 (2027-01-01, Marek approved all six): Snout dashboard + badge scanner in Leads, we propose the warm intros,
 // fast track only for speaker details, the code on its own line, no code on free events.
+// v7 (2027-01-02, Marek: send the persona form in the onboarding email, pre-filled for each sponsor): the sponsor's own
+// "Who do you want to meet?" form from Snout, for every kind of sponsor and partner (snoutForm below).
 // Do not re-word without asking.
 
-function composeSponsorOnboarding(ev, brand, company, firstName, items) {
+function composeSponsorOnboarding(ev, brand, company, firstName, items, form) {
   var has = function (id) { return items.indexOf(id) !== -1; };
   var label = function (id) { return ITEM_NAMES[id] || (ev.items_by_id[id] ? ev.items_by_id[id].name : id); };
   var code = ev.sponsor_code || brand.code;
@@ -266,6 +271,21 @@ function composeSponsorOnboarding(ev, brand, company, firstName, items) {
     '- You can also invite local clients and friends with the same code, happy to accommodate as long as we have space.',
     ''
   ]);
+
+  // -- their own persona form (the preview says so when Snout has none for them; a sent email just goes without)
+  if (form && form.found) {
+    lines = lines.concat([
+      '*Who do you want to meet?*',
+      '',
+      "- Tell us here and we'll look for them: [" + form.link + '](' + form.link + ')',
+      '- Your PIN: *' + form.pin + '*',
+      form.filled ? "- We've pre-filled it for you. Correct what's off and confirm, it takes 2 minutes." : '- It takes 2 minutes.',
+      ''
+    ]);
+    if (form.preview && !form.filled) lines = lines.concat(['[y] Only in this preview: their form is not pre-filled yet. It usually is about 15 minutes after their logo goes up.', '']);
+  } else if (form && form.preview) {
+    lines = lines.concat(['[y] Only in this preview: Snout has no "' + company + '" at this event, so the email goes without the "Who do you want to meet?" form. Use the name from the website.', '']);
+  }
 
   // -- per-opportunity sections, in the pill order (KNOWN_ITEMS); wording = Mark's Gmail-edited draft of 2026-09-15
   var breakBlock = function (name) {
@@ -386,6 +406,25 @@ function renderHtml(lines) {
   return '<div style="' + FONT + '">' + out.join('\n') + '</div>';
 }
 
+// The sponsor's own form in Snout: { found, filled, link, pin }. Script Property SNOUT_KEY = Snout's
+// DATA_DIR/onboarding-token (never in this file: the repo is public). Never throws: without an answer the email goes
+// without the form.
+function snoutForm(brand, ev, company) {
+  try {
+    var key = props().getProperty('SNOUT_KEY');
+    if (!key || !ev.slug) return { found: false };
+    var res = UrlFetchApp.fetch('https://scan.sreday.com/api/onboarding', { method: 'post', contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true,
+      payload: JSON.stringify({ brand: String(brand || '').toLowerCase(), slug: ev.slug, company: company }) });
+    var f = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : {};
+    if (!f.found || !/^https:\/\/scan\.sreday\.com\/s\/[\w-]+\/personas$/.test(f.link) || !/^\d{4,8}$/.test(f.pin)) return { found: false };
+    return { found: true, filled: f.filled === true, link: f.link, pin: f.pin };
+  } catch (err) {
+    Logger.log('Snout form not fetched: ' + err);
+    return { found: false };
+  }
+}
+
 // ---- validation -------------------------------------------------------------
 
 function normalizeEvent(raw, brand) {
@@ -397,6 +436,7 @@ function normalizeEvent(raw, brand) {
   };
   var eventUrl = okUrl(raw.event_url, site + (slug ? slug + '/' : ''));
   var ev = {
+    slug:             slug,
     brand_name:       clean(raw.brand_name, 40) || brand.site.replace(/\.[a-z]+$/, ''),
     event_name:       clean(raw.event_name, 80),
     city:             clean(raw.city, 60) || 'town',
