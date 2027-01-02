@@ -1,0 +1,33 @@
+{# "Sister brands" (Marek 2027-01-02): the other three stickers, floating, each a link to its site. The same file in sreday, llmday and platformday; the brand's own is left out.
+   What is written here is complete: flat pictures that float. assets/stage/sisters.js turns them into the real 3D models on computers that cope, like the header; phones and
+   tablets keep the pictures. Pictures and models: assets/stage/sisters/. No 3D for everyone: data-3d="off". To look at one version: ?header=3d or ?header=flat #}
+<section id="sisters" class="section theme-bg-primary text-white">
+  <div class="container">
+    <h2 class="section-heading text-white text-center mb-3">Sister brands</h2>
+    <div class="sis" data-3d="on">
+      {% for key, name, url, about in [
+        ('sreday', 'SREday', 'https://sreday.com/', 'in-person conferences on site reliability, DevOps and cloud'),
+        ('llmday', 'LLMday', 'https://llmday.com/', 'in-person conferences on LLMs, agents and harnesses'),
+        ('platformday', 'PLATFORMday', 'https://platformday.com/', 'in-person conferences on platform engineering'),
+        ('conf42', 'Conf42', 'https://www.conf42.com/', 'online tech conferences, free to watch')] if name != brand_name %}
+      <a class="sis-{{ key }}" data-brand="{{ key }}" href="{{ url }}" target="_blank" rel="noopener"><span class="sis-box"><img src="assets/stage/sisters/{{ key }}.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="visually-hidden">{{ name }}: {{ about }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<style>
+/* --s: how wide a square sticker is. The pictures have room round the sticker for turning (1.45 times its width), so they reach over the edge of their link */
+#sisters { overflow: hidden; overflow: clip; }   /* that room must not make the page wider */
+.sis { --s: min(210px, 22vw); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px min(90px, 6vw); padding: 12px 0; }
+.sis a { --w: var(--s); position: relative; display: block; width: var(--w); height: var(--s); text-decoration: none; border-radius: 24px; }
+.sis a.sis-conf42 { --w: calc(var(--s) * 1.5); }
+.sis a:focus-visible { outline: 2px solid #fff; outline-offset: 10px; }
+.sis-box { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 1.45); height: calc(var(--w) * 1.45); margin: calc(var(--w) * -.725) 0 0 calc(var(--w) * -.725); pointer-events: none; animation: sis 7s ease-in-out infinite; }
+.sis a:nth-child(2) .sis-box { animation-duration: 8.6s; animation-delay: -3.1s; } .sis a:nth-child(3) .sis-box { animation-duration: 7.8s; animation-delay: -5.4s; }
+.sis-box img, .sis-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: scale .35s ease; }
+.sis a:hover .sis-box > * { scale: 1.03; }
+@keyframes sis { 0%, 100% { transform: translateY(5px); } 50% { transform: translateY(-7px); } }
+@media (max-width: 767.98px) { .sis { --s: min(36vw, 200px); gap: 20px min(8vw, 60px); } .sis a.sis-conf42 { height: calc(var(--s) * .7); } }   /* two and one under them */
+@media (prefers-reduced-motion: reduce) { .sis-box { animation: none; } .sis-box > * { transition: none; } }
+</style>
+<script type="module" src="assets/stage/sisters.js"></script>
