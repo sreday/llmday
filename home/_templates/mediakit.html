@@ -348,7 +348,7 @@
       sec.appendChild(el('div', 'sh', '<h3>' + s.title + '</h3><span class="n">' + sp.length + ' conferences</span>'));
       sec.appendChild(el('p', 'help', esc(s.help) + ' Click SVG to get a vector version (made in your browser).'));
       var g = el('div', 'grid wide' + (sp.length > 4 && !searching ? ' clip' : '')); sp.forEach(function (c) { g.appendChild(card(c)); }); sec.appendChild(g);
-      if (sp.length > 4 && !searching) { var more = el('button', ALT + ' showmore', 'Show all ' + sp.length + ' event splashes'); more.type = 'button'; more.addEventListener('click', function () { g.classList.remove('clip'); more.remove(); }); sec.appendChild(more); }
+      if (sp.length > 4 && !searching) { var more = el('button', ALT + ' showmore', 'Show all ' + sp.length + ' event splashes'); more.type = 'button'; more.addEventListener('click', function () { var closed = g.classList.toggle('clip'); more.textContent = closed ? 'Show all ' + sp.length + ' event splashes' : 'Show less'; if (closed && sec.getBoundingClientRect().top < 0) sec.scrollIntoView({ block: 'start', behavior: 'instant' }); }); sec.appendChild(more); }
       out.appendChild(sec); shown += sp.length;
     }
     document.getElementById('none').hidden = shown > 0;

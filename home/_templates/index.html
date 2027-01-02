@@ -121,15 +121,16 @@ function deckHidden(deck) { return [].filter.call(deck.children, function (c) { 
 function updateDeckButtons() {
   document.querySelectorAll('.deck-more').forEach(function (b) {
     var deck = document.getElementById(b.dataset.deck);
-    if (!deck || b.dataset.done) return;
-    var n = deckHidden(deck).length;
+    if (!deck) return;
+    var n = deckHidden(deck).length, open = !deck.classList.contains('deck-closed');
     if (b.dataset.step) {   /* two buttons: one more row (exact count), or everything */
       var step = deckStep(deck), all = b.parentNode.querySelector('.deck-all');
       b.textContent = 'Show ' + Math.min(step, n) + ' more';
       b.style.display = n > step ? '' : 'none';
-      if (all) all.textContent = 'Show all ' + deck.children.length;
-    } else b.textContent = 'Show ' + n + ' more';
-    b.parentNode.style.display = n ? '' : 'none';
+      if (all) { all.textContent = 'Show all ' + deck.children.length; all.style.display = n ? '' : 'none'; }
+      var less = b.parentNode.querySelector('.deck-less'); if (less) less.style.display = open ? '' : 'none';
+    } else b.textContent = open ? 'Show less' : 'Show ' + n + ' more';
+    b.parentNode.style.display = n || open ? '' : 'none';
   });
 }
 /* cards needed to add one full row at the current width (first tops up a ragged last row) */
@@ -151,11 +152,29 @@ function stepDeck(b) {
 }
 function openDeck(b) {
   var deck = document.getElementById(b.dataset.deck), dealt = deckHidden(deck);
+  if (!b.parentNode.querySelector('.deck-less') && !deck.classList.contains('deck-closed')) return closeDeck(b);   /* a deck with one button: it folds again */
   deck.classList.remove('deck-closed');
   dealt.forEach(function (c) { c.classList.remove('deck-hid'); });
-  b.parentNode.querySelectorAll('.deck-more').forEach(function (m) { m.dataset.done = '1'; });
-  b.parentNode.style.display = 'none';
+  updateDeckButtons();
   dealDeck(dealt);
+}
+/* "Show less": every opened list folds back to how the page came, at its heading (Marek 2027-01-02) */
+function closeDeck(b) {
+  var deck = document.getElementById(b.dataset.deck);
+  deck.querySelectorAll('.amb.open .amb-story').forEach(function (s) { s.click(); });
+  [].forEach.call(deck.children, function (c) { c.classList.remove('deck-hid', 'deck-deal'); c.style.animationDelay = ''; });
+  deck.classList.add('deck-closed');
+  updateDeckButtons();
+  if (typeof equalizeAmb === 'function') equalizeAmb();
+  if (typeof layoutStories === 'function') layoutStories();
+  glowIntensity();
+  backToStart(deck);
+}
+function backToStart(deck) {
+  var h = deck, bar = document.getElementById('header'), top = (bar ? bar.offsetHeight : 0) + 16;
+  while (h && !/^H[1-6]$/.test(h.tagName)) h = h.previousElementSibling;
+  var y = (h || deck).getBoundingClientRect().top;
+  if (y < top) window.scrollTo({ top: window.pageYOffset + y - top, behavior: 'instant' });
 }
 function dealDeck(dealt) {
   dealt.forEach(function (c, i) {
@@ -310,10 +329,11 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
     </script>
     {% endif %}
     {% if events_past|length > 2 %}
-    {# Past conferences: 2 while closed, then "Show 2 more" / "Show all N" (Marek 2026-12-13) #}
+    {# Past conferences: 2 while closed, then "Show 2 more" / "Show all N" (Marek 2026-12-13), "Show less" once open #}
     <div class="text-center mt-2 mb-4" id="past-conf-btns">
       {% if events_past|length > 4 %}<a href="javascript:void(0);" id="show-more-past-conf" class="btn btn-past-more mx-1 mb-2" onclick="pastStep()">Show 2 more</a>{% endif %}
       <a href="javascript:void(0);" id="show-all-past-conf" class="btn btn-past-more mx-1 mb-2" onclick="pastAll()">Show all {{ events_past|length }}</a>
+      <a href="javascript:void(0);" id="show-less-past-conf" class="btn btn-past-more mx-1 mb-2" style="display:none" onclick="pastLess()">Show less</a>
     </div>
     <script>
     function pastDeal(cards) {
@@ -332,15 +352,28 @@ window.addEventListener('resize', function () { clearTimeout(window.__deckT); wi
       hidden.forEach(function (c) { c.classList.add('past-hid'); });
       deck.classList.remove('deck-closed');
       pastDeal(hidden.slice(0, 2));
-      var left = hidden.length - 2, more = document.getElementById('show-more-past-conf');
-      if (left <= 0) document.getElementById('past-conf-btns').style.display = 'none';
-      else if (left <= 2) more.style.display = 'none';   /* "Show all" now does the same */
+      pastButtons();
+    }
+    function pastButtons() {
+      var deck = document.getElementById('deck-past-conf'), left = pastHidden(deck).length, more = document.getElementById('show-more-past-conf');
+      if (more) more.style.display = left > 2 ? '' : 'none';   /* with 2 left "Show all" does the same */
+      document.getElementById('show-all-past-conf').style.display = left ? '' : 'none';
+      document.getElementById('show-less-past-conf').style.display = deck.classList.contains('deck-closed') ? 'none' : '';
+    }
+    function pastLess() {
+      var deck = document.getElementById('deck-past-conf');
+      [].forEach.call(deck.children, function (c) { c.classList.remove('past-hid', 'deck-deal'); c.style.animationDelay = ''; });
+      deck.classList.add('deck-closed');
+      pastButtons();
+      if (typeof equalizeAmb === 'function') equalizeAmb();
+      glowIntensity();
+      backToStart(deck);
     }
     function pastAll() {
       var deck = document.getElementById('deck-past-conf'), hidden = pastHidden(deck);
       deck.classList.remove('deck-closed');
       pastDeal(hidden);
-      document.getElementById('past-conf-btns').style.display = 'none';
+      pastButtons();
     }
     </script>
     {% endif %}
@@ -432,8 +465,8 @@ var splashQueue = (function () {
 @media (max-width: 767.98px) { .yt-playlist-btn { margin-left: 0; margin-top: .5rem; } }
 .btn-past-more { text-decoration: none; }
 .btn-past-more:hover, .btn-past-more:focus { text-decoration: none; }
-#show-more-amb, #show-all-amb, #show-more-testimonials { background: #26986A; color: #fff; border-color: #26986A; text-decoration: none; }
-#show-more-amb:hover, #show-more-amb:focus, #show-all-amb:hover, #show-all-amb:focus, #show-more-testimonials:hover, #show-more-testimonials:focus { background: #32a475; color: #fff; border-color: #32a475; text-decoration: none; }
+#show-more-amb, #show-all-amb, #show-less-amb, #show-more-testimonials { background: #26986A; color: #fff; border-color: #26986A; text-decoration: none; }
+#show-more-amb:hover, #show-more-amb:focus, #show-all-amb:hover, #show-all-amb:focus, #show-less-amb:hover, #show-less-amb:focus, #show-more-testimonials:hover, #show-more-testimonials:focus { background: #32a475; color: #fff; border-color: #32a475; text-decoration: none; }
 .btn-past-more { color: #000; background: #fff; border: 2px solid #fff; }
 .btn-past-more:hover, .btn-past-more:focus { background: #f7f7f7; color: #000; border-color: #f7f7f7; }
 .yt-playlist-btn { display: inline-block; margin-left: 12px; padding: 10px 18px; min-height: 44px; line-height: 24px; background: #EC645E; color: #fff; border-radius: 6px; text-decoration: none; font-family: 'Montserrat', sans-serif; font-weight: 700; transition: background 0.2s ease; }
@@ -663,6 +696,7 @@ window.addEventListener('resize', function () { clearTimeout(window.__showMoreT)
         <div class="text-center mt-4 mb-4">
           <a href="javascript:void(0);" id="show-more-amb" class="btn btn-outline-secondary deck-more mx-1 mb-2" data-deck="deck-amb" data-step="row" onclick="stepDeck(this)">Show more</a>
           <a href="javascript:void(0);" id="show-all-amb" class="btn btn-outline-secondary deck-all mx-1 mb-2" data-deck="deck-amb" onclick="openDeck(this)">Show all {{ ambassadors|length }}</a>
+          <a href="javascript:void(0);" id="show-less-amb" class="btn btn-outline-secondary deck-less mx-1 mb-2" data-deck="deck-amb" style="display:none" onclick="closeDeck(this)">Show less</a>
         </div>
         {% endif %}
     </div>
