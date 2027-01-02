@@ -12,7 +12,9 @@
    - A browser that sends "Global Privacy Control" has already said no: no question, no tags.
    - A browser driven by a program (navigator.webdriver: tests, AI assistants) gets no question and no tags (Marek
      2026-12-24). A yes has to be the person's own, so nothing here or in llms.txt tells an assistant to say yes.
-   - The answer is kept in the browser for twelve months (localStorage "cookie-consent"). "Cookie settings" in the page
+   - The answer is kept in the browser for twelve months, twice: localStorage "cookie-consent" and a cookie of the same
+     name on our own domain (2027-01-02). If a cleaner, an extension or the browser removes one, the next page puts it
+     back from the other, with its first date, so the twelve months never stretch. "Cookie settings" in the page
      foot (added here, next to the privacy link) opens the question again; so does cookieSettings().
    - One answer is enough for the whole site (Marek 2026-12-28): a page that comes back with the Back button, or waits in
      another tab, looks again and takes its question away. A browser remembers http and https apart, so a visitor on
@@ -37,14 +39,33 @@
   var q = window.ccq || (window.ccq = []);          // calls made before a yes wait here and go nowhere
 
   /* ---------- the answer ---------- */
-  function read() {
-    try {
-      var v = (localStorage.getItem(KEY) || '').split('|');
-      if ((v[0] === 'yes' || v[0] === 'no') && Date.now() - Number(v[1]) < YEAR) return v[0];
-    } catch (e) {}
-    return '';
+  function valid(s) {
+    var v = (s || '').split('|'), age = Date.now() - Number(v[1]);
+    return (v[0] === 'yes' || v[0] === 'no') && age < YEAR ? { v: v[0], at: Number(v[1]), raw: s } : null;
   }
-  function save(v) { if (D.preview) return; try { localStorage.setItem(KEY, v + '|' + Date.now()); } catch (e) {} }
+  function inStore() { try { return valid(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function inCookie() {
+    try { var m = document.cookie.match(/(?:^|; )cookie-consent=([^;]*)/); return m ? valid(decodeURIComponent(m[1])) : null; } catch (e) { return null; }
+  }
+  function toStore(a) { try { localStorage.setItem(KEY, a.raw); } catch (e) {} }
+  function toCookie(a) {
+    try {
+      var our = location.hostname.match(/(?:^|\.)((?:sreday|llmday|platformday|conf42)\.com)$/);
+      document.cookie = KEY + '=' + encodeURIComponent(a.raw) + '; path=/; max-age=' + Math.floor((a.at + YEAR - Date.now()) / 1000) +
+        '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '') + (our ? '; domain=' + our[1] : '');
+    } catch (e) {}
+  }
+  /* both copies are read, the newer answer counts, and a missing or older copy is written again */
+  function read() {
+    var s = inStore(), c = inCookie(), a = s && c ? (c.at > s.at ? c : s) : s || c;
+    if (!a) return '';
+    if (!D.preview) {
+      if (!s || s.raw !== a.raw) toStore(a);
+      if (!c || c.raw !== a.raw) toCookie(a);
+    }
+    return a.v;
+  }
+  function save(v) { if (D.preview) return; var a = valid(v + '|' + Date.now()); toStore(a); toCookie(a); }
 
   /* ---------- the tags ---------- */
   var loaded = false;
